@@ -364,14 +364,15 @@ jobs:
             echo "::warning::Windows oder macOS fehlt, darum nur ein Entwurf"
             printf '\n**In dieser Version fehlt die Companion-App für Windows oder macOS.**\n' >> text.md
           fi
+          # Keine Vorabversion: Die Basen finden neue Firmware über releases/latest, und das übergeht Vorabversionen
           # Ohne --target zeigt der Tag auf main: Hat sich der Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab
           # Entwurf eines früheren Laufs ersetzen; Veröffentlichtes bleibt unangetastet (geprüft in „Vorbereiten“ und hier)
           stand=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || true)
           if [ "$stand" = false ]; then echo "::error::$TAG ist schon veröffentlicht"; exit 1; fi
           if [ "$stand" = true ]; then gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --yes; fi
-          gh release create "$TAG" release/* -R "$GITHUB_REPOSITORY" --draft --prerelease --title "Tafflyns $TAG" --notes-file text.md
+          gh release create "$TAG" release/* -R "$GITHUB_REPOSITORY" --draft --title "Tafflyns $TAG" --notes-file text.md
           if [ "$SOFORT" = true ]; then
-            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false --latest
             echo "Veröffentlicht." >> "$GITHUB_STEP_SUMMARY"
             echo "fertig=ja" >> "$GITHUB_OUTPUT"
           else

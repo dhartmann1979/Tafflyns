@@ -56,6 +56,7 @@ jobs:
       bauen: ${{ steps.v.outputs.bauen }}
       version: ${{ steps.v.outputs.version }}
       commit: ${{ steps.v.outputs.commit }}
+      desktop: ${{ steps.d.outputs.desktop }}   # Windows und macOS mitbauen? Schalter: .github/desktop.txt (ja oder nein)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -71,6 +72,8 @@ jobs:
           VON_SELBST: ${{ github.event_name == 'schedule' && 'ja' || '' }}
           ANGEFORDERT: ${{ github.event_name == 'push' && 'ja' || '' }}
         run: bash .github/skripte/version.sh
+      - id: d
+        run: echo "desktop=$(tr -d ' \r\n' < .github/desktop.txt)" >> "$GITHUB_OUTPUT"
       - name: Versuch merken
         if: steps.v.outputs.bauen == 'ja'
         run: echo "${{ steps.v.outputs.version }}" > versuch.txt
@@ -213,6 +216,7 @@ jobs:
   desktop:
     name: Companion-App ${{ matrix.name }}
     needs: [start, firmware, kern]
+    if: needs.start.outputs.desktop == 'ja'
     strategy:
       fail-fast: false
       matrix:
@@ -268,7 +272,7 @@ jobs:
   ersatz:
     name: Companion-App macOS (Ersatz)
     needs: [start, firmware, kern, desktop]
-    if: ${{ !cancelled() && needs.firmware.result == 'success' && needs.kern.result == 'success' && needs.desktop.result != 'success' }}
+    if: ${{ !cancelled() && needs.start.outputs.desktop == 'ja' && needs.firmware.result == 'success' && needs.kern.result == 'success' && needs.desktop.result != 'success' }}
     strategy:
       matrix:
         include:
@@ -305,7 +309,7 @@ jobs:
   release:
     name: Release
     needs: [start, firmware, linux, desktop, ersatz, handy]
-    # Fehlt Windows oder macOS, entsteht trotzdem ein Release, dann aber immer als Entwurf
+    # Fehlt Windows oder macOS, obwohl gewollt, entsteht trotzdem ein Release, dann aber immer als Entwurf
     if: ${{ !cancelled() && needs.firmware.result == 'success' && needs.linux.result == 'success' && needs.handy.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -343,13 +347,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.start.outputs.version }}
           SOFORT: ${{ github.event_name != 'workflow_dispatch' || inputs.veroeffentlichen }}
+          DESKTOP_GEWOLLT: ${{ needs.start.outputs.desktop }}
         run: |
           DESKTOP=success
           for f in '*-setup.exe' '*.msi' '*.dmg'; do compgen -G "release/$f" >/dev/null || DESKTOP=fehlt; done
-          [ "$DESKTOP" = success ] || SOFORT=false
+          if [ "$DESKTOP_GEWOLLT" != ja ]; then DESKTOP=aus; fi
+          if [ "$DESKTOP" = fehlt ]; then SOFORT=false; fi
           python3 -I .github/skripte/aenderungen.py quelle/CHANGELOG.md "$TAG" > text.md
           sed "s/{VERSION}/$TAG/g" .github/release-text.md >> text.md
-          if [ "$DESKTOP" != success ]; then
+          # In der Dateiliste nur nennen, was dabei ist
+          compgen -G "release/*-setup.exe" >/dev/null || sed -i '/^| `.*-setup\.exe`/d' text.md
+          compgen -G "release/*.dmg" >/dev/null || sed -i '/^| `.*\.dmg`/d' text.md
+          if [ "$DESKTOP" = aus ]; then
+            printf '\nDie Companion-App gibt es in dieser Version für Linux. Windows und macOS folgen später.\n' >> text.md
+          elif [ "$DESKTOP" = fehlt ]; then
             echo "::warning::Windows oder macOS fehlt, darum nur ein Entwurf"
             printf '\n**In dieser Version fehlt die Companion-App für Windows oder macOS.**\n' >> text.md
           fi

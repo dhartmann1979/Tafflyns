@@ -1,6 +1,6 @@
 # Tafflyns · Handbuch
 
-> Stand: **v0.8.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed und die Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
+> Stand: **v0.9.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed und die Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
 
 ![Alle Bildschirme](bilder/firmware/uebersicht.png)
 
@@ -246,7 +246,7 @@ Nur mit dem gedruckten Werkzeug: Gabel in die 2 Schlitze der Standfläche drück
 
 ## 14. Companion-App: ausprobieren ohne Hardware
 
-In der Companion-App läuft die **echte Firmware** auf dem PC. Du kannst also alles testen, bevor ein Gerät gebaut ist. Download: im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases). Zurzeit wird vor allem die Linux-App gepflegt.
+In der Companion-App läuft die **echte Firmware** auf dem PC. Du kannst also alles testen, bevor ein Gerät gebaut ist. Download: im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases). Es gibt sie für Linux, Windows und macOS. Ausprobiert ist bisher nur die Linux-App.
 
 Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe des Tafflyns, das du gerade ausgewählt hast.
 
@@ -405,7 +405,7 @@ Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards 
 | Mainmodul | Waveshare ESP32-S3-Touch-AMOLED-1.75 (rundes Gerät) | Touch | gebaut, noch nicht eingeschaltet |
 | Mainmodul | CYD 2.8 Zoll (ESP32-2432S028R) | Touch | gebaut, noch nicht eingeschaltet |
 | Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812 | BOOT-Taste, Status-LED | läuft auf echter Hardware: Funk, Befehle vom PC, WLAN-Suche |
-| [Büro-Basis](#büro-basis-mit-ladeschale-und-luftsensor) | ESP32-Entwicklerboard (4 MB) mit Sensor BME680 | BOOT-Taste, LED | gebaut, noch nicht auf echter Hardware |
+| [Büro-Basis](#büro-basis-mit-ladeschale-und-luftsensor) | ESP32-Entwicklerboard (4 MB) mit Sensor BME680 | BOOT-Taste, LED | startet auf echter Hardware, Funk und Einrichtungs-WLAN laufen; Sensor dort noch ungeprüft |
 
 ### Firmware aufspielen
 
@@ -579,7 +579,7 @@ Die Büro-Basis ist eine zweite Basis zum Mitnehmen ins Büro. Sie läuft für s
 
 ![Büro-Basis im Webinterface](bilder/buero/buero-basis.png)
 
-> Das Bild stammt aus dem Emulator mit erfundenen Messwerten. Auf dem echten Board ist die Firmware noch nicht gelaufen.
+> Das Bild stammt aus dem Emulator mit erfundenen Messwerten. Auf dem echten Board startet die Firmware, Funk und Einrichtungs-WLAN laufen. Sensor und Webinterface sind dort noch ungeprüft.
 
 **Aufbauen:** Sensor BME680 an 3,3 V, GND, SDA an GPIO 21 und SCL an GPIO 22. Dann auf der Seite **Flashen** (Kapitel 17) das Modul **Büro-Basis** wählen. Beim Flashen wird überschrieben, was vorher auf dem Board war. Danach wie oben [mit dem Handy einrichten](#einrichten-mit-dem-handy), nur im WLAN des Büros. Die Adresse ist <http://tafflyns-buero.local>. In einem Firmen-WLAN mit eigenem Benutzernamen je Person kann sie sich nicht anmelden.
 

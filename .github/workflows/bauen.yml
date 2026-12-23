@@ -1,0 +1,326 @@
+# Baut Tafflyns auf den GitHub-Rechnern: Firmware, Companion-App für Linux, Windows und macOS, Handy-App.
+#
+# Der Quellcode ist nicht öffentlich. Er wird zum Bauen mit einem reinen Leseschlüssel geholt (Secret
+# QUELLCODE_SCHLUESSEL) und erscheint weder in Protokollen noch in Artefakten oder Caches. Darum laufen alle
+# Schritte, die ihn anfassen, über .github/skripte/leise.sh, und es gibt absichtlich keinen Cache.
+#
+# Startet nur von Hand (Actions → Bauen → Run workflow) und nur durch den Besitzer. Kein Start durch Pull Requests.
+name: Bauen
+
+on:
+  workflow_dispatch:
+    inputs:
+      stand:
+        description: "Stand des Quellcodes (Zweig, Tag oder Commit)"
+        default: main
+        required: true
+      veroeffentlichen:
+        description: "Sofort veröffentlichen (sonst entsteht ein Entwurf, den nur du siehst)"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: bauen
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  LEISE: bash .github/skripte/leise.sh
+
+jobs:
+  start:
+    name: Vorbereiten
+    # Auch beim Wiederholen eines Laufs zählt, wer ihn auslöst
+    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # Entwürfe sind nur mit Schreibrecht sichtbar
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      commit: ${{ steps.v.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ inputs.stand }}
+        run: bash .github/skripte/quellcode.sh
+      - name: Version bestimmen
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(tr -d ' \r\n' < quelle/VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION ist ungültig"; exit 1; }
+          # Ein veröffentlichtes Release wird nie überschrieben: Apps haben es vielleicht schon geladen
+          if [ "$(gh release view "v$version" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
+            echo "::error::Version $version ist schon veröffentlicht. Erst VERSION im Quellcode erhöhen."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git -C quelle rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Baue Version $version"
+
+  firmware:
+    name: Firmware
+    needs: start
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.start.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      - name: Tests am PC
+        run: |
+          $LEISE "Tests bauen" bash -c 'cmake -S quelle/firmware/host -B bau-host -DCMAKE_BUILD_TYPE=Release && cmake --build bau-host -j"$(nproc)"'
+          $LEISE "Tests" bash -c './bau-host/tafflyn_tests && ./bau-host/tafflyn_capi_test'
+      - name: Bau-Umgebung laden
+        run: docker pull -q espressif/idf:v5.5.1
+      - name: Alle Boards bauen
+        run: $LEISE "Firmware für alle Boards" python3 quelle/firmware/tools/bauen.py alle --paket build-firmware/paket
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmware
+          path: quelle/build-firmware/paket/
+          if-no-files-found: error
+          retention-days: 3
+
+  kern:
+    name: Simulator-Kern
+    needs: start
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, package-manager-cache: false }
+      - name: Emscripten laden
+        run: |
+          git clone -q --depth 1 https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install latest >/dev/null
+          "$RUNNER_TEMP/emsdk/emsdk" activate latest >/dev/null
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.start.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      - name: Kern bauen und prüfen
+        run: |
+          $LEISE "Kern-Tests" bash -c 'cmake -S quelle/companion/kern -B bau-kern -DCMAKE_BUILD_TYPE=Release && cmake --build bau-kern -j"$(nproc)" && ./bau-kern/kern_tests'
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh" >/dev/null 2>&1
+          $LEISE "Kern als WebAssembly" bash -c 'emcmake cmake -S quelle/companion/kern -B bau-wasm -DCMAKE_BUILD_TYPE=Release && cmake --build bau-wasm -j"$(nproc)"'
+      - name: Oberfläche bauen und prüfen
+        working-directory: quelle/companion/app
+        run: |
+          leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
+          $leise "Pakete laden" npm ci
+          $leise "Oberfläche bauen" npm run build
+          $leise "App-Tests" npm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kern
+          path: quelle/companion/app/public/kern/
+          if-no-files-found: error
+          retention-days: 3
+
+  linux:
+    name: Companion-App Linux
+    needs: [start, firmware, kern]
+    runs-on: ubuntu-latest
+    # Auf Ubuntu 22.04 gebaut läuft die App auch auf älteren Systemen
+    container: ubuntu:22.04
+    timeout-minutes: 90
+    permissions: { contents: read }
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - name: Werkzeuge laden
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq build-essential curl wget file git openssh-client ca-certificates patchelf xdg-utils pkg-config \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libudev-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-pulseaudio >/dev/null
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal >/dev/null 2>&1
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, package-manager-cache: false }
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.start.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: kern, path: quelle/companion/app/public/kern }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: firmware, path: quelle/companion/app/src-tauri/firmware }
+      - name: App bauen
+        working-directory: quelle/companion/app
+        env:
+          VERSION: ${{ needs.start.outputs.version }}
+        run: |
+          leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
+          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md   # sonst landen sie im Paket
+          $leise "Pakete laden" npm ci
+          $leise "App-Tests (Rust)" cargo test --manifest-path src-tauri/Cargo.toml --lib
+          $leise "App bauen" npx tauri build --config "{\"version\":\"$VERSION\"}"
+          # Ohne diese Bausteine hätte das AppImage weder Mikrofon noch Ton
+          for p in pulseaudio audioconvert audioresample autodetect app; do
+            ls src-tauri/target/release/bundle/appimage/*.AppDir/usr/lib/gstreamer-1.0/libgst$p.so >/dev/null
+          done
+          mkdir -p "$GITHUB_WORKSPACE/fertig"
+          find src-tauri/target/release/bundle -maxdepth 2 -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -name "*$VERSION*" -exec cp {} "$GITHUB_WORKSPACE/fertig/" \;
+          ls "$GITHUB_WORKSPACE/fertig"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-linux
+          path: fertig/
+          if-no-files-found: error
+          retention-days: 3
+
+  desktop:
+    name: Companion-App ${{ matrix.name }}
+    needs: [start, firmware, kern]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest }
+          - { name: macOS, os: macos-latest, ziele: "aarch64-apple-darwin x86_64-apple-darwin", args: "--target universal-apple-darwin" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, package-manager-cache: false }
+      - name: Rust vorbereiten
+        run: |
+          rustup update stable --no-self-update >/dev/null 2>&1
+          rustup default stable >/dev/null 2>&1
+          for z in ${{ matrix.ziele }}; do rustup target add "$z" >/dev/null 2>&1; done
+          rustc --version
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.start.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: kern, path: quelle/companion/app/public/kern }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: firmware, path: quelle/companion/app/src-tauri/firmware }
+      - name: App bauen
+        working-directory: quelle/companion/app
+        env:
+          VERSION: ${{ needs.start.outputs.version }}
+          ARGS: ${{ matrix.args }}
+          APPLE_SIGNING_IDENTITY: "-"   # ohne Apple-Konto: nur für den eigenen Rechner signiert, sonst startet sie auf Apple Silicon nicht
+        run: |
+          leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
+          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md
+          $leise "Pakete laden" npm ci
+          $leise "App bauen" npx tauri build $ARGS --config "{\"version\":\"$VERSION\"}"
+          mkdir -p "$GITHUB_WORKSPACE/fertig"
+          find src-tauri/target -path '*/release/bundle/*' -type f \( -name '*-setup.exe' -o -name '*.msi' -o -name '*.dmg' \) -name "*$VERSION*" -exec cp {} "$GITHUB_WORKSPACE/fertig/" \;
+          ls "$GITHUB_WORKSPACE/fertig"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-${{ matrix.name }}
+          path: fertig/
+          if-no-files-found: error
+          retention-days: 3
+
+  handy:
+    name: Handy-App
+    needs: start
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.start.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      - name: App bauen
+        run: $LEISE "Handy-App" env -u ANDROID_HOME python3 quelle/android/bauen.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: handy
+          path: quelle/build-android/Tafflyn-unterwegs-v*.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    name: Release
+    needs: [start, firmware, linux, desktop, handy]
+    # Fehlt Windows oder macOS, entsteht trotzdem ein Release, dann aber immer als Entwurf
+    if: ${{ !cancelled() && needs.firmware.result == 'success' && needs.linux.result == 'success' && needs.handy.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Quellcode holen (für den Text der Änderungen)
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.start.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: teile }
+      - name: Zusammenstellen und prüfen
+        env:
+          VERSION: ${{ needs.start.outputs.version }}
+        run: |
+          mkdir release
+          cp teile/firmware/* teile/app-*/* teile/handy/* release/
+          # Unter diesem Namen sucht die Companion-App das Update-Abbild des Hauptgeräts
+          cp "release/tafflyns-mainmodul-waveshare-amoled-175-v$VERSION-update.bin" "release/tafflyns-ota-v$VERSION.bin"
+          for f in release/*' '*; do [ -e "$f" ] && mv "$f" "${f// /-}"; done
+          python3 -I .github/skripte/pruefen.py release
+          (cd release && sha256sum -- * > SHA256SUMS.txt)
+          ls -l release
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.start.outputs.version }}
+          SOFORT: ${{ inputs.veroeffentlichen && needs.desktop.result == 'success' }}
+          DESKTOP: ${{ needs.desktop.result }}
+        run: |
+          python3 -I .github/skripte/aenderungen.py quelle/CHANGELOG.md "$TAG" > text.md
+          sed "s/{VERSION}/$TAG/g" .github/release-text.md >> text.md
+          if [ "$DESKTOP" != success ]; then
+            echo "::warning::Windows oder macOS fehlt, darum nur ein Entwurf"
+            printf '\n**In dieser Version fehlt die Companion-App für Windows oder macOS.**\n' >> text.md
+          fi
+          # Entwurf eines früheren Laufs ersetzen; Veröffentlichtes bleibt unangetastet (geprüft in „Vorbereiten“ und hier)
+          stand=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || true)
+          if [ "$stand" = false ]; then echo "::error::$TAG ist schon veröffentlicht"; exit 1; fi
+          if [ "$stand" = true ]; then gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --yes; fi
+          gh release create "$TAG" release/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "Tafflyns $TAG" --notes-file text.md
+          if [ "$SOFORT" = true ]; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
+            echo "Veröffentlicht." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Der Entwurf liegt unter Releases. Dort ansehen und mit „Publish release“ veröffentlichen." >> "$GITHUB_STEP_SUMMARY"
+          fi

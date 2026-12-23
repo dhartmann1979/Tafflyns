@@ -4,10 +4,14 @@
 # QUELLCODE_SCHLUESSEL) und erscheint weder in Protokollen noch in Artefakten oder Caches. Darum laufen alle
 # Schritte, die ihn anfassen, über .github/skripte/leise.sh, und es gibt absichtlich keinen Cache.
 #
-# Startet nur von Hand (Actions → Bauen → Run workflow) und nur durch den Besitzer. Kein Start durch Pull Requests.
+# Startet von selbst: Zweimal je Stunde sieht der Ablauf nach, ob im Quellcode eine neue Versionsnummer steht, baut
+# sie und veröffentlicht sie. Außerdem von Hand (Actions → Bauen → Run workflow), nur durch den Besitzer. Pull
+# Requests, Forks und andere Konten können nichts auslösen.
 name: Bauen
 
 on:
+  schedule:
+    - cron: "13,43 * * * *"
   workflow_dispatch:
     inputs:
       stand:
@@ -36,12 +40,16 @@ jobs:
   start:
     name: Vorbereiten
     # Auch beim Wiederholen eines Laufs zählt, wer ihn auslöst
-    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    if: >-
+      github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write   # Entwürfe sind nur mit Schreibrecht sichtbar
+      actions: read     # frühere Versuche nachsehen
     outputs:
+      bauen: ${{ steps.v.outputs.bauen }}
       version: ${{ steps.v.outputs.version }}
       commit: ${{ steps.v.outputs.commit }}
     steps:
@@ -50,26 +58,30 @@ jobs:
       - name: Quellcode holen
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
-          STAND: ${{ inputs.stand }}
+          STAND: ${{ inputs.stand || 'main' }}
+          MIT_VERLAUF: ${{ github.event_name == 'schedule' && 'ja' || '' }}
         run: bash .github/skripte/quellcode.sh
       - name: Version bestimmen
         id: v
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(tr -d ' \r\n' < quelle/VERSION)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION ist ungültig"; exit 1; }
-          # Ein veröffentlichtes Release wird nie überschrieben: Apps haben es vielleicht schon geladen
-          if [ "$(gh release view "v$version" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
-            echo "::error::Version $version ist schon veröffentlicht. Erst VERSION im Quellcode erhöhen."; exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "commit=$(git -C quelle rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "Baue Version $version"
+          VON_SELBST: ${{ github.event_name == 'schedule' && 'ja' || '' }}
+        run: bash .github/skripte/version.sh
+      - name: Versuch merken
+        if: steps.v.outputs.bauen == 'ja'
+        run: echo "${{ steps.v.outputs.version }}" > versuch.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.v.outputs.bauen == 'ja'
+        with:
+          name: versuch-${{ steps.v.outputs.commit }}
+          path: versuch.txt
+          retention-days: 90
+          overwrite: true
 
   firmware:
     name: Firmware
     needs: start
+    if: needs.start.outputs.bauen == 'ja'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions: { contents: read }
@@ -99,6 +111,7 @@ jobs:
   kern:
     name: Simulator-Kern
     needs: start
+    if: needs.start.outputs.bauen == 'ja'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions: { contents: read }
@@ -249,6 +262,7 @@ jobs:
   handy:
     name: Handy-App
     needs: start
+    if: needs.start.outputs.bauen == 'ja'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions: { contents: read }
@@ -305,10 +319,11 @@ jobs:
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           ls -l release
       - name: Release anlegen
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.start.outputs.version }}
-          SOFORT: ${{ inputs.veroeffentlichen && needs.desktop.result == 'success' }}
+          SOFORT: ${{ (github.event_name == 'schedule' || inputs.veroeffentlichen) && needs.desktop.result == 'success' }}
           DESKTOP: ${{ needs.desktop.result }}
         run: |
           python3 -I .github/skripte/aenderungen.py quelle/CHANGELOG.md "$TAG" > text.md
@@ -325,6 +340,21 @@ jobs:
           if [ "$SOFORT" = true ]; then
             gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
             echo "Veröffentlicht." >> "$GITHUB_STEP_SUMMARY"
+            echo "fertig=ja" >> "$GITHUB_OUTPUT"
           else
             echo "Der Entwurf liegt unter Releases. Dort ansehen und mit „Publish release“ veröffentlichen." >> "$GITHUB_STEP_SUMMARY"
           fi
+      # Handbuch, Bilder, Druckdateien und Lizenzen gehören zur Version. erzeugen.py nimmt nur Freigegebenes mit und
+      # bricht ab, wenn etwas Internes im Text steht
+      - name: Handbuch auf den Stand der Version bringen
+        if: steps.release.outputs.fertig == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.start.outputs.version }}
+        run: |
+          git fetch -q origin main && git checkout -q -B main FETCH_HEAD
+          $LEISE "Seiten zusammenstellen" python3 quelle/tools/oeffentlich/erzeugen.py --bau --stl --nach "$PWD"
+          git add README.md LICENSE THIRD_PARTY.md lizenzen docs druck
+          if git diff --cached --quiet; then echo "Schon aktuell"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Handbuch zu Tafflyns $TAG"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main

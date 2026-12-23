@@ -5,13 +5,17 @@
 # Schritte, die ihn anfassen, über .github/skripte/leise.sh, und es gibt absichtlich keinen Cache.
 #
 # Startet von selbst: Zweimal je Stunde sieht der Ablauf nach, ob im Quellcode eine neue Versionsnummer steht, baut
-# sie und veröffentlicht sie. Außerdem von Hand (Actions → Bauen → Run workflow), nur durch den Besitzer. Pull
-# Requests, Forks und andere Konten können nichts auslösen.
+# sie und veröffentlicht sie. Ebenso, wenn jemand mit Schreibrecht hier in bauen.txt die nächste Versionsnummer
+# einträgt (gebaut wird nur, wenn sie zum Quellcode passt). Außerdem von Hand (Actions → Bauen → Run workflow), nur
+# durch den Besitzer. Pull Requests, Forks und andere Konten können nichts auslösen.
 name: Bauen
 
 on:
   schedule:
     - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+    paths: [bauen.txt]
   workflow_dispatch:
     inputs:
       stand:
@@ -42,7 +46,7 @@ jobs:
     # Auch beim Wiederholen eines Laufs zählt, wer ihn auslöst
     if: >-
       github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main' &&
-      (github.event_name == 'schedule' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
+      (github.event_name != 'workflow_dispatch' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -65,6 +69,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VON_SELBST: ${{ github.event_name == 'schedule' && 'ja' || '' }}
+          ANGEFORDERT: ${{ github.event_name == 'push' && 'ja' || '' }}
         run: bash .github/skripte/version.sh
       - name: Versuch merken
         if: steps.v.outputs.bauen == 'ja'
@@ -217,7 +222,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     permissions: { contents: read }
-    steps:
+    steps: &app_schritte
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -257,6 +262,21 @@ jobs:
           path: fertig/
           if-no-files-found: error
           retention-days: 3
+          overwrite: true
+
+  # GitHub hat für macOS manchmal keinen Rechner frei und bricht dann ab. Zweiter Versuch auf einem anderen Typ
+  ersatz:
+    name: Companion-App macOS (Ersatz)
+    needs: [start, firmware, kern, desktop]
+    if: ${{ !cancelled() && needs.firmware.result == 'success' && needs.kern.result == 'success' && needs.desktop.result != 'success' }}
+    strategy:
+      matrix:
+        include:
+          - { name: macOS, ziele: "aarch64-apple-darwin x86_64-apple-darwin", args: "--target universal-apple-darwin" }
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    permissions: { contents: read }
+    steps: *app_schritte
 
   handy:
     name: Handy-App
@@ -284,7 +304,7 @@ jobs:
 
   release:
     name: Release
-    needs: [start, firmware, linux, desktop, handy]
+    needs: [start, firmware, linux, desktop, ersatz, handy]
     # Fehlt Windows oder macOS, entsteht trotzdem ein Release, dann aber immer als Entwurf
     if: ${{ !cancelled() && needs.firmware.result == 'success' && needs.linux.result == 'success' && needs.handy.result == 'success' }}
     runs-on: ubuntu-latest
@@ -322,20 +342,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.start.outputs.version }}
-          SOFORT: ${{ (github.event_name == 'schedule' || inputs.veroeffentlichen) && needs.desktop.result == 'success' }}
-          DESKTOP: ${{ needs.desktop.result }}
+          SOFORT: ${{ github.event_name != 'workflow_dispatch' || inputs.veroeffentlichen }}
         run: |
+          DESKTOP=success
+          for f in '*-setup.exe' '*.msi' '*.dmg'; do compgen -G "release/$f" >/dev/null || DESKTOP=fehlt; done
+          [ "$DESKTOP" = success ] || SOFORT=false
           python3 -I .github/skripte/aenderungen.py quelle/CHANGELOG.md "$TAG" > text.md
           sed "s/{VERSION}/$TAG/g" .github/release-text.md >> text.md
           if [ "$DESKTOP" != success ]; then
             echo "::warning::Windows oder macOS fehlt, darum nur ein Entwurf"
             printf '\n**In dieser Version fehlt die Companion-App für Windows oder macOS.**\n' >> text.md
           fi
+          # Ohne --target zeigt der Tag auf main: Hat sich der Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab
           # Entwurf eines früheren Laufs ersetzen; Veröffentlichtes bleibt unangetastet (geprüft in „Vorbereiten“ und hier)
           stand=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || true)
           if [ "$stand" = false ]; then echo "::error::$TAG ist schon veröffentlicht"; exit 1; fi
           if [ "$stand" = true ]; then gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --yes; fi
-          gh release create "$TAG" release/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "Tafflyns $TAG" --notes-file text.md
+          gh release create "$TAG" release/* -R "$GITHUB_REPOSITORY" --draft --prerelease --title "Tafflyns $TAG" --notes-file text.md
           if [ "$SOFORT" = true ]; then
             gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
             echo "Veröffentlicht." >> "$GITHUB_STEP_SUMMARY"

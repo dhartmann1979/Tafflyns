@@ -14,6 +14,9 @@ if grep -qxF "v$version" veroeffentlicht.txt; then
   if [ "${VON_SELBST:-}" = ja ]; then echo "Version $version ist schon veröffentlicht, nichts zu tun."; raus bauen=nein; exit 0; fi
   echo "::error::Version $version ist schon veröffentlicht. Erst VERSION im Quellcode erhöhen."; exit 1
 fi
+if [ "${ANGEFORDERT:-}" = ja ] && [ "$(tr -d ' \r\n' < bauen.txt)" != "$version" ]; then
+  echo "::error::bauen.txt nennt eine andere Version als der freigegebene Quellcode ($version)"; exit 1
+fi
 commit=$(git -C quelle rev-parse HEAD)
 if [ "${VON_SELBST:-}" = ja ]; then
   versuche=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=versuch-$commit" --jq .total_count)

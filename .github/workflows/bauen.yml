@@ -296,6 +296,10 @@ jobs:
           cp teile/firmware/* teile/app-*/* teile/handy/* release/
           # Unter diesem Namen sucht die Companion-App das Update-Abbild des Hauptgeräts
           cp "release/tafflyns-mainmodul-waveshare-amoled-175-v$VERSION-update.bin" "release/tafflyns-ota-v$VERSION.bin"
+          # Druckdateien, dieselben wie im Ordner druck
+          zip -qj "release/tafflyns-gehaeuse-stl-v$VERSION.zip" quelle/hardware/gehaeuse/stl/*.stl quelle/hardware/homestation/stl/*.stl
+          zip -qj "release/tafflyns-aufsaetze-stl-v$VERSION.zip" quelle/hardware/gehaeuse/stl/aufsaetze/*.stl
+          zip -qj "release/tafflyns-fahrmodul-stl-v$VERSION.zip" quelle/hardware/fahrmodul/stl/*.stl
           for f in release/*' '*; do [ -e "$f" ] && mv "$f" "${f// /-}"; done
           python3 -I .github/skripte/pruefen.py release
           (cd release && sha256sum -- * > SHA256SUMS.txt)

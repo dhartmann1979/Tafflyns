@@ -1,0 +1,49 @@
+Tafflyns – Nutzungsbedingungen
+==============================
+
+Copyright (c) 2026 Daniel (GitHub: dhartmann1979). Alle Rechte vorbehalten.
+All rights reserved.
+
+1. Geltungsbereich
+Diese Bedingungen gelten für alles in diesem Repository und in seinen Releases:
+Programme, Firmware, Druckdateien, Texte, Bilder sowie Namen und Gestaltung der Tafflyns.
+Bestandteile Dritter behalten ihre eigenen Lizenzen (siehe THIRD_PARTY.md). Räumen
+diese dir mehr Rechte ein, gehen sie für diese Bestandteile vor.
+
+2. Erlaubt
+Du darfst die veröffentlichten Programme und die Firmware kostenlos herunterladen,
+installieren und privat, nicht kommerziell benutzen sowie die Texte und Bilder
+hier ansehen. Du darfst die Druckdateien für deinen eigenen privaten, nicht
+kommerziellen Gebrauch ausdrucken und die Geräte nach der Bauanleitung für dich
+selbst zusammenbauen. Diese Erlaubnis gilt für unveränderte Dateien aus diesem
+Repository.
+
+3. Nicht erlaubt ohne vorherige schriftliche Zustimmung
+  a) Programme, Firmware, Druckdateien, Texte oder Bilder verändern, weitergeben, an anderer
+     Stelle veröffentlichen, verkaufen, vermieten oder sonst gewerblich nutzen,
+  b) gedruckte Teile, Bausätze oder zusammengebaute Geräte verkaufen, vermieten oder
+     sonst gewerblich herstellen oder anbieten, abgeleitete Werke oder konkurrierende
+     Produkte herstellen,
+  c) Programme oder Firmware zurückentwickeln, dekompilieren oder zerlegen,
+  d) Inhalte zum Training von KI-Modellen verwenden.
+Unberührt bleibt, was das Gesetz zwingend erlaubt (zum Beispiel §§ 69d, 69e UrhG),
+sowie das Ansehen und Forken innerhalb von GitHub, soweit die Nutzungsbedingungen
+von GitHub es jedem Nutzer einräumen. Weitere Rechte entstehen daraus nicht.
+
+4. Gewährleistung und Haftung
+Die Dateien werden kostenlos und ohne Zusicherung bestimmter Eigenschaften
+bereitgestellt. Gehaftet wird nur, soweit das Gesetz es zwingend vorschreibt,
+insbesondere bei Vorsatz und grober Fahrlässigkeit und bei Schäden an Leben,
+Körper oder Gesundheit. Der Umgang mit Lithium-Akkus und Elektronik erfolgt auf
+eigene Gefahr.
+
+Anfragen zu Nutzungsrechten: über GitHub an dhartmann1979.
+
+---------------------------------------------------------------------------
+English summary (the German text prevails): All rights reserved. You may download,
+install and privately use the unmodified released files free of charge, and print
+the parts and assemble devices for your own private, non-commercial use. No
+modification, redistribution, commercial use (including selling printed parts,
+kits or devices), derivative works or reverse engineering without prior written permission, except where mandatory law
+or the GitHub Terms of Service allow it. Third-party components keep their own
+licenses. Provided "as is" to the extent permitted by law.

@@ -405,6 +405,7 @@ Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards 
 | Mainmodul | Waveshare ESP32-S3-Touch-AMOLED-1.75 (rundes Gerät) | Touch | gebaut, noch nicht eingeschaltet |
 | Mainmodul | CYD 2.8 Zoll (ESP32-2432S028R) | Touch | gebaut, noch nicht eingeschaltet |
 | Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812 | BOOT-Taste, Status-LED | läuft auf echter Hardware: Funk, Befehle vom PC, WLAN-Suche |
+| [Büro-Basis](#büro-basis-mit-ladeschale-und-luftsensor) | ESP32-Entwicklerboard (4 MB) mit Sensor BME680 | BOOT-Taste, LED | gebaut, noch nicht auf echter Hardware |
 
 ### Firmware aufspielen
 
@@ -544,7 +545,7 @@ Steht dort **Erst aktualisieren**, ist die Firmware des Tafflyns älter als die 
 2. Im Webinterface unter **Einstellungen** auf **Datei wählen** drücken. Lass die Seite offen, bis alles übertragen ist.
 3. Die Basis prüft die Datei, behält sie auch nach einem Neustart und bietet sie den bekannten Tafflyns in der Nähe an. Starten kannst du das Update am Tafflyn (Kapitel 11) oder im Webinterface unter **Wartung**.
 
-Auf die Basis passt Firmware für zwei Boards. Kommt eine dritte dazu, ersetzt sie die ältere.
+Auf die Basis passt Firmware für zwei Boards, auf die Büro-Basis für eines. Kommt eine weitere dazu, ersetzt sie die ältere.
 
 Es geht erst mit Firmware **nach 0.7.0**: Ältere Dateien sagen nicht, für welches Board sie sind, und werden abgelehnt. Spiele solche Tafflyns einmal per USB auf (Kapitel 17).
 
@@ -571,6 +572,32 @@ Jedes Modul bringt seine Beschreibung mit. Messwerte, Schalter, Knöpfe und Kart
 Die Schutz-Reflexe des Fahrmoduls (Abgrund, Hindernis, Kippen) laufen im Fahrmodul selbst und lassen sich hier nicht abschalten. Die **Karte** zeigt gefahrenen Weg, Stopps und Standort und beginnt nach jedem Einschalten neu. Hast du das Fahrmodul getragen, tippe auf **Karte löschen**. Die Fahrmodul-Firmware dafür ist fertig, aber noch nicht auf echter Hardware gelaufen.
 
 <img src="bilder/webinterface/zuhause-handy.png" width="260" alt="Zuhause am Handy"> <img src="bilder/webinterface/modul-handy.png" width="260" alt="Modul am Handy">
+
+### Büro-Basis mit Ladeschale und Luftsensor
+
+Die Büro-Basis ist eine zweite Basis zum Mitnehmen ins Büro. Sie läuft für sich allein und zeigt zusätzlich Temperatur, Luftfeuchte, Luftdruck und Luftqualität.
+
+![Büro-Basis im Webinterface](bilder/buero/buero-basis.png)
+
+> Das Bild stammt aus dem Emulator mit erfundenen Messwerten. Auf dem echten Board ist die Firmware noch nicht gelaufen.
+
+**Aufbauen:** Sensor BME680 an 3,3 V, GND, SDA an GPIO 21 und SCL an GPIO 22. Dann auf der Seite **Flashen** (Kapitel 17) das Modul **Büro-Basis** wählen. Beim Flashen wird überschrieben, was vorher auf dem Board war. Danach wie oben [mit dem Handy einrichten](#einrichten-mit-dem-handy), nur im WLAN des Büros. Die Adresse ist <http://tafflyns-buero.local>. In einem Firmen-WLAN mit eigenem Benutzernamen je Person kann sie sich nicht anmelden.
+
+**Messwerte** stehen unter **Module**, **Büro**:
+
+| Anzeige | Bedeutung |
+|---|---|
+| Temperatur, Luftfeuchte, Luftdruck, Taupunkt | gemessen am Sensor. Zeigt er zu viel an, weil das Board ihn wärmt, stelle **Temperatur-Korrektur** ein. Mit **Höhe über dem Meer** passt der Luftdruck zum Wetterbericht |
+| Tendenz, Verglichen mit frischer Luft | wie gut die Luft gegenüber der besten der letzten Tage ist. Das ist **kein CO₂-Wert**. Der erste Tag dient dem Einmessen, lüfte dabei einmal kräftig. Nach einem Umzug: **Luft neu einmessen** |
+| Lädt gerade | jedes Tafflyn in Funkreichweite, das lädt, auch wenn es nicht in der Schale liegt |
+
+<img src="bilder/buero/buero-basis-handy.png" width="260" alt="Büro-Basis am Handy">
+
+**LED:** gleiche Rhythmen wie in Kapitel 17, aber nur eine Farbe.
+
+**An der Heim-Basis anmelden** ist freiwillig und geht nur, wenn beide im selben WLAN sind: Bei der Büro-Basis **An Heim-Basis anmelden** drücken, bei der Heim-Basis **Modul hinzufügen**. Steht bei beiden dieselbe Prüfzahl, bestätigen. Danach siehst du die Messwerte auch dort.
+
+**Sensor nicht gefunden?** Unter **Anschluss** steht, was die Basis sieht. Prüfe 3,3 V, GND und ob SDA und SCL vertauscht sind. Neu starten musst du nicht, sie sucht weiter.
 
 ### Wenn etwas nicht klappt
 

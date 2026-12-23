@@ -19,7 +19,7 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 
 | Was | Für |
 |---|---|
-| **Companion-App** | Linux, Windows und macOS: Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
+| **Companion-App** | Für Linux (Windows und macOS folgen später): Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
 | **Tafflyn unterwegs** | Android ab Version 10: dein Tafflyn zieht aufs Handy und wieder zurück |
 | **Firmware** | Mainmodul, Basis, Büro-Basis und Fahrmodul, je Board eine Datei |
 

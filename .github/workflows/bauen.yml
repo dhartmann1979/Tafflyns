@@ -11,12 +11,12 @@ name: Bauen
 
 on:
   schedule:
-    - cron: "13,43 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       stand:
-        description: "Stand des Quellcodes (Zweig, Tag oder Commit)"
-        default: main
+        description: "Stand des Quellcodes (freigegeben, Zweig, Tag oder Commit)"
+        default: freigegeben
         required: true
       veroeffentlichen:
         description: "Sofort veröffentlichen (sonst entsteht ein Entwurf, den nur du siehst)"
@@ -58,8 +58,7 @@ jobs:
       - name: Quellcode holen
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
-          STAND: ${{ inputs.stand || 'main' }}
-          MIT_VERLAUF: ${{ github.event_name == 'schedule' && 'ja' || '' }}
+          STAND: ${{ inputs.stand || 'freigegeben' }}
         run: bash .github/skripte/quellcode.sh
       - name: Version bestimmen
         id: v

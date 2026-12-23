@@ -1,8 +1,7 @@
 #!/bin/bash
 # Entscheidet, ob und welcher Stand gebaut wird. Schreibt bauen, version und commit nach GITHUB_OUTPUT.
-# Von Hand gestartet zählt der geholte Stand. Von selbst (VON_SELBST=ja) nur, wenn die Version neu ist: zuerst der
-# Commit, der die Versionsnummer gesetzt hat. Ist der schon versucht worden, der neueste Stand, aber jeder nur einmal,
-# sonst würde ein Fehler alle halbe Stunde denselben Bau starten.
+# Von Hand gestartet wird der geholte Stand immer gebaut. Von selbst (VON_SELBST=ja) nur, wenn die Version neu ist und
+# dieser Stand noch nicht versucht wurde, sonst würde ein Fehler alle halbe Stunde denselben Bau starten.
 set -euo pipefail
 raus() { printf '%s\n' "$@" >> "$GITHUB_OUTPUT"; }
 version=$(tr -d ' \r\n' < quelle/VERSION)
@@ -17,12 +16,8 @@ if grep -qxF "v$version" veroeffentlicht.txt; then
 fi
 commit=$(git -C quelle rev-parse HEAD)
 if [ "${VON_SELBST:-}" = ja ]; then
-  gewaehlt=""
-  for c in "$(git -C quelle log -1 --format=%H -- VERSION)" "$commit"; do
-    if [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=versuch-$c" --jq .total_count)" = 0 ]; then gewaehlt=$c; break; fi
-  done
-  if [ -z "$gewaehlt" ]; then echo "Version $version wurde schon versucht. Weiter geht es mit dem nächsten Stand."; raus bauen=nein; exit 0; fi
-  commit=$gewaehlt
+  versuche=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=versuch-$commit" --jq .total_count)
+  if [ "$versuche" != 0 ]; then echo "Version $version wurde schon versucht. Weiter geht es mit der nächsten Freigabe."; raus bauen=nein; exit 0; fi
 fi
 raus bauen=ja "version=$version" "commit=$commit"
 echo "Baue Version $version"

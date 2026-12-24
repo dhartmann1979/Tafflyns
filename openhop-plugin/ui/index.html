@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Daniel (GitHub: dhartmann1979). Alle Rechte vorbehalten. Siehe LICENSE. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafflyn-Post</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main>
+  <h1>Tafflyn-Post</h1>
+  <p id="hinweis" role="status"></p>
+
+  <section>
+    <h2>Zustand</h2>
+    <dl id="zustand"></dl>
+    <p class="klein">Dein Knoten. Gib diesen Schlüssel deinem Freund:</p>
+    <p class="knoten"><code id="knoten">noch unbekannt</code> <button type="button" id="kopieren" disabled>Kopieren</button></p>
+  </section>
+
+  <form id="form">
+    <section>
+      <h2>Freunde</h2>
+      <p class="klein">Gesendet wird nur an Freunde, die hier stehen. Der Freund muss auch dich eintragen.</p>
+      <div id="freunde"></div>
+      <button type="button" id="neu">Freund hinzufügen</button>
+    </section>
+    <section>
+      <h2>Verbindungen</h2>
+      <label>Adresse des Companions<input name="companion_host" required></label>
+      <label>Port des Companions<input name="companion_port" type="number" min="1" max="65535" required></label>
+      <label>Adresse der Tafflyn-Basis<input name="basis" required></label>
+      <label>Kopplungscode der Basis<input name="code" autocomplete="off" placeholder="TP1-…"></label>
+      <p class="klein">Den Code zeigt die Basis erst mit einer kommenden Firmware. Bis dahin bleibt das Feld leer.</p>
+    </section>
+    <section>
+      <h2>Senden</h2>
+      <label class="haken"><input name="senden" type="checkbox"> Über LoRa senden</label>
+      <label>Höchstens Päckchen je Stunde<input name="je_stunde" type="number" min="1" max="200" required></label>
+      <label>Probepäckchen an<select name="probe"></select></label>
+      <p class="klein">Schickt beim Speichern ein kleines Päckchen. Für eine weitere Probe erst „niemand“ speichern.</p>
+    </section>
+    <button class="haupt">Speichern und neu starten</button>
+  </form>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

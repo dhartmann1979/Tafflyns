@@ -1,0 +1,83 @@
+# Prüft und baut das openHop-Plugin aus dem Ordner openhop-plugin. Sein Quellcode ist öffentlich, der Ablauf braucht
+# darum weder den privaten Quellcode noch ein Secret.
+#
+# Startet bei jeder Änderung am Plugin auf main. Ist die Version in pyproject.toml neu, entsteht ein Release
+# openhop-post-vX.Y.Z. Es bleibt immer eine Vorabversion: Basen und Apps suchen ihre Updates unter releases/latest
+# und dürfen das Plugin dort nie finden.
+name: openHop-Plugin
+
+on:
+  push:
+    branches: [main]
+    paths: ["openhop-plugin/**", ".github/workflows/openhop-plugin.yml"]
+
+permissions: {}
+
+concurrency:
+  group: openhop-plugin
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    name: Prüfen und bauen
+    if: github.repository == 'dhartmann1979/Tafflyns'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    defaults:
+      run:
+        working-directory: openhop-plugin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Versionen vergleichen
+        id: v
+        run: |
+          python3 - <<'ENDE' >> "$GITHUB_OUTPUT"
+          import json, re, tomllib
+          v = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          assert re.fullmatch(r"\d+\.\d+\.\d+", v)
+          assert json.load(open("openhop-plugin.json"))["version"] == v
+          assert f'__version__ = "{v}"' in open("tafflyn_post/__init__.py").read()
+          assert f"openhop-post-v{v}" in open("README.md").read(), "README nennt eine andere Version"
+          print(f"version={v}")
+          ENDE
+      - name: Bauen
+        run: |
+          python3 -m venv /tmp/v
+          /tmp/v/bin/pip -q install build
+          /tmp/v/bin/python -m build --wheel
+      - name: Das fertige Paket mit dem echten openHop prüfen
+        run: |
+          /tmp/v/bin/pip -q install dist/*.whl "openhop_core @ git+https://github.com/openhop-dev/openhop_core@7a38fb59ef4aea75b8d8532e21550a1e0ecb9a33"
+          cp -r tests /tmp/tests
+          cd /tmp && /tmp/v/bin/python -W ignore -m unittest discover -s tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugin
+          path: openhop-plugin/dist/*.whl
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    name: Release
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: openhop-post-v${{ needs.bauen.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: plugin, path: release }
+      - name: Veröffentlichen, falls die Version neu ist
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then echo "$TAG gibt es schon"; exit 0; fi
+          (cd release && sha256sum -- *.whl > SHA256SUMS.txt)
+          printf '%s\n' "Plugin für [openHop Repeater](https://github.com/openhop-dev/openhop_repeater), das die Post der Tafflyns über LoRa zu Freunden bringt." "" \
+            "**Vorschau:** Zwei openHop-Knoten können Probepäckchen austauschen. Echte Briefe gehen erst, wenn die Firmware der Basis das Plugin koppeln kann. Über echtes LoRa ist noch nichts erprobt." "" \
+            "**Installieren:** die \`.whl\`-Datei laden und im Dashboard unter System → Plugins → Install wheel auswählen. [Anleitung](https://github.com/$GITHUB_REPOSITORY/tree/main/openhop-plugin#readme)" > text.md
+          gh release create "$TAG" release/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "openHop-Plugin Tafflyn-Post ${TAG##*-v}" --notes-file text.md

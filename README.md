@@ -22,6 +22,7 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 | **Companion-App** | Für Linux (Windows und macOS folgen später): Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
 | **Tafflyn unterwegs** | Android ab Version 10: dein Tafflyn zieht aufs Handy und wieder zurück |
 | **Firmware** | Mainmodul, Basis, Büro-Basis und Fahrmodul, je Board eine Datei |
+| **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns später über LoRa zu Freunden. Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |
 
 Beide Apps finden neue Versionen selbst und prüfen jede Datei vor dem Installieren. Zum Ausprobieren brauchst du kein Gerät, in der Companion-App läuft die echte Firmware.
 
@@ -36,4 +37,4 @@ Beide Apps finden neue Versionen selbst und prüfen jede Datei vor dem Installie
 
 ## Rechte
 
-© 2026 Daniel (dhartmann1979). **Alle Rechte vorbehalten.** Du darfst die fertigen Programme kostenlos privat benutzen und dir Gehäuse und Zubehör für den eigenen Gebrauch drucken und zusammenbauen. Verändern, Weitergeben und Verkaufen sind nicht erlaubt, auch nicht als Bausatz oder fertiges Gerät. Näheres in den [Nutzungsbedingungen](LICENSE), fremde Bestandteile in [THIRD_PARTY.md](THIRD_PARTY.md). Der Quellcode ist nicht öffentlich.
+© 2026 Daniel (dhartmann1979). **Alle Rechte vorbehalten.** Du darfst die fertigen Programme kostenlos privat benutzen und dir Gehäuse und Zubehör für den eigenen Gebrauch drucken und zusammenbauen. Verändern, Weitergeben und Verkaufen sind nicht erlaubt, auch nicht als Bausatz oder fertiges Gerät. Näheres in den [Nutzungsbedingungen](LICENSE), fremde Bestandteile in [THIRD_PARTY.md](THIRD_PARTY.md). Der Quellcode ist nicht öffentlich, ausgenommen das Plugin für openHop. Auch dafür gelten die Nutzungsbedingungen.

@@ -106,6 +106,14 @@ jobs:
           $LEISE "Tests" bash -c './bau-host/tafflyn_tests && ./bau-host/tafflyn_capi_test'
       - name: Bau-Umgebung laden
         run: docker pull -q espressif/idf:v5.5.1
+      # Der öffentliche Teil steckt in der Firmware: Eine Basis spielt nur ein, was dazu passend unterschrieben ist
+      - name: Öffentlichen Schlüssel für Updates bestimmen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+        run: |
+          oeffentlich=$(python3 quelle/tools/update_signatur.py oeffentlich)
+          echo "Öffentlicher Schlüssel: $oeffentlich"
+          echo "TAFFLYN_UPDATE_SCHLUESSEL=$oeffentlich" >> "$GITHUB_ENV"
       - name: Alle Boards bauen
         run: $LEISE "Firmware für alle Boards" python3 quelle/firmware/tools/bauen.py alle --paket build-firmware/paket
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -328,6 +336,7 @@ jobs:
       - name: Zusammenstellen und prüfen
         env:
           VERSION: ${{ needs.start.outputs.version }}
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
         run: |
           mkdir release
           cp teile/firmware/* teile/app-*/* teile/handy/* release/
@@ -340,6 +349,8 @@ jobs:
           for f in release/*' '*; do [ -e "$f" ] && mv "$f" "${f// /-}"; done
           python3 -I .github/skripte/pruefen.py release
           (cd release && sha256sum -- * > SHA256SUMS.txt)
+          python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
+          test -s release/SHA256SUMS.sig
           ls -l release
       - name: Release anlegen
         id: release

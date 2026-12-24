@@ -34,6 +34,7 @@ jobs:
     outputs:
       nummer: ${{ steps.v.outputs.nummer }}
       version: ${{ steps.v.outputs.version }}
+      commit: ${{ steps.v.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -64,6 +65,14 @@ jobs:
           $LEISE "Tests" bash -c './bau-host/tafflyn_tests && ./bau-host/tafflyn_capi_test'
       - name: Bau-Umgebung laden
         run: docker pull -q espressif/idf:v5.5.1
+      # Der öffentliche Teil steckt in der Firmware: Eine Basis spielt nur ein, was dazu passend unterschrieben ist
+      - name: Öffentlichen Schlüssel für Updates bestimmen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+        run: |
+          oeffentlich=$(python3 quelle/tools/update_signatur.py oeffentlich)
+          echo "Öffentlicher Schlüssel: $oeffentlich"
+          echo "TAFFLYN_UPDATE_SCHLUESSEL=$oeffentlich" >> "$GITHUB_ENV"
       - name: Alle Boards bauen
         run: $LEISE "Firmware für alle Boards" python3 quelle/firmware/tools/bauen.py alle --test --paket build-firmware/paket
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -87,13 +96,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      - name: Quellcode holen (für die Unterschrift)
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.firmware.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: teststufe, path: release }
-      - name: Prüfen
+      - name: Prüfen und unterschreiben
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
         run: |
           [ "$(ls release/*-v"$VERSION"-update.bin | wc -l)" -ge 8 ] || { echo "::error::Es fehlen Boards"; exit 1; }
           python3 -I .github/skripte/pruefen.py release
           (cd release && sha256sum -- * > SHA256SUMS.txt)
+          python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
+          test -s release/SHA256SUMS.sig
           ls -l release
       - name: Vorabversion veröffentlichen
         run: |
@@ -101,7 +119,7 @@ jobs:
             "Sie ist auf echter Hardware noch nicht durchgeprüft. Für den Alltag nimm die [neueste stabile Version](https://github.com/$GITHUB_REPOSITORY/releases/latest)." "" \
             "- \`…-v$VERSION.bin\`: ganzes Abbild ab Adresse 0x0, für leere Boards. **Es überschreibt Spielstand und Einstellungen.**" \
             "- \`…-v$VERSION-update.bin\`: nur das Programm, für Updates." \
-            "- \`SHA256SUMS.txt\`: Prüfsummen." > text.md
+            "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." > text.md
           gh release create "v$VERSION" release/* -R "$GITHUB_REPOSITORY" --draft --prerelease --latest=false --title "Teststufe $NUMMER" --notes-file text.md
           gh release edit "v$VERSION" -R "$GITHUB_REPOSITORY" --draft=false --prerelease
       # Erst jetzt, wenn alle Dateien liegen, erfahren die Testgeräte davon

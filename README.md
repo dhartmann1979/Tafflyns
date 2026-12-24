@@ -29,6 +29,7 @@ Beide Apps finden neue Versionen selbst und prüfen jede Datei vor dem Installie
 ## Anleitungen
 
 - **[Handbuch](docs/handbuch.md):** alles vom ersten Ei bis zum Umzug aufs Handy, mit Bildern
+- **[Die Geschichte der Tafflyns (PDF)](docs/tafflyns-geschichte.pdf):** wie sie entstanden sind, was schon läuft und was noch kommt, Stand 24.12.2026
 - **[Bauanleitung](docs/bauanleitung.md):** Gehäuse drucken und zusammenstecken
 - **[Bestellliste](docs/bestellliste.md):** welche Teile du brauchst
 - **[Druckdateien](druck/gehaeuse):** STL für das Gehäuse, dazu [Basis](druck/homestation) und [Fahrmodul](druck/fahrmodul)

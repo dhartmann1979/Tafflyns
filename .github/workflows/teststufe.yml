@@ -1,0 +1,125 @@
+# Baut eine Teststufe der Firmware und veröffentlicht sie als Vorabversion. Nur Geräte, die schon eine Teststufe haben,
+# sehen sie: Sie fragen testkanal.txt ab. Alle anderen fragen releases/latest, und das übergeht Vorabversionen.
+#
+# Startet, wenn jemand mit Schreibrecht in teststufe.txt eine Zeile „<Nummer> <Commit>“ einträgt, zum Beispiel
+# „0.1.7 2ba207e…“ (ganzer Commit). Die Nummer muss zum Quellcode passen. Intern heißt 0.1.7 dann 0.101.7.
+# Wie in bauen.yml ist der Quellcode nicht öffentlich und erscheint in keinem Protokoll.
+name: Teststufe
+
+on:
+  push:
+    branches: [main]
+    paths: [teststufe.txt]
+
+permissions: {}
+
+concurrency:
+  group: teststufe
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  LEISE: bash .github/skripte/leise.sh
+
+jobs:
+  firmware:
+    name: Firmware
+    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions: { contents: read }
+    outputs:
+      nummer: ${{ steps.v.outputs.nummer }}
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Auftrag lesen
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r nummer commit < teststufe.txt || true
+          [[ "$nummer" =~ ^0\.([1-9][0-9]?)\.([0-9]{1,3})$ ]] || { echo "::error::Nummer ist ungültig"; exit 1; }
+          version="0.$((100 + BASH_REMATCH[1])).${BASH_REMATCH[2]}"
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Commit ist ungültig"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft | not) | .tag_name' > da.txt
+          if grep -qxF "v$version" da.txt; then echo "::error::$nummer ist schon veröffentlicht"; exit 1; fi
+          printf '%s\n' "nummer=$nummer" "version=$version" "commit=$commit" >> "$GITHUB_OUTPUT"
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ steps.v.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      - name: Nummer vergleichen
+        env:
+          NUMMER: ${{ steps.v.outputs.nummer }}
+        run: '[ "$(tr -d " \r\n" < quelle/TESTSTAND)" = "$NUMMER" ] || { echo "::error::Nummer passt nicht zum Quellcode"; exit 1; }'
+      - name: Tests am PC
+        run: |
+          $LEISE "Tests bauen" bash -c 'cmake -S quelle/firmware/host -B bau-host -DCMAKE_BUILD_TYPE=Release && cmake --build bau-host -j"$(nproc)"'
+          $LEISE "Tests" bash -c './bau-host/tafflyn_tests && ./bau-host/tafflyn_capi_test'
+      - name: Bau-Umgebung laden
+        run: docker pull -q espressif/idf:v5.5.1
+      - name: Alle Boards bauen
+        run: $LEISE "Firmware für alle Boards" python3 quelle/firmware/tools/bauen.py alle --test --paket build-firmware/paket
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: teststufe
+          path: quelle/build-firmware/paket/
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    name: Vorabversion
+    needs: firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMMER: ${{ needs.firmware.outputs.nummer }}
+      VERSION: ${{ needs.firmware.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: teststufe, path: release }
+      - name: Prüfen
+        run: |
+          [ "$(ls release/*-v"$VERSION"-update.bin | wc -l)" -ge 8 ] || { echo "::error::Es fehlen Boards"; exit 1; }
+          python3 -I .github/skripte/pruefen.py release
+          (cd release && sha256sum -- * > SHA256SUMS.txt)
+          ls -l release
+      - name: Vorabversion veröffentlichen
+        run: |
+          printf '%s\n' "**Teststufe $NUMMER, nur zum Ausprobieren.** Geräte melden sich damit als $VERSION." "" \
+            "Sie ist auf echter Hardware noch nicht durchgeprüft. Für den Alltag nimm die [neueste stabile Version](https://github.com/$GITHUB_REPOSITORY/releases/latest)." "" \
+            "- \`…-v$VERSION.bin\`: ganzes Abbild ab Adresse 0x0, für leere Boards. **Es überschreibt Spielstand und Einstellungen.**" \
+            "- \`…-v$VERSION-update.bin\`: nur das Programm, für Updates." \
+            "- \`SHA256SUMS.txt\`: Prüfsummen." > text.md
+          gh release create "v$VERSION" release/* -R "$GITHUB_REPOSITORY" --draft --prerelease --latest=false --title "Teststufe $NUMMER" --notes-file text.md
+          gh release edit "v$VERSION" -R "$GITHUB_REPOSITORY" --draft=false --prerelease
+      # Erst jetzt, wenn alle Dateien liegen, erfahren die Testgeräte davon
+      - name: Testkanal umstellen
+        run: |
+          for i in 1 2 3; do
+            git fetch -q origin main && git checkout -q -B main FETCH_HEAD
+            echo "$VERSION" > testkanal.txt
+            git add testkanal.txt
+            if git diff --cached --quiet; then exit 0; fi
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Testkanal: $NUMMER"
+            if git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::testkanal.txt ließ sich nicht ändern"; exit 1
+      # Die Apps sehen nur die neuesten zehn Einträge: Ältere Teststufen weg, damit die stabile Version darunter bleibt
+      - name: Alte Teststufen aufräumen
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.prerelease and (.draft | not)) | .tag_name' \
+            | grep -E '^v0\.1[0-9]{2}\.[0-9]+$' | sort -Vr | tail -n +4 \
+            | while read -r t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag; done

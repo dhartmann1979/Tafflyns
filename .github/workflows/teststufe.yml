@@ -25,8 +25,8 @@ env:
   LEISE: bash .github/skripte/leise.sh
 
 jobs:
-  firmware:
-    name: Firmware
+  vorbereiten:
+    name: Vorbereiten und prüfen
     if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -35,6 +35,7 @@ jobs:
       nummer: ${{ steps.v.outputs.nummer }}
       version: ${{ steps.v.outputs.version }}
       commit: ${{ steps.v.outputs.commit }}
+      boards: ${{ steps.b.outputs.boards }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -59,10 +60,31 @@ jobs:
         env:
           NUMMER: ${{ steps.v.outputs.nummer }}
         run: '[ "$(tr -d " \r\n" < quelle/TESTSTAND)" = "$NUMMER" ] || { echo "::error::Nummer passt nicht zum Quellcode"; exit 1; }'
+      - id: b
+        run: echo "boards=$(python3 -I -c 'import json; print(json.dumps([b["id"] for b in json.load(open("quelle/firmware/boards/boards.json"))["boards"]]))')" >> "$GITHUB_OUTPUT"
       - name: Tests am PC
         run: |
           $LEISE "Tests bauen" bash -c 'cmake -S quelle/firmware/host -B bau-host -DCMAKE_BUILD_TYPE=Release && cmake --build bau-host -j"$(nproc)"'
           $LEISE "Tests" bash -c './bau-host/tafflyn_tests && ./bau-host/tafflyn_capi_test'
+
+  # Jedes Board auf einem eigenen Rechner, sonst dauert es über eine halbe Stunde
+  firmware:
+    name: Firmware ${{ matrix.board }}
+    needs: vorbereiten
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: read }
+    strategy:
+      matrix:
+        board: ${{ fromJSON(needs.vorbereiten.outputs.boards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.vorbereiten.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
       - name: Bau-Umgebung laden
         run: docker pull -q espressif/idf:v5.5.1
       # Der öffentliche Teil steckt in der Firmware: Eine Basis spielt nur ein, was dazu passend unterschrieben ist
@@ -73,41 +95,65 @@ jobs:
           oeffentlich=$(python3 quelle/tools/update_signatur.py oeffentlich)
           echo "Öffentlicher Schlüssel: $oeffentlich"
           echo "TAFFLYN_UPDATE_SCHLUESSEL=$oeffentlich" >> "$GITHUB_ENV"
-      - name: Alle Boards bauen
-        run: $LEISE "Firmware für alle Boards" python3 quelle/firmware/tools/bauen.py alle --test --paket build-firmware/paket
+      - name: Board bauen
+        env:
+          BOARD: ${{ matrix.board }}
+        run: $LEISE "Firmware bauen" python3 quelle/firmware/tools/bauen.py "$BOARD" --test --paket build-firmware/paket
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: teststufe
+          name: board-${{ matrix.board }}
           path: quelle/build-firmware/paket/
           if-no-files-found: error
           retention-days: 3
 
   release:
     name: Vorabversion
-    needs: firmware
+    needs: [vorbereiten, firmware]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      NUMMER: ${{ needs.firmware.outputs.nummer }}
-      VERSION: ${{ needs.firmware.outputs.version }}
+      NUMMER: ${{ needs.vorbereiten.outputs.nummer }}
+      VERSION: ${{ needs.vorbereiten.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - name: Quellcode holen (für die Unterschrift)
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
-          STAND: ${{ needs.firmware.outputs.commit }}
+          STAND: ${{ needs.vorbereiten.outputs.commit }}
         run: bash .github/skripte/quellcode.sh
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: teststufe, path: release }
+        with: { pattern: board-*, path: teile }
+      - name: Zusammenlegen
+        env:
+          BOARDS: ${{ needs.vorbereiten.outputs.boards }}
+        run: |
+          python3 -I - <<'ENDE'
+          import json, os, pathlib, shutil
+          ziel = pathlib.Path("release")
+          ziel.mkdir()
+          katalog = None
+          for board in json.loads(os.environ["BOARDS"]):
+              for f in pathlib.Path("teile", f"board-{board}").iterdir():
+                  if f.name != "firmware-katalog.json":
+                      shutil.move(f, ziel / f.name)
+                      continue
+                  teil = json.loads(f.read_text())
+                  if katalog is None:
+                      katalog = teil
+                  else:
+                      katalog["boards"] += teil["boards"]
+          (ziel / "firmware-katalog.json").write_text(json.dumps(katalog, ensure_ascii=False, indent=1))
+          print(len(katalog["boards"]), "Boards")
+          ENDE
       - name: Prüfen und unterschreiben
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
         run: |
-          [ "$(ls release/*-v"$VERSION"-update.bin | wc -l)" -ge 8 ] || { echo "::error::Es fehlen Boards"; exit 1; }
+          [ "$(ls release/*-v"$VERSION"-update.bin | wc -l)" -ge 10 ] || { echo "::error::Es fehlen Boards"; exit 1; }
           python3 -I .github/skripte/pruefen.py release
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt

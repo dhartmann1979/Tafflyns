@@ -1,6 +1,6 @@
 # Tafflyns · Handbuch
 
-> Dieses Handbuch gehört zur Teststufe 1.1-5. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
+> Dieses Handbuch gehört zur Teststufe 1.1-6. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
 
 > Stand: **v1.0.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed, die Basis, die Büro-Basis und die TV-Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
 
@@ -313,7 +313,7 @@ Lassen sich beide Kopien nicht lesen, legt das Gerät kein neues Ei hin. Es meld
 
 In der Companion-App läuft die **echte Firmware** auf dem PC. Du kannst also alles testen, bevor ein Gerät gebaut ist. Download: im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases). Es gibt sie zurzeit für Linux. Windows und macOS folgen später.
 
-Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe des Tafflyns, das du gerade ausgewählt hast.
+Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe des Tafflyns, das du gerade ausgewählt hast. Oben zeigt ein kleines Gesicht, wer schläft, wem es gut geht und wem etwas fehlt. Am Handy ist **Ei legen** der Knopf mit dem Ei.
 
 ![Companion-App: Zustand](bilder/app/zustand.png)
 
@@ -908,9 +908,19 @@ Nach dem Schlüpfen fragt dein Tafflyn, ob du Papa oder Mama bist, und schlägt 
 
 ![Alle Bildschirme am T-Embed](bilder/kompakt/uebersicht_170.png)
 
+#### Was du auf dem Bildschirm siehst
+
+Das gilt für T-Embed, T-Deck und CYD:
+
+- **Zuhause** steht dein Tafflyn in einer Landschaft. Himmel, Sonne und Mond folgen der Uhr, Wiese, Bäume und Schnee der Jahreszeit. Ohne gestellte Uhr ist es Sommer.
+- **Menü, Füttern, Pflegen, Spielen, Erziehen und Gedächtnis** haben große Bildknöpfe. Oben steht groß, was gerade gewählt ist, und darunter, wie es deinem Tafflyn damit geht, zum Beispiel „Ich bin satt“.
+- **Ein roter Punkt** an einem Knopf heißt: Dort wartet etwas, zum Beispiel ein Wunsch, Medizin oder ein Update.
+- **Jeder Bereich hat seine Farbe,** zum Beispiel Orange fürs Füttern und Grün fürs Pflegen.
+- **Pst, es schläft:** Das steht beim Füttern, Spielen und Pflegen, solange dein Tafflyn schläft. Dann geht nicht alles.
+
 ### Bedienung am CYD
 
-Das Wesen kannst du streicheln und antippen. Ein Tipp auf die rechte Seite oder Wischen nach links öffnet das Menü, Doppeltippen den Zustand. In Listen öffnet ein Tipp den Eintrag, Wischen hoch und runter blättert. Bei Werten macht die linke Hälfte der Zeile weniger, die rechte mehr. Zurück geht es mit einem Wisch nach rechts oder einem Tipp auf die Überschrift. Ausschalten und Neustart stehen ganz unten im Menü unter **Ein/Aus**.
+Das Wesen kannst du streicheln und antippen. Ein Tipp auf die rechte Seite oder Wischen nach links öffnet das Menü, Doppeltippen den Zustand. Bei den Bildknöpfen öffnet ein Tipp die Seite, Wischen nach links oder rechts blättert weiter, und ein Tipp auf dein Tafflyn führt zurück. In Listen öffnet ein Tipp den Eintrag, Wischen hoch und runter blättert. Bei Werten macht die linke Hälfte der Zeile weniger, die rechte mehr. Zurück geht es mit einem Wisch nach rechts oder einem Tipp auf die Überschrift. Ausschalten und Neustart stehen ganz unten im Menü unter **Ein/Aus**.
 
 ![Bildschirme am CYD und am T-Deck](bilder/kompakt/uebersicht_240.png)
 
@@ -1334,9 +1344,16 @@ Die Schutz-Reflexe des Fahrmoduls (Abgrund, Hindernis, Kippen) laufen im Fahrmod
 
 ### Post über openHop (Vorschau)
 
-Betreibst du einen [openHop Repeater](https://github.com/openhop-dev/openhop_repeater) mit LoRa, gibt es dafür ein Plugin. Es soll später Briefe der Tafflyns zu Freunden bringen, die außerhalb deines WLANs wohnen. Zwei openHop-Knoten können damit schon Probepäckchen austauschen. **Echte Briefe gehen noch nicht**, die Basis kann das Plugin erst mit einer kommenden Firmware koppeln. Über echtes LoRa ist es noch nicht erprobt.
+Betreibst du einen [openHop Repeater](https://github.com/openhop-dev/openhop_repeater) mit LoRa, bringt ein Plugin die Briefe deiner Tafflyns zu Freunden außerhalb deines WLANs. Die Basis braucht dafür 1.1 (Test 4) oder neuer. Hat deine Basis LoRa eingebaut (Heltec E290), brauchst du openHop nicht.
 
-Download und Anleitung: [Tafflyn-Post für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#readme). Lege in openHop einen eigenen Companion nur für die Post an, sonst verwirft das Plugin deine anderen Nachrichten.
+1. In openHop einen **eigenen Companion** nur für die Post anlegen. Einen Companion, den du mit einer App benutzt, würde das Plugin leeren.
+2. Die `.whl`-Datei von [Tafflyn-Post für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#readme) laden, unter **System → Plugins → Install wheel** einspielen und das Plugin einschalten.
+3. Im Webinterface der Basis unter **Post** auf **openHop koppeln** tippen. Den Code `TP1-…` und die Adresse der Basis auf der Seite des Plugins eintragen. Er gilt 10 Minuten.
+4. Freundescodes `TF1-…` austauschen, auf der Seite **Post** eintragen und die sechsstellige Zahl vergleichen. Das Plugin übernimmt die Freunde von selbst.
+
+Am PC mit zwei Basen im Emulator und dem echten openHop geprüft, über echtes LoRa noch nicht.
+
+Der Brief reist versiegelt. openHop sieht nur, an welchen Knoten er geht, wie groß er ist und wann.
 
 ### Landkarte: deine Umgebung bis ins Wohnzimmer
 

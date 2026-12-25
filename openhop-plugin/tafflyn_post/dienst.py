@@ -53,6 +53,7 @@ class Dienst:
         self.probe_text = self.lager.merke("probe_text") or ""
         self.fremde = 0
         self.karte = False                  # die Basis will MeshCore-Knoten haben
+        self.gemeldet = {}                  # Knoten -> gehört um, so weit weiß es die Basis
 
     @property
     def freunde(self):
@@ -198,7 +199,7 @@ class Dienst:
             try:
                 l = await Leitung.oeffnen(self.e.basis, self.e.zugang, self.basis_port)
                 self.basis_da, self.basis_fehler, pause = True, "", 5
-                self.karte = False
+                self.karte, self.gemeldet = False, {}
                 melde("Mit der Basis verbunden")
                 await l.senden(self.beschreibung())
                 await l.senden({"t": "stand", "e": {"senden": self.e.senden, "je_stunde": self.e.je_stunde}})
@@ -267,15 +268,13 @@ class Dienst:
                 pass
 
     async def _knoten_melden(self, l):
-        """Knoten für die Karte, nach jedem Verbinden alle, dann nur wieder gehörte. Ältere Basen fragen nicht danach"""
-        gemeldet = {}
+        """Knoten für die Karte: erst alle, dann nur wieder gehörte. Ältere Basen fragen nicht danach"""
         while True:
-            neu = [o for o in self.lager.knoten() if gemeldet.get(o["id"]) != o["zeit"]] if self.karte else []
-            for o in neu:
+            o = next((o for o in self.lager.knoten() if self.gemeldet.get(o["id"]) != o["zeit"]), None) if self.karte else None
+            if o:
+                self.gemeldet[o["id"]] = o["zeit"]
                 await l.senden({"t": "post_knoten"} | o)
-                gemeldet[o["id"]] = o["zeit"]
-                await asyncio.sleep(KNOTEN_ABSTAND)
-            await asyncio.sleep(5 * KNOTEN_ABSTAND)
+            await asyncio.sleep(KNOTEN_ABSTAND)
 
     async def _basis_hoeren(self, l):
         while True:
@@ -292,6 +291,8 @@ class Dienst:
             elif t == "post_freunde" and isinstance(o.get("knoten"), list):
                 self._freunde_der_basis(o["knoten"])
                 self.karte = o.get("karte") is True
+                if not self.karte:          # fragt sie wieder, ist ein neuer Postkasten da und braucht alle
+                    self.gemeldet = {}
             elif t == "setze" and isinstance(o.get("e"), dict):
                 self._setze(o["e"])
                 await l.senden({"t": "stand", "e": {"senden": self.e.senden, "je_stunde": self.e.je_stunde}})

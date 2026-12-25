@@ -263,10 +263,13 @@ class OpenHopTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("lat", k[still.get_public_key().hex()])
         await asyncio.sleep(0.6)
         self.assertEqual(len(gemeldet()), 2)      # nichts Neues, nichts gemeldet
+        self.a.basis.senden({"t": "post_freunde", "knoten": [self.b.key], "zeit": 1})
+        self.a.basis.senden({"t": "post_freunde", "knoten": [self.b.key], "zeit": 1, "karte": True})
+        await bis(lambda: len(gemeldet()) == 4)   # ein neuer Postkasten: noch einmal alle
         await self.a.neu(code="")
         await bis(self.a.bereit)
         self.a.basis.senden({"t": "post_freunde", "knoten": [self.b.key], "zeit": 1, "karte": True})
-        await bis(lambda: len(gemeldet()) == 4)   # nach dem Verbinden wieder alle
+        await bis(lambda: len(gemeldet()) == 6)   # nach dem Verbinden wieder alle
 
     async def test_gefaelschte_vorstellung_zaehlt_nicht(self):
         await self.los()

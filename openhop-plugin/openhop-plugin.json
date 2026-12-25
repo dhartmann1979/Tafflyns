@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "tafflyns.post",
   "name": "Tafflyn-Post",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Bringt versiegelte Briefe der Tafflyns über LoRa zu eingetragenen Freunden. Sendet nur auf Auftrag, nie von selbst.",
   "runtime": { "type": "python", "entrypoint": "tafflyn-post" },
   "ui": { "type": "application", "entry": "ui/index.html" },

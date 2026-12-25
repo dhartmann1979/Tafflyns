@@ -1,4 +1,4 @@
-# Baut eine Teststufe der Firmware und veröffentlicht sie als Vorabversion. Nur Geräte, die schon eine Teststufe haben,
+# Baut eine Teststufe (Firmware aller Boards, Companion-App für Linux, Handy-App) und veröffentlicht sie als Vorabversion. Nur Geräte, die schon eine Teststufe haben,
 # sehen sie: Sie fragen testkanal.txt ab. Alle anderen fragen releases/latest, und das übergeht Vorabversionen.
 #
 # Startet, wenn jemand mit Schreibrecht in teststufe.txt eine Zeile „<Nummer> <Commit>“ einträgt, zum Beispiel
@@ -110,9 +110,150 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  kern:
+    name: Simulator-Kern
+    needs: vorbereiten
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, package-manager-cache: false }
+      - name: Emscripten laden
+        run: |
+          git clone -q --depth 1 https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install latest >/dev/null
+          "$RUNNER_TEMP/emsdk/emsdk" activate latest >/dev/null
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.vorbereiten.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      # Die App trägt die Nummer der Teststufe. Der Kern und die Oberfläche lesen sie aus VERSION
+      - name: Nummer eintragen
+        env:
+          VERSION: ${{ needs.vorbereiten.outputs.version }}
+        run: echo "$VERSION" > quelle/VERSION
+      - name: Kern bauen und prüfen
+        run: |
+          $LEISE "Kern-Tests" bash -c 'cmake -S quelle/companion/kern -B bau-kern -DCMAKE_BUILD_TYPE=Release && cmake --build bau-kern -j"$(nproc)" && ./bau-kern/kern_tests'
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh" >/dev/null 2>&1
+          $LEISE "Kern als WebAssembly" bash -c 'emcmake cmake -S quelle/companion/kern -B bau-wasm -DCMAKE_BUILD_TYPE=Release && cmake --build bau-wasm -j"$(nproc)"'
+      - name: Oberfläche bauen und prüfen
+        working-directory: quelle/companion/app
+        run: |
+          leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
+          $leise "Pakete laden" npm ci
+          $leise "Oberfläche bauen" npm run build
+          $leise "App-Tests" npm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kern
+          path: quelle/companion/app/public/kern/
+          if-no-files-found: error
+          retention-days: 3
+
+  linux:
+    name: Companion-App Linux
+    needs: [vorbereiten, firmware, kern]
+    runs-on: ubuntu-latest
+    # Auf Ubuntu 22.04 gebaut läuft die App auch auf älteren Systemen
+    container: ubuntu:22.04
+    timeout-minutes: 90
+    permissions: { contents: read }
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - name: Werkzeuge laden
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq build-essential curl wget file git openssh-client ca-certificates patchelf xdg-utils pkg-config \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libudev-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-pulseaudio >/dev/null
+          curl -fsSL https://static.rust-lang.org/rustup/rustup-init.sh | sh -s -- -y --profile minimal >/dev/null 2>&1
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, package-manager-cache: false }
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.vorbereiten.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      # Die App trägt die Nummer der Teststufe. Der Kern und die Oberfläche lesen sie aus VERSION
+      - name: Nummer eintragen
+        env:
+          VERSION: ${{ needs.vorbereiten.outputs.version }}
+        run: echo "$VERSION" > quelle/VERSION
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: kern, path: quelle/companion/app/public/kern }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: board-*, path: teile }
+      - name: Firmware in die App legen
+        env:
+          BOARDS: ${{ needs.vorbereiten.outputs.boards }}
+        run: python3 -I .github/skripte/boards.py teile quelle/companion/app/src-tauri/firmware
+      - name: App bauen
+        working-directory: quelle/companion/app
+        env:
+          VERSION: ${{ needs.vorbereiten.outputs.version }}
+        run: |
+          leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
+          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md   # sonst landen sie im Paket
+          $leise "Pakete laden" npm ci
+          $leise "App-Tests (Rust)" cargo test --manifest-path src-tauri/Cargo.toml --lib
+          $leise "App bauen" npx tauri build --config "{\"version\":\"$VERSION\"}"
+          # Ohne diese Bausteine hätte das AppImage weder Mikrofon noch Ton
+          for p in pulseaudio audioconvert audioresample autodetect app; do
+            ls src-tauri/target/release/bundle/appimage/*.AppDir/usr/lib/gstreamer-1.0/libgst$p.so >/dev/null
+          done
+          mkdir -p "$GITHUB_WORKSPACE/fertig"
+          find src-tauri/target/release/bundle -maxdepth 2 -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -name "*$VERSION*" -exec cp {} "$GITHUB_WORKSPACE/fertig/" \;
+          ls "$GITHUB_WORKSPACE/fertig"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-linux
+          path: fertig/
+          if-no-files-found: error
+          retention-days: 3
+
+  handy:
+    name: Handy-App
+    needs: vorbereiten
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ needs.vorbereiten.outputs.commit }}
+        run: bash .github/skripte/quellcode.sh
+      # Die App trägt die Nummer der Teststufe. Der Kern und die Oberfläche lesen sie aus VERSION
+      - name: Nummer eintragen
+        env:
+          VERSION: ${{ needs.vorbereiten.outputs.version }}
+        run: echo "$VERSION" > quelle/VERSION
+      - name: App bauen
+        run: $LEISE "Handy-App" env -u ANDROID_HOME python3 quelle/android/bauen.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-handy
+          path: quelle/build-android/Tafflyn-unterwegs-v*.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  # Scheitert eine App, erscheint die Firmware trotzdem. Der Hinweis dazu steht dann im Text
   release:
     name: Vorabversion
-    needs: [vorbereiten, firmware]
+    needs: [vorbereiten, firmware, linux, handy]
+    if: ${{ !cancelled() && needs.vorbereiten.result == 'success' && needs.firmware.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -130,34 +271,21 @@ jobs:
           STAND: ${{ needs.vorbereiten.outputs.commit }}
         run: bash .github/skripte/quellcode.sh
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { pattern: board-*, path: teile }
+        with: { path: teile }
       - name: Zusammenlegen
         env:
           BOARDS: ${{ needs.vorbereiten.outputs.boards }}
         run: |
-          python3 -I - <<'ENDE'
-          import json, os, pathlib, shutil
-          ziel = pathlib.Path("release")
-          ziel.mkdir()
-          katalog = None
-          for board in json.loads(os.environ["BOARDS"]):
-              for f in pathlib.Path("teile", f"board-{board}").iterdir():
-                  if f.name != "firmware-katalog.json":
-                      shutil.move(f, ziel / f.name)
-                      continue
-                  teil = json.loads(f.read_text())
-                  if katalog is None:
-                      katalog = teil
-                  else:
-                      katalog["boards"] += teil["boards"]
-          (ziel / "firmware-katalog.json").write_text(json.dumps(katalog, ensure_ascii=False, indent=1))
-          print(len(katalog["boards"]), "Boards")
-          ENDE
+          python3 -I .github/skripte/boards.py teile release
+          for t in linux handy; do
+            if [ -d "teile/app-$t" ]; then cp teile/app-"$t"/* release/; else echo "::warning::App fehlt: $t"; fi
+          done
+          for f in release/*' '*; do [ -e "$f" ] && mv "$f" "${f// /-}"; done
+          true
       - name: Prüfen und unterschreiben
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
         run: |
-          [ "$(ls release/*-v"$VERSION"-update.bin | wc -l)" -ge 10 ] || { echo "::error::Es fehlen Boards"; exit 1; }
           python3 -I .github/skripte/pruefen.py release
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
@@ -169,7 +297,10 @@ jobs:
             "Sie ist auf echter Hardware noch nicht durchgeprüft. Für den Alltag nimm die [neueste stabile Version](https://github.com/$GITHUB_REPOSITORY/releases/latest)." "" \
             "- \`…-v$VERSION.bin\`: ganzes Abbild ab Adresse 0x0, für leere Boards. **Es überschreibt Spielstand und Einstellungen.**" \
             "- \`…-v$VERSION-update.bin\`: nur das Programm, für Updates." \
+            "- \`Tafflyns-Companion_…\`: Companion-App für Linux. \`Tafflyn-unterwegs-v$VERSION.apk\`: Handy-App für Android 10 oder neuer." \
             "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." > text.md
+          compgen -G "release/*.AppImage" >/dev/null || printf '\n%s\n' "In dieser Teststufe fehlt die Companion-App für Linux." >> text.md
+          compgen -G "release/*.apk" >/dev/null || printf '\n%s\n' "In dieser Teststufe fehlt die Handy-App." >> text.md
           gh release create "v$VERSION" release/* -R "$GITHUB_REPOSITORY" --draft --prerelease --latest=false --title "Teststufe $NUMMER" --notes-file text.md
           gh release edit "v$VERSION" -R "$GITHUB_REPOSITORY" --draft=false --prerelease
       # Erst jetzt, wenn alle Dateien liegen, erfahren die Testgeräte davon
@@ -191,3 +322,15 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.prerelease and (.draft | not)) | .tag_name' \
             | grep -E '^v(0\.1[0-9]{2}\.[0-9]+|[1-9][0-9]*\.[0-9]+\.[12][0-9]{2})$' | sort -Vr | tail -n +4 \
             | while read -r t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag; done
+      # Zuletzt, damit ein Fehler im Handbuch keine Teststufe aufhält. erzeugen.py nimmt nur Freigegebenes mit und bricht
+      # ab, wenn etwas Internes im Text steht
+      - name: Handbuch auf den Stand der Teststufe bringen
+        run: |
+          rm -rf seiten && git fetch -q origin main && git worktree add -q --detach seiten FETCH_HEAD
+          $LEISE "Seiten zusammenstellen" python3 quelle/tools/oeffentlich/erzeugen.py --bau --stl --nach "$PWD/seiten"
+          sed -i "0,/^# .*/s||&\n\n> Dieses Handbuch gehört zur Teststufe $NUMMER. Manches darin kann die [stabile Version](https://github.com/$GITHUB_REPOSITORY/releases/latest) noch nicht.|" seiten/docs/handbuch.md
+          cd seiten
+          git add README.md LICENSE THIRD_PARTY.md lizenzen docs druck
+          if git diff --cached --quiet; then echo "Schon aktuell"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Handbuch zur Teststufe $NUMMER"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main

@@ -1,5 +1,5 @@
 # Baut eine Teststufe (Firmware aller Boards, Companion-App für Linux, Handy-App) und veröffentlicht sie als Vorabversion. Nur Geräte, die schon eine Teststufe haben,
-# sehen sie: Sie fragen testkanal.txt ab. Alle anderen fragen releases/latest, und das übergeht Vorabversionen.
+# sehen sie: Sie fragen testkanal-1.1.txt ab (die Reihe 0.1.x fragt testkanal.txt). Alle anderen fragen releases/latest, und das übergeht Vorabversionen.
 #
 # Startet, wenn jemand mit Schreibrecht in teststufe.txt eine Zeile „<Nummer> <Commit>“ einträgt, zum Beispiel
 # „1.1-1 2ba207e…“ (ganzer Commit). Die Nummer muss zum Quellcode passen. Intern heißt 1.1-1 dann 1.0.101.
@@ -310,10 +310,13 @@ jobs:
       # Erst jetzt, wenn alle Dateien liegen, erfahren die Testgeräte davon
       - name: Testkanal umstellen
         run: |
+          # Jede Reihe hat ihre eigene Datei, sonst fänden Geräte mit 0.1.x ihre neueste Stufe nicht mehr
+          datei=testkanal.txt
+          if [[ "$NUMMER" =~ ^([1-9][0-9]*\.[0-9]+)- ]]; then datei="testkanal-${BASH_REMATCH[1]}.txt"; fi
           for i in 1 2 3; do
             git fetch -q origin main && git checkout -q -B main FETCH_HEAD
-            echo "$VERSION" > testkanal.txt
-            git add testkanal.txt
+            echo "$VERSION" > "$datei"
+            git add "$datei"
             if git diff --cached --quiet; then exit 0; fi
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Testkanal: $NUMMER"
             if git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main; then exit 0; fi
@@ -323,9 +326,11 @@ jobs:
       # Die Apps sehen nur die neuesten zehn Einträge: Ältere Teststufen weg, damit die stabile Version darunter bleibt
       - name: Alte Teststufen aufräumen
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.prerelease and (.draft | not)) | .tag_name' \
-            | grep -E '^v(0\.1[0-9]{2}\.[0-9]+|[1-9][0-9]*\.[0-9]+\.[12][0-9]{2})$' | sort -Vr | tail -n +4 \
-            | while read -r t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag; done
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.prerelease and (.draft | not)) | .tag_name' > alle.txt
+          for reihe in '^v0\.1[0-9]{2}\.[0-9]+$' '^v[1-9][0-9]*\.[0-9]+\.[12][0-9]{2}$'; do
+            { grep -E "$reihe" alle.txt || true; } | sort -Vr | tail -n +4 \
+              | while read -r t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag; done
+          done
       # Zuletzt, damit ein Fehler im Handbuch keine Teststufe aufhält. erzeugen.py nimmt nur Freigegebenes mit und bricht
       # ab, wenn etwas Internes im Text steht
       - name: Handbuch auf den Stand der Teststufe bringen

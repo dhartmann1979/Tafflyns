@@ -70,7 +70,7 @@ Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, U
 
 Teile: [Bestellliste](bestellliste.md#display-basis-35-zoll). Werkzeug: Schere, Abisolierzange, Multimeter.
 
-> **Noch nicht nachgebaut.** Das Gehäuse ist am PC konstruiert und auf Überschneidungen geprüft, aber noch nicht gedruckt. Die Firmware kommt nach 1.0.0. Wer jetzt schon baut, druckt zuerst den Testrahmen.
+> **Noch nicht nachgebaut.** Das Gehäuse ist am PC konstruiert und auf Überschneidungen geprüft, aber noch nicht gedruckt. Die Firmware ist gebaut, lief aber noch auf keiner echten Platine. Wer jetzt schon baut, druckt zuerst den Testrahmen.
 
 ![Alle Teile](bilder/displaybasis/explosion.png)
 
@@ -81,7 +81,7 @@ Der Akku speichert 37 Wh. Falsch behandelt kann er brennen.
 - Nur einen Akku **mit Schutzschaltung** nehmen. Einen verbeulten, aufgeblähten oder riechenden Akku nicht einbauen, sondern zur Sammelstelle bringen.
 - Nicht knicken, nicht bohren, nichts Spitzes in seine Nähe. Er muss **ohne Druck** ins Fach passen.
 - Rot und Schwarz dürfen sich nie berühren. Nur ein Kabel zugleich anfassen, nie beide zusammen abschneiden.
-- **Den Akku erst anschließen, wenn die passende Firmware auf der Platine ist.** Sie stellt Ladestrom und Ladeschluss am Laderegler ein. Bis dahin nur mit Netzteil betreiben.
+- **Den Akku erst anschließen, wenn die passende Firmware auf der Platine ist.** Sie stellt Ladestrom und Ladeschluss am Laderegler ein und meldet das über USB. Fehlt die Meldung, bleibt der Akku ab. Bis dahin nur mit Netzteil betreiben.
 - Das erste Laden beaufsichtigen, auf fester, nicht brennbarer Unterlage. Wird er mehr als handwarm: Netzteil ziehen, Akku abstecken, nach draußen bringen.
 - Nicht in die Sonne, nicht auf die Heizung, nicht ans Bett stellen.
 - Alle paar Monate nachsehen. Steht die Rückschale ab, bläht sich der Akku auf: nicht weiter benutzen.
@@ -151,13 +151,13 @@ Netzteil abziehen, Gehäuse aus dem Fuß heben. Die zwei Zapfen des Werkzeugs in
 
 ![Ansicht](bilder/poststelle/ansicht.png)
 
-> Entwurf vom 24.12.2026, **noch nicht gedruckt oder gebaut**. Die Firmware kommt nach 1.0.0. Teile: [Bestellliste](bestellliste.md#poststelle-heltec-e290).
+> Entwurf vom 24.12.2026, **noch nicht gedruckt oder gebaut**. Die Firmware ist fertig gebaut, aber auf keiner echten Platine geprüft. Teile: [Bestellliste](bestellliste.md#poststelle-heltec-e290).
 
 **Für den Akku gelten die Hinweise der Display-Basis weiter oben**, mit einem Unterschied: Diese Platine lädt den Akku auch ohne unsere Firmware, sobald USB-C steckt. Sie misst seine Temperatur nicht. Das erste Laden deshalb beaufsichtigen. Lass den Aufbau vor dem Dauerbetrieb von jemandem prüfen, der sich mit LiPo-Akkus auskennt.
 
 ## 1. Drucken und anprobieren
 
-1. Zuerst nur `front.stl` drucken. Platine mit dem Display nach unten einlegen, **ohne auf das Glas zu drücken**. Sie muss leicht hineingleiten, der USB-Stecker links ganz einrasten und die mittlere Taste (Aufdruck „21“) unter dem großen Loch liegen.
+1. Zuerst nur `front.stl` drucken. Platine mit dem Display nach unten einlegen, **ohne auf das Glas zu drücken**. Sie muss leicht hineingleiten, der USB-Stecker ganz einrasten, und die Tasten BOOT und USER (Aufdruck „21“) müssen unter den zwei großen Löchern liegen.
 2. Passt es, die übrigen Teile drucken: PETG, 0,2 mm, ohne Stützen.
 
 ## 2. Antenne
@@ -175,23 +175,24 @@ Netzteil abziehen, Gehäuse aus dem Fuß heben. Die zwei Zapfen des Werkzeugs in
 
 ## 4. Schließen
 
-1. Taste von innen in das Loch oben stecken, Platine einlegen.
+1. Beide Tasten von innen in die großen Löcher stecken, Platine einlegen.
 2. Akku- und Antennenkabel durch die Öffnung der Zwischenwand führen. Zwischenwand mit den vier Säulen auf die Ecken der Platine setzen.
 3. Antenne und Akku einstecken. Kein Kabel darf unter einer Säule oder am Rand liegen.
-4. Rückschale oben schräg einhängen, unten zudrücken, bis es zweimal klickt. Nicht pressen.
-5. Klebefüße unter den Fuß kleben, Gehäuse hineinstellen, USB-C links einstecken.
+4. Rückschale an der Seite mit den Tasten schräg einhängen, gegenüber zudrücken, bis es zweimal klickt. Nicht pressen.
+5. Klebefüße unter `fuss_hochkant` kleben. Gehäuse **hochkant** hineinstellen: USB-C nach oben, Tasten rechts.
+6. USB-C von oben einstecken, das Kabel locker nach hinten führen. Antenne nach oben klappen.
 
-BOOT und RST erreichst du mit einer Büroklammer durch die kleinen Löcher links und rechts der Taste: links BOOT, rechts RST.
+Rechts liegt oben BOOT, darunter USER, darunter RST hinter dem Nadelloch (Büroklammer). **Nichts darüber abstellen, was tropfen kann:** USB-Buchse und Lüftung zeigen nach oben.
 
 ## 5. Öffnen
 
-USB-C abziehen, Gehäuse aus dem Fuß heben. Beide Zapfen des Werkzeugs in die Fenster an der Unterseite drücken und dabei die Rückschale unten abziehen. **Zuerst den Akku ausstecken**, dann erst die Antenne.
+USB-C abziehen, Gehäuse aus dem Fuß heben. Beide Zapfen des Werkzeugs in die zwei Fenster gegenüber den Tasten drücken und dabei die Rückschale dort abziehen. **Zuerst den Akku ausstecken**, dann erst die Antenne.
 
 ## 6. Mit Heltec V3, V4 oder T190
 
 ![V3 und T190](bilder/poststelle/varianten.png)
 
-Rückschale, Fuß, Werkzeug und Akkufach sind dieselben. Statt `front.stl`, `zwischenwand.stl` und `taste.stl` druckst du:
+Rückschale, Werkzeug und Akkufach sind dieselben. Diese Platinen stehen **quer** in `fuss.stl` statt hochkant in `fuss_hochkant.stl`, USB-C links, Tasten oben, Rasthaken unten. Statt `front.stl`, `zwischenwand.stl` und `taste.stl` druckst du:
 
 | Platine | Front | Zwischenwand | Taste |
 |---|---|---|---|
@@ -213,7 +214,7 @@ Alles andere geht wie oben, mit diesen Unterschieden:
 
 ![Postkasten](bilder/postkasten/leuchtbrief.png)
 
-> Entwurf vom 24.12.2026, **noch nicht gedruckt oder gebaut**. Die Firmware kommt nach 1.0.0. Teile: [Bestellliste](bestellliste.md#postkasten).
+> Entwurf vom 24.12.2026, **noch nicht gedruckt oder gebaut**. Die Firmware ist gebaut, aber auf keiner echten Platine geprüft. Teile: [Bestellliste](bestellliste.md#postkasten).
 
 ## 1. Drucken
 
@@ -234,7 +235,7 @@ Drucke Front und Einsatz zuerst und probiere die Elektronik an.
 2. USB-C-Kabel von hinten durch die Öffnung des Kastens und unten durch den Ausschnitt des Einsatzes führen, dann einstecken.
 3. Einsatz in den Kasten schieben, bis er auf den Leisten aufliegt.
 4. Leuchtbrief von hinten in die Front legen. Front gerade aufdrücken, bis es links und rechts klickt.
-5. Der Brief muss sich leicht drücken lassen. Sitzt er stramm auf der Taste, `reach` im Modell um 0,3 mm kürzen.
+5. Vor dem Zusammenbau die Firmware `postkasten-atoms3` aufspielen und koppeln: Beim ersten Start blinkt der Postkasten blau, dann im Webinterface der Basis **Modul hinzufügen** wählen. Der Brief muss sich leicht drücken lassen. Sitzt er stramm auf der Taste, `reach` im Modell um 0,3 mm kürzen.
 6. In den Sockel stellen.
 
 ## 3. Mit Poststelle
@@ -271,7 +272,7 @@ Nur nötig, wenn diese Basis auch das Archiv aufbewahren soll. Sonst übernimmt 
 
 Kiste auf einer Palette mit Speicherkarte. Teile: [Bestellliste](bestellliste.md#speicherbasis).
 
-> **Entwurf.** Am PC geprüft, noch nicht gedruckt. Die Firmware kommt erst nach 1.0.0.
+> **Entwurf.** Am PC geprüft, noch nicht gedruckt. Die Firmware ist gebaut, lief aber noch auf keiner echten Platine.
 
 ![Speicherbasis](bilder/speicherbasis/ansicht.png)
 

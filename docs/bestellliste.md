@@ -89,7 +89,7 @@ Das Fahrgestell „Wanderkiesel“, in das dein Tafflyn eingeklipst wird. Alles 
 
 ## Display-Basis (3,5 Zoll)
 
-Basis mit großem Touch-Display, Lichtleiste und Notstrom-Akku. Stecken und klemmen, kein Löten. **Die Firmware dafür kommt erst nach 1.0.0.**
+Basis mit großem Touch-Display, Lichtleiste und Notstrom-Akku. Stecken und klemmen, kein Löten. **Firmware und Gehäuse sind noch nicht am echten Gerät erprobt.**
 
 > Preise vom 24.12.2026, bitte beim Bestellen prüfen.
 
@@ -113,7 +113,7 @@ Basis mit großem Touch-Display, Lichtleiste und Notstrom-Akku. Stecken und klem
 
 ## Poststelle (Heltec E290)
 
-Kleines Gerät mit E-Ink-Display und LoRa, für Post zwischen befreundeten Tafflyns über größere Entfernung. Stecken und klipsen, kein Löten. **Die Firmware dafür kommt erst nach 1.0.0.**
+Kleines Gerät mit E-Ink-Display und LoRa, für Post zwischen befreundeten Tafflyns über größere Entfernung. Stecken und klipsen, kein Löten. **Firmware und Gehäuse sind noch nicht am echten Gerät erprobt.**
 
 > Preise vom 24.12.2026, bitte beim Bestellen prüfen.
 
@@ -130,7 +130,7 @@ Kleines Gerät mit E-Ink-Display und LoRa, für Post zwischen befreundeten Taffl
 
 **Summe:** rund 45 € ohne Netzteil und große Antenne, mit beidem rund 81 €, plus Versand.
 
-**Zum Drucken:** rund 115 g PETG, ohne Stützen. Dateien: [Ordner „poststelle“](../druck/poststelle).
+**Zum Drucken:** rund 118 g PETG, ohne Stützen. Dateien: [Ordner „poststelle“](../druck/poststelle).
 
 ### Andere Platine statt des E290
 
@@ -150,7 +150,7 @@ Welche nehmen? Für ein Gerät im Regal das E290. Für den Postkasten das V3.
 
 ## Postkasten
 
-Kleiner Briefkasten, der leuchtet, wenn ein Tafflyn oder ein Freund geschrieben hat. Stecken und klipsen, kein Löten. **Die Firmware dafür kommt erst nach 1.0.0.**
+Kleiner Briefkasten, der leuchtet, wenn ein Tafflyn oder ein Freund geschrieben hat. Stecken und klipsen, kein Löten. **Die Firmware ist gebaut, aber nicht am echten Gerät erprobt.**
 
 > Preise vom 24.12.2026, bitte beim Bestellen prüfen.
 
@@ -178,7 +178,7 @@ Kleiner Briefkasten, der leuchtet, wenn ein Tafflyn oder ein Freund geschrieben 
 
 ## Speicherbasis
 
-Kleine Kiste mit Speicherkarte, die Briefe, Tagebuch und ältere Sicherungen aufbewahrt. Stecken und klipsen, kein Löten. **Die Firmware dafür kommt erst nach 1.0.0.**
+Kleine Kiste mit Speicherkarte, die Briefe, Tagebuch und ältere Sicherungen aufbewahrt. Stecken und klipsen, kein Löten. **Firmware und Gehäuse sind noch nicht am echten Gerät erprobt.**
 
 > Preise vom 24.12.2026, bitte beim Bestellen prüfen.
 

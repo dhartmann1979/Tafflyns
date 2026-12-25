@@ -1,6 +1,6 @@
 # Tafflyns · Handbuch
 
-> Dieses Handbuch gehört zur Teststufe 0.1.15. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
+> Dieses Handbuch gehört zur Teststufe 1.1-4. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
 
 > Stand: **v1.0.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed, die Basis, die Büro-Basis und die TV-Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
 
@@ -57,12 +57,13 @@ Ein **Häuschen neben der Uhr** heißt: Deine Basis ist in der Nähe. Ein **gelb
 
 <img src="bilder/firmware/power.png" width="260" align="right">
 
-Halte **PWR** (rundes Gerät) oder **Zurück** (T-Embed) etwa eine Sekunde. Das geht auf jeder Seite und auch bei dunklem Bildschirm. Am CYD ohne passende Taste öffnest du **Menü**, **Ein/Aus**.
+Halte **PWR** (rundes Gerät) oder **Zurück** (T-Embed) etwa eine Sekunde. Das geht auf jeder Seite und auch bei dunklem Bildschirm. Am T-Deck drückst du **Q**. Am CYD ohne passende Taste öffnest du **Menü**, **Ein/Aus**.
 
 | Gerät | Ausschalten | Wieder einschalten |
 |---|---|---|
 | Waveshare (rund) | trennt den Akku | PWR halten |
 | T-Embed | Tiefschlaf | Zurück oder OK drücken |
+| T-Deck | Tiefschlaf, oder der Schalter am Gerät | auf die Rollkugel drücken |
 | CYD | Tiefschlaf | Bildschirm antippen oder BOOT drücken |
 | Board ohne Display | Tiefschlaf | BOOT drücken |
 
@@ -440,8 +441,10 @@ Mit dem **Fahrmodul** kann dein Tafflyn durch die Wohnung fahren. Die Bilder rec
 - **Einsetzen:** Das Tafflyn von oben in den Sattel drücken, bis es klickt. Display schaut nach vorn.
 - **Koppeln (einmal):** Fahrmodul einschalten, dann innerhalb von 2 Minuten **zweimal kurz oben auf das Tafflyn klopfen**. Beide spüren dasselbe Klopfen und tauschen einen geheimen Schlüssel. Ab jetzt hört das Fahrmodul nur auf dieses Tafflyn. Unter **Karte → „Fahren & Wache“** (unten antippen) steht dann „verbunden“ mit der Akkuspannung. Entkoppeln: 10 Sekunden lang klopfen. Diese Kopplung mit dem Tafflyn und die Anmeldung an der Basis sind unabhängig voneinander.
 - **An der Basis:** Das Fahrmodul hängt im Heim-WLAN und erscheint im Webinterface. Zum Hinzufügen BOOT am Fahrmodul 1 Sekunde halten und die Prüfzahl vergleichen (ein neues Modul meldet sich nach dem Einschalten 2 Minuten lang von selbst). Dort siehst du Messwerte und die gefahrene Karte und stellst das Höchsttempo ein (100 bis 300 mm/s). **Anhalten** stoppt sofort. Losfahren lassen oder Schutz-Reflexe abschalten kann die Basis nie.
-- **Wege lernen:** Neugierige Wesen gehen tagsüber von selbst auf **Erkundungsfahrt** (geradeaus, drehen, weiter). Jedes Mal, wenn dein Tafflyn dabei von einem bekannten Ort zu einem anderen kommt, merkt es sich die Strecke.
-- **Hinfahren:** Menü → **Karte** → einen Ort antippen. Kennt dein Tafflyn einen Weg dorthin, fährt es los. Hat es Hunger, fährt es auch von selbst dorthin, wo es meist Futter gibt („Runi hat Hunger, fährt nach Küche“).
+- **Allein fahren erlauben:** Ab Werk fährt dein Tafflyn nie von selbst los. Willst du das, schalte an ihm unter **Einstellungen** **Darf allein fahren** ein, sobald das Fahrmodul gekoppelt ist. Am T-Embed geht das auch auf der Seite **Fahren**. Ausschalten kannst du es auch im Webinterface, einschalten nur am Tafflyn.
+- **Ausfahrten:** Mit Erlaubnis erkundet es die Wohnung, geht auf Schatzfahrt oder dreht eine Streife, höchstens alle drei Stunden für zweieinhalb Minuten. Fass es an, und es hält sofort. Mehr in [Kapitel 16](#mehr-freizeit-mit-modulen).
+- **Wege lernen:** Auf solchen Fahrten lernt es Wege. Jedes Mal, wenn dein Tafflyn dabei von einem bekannten Ort zu einem anderen kommt, merkt es sich die Strecke.
+- **Hinfahren:** Menü → **Karte** → einen Ort antippen. Kennt dein Tafflyn einen Weg dorthin, fährt es los. Hat es Hunger, fährt es mit Erlaubnis auch von selbst dorthin, wo es meist Futter gibt („Runi hat Hunger, fährt nach Küche“).
 - **Sperrzonen:** In der Karte einen Ort **lange drücken**, er wird rot durchgestrichen und nie befahren (z. B. Treppenabsatz). Nochmal lange drücken gibt ihn frei. Kanten erkennen die Abgrund-Sensoren zusätzlich immer.
 - **Wache:** Karte → „Fahren & Wache“ → großen Kreis antippen: **Wache AN**. Das Tafflyn fährt Runden, horcht und spürt Erschütterungen. Bei einem Verdacht fährt es hin und horcht genauer. Erst wenn sich der Verdacht bestätigt, ruft es laut „huii huii!“ und meldet es an die HomeStation. Die letzten Ereignisse stehen darunter.
 - **Fehlalarm:** Auf dem Wache-Bildschirm **lange drücken** = „war nichts“. Dann gilt dieses Geräusch an diesem Ort künftig als normal.
@@ -526,6 +529,20 @@ Dabei siehst du sein Zuhause: von außen ein Schneckenhaus, kaum größer als es
 
 Fass es an, und es ist sofort wieder für dich da. **Lobst du es dabei**, macht es das öfter, schimpfst du, seltener. Babys spielen nur mit Ball und Kreisel. Zu sehen ist das auch auf der TV-Basis, im Webinterface unter **Zuhause**, in der Companion-App und in „Tafflyn unterwegs“. Auf echten Geräten ist es noch nicht erprobt.
 
+### Mehr Freizeit mit Modulen
+
+![Erkunden, Schatzfahrt, Streife und ein Brief in die Ferne](bilder/firmware/freizeit.png)
+
+Je mehr Module da sind, desto mehr kann dein Tafflyn unternehmen. Ist ein neues dabei, erzählt es dir davon.
+
+- **Postamt an der Basis:** Es schreibt seinen Freunden in der Ferne, etwa einmal am Tag, und antwortet auf ihre Briefe. Die Basis holt den Brief ab und verschickt ihn. Namen von Menschen schreibt es nie hinein.
+- **Fahrmodul:** Es erkundet die Wohnung, sucht Schätze und geht auf Streife. Dafür musst du ihm das [Alleinfahren erlauben](#15-fahrmodul-und-hüter-ausbaustufe). Eine Streife ist ein Spiel und ersetzt keine Alarmanlage.
+- **Basis mit Internet:** Es schlägt öfter etwas nach und liest den Wetterbericht für euren Ort.
+
+![Karte „Mehr mit Modulen“ auf der Seite Hobbys](bilder/app/freizeit-module.png)
+
+Was gerade da ist, steht auf der Seite **Hobbys** unter **Mehr mit Modulen**. Auf echten Geräten ist das alles noch nicht erprobt.
+
 ### Baden, Duschen und Schwimmbad
 
 ![Dusche, Wanne, Planschen, Wasserbombe, Rutsche, Spritzen](bilder/firmware/baden.png)
@@ -601,13 +618,39 @@ Ist deine Basis im WLAN, schlägt sie für jedes Tafflyn in der Nähe etwa alle 
 
 Die Texte kommen aus Wikipedia und dem Kochbuch von Wikibooks. Basis und Tafflyn brauchen beide diese Version. Das Bild stammt aus dem Emulator mit erfundenen Texten, auf echten Geräten ist die Funktion noch nicht erprobt.
 
+#### Die Zeitung
+
+Deine Hauptbasis macht zusätzlich eine kleine Zeitung für die Tafflyns: amtliche Warnungen für euren Landkreis, das Wetter und die Schlagzeilen aus eurer Gegend. Will ein Tafflyn eine Nachricht, bekommt es zuerst eine Schlagzeile von hier und liest sie dir vor.
+
+![Zeitung auf der Seite Zuhause](bilder/webinterface/zeitung.png)
+
+**So trägst du eure Zeitung ein:**
+
+1. Unter **Zuhause** auf der Karte **Zeitung** auf **Zeitung eintragen** tippen.
+2. Die Webseite eingeben, zum Beispiel `www.zeitung.de`, und **Eintragen**. Die Basis sucht dort selbst den RSS-Feed.
+3. Nach höchstens einer Minute steht **gelesen** daneben. Steht dort, dass die Seite keinen Feed hat, trage die Adresse des Feeds ein. Sie heißt auf der Webseite meist „RSS“. Nicht jede Zeitung hat einen.
+
+<img src="bilder/webinterface/zeitung-quellen.png" width="400" alt="Quellen der Zeitung auf der Seite HomeStation">
+
+- **Bis zu drei Quellen** gehen, auch das Rathaus oder ein Verein. Ab Werk ist keine eingetragen, Warnungen und Wetter kommen trotzdem.
+- **Den Artikel** liest du bei der Zeitung: Die Überschrift führt dorthin. Die Basis zeigt nur Überschrift, Name und Uhrzeit, weil die Texte den Verlagen gehören.
+- **Für Kinder** fehlen Schlagzeilen über Unfälle, Gewalt und Ähnliches. Das macht eine Wortliste, sie erwischt nicht alles.
+- **Ist das E290 deine Basis,** hat die Zeitung dort eine eigene Seite. Eine neue Unwetterwarnung erscheint dort sofort, außer es wartet ungelesene Post.
+- **Ausschalten:** unter **HomeStation**, **Wetter und Zeitung**, mit **Zeitung für die Tafflyns**.
+
+![Zeitung auf dem E290](bilder/post/eink-zeitung.png)
+
+> **Die Zeitung ersetzt keine Warn-App.** Sie fragt nur alle 15 Minuten nach. Für den Ernstfall gehört NINA oder Katwarn aufs Handy.
+
+Die Bilder zeigen erfundene Meldungen. Auf echten Geräten ist die Zeitung noch nicht erprobt.
+
 ### Radio, Fernsehen und Überraschungen
 
 ![Radio, Musiksendung, Wetterbericht, Neues von Freunden, Tierfilm und Kochsendung](bilder/firmware/medien.png)
 
 Ab dem Kindesalter schaltet dein Tafflyn in seiner Stube selbst das **Radio** oder den **Fernseher** ein.
 
-- **Radio:** Es laufen eigene Melodien der Tafflyns und die Lieder seiner Freunde, keine echten Sender. Jedes hat seinen eigenen Geschmack, tanzt mit und findet irgendwann ein **Lieblingslied**. Es steht auf der Seite **Hobbys**.
+- **Radio:** Es laufen eigene Melodien der Tafflyns und die Lieder seiner Freunde. Kann deine Basis Radio, hört es manchmal auch [echte Sender](#radio-aus-dem-internet). Jedes hat seinen eigenen Geschmack, tanzt mit und findet irgendwann ein **Lieblingslied**. Es steht auf der Seite **Hobbys**.
 - **Fernsehen:** Es gibt Musiksendung, Wetterbericht, Neues von Freunden, Tierfilm und Kochsendung. Der Wetterbericht zeigt das echte Wetter, wenn deine Basis im WLAN ist und nachschlagen darf. Aus Tierfilmen lernt es, und was es in der Kochsendung sieht, kocht es nach.
 - **Nachts** bleibt beides stumm.
 - **Überraschungen:** Etwa ein- bis dreimal am Tag passiert etwas Unerwartetes: Ein Wollknäuel rollt davon, im Zuhause ist plötzlich eine neue Tür, es erfindet den „Mondlöffel“ oder das Haarefärben geht schief. Schaden kann dabei nichts entstehen, und die Haarfarbe ist am nächsten Tag wieder die alte. Nachlesen kannst du alles im **Tagebuch**.
@@ -810,6 +853,7 @@ Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards 
 |---|---|---|---|
 | Mainmodul (das Wesen) | LilyGO T-Embed CC1101 | Drehrad, OK, Zurück | läuft auf echter Hardware |
 | Mainmodul | Waveshare ESP32-S3-Touch-AMOLED-1.75 (rundes Gerät) | Touch | gebaut, noch nicht eingeschaltet |
+| Mainmodul | [LilyGO T-Deck oder T-Deck Plus](#bedienung-am-t-deck) | Tastatur, Rollkugel, Touch | gebaut, noch nicht eingeschaltet |
 | Mainmodul | CYD 2.8 Zoll (ESP32-2432S028R) | Touch | gebaut, noch nicht eingeschaltet |
 | Mainmodul [ohne Display](#tafflyn-ohne-display) | ESP32-S3-Entwicklerboard N16R8 oder N8R8 mit WS2812 | über Basis und Webinterface; am Board BOOT-Taste, Status-LED | gebaut, am Gerät noch ungeprüft |
 | Mainmodul ohne Display | ESP32-Entwicklerboard mit 4 MB | wie oben, einfache LED | Versuch |
@@ -819,16 +863,22 @@ Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards 
 
 ### Firmware aufspielen
 
-In der Companion-App für Linux gibt es die Seite **Flashen**. Die Firmware für alle Boards ist in der App enthalten, du brauchst kein Internet.
+Per USB geht das nur mit der Companion-App für Linux, auf der Seite **Flashen**. Dort stehen alle Module und Boards, für die es Firmware gibt. Kommt ein neues dazu, erscheint es von selbst, ohne dass du die App aktualisierst.
+
+Bei jedem Start sucht die App auf GitHub nach der neuesten Version:
+
+- **Neueste Version** ist die stabile und meist vorgewählt.
+- **Neueste Testversion** erscheint, wenn es etwas Neueres zum Ausprobieren gibt oder dein Board noch keine stabile Version hat. Achtung: Von einer Testversion für 1.1 geht es erst mit 1.1 weiter, 1.0.x bekommt das Gerät dann nicht mehr. Läuft auf dem Gerät schon eine Testversion, wählt die App nach **Board erkennen** die nächste derselben Reihe.
+- **Mitgeliefert** steckt in der App und geht ohne Internet.
 
 1. Board per USB-C anstecken und in der App Modul und Board wählen.
-2. **Board erkennen** liest Chip und Speicher aus und ändert nichts.
-3. Beim ersten Mal **Komplett neu** wählen und die Sicherung angeschaltet lassen. Später reicht **Aktualisieren, Spielstand behalten**.
+2. **Board erkennen** liest Chip, Speicher und die Version der laufenden Firmware aus und ändert nichts.
+3. Beim ersten Mal **Komplett neu** wählen und die Sicherung angeschaltet lassen. Später reicht **Aktualisieren, Spielstand behalten**: Tafflyns, WLAN und Kopplungen bleiben. **Komplett neu** löscht das alles, die App fragt vorher nach.
 4. **Flashen** drücken. Danach startet das Board von selbst.
 
 ![Die Seite Flashen](bilder/flasher/start.png)
 
-Waveshare und T-Embed melden sich am USB gleich. Welches Board es ist, musst du dort selbst wählen. Unter **Weitere Optionen** findest du Prüfen, Boot-Modus, Baudrate, Sicherung, Zurückspielen, Löschen und die serielle Ansicht:
+Waveshare, T-Embed und T-Deck melden sich am USB gleich. Läuft schon Tafflyns-Firmware darauf, erkennt **Board erkennen** das richtige, sonst wählst du es selbst. Eine ältere Version als die auf dem Gerät spielt die App beim Aktualisieren nur nach einer Rückfrage auf. Unter **Weitere Optionen** findest du Prüfen, Boot-Modus, Baudrate, Sicherung, Zurückspielen, Löschen und die serielle Ansicht:
 
 ![Weitere Optionen](bilder/flasher/optionen.png)
 
@@ -862,7 +912,46 @@ Nach dem Schlüpfen fragt dein Tafflyn, ob du Papa oder Mama bist, und schlägt 
 
 Das Wesen kannst du streicheln und antippen. Ein Tipp auf die rechte Seite oder Wischen nach links öffnet das Menü, Doppeltippen den Zustand. In Listen öffnet ein Tipp den Eintrag, Wischen hoch und runter blättert. Bei Werten macht die linke Hälfte der Zeile weniger, die rechte mehr. Zurück geht es mit einem Wisch nach rechts oder einem Tipp auf die Überschrift. Ausschalten und Neustart stehen ganz unten im Menü unter **Ein/Aus**.
 
-![Bildschirme am CYD](bilder/kompakt/uebersicht_240.png)
+![Bildschirme am CYD und am T-Deck](bilder/kompakt/uebersicht_240.png)
+
+### Bedienung am T-Deck
+
+Gilt für T-Deck und T-Deck Plus, beide bekommen dieselbe Firmware.
+
+| Eingabe | Wirkung |
+|---|---|
+| Rollkugel rollen | zu Hause: streicheln; beim Ei: wärmen; in Listen: Auswahl bewegen oder Wert ändern; im Tastenfeld: in alle vier Richtungen |
+| Eingabetaste oder Leertaste | zu Hause: Menü öffnen; sonst öffnen und bestätigen |
+| Rücktaste | eine Ebene zurück; beim Schreiben: Buchstaben löschen; zu Hause: Bildschirm aus |
+| Druck auf die Rollkugel | wie die Eingabetaste, lang wie „OK lang“ am T-Embed |
+| Touch | wie am [CYD](#bedienung-am-cyd) |
+| Alt und B | Licht der Tastatur an und aus |
+
+Zu Hause und im Menü springen Buchstaben direkt zu einer Seite: **M** Menü, **F** Füttern, **S** Spielen, **P** Pflegen, **E** Erziehen, **W** Wörter, **G** Gedächtnis, **K** Karte, **O** Einstellungen (Optionen), **T** Tafflyn wechseln, **Q** Ein/Aus.
+
+Namen tippst du einfach. Umlaute gehen mit **Sym**: Sym und A ist Ä, Sym und O ist Ö, Sym und U ist Ü, Sym und S ist ß. Mit der Eingabetaste bist du fertig.
+
+![Namen tippen am T-Deck](bilder/t-deck/name.png)
+
+#### Mehrere Tafflyns auf einem T-Deck
+
+Auf einem T-Deck können bis zu vier Tafflyns wohnen, zum Beispiel um verschiedene Klassen auszuprobieren. Wach ist immer nur eins. Drück **T** oder öffne **Menü › Tafflyn wechseln** und wähle, wer dran ist. Das T-Deck speichert, startet neu und zeigt das andere. Ein freier Platz beginnt mit einer neuen Ei-Auswahl. Von dort kommst du mit **T** oder über **Tafflyn wechseln** hinter den Eiern zurück.
+
+![Tafflyn wechseln am T-Deck](bilder/t-deck/tafflyns.png)
+
+- Jedes Tafflyn hat seinen eigenen Spielstand, sein Tagebuch, seine Freunde und seine Einstellungen. Ein neues übernimmt beim ersten Mal die Einstellungen des vorigen.
+- Für die anderen ist es, als wäre das Gerät aus: Die Zeit läuft weiter, sie werden also auch hungrig.
+- Zwei Tafflyns auf demselben T-Deck begegnen sich nicht, weil nur eins wach ist. Zum Treffen brauchst du ein zweites Gerät.
+- An der Basis machst du jedes Tafflyn einmal selbst bekannt.
+- **Neues Ei** in den Einstellungen betrifft nur das wache Tafflyn. **Werkseinstellungen** am Gerät löschen alle vier, über die Basis nur das wache.
+
+Mehrere T-Decks bekommen alle dieselbe Datei. Jedes würfelt eigene Eier und eine eigene Kennung, und sie erkennen sich per Funk.
+
+> Laut Hersteller ist der Druck auf die Rollkugel nicht verlässlich, solange das Mikrofon läuft. Nimm dann die Eingabetaste.
+
+Das T-Deck zeigt den Akku nach seiner Spannung an, der Wert ist geschätzt. Das Ladezeichen erscheint nur am Computer, nicht an einem Netzteil. Post über LoRa, GPS und Speicherkarte nutzt dein Tafflyn noch nicht.
+
+Zum Aufspielen schaltest du das T-Deck ein. Findet der Computer es nicht, halte die Rollkugel gedrückt, drücke kurz **RST** und lass die Kugel los. Eine andere Firmware darauf, zum Beispiel Meshtastic, wird dabei ersetzt.
 
 ### Tafflyn ohne Display
 
@@ -985,19 +1074,53 @@ Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eine
 | Bereich | Reiter | Was du dort machst |
 |---|---|---|
 | **Zuhause** | **Übersicht** | alle Tafflyns, die die Basis hört: was sie tun und denken, Stimmung, Akku, Empfang; dazu Wetter und Module |
+| | **Radio** | [echte Radiosender](#radio-aus-dem-internet) suchen und auf den Tafflyns abspielen |
 | | **Fernwartung** | Akku, Empfang und Firmware aller bekannten Tafflyns auf einen Blick, siehe [Fernwartung](#ein-tafflyn-aus-der-ferne-steuern-pflegen-und-warten) |
 | **Pflege** | **Zustand**, **Charakter**, **Fernsteuern** | ein einzelnes Tafflyn versorgen, verstehen und steuern. Oben wählst du aus, welches |
 | **Lernen** | **Lernkurve**, **Köpfchen**, **Üben**, **Tagebuch** | sehen, [wie schnell](#die-lernkurve) und [was](#wie-viel-köpfchen-hat-mein-tafflyn) es lernt, mit ihm üben, [jeden Tag nachlesen](#das-tagebuch-lesen) |
 | **Freizeit** | **Spielen**, **Stil**, **Hobbys** | Partien, Kleiderschrank, Werke und Schätze |
 | **Welt** | **Menschen**, **Freunde**, **Entdeckungen**, **Lebensraum** | wen es kennt; [fremde Funkgeräte](#fremde-funkgeräte-entdecken); Skizze deiner Wohnung, weitere Basen verknüpfen, welches Tafflyn wo ist |
 | **Gerät** | **Einstellungen**, **Protokoll**, **Wartung** | Einstellungen, Fehlerprotokoll, Update, Neustart, Sicherung und Hardware des ausgewählten Tafflyns |
-| **Basis** | **HomeStation** | diese Basis in Abschnitten: Basis (Name, LED, bei der TV-Basis Ton und Bild), Verbindung, Tafflyns (bekannte, Sicherungen), Uhr und Wetter, Firmware, Hardware |
+| **Basis** | **HomeStation** | diese Basis in Abschnitten: Basis (Name, LED, bei der TV-Basis Ton und Bild), Verbindung, Tafflyns (bekannte, Sicherungen), Wetter und Zeitung, Firmware, Hardware |
 | | **Module** | Fahrmodul und Add-ons hinzufügen, Messwerte und Karten ansehen, Einstellungen ändern |
 | | **Webinterface** | hell oder dunkel, Passwort ändern, abmelden, Version der Basis |
 
 Zeitraffer, Eier legen und das simulierte Gerät zum Schütteln gibt es nur in der Companion-App: Hier leben echte Tafflyns.
 
 Ein graues Tafflyn heißt: Die Basis kennt erst seine Gestalt, noch nicht seine Farben. Tafflyns ab Firmware 1.0.0 (und die Testfassungen ab 0.1.0) stellen sich der Basis kurz nach der Ankunft von selbst vor. Bleibt es grau, aktualisiere das Tafflyn.
+
+### Radio aus dem Internet
+
+Deine Basis holt echte Radiosender aus dem Internet und schickt sie live per Funk zu deinen Tafflyns. Die Tafflyns selbst brauchen dafür kein WLAN.
+
+![Seite Radio mit laufendem Sender, Zuhörern, gemerkten Sendern und Suche](bilder/webinterface/radio.png)
+
+| Deine Basis | Radio | Wer hören kann |
+|---|---|---|
+| Heltec E290, 3,5-Zoll-Basis | ja | alle Tafflyns mit Lautsprecher |
+| TV-Basis (Nerdminer TV) | ja, Sender bis 128 kbit/s | T-Embed, T-Deck und rundes Waveshare. Das CYD ist dafür zu klein |
+| Büro-Basis und einfache ESP32-Boards | nein | – |
+
+1. Öffne im Webinterface **Zuhause**, **Radio** und tippe auf **Sender in der Nähe**. Oder such nach dem Namen.
+2. Tippe auf einen Sender. Mit **Merken** kommt er in deine Liste, bis zu acht passen hinein.
+3. Schalte unter **Wer hört zu?** das Radio bei einem Tafflyn ein.
+
+**Am Tafflyn:** Im Menü unter **Basis** gibt es **Radio hören** und **Nächster Sender**. Der schaltet durch deine gemerkten Sender. Ist noch keiner ausgesucht, nimmt die Basis den beliebtesten in der Nähe.
+
+![Menü am Tafflyn mit Radio](bilder/firmware/radio-menue.png)
+
+**Von selbst:** Merkt dein Tafflyn, dass deine Basis Radio kann, schaltet es ab und zu selbst einen Sender ein, tanzt dazu und macht wieder aus.
+
+**Gut zu wissen:**
+
+- Mehrere Tafflyns hören immer denselben Sender.
+- Solange das Radio läuft, hört dein Tafflyn dir nicht zu. Bei weniger als 15 % Akku geht es aus.
+- Die TV-Basis macht manchmal kurz Pause, etwa für Wetter oder Updates. Danach geht es von selbst weiter.
+- Es gehen nur Sender, die MP3 senden. Andere zeigt die Suche nicht an.
+- Für „In der Nähe“ erfährt das Verzeichnis radio-browser.info, wo deine Basis steht, auf rund 10 km genau. Suchst du nach dem Namen, erfährt es den Ort nicht.
+- Basis und Tafflyn brauchen beide diese Version.
+
+> Am PC und im Emulator geprüft, auf echter Hardware noch nicht. Die Sender auf dem Bild sind erfunden.
 
 ### Uhrzeit, Standort und Wetter
 
@@ -1013,7 +1136,7 @@ Unter **HomeStation**, **Uhrzeit, Standort und Wetter**:
 
 <img src="bilder/webinterface/wetter-einstellungen.png" width="307" alt="Uhrzeit, Standort und Wetter auf der Seite HomeStation">
 
-**Wer erfährt was?** Die Dienste für Uhrzeit, Standort (freeipapi) und Wetter (Bright Sky) sehen die Internetadresse deines Anschlusses, wie jede Webseite, die du öffnest. Der Wetterdienst bekommt dazu den Standort, auf etwa einen Kilometer gerundet. Wikipedia und Wikibooks sehen, welche Seite gefragt ist und dass eine Tafflyns-Basis fragt. Namen, Daten deiner Tafflyns oder Passwörter verlassen dein Haus nicht.
+**Wer erfährt was?** Die Dienste für Uhrzeit, Standort (freeipapi) und Wetter (Bright Sky) sehen die Internetadresse deines Anschlusses, wie jede Webseite, die du öffnest. Der Wetterdienst bekommt dazu den Standort, auf etwa einen Kilometer gerundet. Der [Kartendienst](#landkarte-deine-umgebung-bis-ins-wohnzimmer) erfährt nur bei einer Basis mit LoRa die Gegend, mit eingetragenem Haus auf rund 1,6 km genau. Wikipedia und Wikibooks sehen, welche Seite gefragt ist und dass eine Tafflyns-Basis fragt. Macht deine Basis eine [Zeitung](#die-zeitung), erfährt der Warndienst des Bundes euren Landkreis, und die eingetragene Zeitung sieht die Internetadresse. Namen, Daten deiner Tafflyns oder Passwörter verlassen dein Haus nicht.
 
 **Gut zu wissen:** Die Daten stammen vom Deutschen Wetterdienst. Am genauesten sind sie in Deutschland, anderswo gibt es sie für viele größere Orte. Die Uhr läuft immer nach mitteleuropäischer Zeit.
 
@@ -1214,6 +1337,53 @@ Die Schutz-Reflexe des Fahrmoduls (Abgrund, Hindernis, Kippen) laufen im Fahrmod
 Betreibst du einen [openHop Repeater](https://github.com/openhop-dev/openhop_repeater) mit LoRa, gibt es dafür ein Plugin. Es soll später Briefe der Tafflyns zu Freunden bringen, die außerhalb deines WLANs wohnen. Zwei openHop-Knoten können damit schon Probepäckchen austauschen. **Echte Briefe gehen noch nicht**, die Basis kann das Plugin erst mit einer kommenden Firmware koppeln. Über echtes LoRa ist es noch nicht erprobt.
 
 Download und Anleitung: [Tafflyn-Post für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#readme). Lege in openHop einen eigenen Companion nur für die Post an, sonst verwirft das Plugin deine anderen Nachrichten.
+
+### Landkarte: deine Umgebung bis ins Wohnzimmer
+
+Hat deine Basis LoRa eingebaut (Heltec E290), zeichnet sie unter **Zuhause**, **Landkarte** ihren Lebensraum. Oben wechselst du zwischen drei Karten. Dieselben drei erscheinen in klein auf ihrem Bildschirm.
+
+**Umgebung: wen deine Basis hört**
+
+<img src="bilder/post/web-karte-handy.png" width="307" alt="Umgebung mit Funkgeräten auf dem Handy">
+
+In der Mitte steht deine Basis, ringsum die MeshCore-Funkgeräte, die sie hört. Gefüllte Zeichen hört sie direkt, hohle über andere. Dreiecke sind Verstärker. Lass sie einen Tag laufen: Funkgeräte stellen sich nur ein paar Mal am Tag vor, und nicht alle verraten ihren Standort. Tippe auf einen Namen in der Liste, um ihn auf der Karte zu finden.
+
+**Nachbarschaft: die Häuser rundum**
+
+<img src="bilder/post/web-karte-nachbarschaft.png" width="720" alt="Skizze der Nachbarschaft mit Häusern, Hausnummern und hervorgehobenem Zuhause">
+
+1. Öffne **Nachbarschaft** und suche deine Adresse, oder gib Koordinaten ein.
+2. Tippe auf den passenden Treffer.
+3. Nach meist weniger als einer Minute steht die Skizze da, dein Haus ist farbig.
+
+Fehlt ein Haus oder eine Nummer, fehlt es bei OpenStreetMap. Dort kannst du es selbst ergänzen und danach **Karte neu laden** drücken. Mit **Lage vergessen** löscht die Basis alles wieder.
+
+**Wohnung: dein Grundriss**
+
+<img src="bilder/post/web-karte-wohnung.png" width="720" alt="Grundriss einer erfundenen Wohnung mit Messwert in der Küche und einem Tafflyn im Wohnzimmer">
+
+1. Schreibe deinen Grundriss in eine Textdatei mit der Endung `.json`. Alle Maße sind in Metern, die erste Zahl geht nach rechts, die zweite nach unten. So sehen zwei Räume aus:
+
+   ```json
+   {
+     "v": 1, "name": "Unsere Wohnung",
+     "umriss": [[-0.3, -0.3], [9.8, -0.3], [9.8, 4.3], [-0.3, 4.3]],
+     "raeume": [
+       {"name": "Wohnzimmer", "ecken": [[0, 0], [5.2, 0], [5.2, 4], [0, 4]]},
+       {"name": "Küche", "ecken": [[5.35, 0], [9.5, 0], [9.5, 4], [5.35, 4]]}
+     ],
+     "tueren": [{"von": [5.275, 1], "bis": [5.275, 1.9]}],
+     "fenster": [{"von": [1, -0.15], "bis": [3, -0.15]}]
+   }
+   ```
+
+   Wer mag, ergänzt `"draussen"` für den Balkon (wie `raeume`), `"moebel"` mit `name`, `x`, `y`, `b` (breit) und `h` (tief) und `"norden"` in Grad.
+2. Drücke **Grundriss laden** und wähle die Datei.
+3. Gib den Räumen deiner Basen dieselben Namen wie im Grundriss. Dann zeigt jeder Raum seine Messwerte und die Tafflyns, die dort sind.
+
+**Was bleibt bei dir?** Genaue Lage und Grundriss liegen nur auf dieser Basis und gehen nie über Funk. Der Kartendienst OpenFreeMap erfährt die Gegend, aber nicht dein Haus. Suchst du eine Adresse, fragt dein Browser den Adressdienst.
+
+> Am PC geprüft, die Bilder zeigen erfundene Funkgeräte, eine erfundene Wohnung und ein beliebiges Haus. Auf einem echten Gerät ist die Landkarte noch nicht gelaufen.
 
 ### Mehrere Basen und die Skizze deiner Wohnung
 

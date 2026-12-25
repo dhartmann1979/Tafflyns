@@ -87,8 +87,8 @@ def lesen(pfad):
         else:
             e.freunde[k] = str(f.get("name") or k[:8])[:31]
     probe = str(roh.get("probe") or "").strip().lower()
-    if probe and probe not in e.freunde:
-        e.fehler.append("Ein Probepäckchen geht nur an einen eingetragenen Freund")
+    if probe and not KNOTEN.fullmatch(probe):
+        e.fehler.append("Das Probepäckchen braucht den Schlüssel eines Freundes")
     else:
         e.probe = probe
     return e

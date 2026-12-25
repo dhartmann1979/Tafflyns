@@ -3,6 +3,7 @@
 es quittiert. Den Inhalt kann er nicht lesen, die Basis versiegelt ihn vorher."""
 import asyncio
 import base64
+import json
 import os
 import re
 import signal
@@ -12,12 +13,14 @@ from pathlib import Path
 from . import __version__, einstellungen
 from .basis import Abgelehnt, BasisFehler, Leitung
 from .funk import INHALT_MAX, Funk, FunkFehler
+from .einstellungen import KNOTEN
 from .lager import PLATZ, Lager
 
 ABSTAND = 3          # Sekunden zwischen zwei Sendungen
 BESTAETIGUNG = 30    # so lange warten wir auf die Empfangsbestätigung
 NACHSEHEN = 15       # so oft schauen wir, ob ein neuer Versuch fällig ist
 FENSTER = 4          # so viele Päckchen gehen ohne Quittung an die Basis
+FREUNDE_MAX = 16     # so viele Freunde kennt eine Basis
 KENNUNG = re.compile(r"[\x21-\x7e]{1,40}")
 
 
@@ -38,12 +41,20 @@ class Dienst:
         self.fuer_basis = asyncio.Event()
         self.bestaetigt = asyncio.Event()
         self.offen = {}                     # Kennung der Bestätigung -> Päckchen
+        # Freunde, die auf der Basis eingetragen sind. Sie gelten auch, solange die Basis gerade weg ist
+        self.von_basis = json.loads(self.lager.merke("freunde_basis") or "[]")
+        self.kontakte = set()               # stehen seit dem Verbinden sicher in openHop
         self.frueh = set()                  # Bestätigungen, die vor der Antwort auf das Senden kamen
         self.funk = Funk(self.post_da.set, self._bestaetigung)
         self.funk_da = self.basis_da = False
         self.funk_fehler = self.basis_fehler = ""
         self.probe_text = self.lager.merke("probe_text") or ""
         self.fremde = 0
+
+    @property
+    def freunde(self):
+        """Schlüssel -> Name: die Freunde der Basis und die hier eingetragenen"""
+        return {k: f"Tafflyn-Post {k[:8]}" for k in self.von_basis if k != self.funk.knoten} | self.e.freunde
 
     def _bestaetigung(self, kennung):
         id = self.offen.pop(kennung, None)
@@ -62,10 +73,10 @@ class Dienst:
             lesen = None
             try:
                 lesen = await self.funk.verbinden(self.e.companion_host, self.e.companion_port)
-                for k, name in self.e.freunde.items():
-                    if k == self.funk.knoten:
-                        raise FunkFehler("Unter Freunde steht der eigene Schlüssel")
-                    await self.funk.kontakt(k, name)
+                if self.funk.knoten in self.e.freunde:
+                    raise FunkFehler("Unter Freunde steht der eigene Schlüssel")
+                self.kontakte.clear()
+                await self._kontakte_anlegen()
                 self.funk_da, self.funk_fehler, pause = True, "", 5
                 self.offen.clear()
                 melde("Mit openHop verbunden als", self.funk.knoten[:12])
@@ -91,6 +102,13 @@ class Dienst:
             await asyncio.sleep(pause)
             pause = min(pause * 2, 120)
 
+    async def _kontakte_anlegen(self):
+        """openHop nimmt Nachrichten nur von Kontakten an, darum gleich und nicht erst beim ersten Brief"""
+        for k, name in self.freunde.items():
+            if k not in self.kontakte:
+                await self.funk.kontakt(k, name)
+                self.kontakte.add(k)
+
     async def _empfangen(self):
         while True:
             self.post_da.clear()
@@ -106,13 +124,13 @@ class Dienst:
                 pass
 
     def _annehmen(self, anfang, kopf, d):
-        von = next((k for k in self.e.freunde if k.startswith(anfang)), None) if kopf else None
+        von = next((k for k in self.freunde if k.startswith(anfang)), None) if kopf else None
         if von is None:
             self.fremde += 1
             melde("Eine Nachricht verworfen, die keine Post von einem Freund ist")
         elif kopf == "TP0:":
             if self.lager.ist_neu(von, d):
-                self._probe(f"Probepäckchen von {self.e.freunde[von]} angekommen")
+                self._probe(f"Probepäckchen von {self.freunde[von]} angekommen")
         elif self.lager.einlagern(von, d):
             self.fuer_basis.set()
 
@@ -124,6 +142,7 @@ class Dienst:
     async def _versenden(self):
         while True:
             self.zu_senden.clear()
+            await self._kontakte_anlegen()
             await asyncio.sleep(min(ABSTAND, max(0, self.lager.letzte_sendung() + ABSTAND - time.time())))
             p = self.lager.naechstes()
             self.fuer_basis.set()   # naechstes() lässt Verfallenes scheitern
@@ -155,7 +174,7 @@ class Dienst:
                 self.fuer_basis.set()
             stand = self.lager.stand(p["id"])
             if p["kopf"] == "TP0:" and stand in ("angekommen", "gescheitert"):
-                self._probe(f"Probepäckchen an {self.e.freunde.get(p['an'], '?')} {stand}")
+                self._probe(f"Probepäckchen an {self.freunde.get(p['an'], '?')} {stand}")
 
     # ---------------------------------------------------------------- Basis
 
@@ -245,6 +264,8 @@ class Dienst:
                 self.lager.abgeholt(o["lnr"])
                 self.fuer_basis.set()
                 self.post_da.set()          # im Lager ist wieder Platz
+            elif t == "post_freunde" and isinstance(o.get("knoten"), list):
+                self._freunde_der_basis(o["knoten"])
             elif t == "setze" and isinstance(o.get("e"), dict):
                 self._setze(o["e"])
                 await l.senden({"t": "stand", "e": {"senden": self.e.senden, "je_stunde": self.e.je_stunde}})
@@ -255,7 +276,20 @@ class Dienst:
                 melde("Die Basis hat das Plugin entfernt")
                 self.e.zugang = None
                 (self.ordner / "kopplung.json").unlink(missing_ok=True)
+                self._freunde_der_basis([])
                 return
+
+    def _freunde_der_basis(self, liste):
+        """Die Basis nennt immer alle ihre Freunde. Wer dort gelöscht ist, bekommt nichts mehr"""
+        neu = sorted({k.lower() for k in liste if isinstance(k, str) and KNOTEN.fullmatch(k.lower())})[:FREUNDE_MAX]
+        if neu == self.von_basis:
+            return
+        self.von_basis = neu
+        self.lager.merke("freunde_basis", json.dumps(neu))
+        self.lager.freunde_abgleichen(self.freunde)
+        melde("Freunde der Basis:", len(neu))
+        self.fuer_basis.set()
+        self.zu_senden.set()                # legt neue Kontakte an
 
     def _auftrag(self, o):
         """Prüft und lagert ein Päckchen der Basis. Rückgabe: Grund der Ablehnung, leer = angenommen"""
@@ -264,7 +298,7 @@ class Dienst:
             return "Nummer fehlt"
         if not self.e.senden:
             return "Senden ist aus"
-        if an not in self.e.freunde:
+        if an not in self.freunde:
             return "Empfänger steht nicht unter Freunde"
         try:
             d = base64.b64decode(o.get("d") or "", validate=True)
@@ -304,7 +338,7 @@ class Dienst:
             "basis": {"gekoppelt": bool(self.e.zugang), "verbunden": self.basis_da, "fehler": self.basis_fehler},
             "wartet_versand": self.lager.zahl_aus(), "wartet_abholung": self.lager.zahl_ein(),
             "letzte_stunde": self.lager.letzte_stunde(), "je_stunde": self.e.je_stunde,
-            "probe": self.probe_text, "verworfen": self.fremde}
+            "probe": self.probe_text, "verworfen": self.fremde, "freunde_basis": self.von_basis}
 
     async def zustand_schleife(self):
         alt, runde = None, 0
@@ -324,7 +358,10 @@ class Dienst:
             melde("Einstellungen:", f)
         if not self.e.senden:
             self.lager.alles_absagen()
-        self.lager.freunde_abgleichen(self.e.freunde)
+        self.lager.freunde_abgleichen(self.freunde)
+        if self.e.probe and self.e.probe not in self.freunde:
+            self.e.fehler.append("Ein Probepäckchen geht nur an einen eingetragenen Freund")
+            self.e.probe = ""
         # Je Eintrag unter „probe“ genau ein Probepäckchen, auch nach Neustarts
         if self.e.probe != (self.lager.merke("probe") or ""):
             self.lager.merke("probe", self.e.probe)

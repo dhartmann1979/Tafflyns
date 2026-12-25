@@ -113,7 +113,7 @@ class EinstellungenTest(unittest.TestCase):
         self.assertEqual(e.zugang, (7, bytes(32)))
 
     def test_falsches_wird_gemeldet_und_nicht_benutzt(self):
-        e = self.lesen(companion_port="5000", je_stunde=True, senden="nein", code="quatsch", freunde=[{"knoten": "zz"}, 3, {"knoten": A}, {"knoten": A}], probe=B)
+        e = self.lesen(companion_port="5000", je_stunde=True, senden="nein", code="quatsch", freunde=[{"knoten": "zz"}, 3, {"knoten": A}, {"knoten": A}], probe="b")
         self.assertEqual((e.companion_port, e.je_stunde, e.senden, e.zugang, e.probe), (5000, 60, False, None, ""))
         self.assertEqual(list(e.freunde), [A])
         self.assertEqual(len(e.fehler), 7)

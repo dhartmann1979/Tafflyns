@@ -3,7 +3,7 @@
 const ID = 'tafflyns.post';
 const $ = (id) => document.getElementById(id);
 const form = $('form');
-let config = {};
+let config = {}, vonBasis = [];
 
 async function api(pfad, optionen = {}) {
   let marke = '';
@@ -33,7 +33,9 @@ const freunde = () => [...document.querySelectorAll('.freund')].map((z) => ({
   name: z.querySelector('[data-f=name]').value.trim(), knoten: z.querySelector('[data-f=knoten]').value.trim().toLowerCase() }));
 
 function probeListe(wahl = form.probe.value) {
-  form.probe.replaceChildren(new Option('niemand', ''), ...freunde().filter((f) => f.knoten).map((f) => new Option(f.name || f.knoten.slice(0, 8), f.knoten)));
+  const hier = freunde().filter((f) => f.knoten);
+  const alle = [...hier, ...vonBasis.filter((k) => !hier.some((f) => f.knoten === k)).map((k) => ({ name: `Freund der Basis ${k.slice(0, 8)}`, knoten: k }))];
+  form.probe.replaceChildren(new Option('niemand', ''), ...alle.map((f) => new Option(f.name || f.knoten.slice(0, 8), f.knoten)));
   form.probe.value = wahl;
   if (form.probe.selectedIndex < 0) form.probe.value = '';
 }
@@ -57,6 +59,8 @@ async function zustand() {
     ['Gesendet, letzte Stunde', `${r.letzte_stunde} von höchstens ${r.je_stunde}`],
     ['Letzte Probe', r.probe || 'keine'],
   ];
+  if (r.basis.gekoppelt) zeilen.splice(2, 0, ['Freunde von der Basis', (r.freunde_basis || []).length]);
+  if (String(r.freunde_basis || []) !== String(vonBasis)) { vonBasis = r.freunde_basis || []; probeListe(form.probe.value || config.probe || ''); }
   if (!r.senden) zeilen.push(['Senden', 'ausgeschaltet']);
   if (r.verworfen) zeilen.push(['Verworfen', `${r.verworfen} (keine Post von Freunden)`]);
   $('zustand').replaceChildren(...zeilen.flatMap(([a, b]) => {
@@ -82,6 +86,7 @@ form.onsubmit = async (e) => {
   try {
     await api('settings', { method: 'POST', body: JSON.stringify({ id: ID, config: neu, restart: true }) });
     await laden();
+    form.code.value = config.code = '';   // das Plugin verwahrt ihn beim Neustart selbst
     hinweis('Gespeichert.');
   } catch (x) { hinweis(x.message); }
 };

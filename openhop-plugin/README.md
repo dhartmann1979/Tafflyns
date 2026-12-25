@@ -2,42 +2,45 @@
 
 Ein Plugin für [openHop Repeater](https://github.com/openhop-dev/openhop_repeater). Es bringt Briefe der [Tafflyns](https://github.com/dhartmann1979/Tafflyns) über LoRa zu Freunden, auch dorthin, wo das eigene WLAN nicht reicht.
 
-> **Vorschau 0.1.0.** Zwei openHop-Knoten können damit schon Probepäckchen austauschen. **Echte Briefe gehen noch nicht:** Die Firmware der Tafflyn-Basis kann das Plugin noch nicht koppeln, das kommt mit einer späteren Version. Geprüft ist es am PC mit dem echten Plugin-Verwalter und den echten Companions von openHop. Dazwischen lag eine nachgebildete Funkstrecke, über echtes LoRa ist noch nichts gelaufen.
-
-| Teil | Stand |
-|---|---|
-| Installieren, Einstellungen, Statusseite | geht |
-| Probepäckchen zwischen zwei Knoten, mit Empfangsbestätigung | geht, über echtes LoRa noch nicht erprobt |
-| Anmelden an der Basis, Briefe annehmen und abliefern | im Plugin fertig, geprüft mit einer nachgebauten Basis |
-| Kopplungscode und Briefe auf der Basis | fehlt noch in der Firmware |
+> **Vorschau 0.2.0. Echte Briefe gehen**, zusammen mit einer Tafflyn-Basis ab Firmware **1.1 (Test 4)**. Basen mit 1.0 oder älter haben die Seite „Post“ nicht. Geprüft ist die ganze Strecke am PC: zwei Basen im Emulator, zweimal dieses Plugin, zwei echte Companions von openHop. Dazwischen lag eine nachgebildete Funkstrecke, **über echtes LoRa ist noch nichts gelaufen**.
 
 ## Installieren
 
 Du brauchst openHop Repeater mit Plugin-Verwalter und einem LoRa-Funkgerät.
 
-1. Die `.whl`-Datei von der **[Release-Seite](https://github.com/dhartmann1979/Tafflyns/releases/tag/openhop-post-v0.1.0)** laden.
+1. Die `.whl`-Datei von der **[Release-Seite](https://github.com/dhartmann1979/Tafflyns/releases/tag/openhop-post-v0.2.0)** laden.
 2. Im Dashboard unter **System → Plugins** auf **Install wheel** tippen und die Datei wählen. Einen Link zum Repository nimmt openHop dort nicht an.
-3. Unter **Rooms, Companions → Companions** einen **eigenen Companion** nur für die Post anlegen, mit eigenem Port.
-4. Das Plugin auf **Installed** einschalten und seine Seite öffnen. Dort den Port des Companions eintragen und speichern.
+3. Unter **Rooms, Companions → Companions** einen **eigenen Companion** nur für die Post anlegen, mit eigenem Port, zum Beispiel 5010.
+4. Das Plugin auf **Installed** einschalten und seine Seite öffnen. Dort den Port des Companions eintragen und speichern. Unter **Zustand** steht dann „verbunden als …“.
 
-> **Nimm nicht den Companion, den du mit der MeshCore-App benutzt.** openHop erlaubt je Companion nur eine Verbindung. Außerdem holt das Plugin alle Nachrichten ab und verwirft, was keine Post von eingetragenen Freunden ist.
+> **Nimm nicht den Companion, den du mit der MeshCore-App benutzt.** openHop erlaubt je Companion nur eine Verbindung. Außerdem holt das Plugin alle Nachrichten ab und verwirft, was keine Post von Freunden ist.
 
-Läuft openHop in Docker, findet es `tafflyns.local` meist nicht. Trage dann die IP-Adresse der Basis ein.
+**Neue Version:** Plugin ausschalten, neue Datei installieren, wieder einschalten. Einstellungen, Kopplung und wartende Post bleiben erhalten.
 
-**Neue Version:** Plugin ausschalten, neue Datei installieren, wieder einschalten. Einstellungen und wartende Post bleiben erhalten.
+## Mit der Basis koppeln
 
-## Ausprobieren
+1. Im Webinterface der Basis die Seite **Post** öffnen und auf **openHop koppeln** tippen. Der Code `TP1-…` gilt 10 Minuten und nur einmal.
+2. Auf der Seite des Plugins den Code und die Adresse der Basis eintragen, dann speichern. Es ist dieselbe Adresse, unter der du ihr Webinterface öffnest, ab Werk `tafflyns.local` oder bei der TV-Basis `tafflyns-tv.local`. Läuft openHop in Docker, nimm die IP-Adresse der Basis.
+3. Unter **Zustand** steht „Tafflyn-Basis: verbunden“. Die Basis zeigt auf der Seite **Post** jetzt ihren Freundescode `TF1-…`.
+
+## Der erste Brief
+
+1. Tauscht eure Freundescodes `TF1-…` aus und tragt sie gegenseitig auf der Seite **Post** eurer Basis ein. Im Plugin müsst ihr keine Freunde eintragen, es bekommt sie von der Basis.
+2. Vergleicht am Telefon die sechsstellige Zahl. Sie muss auf beiden Seiten gleich sein.
+3. Auf **Brief schreiben** tippen. Ein kurzer Brief braucht ein Päckchen, ein voller fünf.
+
+Der Freund braucht ebenfalls eine Tafflyn-Basis und einen Postweg, also openHop mit diesem Plugin oder eine Tafflyn-Poststelle. Beide müssen mit denselben Funkeinstellungen arbeiten. Die Poststelle nutzt 869,618 MHz, 62,5 kHz und SF8, wie MeshCore in der EU.
+
+## Nur die Funkstrecke probieren
 
 ![Statusseite des Plugins](bilder/statusseite.png)
 
-1. Beide Seiten installieren das Plugin und tauschen den Schlüssel aus, der unter **Dein Knoten** steht.
-2. Jeder trägt den anderen unter **Freunde** ein.
-3. Unter **Probepäckchen an** den Freund wählen und speichern. Nach spätestens etwa acht Minuten steht unter **Letzte Probe**, ob es angekommen ist.
+Das geht auch ohne Basis. Tragt euch im Plugin gegenseitig unter **Freunde** ein, mit dem Schlüssel unter **Dein Knoten**. Wähl dann unter **Probepäckchen an** den Freund und speichere. Nach spätestens etwa acht Minuten steht unter **Letzte Probe**, ob es angekommen ist.
 
 ## Was es sendet
 
-- **Nichts von selbst.** Es sendet nur Päckchen, die die Basis aufgibt, und das Probepäckchen, das du auslöst. Es antwortet auf keine Nachricht. Empfangsbestätigungen verschickt openHop selbst.
-- **Nur an eingetragene Freunde**, als verschlüsselte Direktnachricht, nie in einen Kanal. Kennt openHop den Weg zum Freund noch nicht, leitet das Netz die erste Nachricht über alle Knoten weiter.
+- **Nichts von selbst.** Es sendet nur Päckchen, die die Basis aufgibt, und das Probepäckchen, das du auslöst. Die Basis gibt neben Briefen auch Quittungen auf und nennt Freunden die Namen der Tafflyns, die bei dir wohnen. Es antwortet auf keine Nachricht. Empfangsbestätigungen verschickt openHop selbst.
+- **Nur an Freunde**, die auf der Basis oder im Plugin eingetragen sind, als verschlüsselte Direktnachricht, nie in einen Kanal. Kennt openHop den Weg zum Freund noch nicht, leitet das Netz die erste Nachricht über alle Knoten weiter.
 - **Höchstens 60 Päckchen je Stunde**, einstellbar von 1 bis 200, Wiederholungen mitgezählt. Die Grenze gilt auch nach einem Neustart. Zwischen zwei Päckchen liegen mindestens 3 Sekunden. Für die erlaubte Sendezeit in deinem Band bleibst du selbst verantwortlich.
 - **Drei Versuche**, mit 1 und 5 Minuten Pause. Danach entscheidet die Basis, ob sie es später noch einmal versucht. Nach 24 Stunden verfällt ein Päckchen.
 - **Ausschalten wirkt sofort:** Ohne **Über LoRa senden** werden auch wartende Päckchen abgesagt.
@@ -56,7 +59,7 @@ Läuft openHop in Docker, findet es `tafflyns.local` meist nicht. Trage dann die
 | `companion_host`, `companion_port` | `127.0.0.1`, `5000` | der eigene Companion für die Post |
 | `basis` | `tafflyns.local` | Adresse der Tafflyn-Basis |
 | `code` | leer | Kopplungscode der Basis, wird nach dem Start geleert |
-| `freunde` | leer | Liste aus `name` und `knoten` (öffentlicher Schlüssel, 64 Zeichen) |
+| `freunde` | leer | zusätzliche Freunde, die nicht auf der Basis stehen: Liste aus `name` und `knoten` (öffentlicher Schlüssel, 64 Zeichen) |
 | `senden` | an | aus = es geht nichts über LoRa hinaus |
 | `je_stunde` | 60 | höchstens so viele Päckchen je Stunde |
 | `probe` | leer | Schlüssel des Freundes, der ein Probepäckchen bekommt |

@@ -219,6 +219,30 @@ class OpenHopTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.luft.texte(0), 1)
         self.assertEqual((self.b.basis.da, self.a.basis.staende), ([], []))
 
+    async def test_freunde_kommen_von_der_basis(self):
+        await self.a.starten([])
+        await self.b.starten([])
+        await bis(lambda: self.a.bereit() and self.b.bereit())
+        self.a.auf("frueh", self.b.key, b"x")
+        await bis(lambda: self.a.stand("frueh") == ["gescheitert"])
+        self.a.basis.senden({"t": "post_freunde", "knoten": [self.b.key, "quatsch", 3], "zeit": 1})
+        self.b.basis.senden({"t": "post_freunde", "knoten": [self.a.key.upper(), self.b.key], "zeit": 1})
+        await bis(lambda: self.a.d.kontakte and self.b.d.kontakte)
+        self.a.auf("x", self.b.key, b"hallo")
+        await bis(lambda: self.a.stand("x")[-1:] == ["angekommen"] and self.b.basis.da)
+        await self.a.neu(code="")                 # auch ohne neue Meldung der Basis noch bekannt
+        await bis(self.a.bereit)
+        self.a.auf("y", self.b.key, b"nochmal")
+        await bis(lambda: self.a.stand("y")[-1:] == ["angekommen"])
+        self.luft.taub.add(1)
+        self.a.auf("z", self.b.key, b"z")
+        await bis(lambda: self.a.stand("z"))
+        self.a.basis.senden({"t": "post_freunde", "knoten": [], "zeit": 1})   # auf der Basis gelöscht
+        await bis(lambda: self.a.stand("z")[-1:] == ["gescheitert"])
+        self.a.auf("danach", self.b.key, b"x")
+        await bis(lambda: self.a.stand("danach") == ["gescheitert"])
+        self.assertEqual(json.loads((self.a.ordner / "config.json").read_text())["freunde"], [])
+
     async def test_entfernen_und_falscher_code(self):
         await self.los()
         self.a.basis.senden({"t": "vergessen"})

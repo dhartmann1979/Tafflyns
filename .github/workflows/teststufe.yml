@@ -206,13 +206,13 @@ jobs:
           rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md   # sonst landen sie im Paket
           $leise "Pakete laden" npm ci
           $leise "App-Tests (Rust)" cargo test --manifest-path src-tauri/Cargo.toml --lib
-          $leise "App bauen" npx tauri build --config "{\"version\":\"$VERSION\"}"
+          $leise "App bauen" npx tauri build --bundles appimage --config "{\"version\":\"$VERSION\"}"
           # Ohne diese Bausteine hätte das AppImage weder Mikrofon noch Ton
           for p in pulseaudio audioconvert audioresample autodetect app; do
             ls src-tauri/target/release/bundle/appimage/*.AppDir/usr/lib/gstreamer-1.0/libgst$p.so >/dev/null
           done
           mkdir -p "$GITHUB_WORKSPACE/fertig"
-          find src-tauri/target/release/bundle -maxdepth 2 -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -name "*$VERSION*" -exec cp {} "$GITHUB_WORKSPACE/fertig/" \;
+          find src-tauri/target/release/bundle -maxdepth 2 -type f -name '*.AppImage' -name "*$VERSION*" -exec cp {} "$GITHUB_WORKSPACE/fertig/" \;
           ls "$GITHUB_WORKSPACE/fertig"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -287,6 +287,9 @@ jobs:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
         run: |
           python3 -I .github/skripte/pruefen.py release
+          # App 0.11.0 übergeht Vorabversionen noch nicht und hielte eine Teststufe für ihr Update. An diesen Namen erkennt sie nichts
+          for f in release/*.AppImage; do [ -e "$f" ] && mv "$f" "$f.test"; done
+          for f in release/Tafflyn-unterwegs-v*.apk; do [ -e "$f" ] && mv "$f" "${f/unterwegs-v/unterwegs-test-v}"; done
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
           test -s release/SHA256SUMS.sig
@@ -297,9 +300,10 @@ jobs:
             "Sie ist auf echter Hardware noch nicht durchgeprüft. Für den Alltag nimm die [neueste stabile Version](https://github.com/$GITHUB_REPOSITORY/releases/latest)." "" \
             "- \`…-v$VERSION.bin\`: ganzes Abbild ab Adresse 0x0, für leere Boards. **Es überschreibt Spielstand und Einstellungen.**" \
             "- \`…-v$VERSION-update.bin\`: nur das Programm, für Updates." \
-            "- \`Tafflyns-Companion_…\`: Companion-App für Linux. \`Tafflyn-unterwegs-v$VERSION.apk\`: Handy-App für Android 10 oder neuer." \
+            "- \`Tafflyns-Companion_…AppImage.test\`: Companion-App für Linux. Nach dem Laden \`.test\` am Ende entfernen und die Datei ausführbar machen." \
+            "- \`Tafflyn-unterwegs-test-v$VERSION.apk\`: Handy-App für Android 10 oder neuer." \
             "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." > text.md
-          compgen -G "release/*.AppImage" >/dev/null || printf '\n%s\n' "In dieser Teststufe fehlt die Companion-App für Linux." >> text.md
+          compgen -G "release/*.AppImage.test" >/dev/null || printf '\n%s\n' "In dieser Teststufe fehlt die Companion-App für Linux." >> text.md
           compgen -G "release/*.apk" >/dev/null || printf '\n%s\n' "In dieser Teststufe fehlt die Handy-App." >> text.md
           gh release create "v$VERSION" release/* -R "$GITHUB_REPOSITORY" --draft --prerelease --latest=false --title "Teststufe $NUMMER" --notes-file text.md
           gh release edit "v$VERSION" -R "$GITHUB_REPOSITORY" --draft=false --prerelease

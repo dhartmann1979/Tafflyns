@@ -22,7 +22,7 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 | **Companion-App** | Für Linux (Windows und macOS folgen später): Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
 | **Tafflyn unterwegs** | Android ab Version 10: dein Tafflyn zieht aufs Handy und wieder zurück |
 | **Firmware** | Mainmodul, Basis, Büro-Basis und Fahrmodul, je Board eine Datei |
-| **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns über LoRa zu Freunden, mit einer Basis ab 1.1 (Test 4). Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |
+| **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns später über LoRa zu Freunden. Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |
 
 Beide Apps finden neue Versionen selbst und prüfen jede Datei vor dem Installieren. Zum Ausprobieren brauchst du kein Gerät, in der Companion-App läuft die echte Firmware.
 

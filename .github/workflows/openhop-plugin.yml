@@ -75,9 +75,20 @@ jobs:
         with: { name: plugin, path: release }
       - name: Veröffentlichen, falls die Version neu ist
         run: |
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then echo "$TAG gibt es schon"; exit 0; fi
-          (cd release && sha256sum -- *.whl > SHA256SUMS.txt)
           printf '%s\n' "Plugin für [openHop Repeater](https://github.com/openhop-dev/openhop_repeater), das die Post der Tafflyns über LoRa zu Freunden bringt." "" \
-            "**Vorschau:** Zwei openHop-Knoten können Probepäckchen austauschen. Echte Briefe gehen erst, wenn die Firmware der Basis das Plugin koppeln kann. Über echtes LoRa ist noch nichts erprobt." "" \
+            "**Vorschau:** Echte Briefe gehen mit einer Tafflyn-Basis ab 1.1 (Test 4). Geprüft am PC, über echtes LoRa ist noch nichts erprobt." "" \
             "**Installieren:** die \`.whl\`-Datei laden und im Dashboard unter System → Plugins → Install wheel auswählen. [Anleitung](https://github.com/$GITHUB_REPOSITORY/tree/main/openhop-plugin#readme)" > text.md
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
+            echo "$TAG gibt es schon, nur der Text wird aufgefrischt"
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file text.md
+            exit 0
+          fi
+          (cd release && sha256sum -- *.whl > SHA256SUMS.txt)
           gh release create "$TAG" release/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "openHop-Plugin Tafflyn-Post ${TAG##*-v}" --notes-file text.md
+      # Ältere Apps sehen nur die neuesten zehn Einträge: Vom Plugin bleibt darum nur das neueste Release. Die Tags bleiben,
+      # damit sich jede ältere Version wieder bauen lässt
+      - name: Alte Plugin-Releases aufräumen
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.prerelease and (.draft | not)) | .tag_name' > alle.txt
+          { grep -E '^openhop-post-v[0-9]+\.[0-9]+\.[0-9]+$' alle.txt || true; } | sort -Vr | tail -n +2 \
+            | while read -r t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes; done

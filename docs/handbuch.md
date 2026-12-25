@@ -1,6 +1,6 @@
 # Tafflyns · Handbuch
 
-> Dieses Handbuch gehört zur Teststufe 1.1-6. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
+> Dieses Handbuch gehört zur Teststufe 1.1-7. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
 
 > Stand: **v1.0.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed, die Basis, die Büro-Basis und die TV-Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
 
@@ -1041,6 +1041,8 @@ Eine neue Basis öffnet nach dem Einschalten ihr eigenes WLAN **Tafflyns-Basis**
 
 <img src="bilder/webinterface/einrichten-qr.png" width="200" alt="QR-Code für das WLAN Tafflyns-Basis"> <img src="bilder/webinterface/einrichten-handy.png" width="260" alt="Einrichtungsseite"> <img src="bilder/webinterface/einrichten-fertig.png" width="260" alt="Fertig eingerichtet">
 
+**Schon eine Basis im WLAN?** Dann überspring das alles: [Nimm die neue an der ersten auf](#mehrere-basen-und-die-skizze-deiner-wohnung), sie bekommt das WLAN von dort.
+
 Das Einrichtungs-WLAN schließt sich nach der Einrichtung, sonst nach 15 Minuten. Es öffnet sich wieder:
 
 - wenn du die Basis ohne eingerichtetes WLAN neu einschaltest,
@@ -1048,6 +1050,16 @@ Das Einrichtungs-WLAN schließt sich nach der Einrichtung, sonst nach 15 Minuten
 - wenn du **BOOT 5 Sekunden hältst**, zum Beispiel für einen neuen Router.
 
 **Schutz:** Das Passwort des Einrichtungs-WLANs kennt jeder, der dieses Handbuch liest. Darum verschlüsselt die Seite deine Passwörter zusätzlich. Ist die Basis schon eingerichtet, verlangt sie das Passwort des Webinterface. Nur wer die Taste an der Basis hält, kann es ersetzen.
+
+### Neuer Router oder neues WLAN-Passwort
+
+Gib die neuen Daten nur an **einer** Basis ein: im Einrichtungs-WLAN (oben) oder über USB in der Companion-App. Verknüpfte Basen und Module bekommen sie von dort, verschlüsselt. Das kann ein paar Minuten dauern, die Geräte müssen dafür in Funkreichweite sein.
+
+Aussperren kannst du dich dabei nicht. Jedes Gerät probiert die neuen Daten zuerst und behält die alten. Klappt es nach etwa einer halben Minute nicht, etwa wegen eines Tippfehlers, nimmt es wieder das bisherige WLAN. Du darfst das neue Passwort auch schon eingeben, bevor du es am Router änderst: Fällt das alte WLAN dann aus, nehmen die Geräte das neue.
+
+Ein Modul, das beim Wechsel ausgeschaltet war, fragt später selbst nach. Findet es sein altes WLAN noch, die Basis darin aber nicht mehr, koppelst du es neu.
+
+> Am PC und im Emulator geprüft, mit echten Geräten noch nicht.
 
 ### Einrichten am PC
 
@@ -1248,7 +1260,7 @@ Unter **Üben** hast du nach der Antwort etwa neun Sekunden Zeit zum Belohnen. S
 
 ![Wartung eines Tafflyns](bilder/webinterface/tafflyn-wartung.png)
 
-- **Update starten:** geht, wenn auf der Basis eine neuere Firmware für dieses Board liegt. Danach lädt es wie in Kapitel 11 und startet von selbst neu.
+- **Update starten:** geht, wenn die Basis eine neuere Firmware für dieses Board anbietet. Danach lädt es wie in Kapitel 11 und startet von selbst neu.
 - **Neu starten:** speichert vorher den Spielstand.
 - **Ausschalten:** speichert vorher den Spielstand. Klappt das nicht, bleibt es an. Wieder einschalten geht nur am Gerät.
 - **Werkseinstellungen:** löscht das Tafflyn mit allem, was es gelernt hat, und alle Einstellungen des Geräts. Vorher lädt die Seite auf Wunsch eine Sicherung herunter. Gelingt sie nicht, wird nichts gelöscht.
@@ -1292,7 +1304,7 @@ Alle zehn Minuten kommt ein Wert dazu. Der Verlauf übersteht Neustart und Abstu
 
 ### Firmware für die Tafflyns
 
-**Von selbst:** Jede volle Stunde sieht die Basis nach, ob es eine neue Version gibt. Braucht ein bekanntes Tafflyn sie, lädt die Basis die passende Datei, prüft sie und bietet sie an. Am Tafflyn erscheint sie als Geschenk (Kapitel 11). Unter **HomeStation**, **Firmware der Tafflyns** siehst du, wann die Basis zuletzt nachgesehen hat und für wen etwas bereitliegt.
+**Von selbst:** Jede volle Stunde sieht die Basis nach, ob es eine neue Version gibt. Braucht ein bekanntes Tafflyn sie, bietet die Basis sie an. Am Tafflyn erscheint sie als Geschenk (Kapitel 11). Packst du es aus, reicht die Basis die Firmware direkt von GitHub per Funk weiter und legt sie nicht bei sich ab. Deine Basis muss dabei im Internet sein. Reißt die Verbindung kurz ab, geht es an derselben Stelle weiter. Module wie Postkasten oder Poststelle spielen Neues ganz von selbst ein. Unter **HomeStation**, **Firmware der Tafflyns** siehst du, wann die Basis zuletzt nachgesehen hat und für wen es etwas gibt.
 
 <img src="bilder/webinterface/updates.png" width="307" alt="Updates auf der Seite HomeStation">
 
@@ -1314,7 +1326,7 @@ Alle zehn Minuten kommt ein Wert dazu. Der Verlauf übersteht Neustart und Abstu
 2. Im Webinterface unter **HomeStation** auf **Datei wählen** drücken. Lass die Seite offen, bis alles übertragen ist.
 3. Die Basis prüft die Datei, behält sie auch nach einem Neustart und bietet sie den bekannten Tafflyns in der Nähe an. Starten kannst du das Update am Tafflyn (Kapitel 11) oder im Webinterface unter **Wartung**.
 
-Auf die Basis passt Firmware für zwei Boards, auf die Büro-Basis und die TV-Basis für eines. Kommt von Hand eine weitere dazu, ersetzt sie die ältere. Von selbst ersetzt die Basis nur, was kein Tafflyn mehr braucht.
+Von Hand geladen passt Firmware für zwei Boards auf die Basis, auf die Büro-Basis und die TV-Basis für eines. Kommt eine weitere dazu, ersetzt sie die ältere. Aktualisiert sich die Basis selbst, ist die von Hand geladene Firmware danach weg.
 
 Es geht erst mit Firmware **nach 0.7.0**: Ältere Dateien sagen nicht, für welches Board sie sind, und werden abgelehnt. Spiele solche Tafflyns einmal per USB auf (Kapitel 17).
 
@@ -1324,11 +1336,11 @@ Updates und Einstellungen der Basis bekommt nur ein Tafflyn, das du einmal mit i
 
 ![Ein Tafflyn möchte die Basis kennenlernen](bilder/webinterface/bekannt.png)
 
-> Das Hochladen ist im Emulator mit dem echten Firmware-Speicher der Basis geprüft. Der Weg von der Basis per Funk zum Tafflyn ist mit einem T-Embed erprobt.
+> Der Weg von der Basis per Funk zum Tafflyn ist mit einem T-Embed erprobt. Dass die Firmware dabei direkt aus dem Internet kommt, ist bisher nur im Emulator geprüft.
 
 ### Ein Modul hinzufügen
 
-**Modul hinzufügen** drücken und am Modul das Koppeln auslösen. Es erscheint mit einer Prüfzahl. Zeigt das Modul selbst eine Zahl, müssen beide gleich sein. Nach **Hinzufügen** bekommt es die WLAN-Daten verschlüsselt von der Basis und meldet sich ab dann von selbst.
+**Modul hinzufügen** drücken und am Modul das Koppeln auslösen. Es erscheint mit einer Prüfzahl. Zeigt das Modul selbst eine Zahl, müssen beide gleich sein. Nach **Hinzufügen** bekommt es die WLAN-Daten verschlüsselt von der Basis und meldet sich ab dann von selbst. Eintippen musst du am Modul nichts, auch später nicht, wenn sich [das WLAN ändert](#neuer-router-oder-neues-wlan-passwort).
 
 ![Koppeln](bilder/webinterface/koppeln.png)
 
@@ -1408,9 +1420,19 @@ Steht eine weitere Basis in der Küche oder im Schlafzimmer, kannst du sie verkn
 
 <img src="bilder/webinterface/raeume.png" width="720" alt="Seite Lebensraum mit Skizze, drei Räumen und drei Tafflyns">
 
-**Verknüpfen**
+**Eine neue Basis aufnehmen**
 
-1. Richte die neue Basis wie die erste ein, am besten im selben WLAN. Ohne WLAN geht es auch: Dann finden sich die Basen über ESP-NOW. Das kann ein paar Minuten dauern, und solange das Einrichtungs-WLAN der neuen Basis offen ist (15 Minuten), sucht sie nicht.
+Das ist der einfachste Weg, und du richtest an der neuen Basis nichts ein:
+
+1. Schließe die neue Basis in der Nähe der ersten an den Strom. Verbinde dich nicht mit ihrem Einrichtungs-WLAN.
+2. Drücke an der **ersten** Basis im Webinterface unter **Module** auf **Modul hinzufügen**. Nach spätestens einer Minute erscheint dort die neue Basis.
+3. Drücke **Hinzufügen**. Erscheinen mehrere Basen, hilft die Prüfzahl: Die neue Basis schreibt ihre ins USB-Protokoll.
+
+Die neue Basis bekommt WLAN-Name und Passwort verschlüsselt per Funk, ist gleich mit der ersten verknüpft und übernimmt das Passwort fürs Webinterface, bis du ihr ein eigenes gibst. Beide Basen brauchen dafür 1.1 (Test 7) oder neuer.
+
+**Zwei eingerichtete Basen verknüpfen**
+
+1. Sind beide im selben WLAN, finden sie sich sofort. Sonst finden sie sich über ESP-NOW, das kann ein paar Minuten dauern.
 2. Öffne die Seite **Lebensraum**. Unter **Weitere Basen** erscheint sie von selbst. Drücke **Verknüpfen**.
 3. Beide Basen zeigen dieselbe vierstellige Zahl. Vergleiche sie und sage auf **beiden** Ja: im Webinterface der jeweiligen Basis, an der TV-Basis auch am Bildschirm.
 
@@ -1427,11 +1449,13 @@ Zwei Basen mit demselben Raumnamen stehen im selben Raum.
 
 **Wer ist wo?** Ein Tafflyn steht in der Skizze bei der Basis, die es am besten empfängt. Hören es zwei fast gleich gut, ist sein Rand gestrichelt und unter **Zuhause** steht zum Beispiel „Küche oder Flur“. Das ist nur ungefähr: Wände, Möbel und deine Hand schwächen den Funk. Öffnen und warten kannst du ein Tafflyn nur über eine Basis, die es selbst hört und mit der es bekannt ist.
 
-**Trennen** gilt für alle verknüpften Basen. Eine Basis kann sich nicht selbst austragen, trenne sie von einer anderen aus.
+**WLAN:** Verknüpfte Basen geben sich die WLAN-Daten weiter. Eine ohne WLAN kommt so von selbst hinein, und [ein neues Passwort](#neuer-router-oder-neues-wlan-passwort) gibst du nur einmal ein. Lässt du eine Basis ihr WLAN vergessen, bleibt es dabei, bis du ihr wieder eins gibst. Über LoRa, MeshCore oder openHop gehen WLAN-Daten nie.
+
+**Trennen** gilt für alle verknüpften Basen. Das WLAN kennt eine getrennte Basis weiterhin; willst du sie weggeben, setze sie auf Werkseinstellungen zurück. Eine Basis kann sich nicht selbst austragen, trenne sie von einer anderen aus.
 
 <img src="bilder/webinterface/raeume-handy.png" width="260" alt="Lebensraum am Handy">
 
-Das Verknüpfen ist im Emulator geprüft, zwischen zwei echten Basen noch nicht.
+Verknüpfen und Aufnehmen sind am PC und im Emulator geprüft, zwischen zwei echten Basen noch nicht.
 
 ### Büro-Basis mit Ladeschale und Luftsensor
 

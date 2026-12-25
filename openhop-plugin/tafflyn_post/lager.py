@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Daniel (GitHub: dhartmann1979). Alle Rechte vorbehalten. Siehe LICENSE.
 """Das Lager: Päckchen liegen in einer SQLite-Datei und überstehen Neustart und Stromausfall."""
 import hashlib
+import json
 import sqlite3
 import time
 
@@ -8,6 +9,8 @@ PLATZ = 500             # je Richtung
 VERSUCHE = 3            # danach entscheidet die Basis, ob sie es später noch einmal gibt
 PAUSEN = (60, 300)      # Sekunden nach dem ersten und zweiten Fehlversuch
 VERFALL = 24 * 3600     # so lange wartet ein Päckchen höchstens auf den Versand
+KNOTEN_MAX = 64         # MeshCore-Knoten für die Karte der Basis
+KNOTEN_ALT = 14 * 24 * 3600
 MERKEN = 8 * 24 * 3600  # Nummern und Prüfwerte gegen Doppeltes: länger als die 7 Tage, die die Basis es versucht
 
 TABELLEN = """
@@ -18,6 +21,7 @@ CREATE TABLE IF NOT EXISTS aus(
 CREATE TABLE IF NOT EXISTS ein(lnr INTEGER PRIMARY KEY AUTOINCREMENT, von TEXT, d BLOB, erstellt REAL);
 CREATE TABLE IF NOT EXISTS gesehen(wert BLOB PRIMARY KEY, erstellt REAL);
 CREATE TABLE IF NOT EXISTS sendungen(erstellt REAL);
+CREATE TABLE IF NOT EXISTS knoten(id TEXT PRIMARY KEY, zeit INTEGER, o TEXT);
 CREATE TABLE IF NOT EXISTS merkzettel(k TEXT PRIMARY KEY, w TEXT);
 """
 
@@ -130,6 +134,17 @@ class Lager:
     def abgeholt(self, lnr):
         self.db.execute("DELETE FROM ein WHERE lnr=?", (lnr,))
 
+    # ---- MeshCore-Knoten
+
+    def knoten_merken(self, o):
+        self.db.execute("INSERT OR REPLACE INTO knoten VALUES(?,?,?)", (o["id"], int(self.uhr()), json.dumps(o)))
+        self.db.execute("DELETE FROM knoten WHERE id NOT IN (SELECT id FROM knoten ORDER BY zeit DESC, rowid DESC LIMIT ?)", (KNOTEN_MAX,))
+
+    def knoten(self):
+        """Zuletzt gehörte zuerst"""
+        return [json.loads(z["o"]) | {"zeit": z["zeit"]} for z in
+                self.db.execute("SELECT * FROM knoten WHERE zeit>? ORDER BY zeit DESC, rowid DESC", (self.uhr() - KNOTEN_ALT,))]
+
     # ---- Sonstiges
 
     def merke(self, k, w=None):
@@ -142,4 +157,5 @@ class Lager:
         alt = self.uhr() - MERKEN
         self.db.execute("DELETE FROM aus WHERE stand IN ('angekommen','gescheitert') AND erstellt<?", (alt,))
         self.db.execute("DELETE FROM gesehen WHERE erstellt<?", (alt,))
+        self.db.execute("DELETE FROM knoten WHERE zeit<?", (self.uhr() - KNOTEN_ALT,))
         self.db.execute("DELETE FROM sendungen WHERE erstellt<?", (self.uhr() - 3600,))

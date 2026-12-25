@@ -11,7 +11,7 @@ from pathlib import Path
 
 from nachbau import Basis
 from openhop_core.companion import CompanionBridge, CompanionFrameServer
-from openhop_core.protocol import LocalIdentity, Packet
+from openhop_core.protocol import LocalIdentity, Packet, PacketBuilder
 from tafflyn_post import dienst as dienst_modul
 from tafflyn_post import lager as lager_modul
 from tafflyn_post.dienst import Dienst
@@ -102,7 +102,7 @@ class Ende:
 
 class OpenHopTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        for modul, name, wert in ((dienst_modul, "ABSTAND", 0.02), (dienst_modul, "BESTAETIGUNG", 0.5), (dienst_modul, "NACHSEHEN", 0.1), (lager_modul, "PAUSEN", (0.1, 0.1))):
+        for modul, name, wert in ((dienst_modul, "ABSTAND", 0.02), (dienst_modul, "BESTAETIGUNG", 0.5), (dienst_modul, "NACHSEHEN", 0.1), (dienst_modul, "KNOTEN_ABSTAND", 0.05), (lager_modul, "PAUSEN", (0.1, 0.1))):
             alt = getattr(modul, name)
             setattr(modul, name, wert)
             self.addCleanup(setattr, modul, name, alt)
@@ -242,6 +242,41 @@ class OpenHopTest(unittest.IsolatedAsyncioTestCase):
         self.a.auf("danach", self.b.key, b"x")
         await bis(lambda: self.a.stand("danach") == ["gescheitert"])
         self.assertEqual(json.loads((self.a.ordner / "config.json").read_text())["freunde"], [])
+
+    async def test_knoten_fuer_die_karte(self):
+        await self.los()
+        berg = self.luft.knoten("Bergstation mit sehr langem Namen é")
+        berg.set_advert_latlon(47.123456, -11.5)
+        berg.prefs.advert_loc_policy = 1
+        still = self.luft.knoten("Ohne Ort")
+        await berg.advertise()
+        await still.advertise()
+        await bis(lambda: len(self.a.d.lager.knoten()) == 2)
+        await asyncio.sleep(0.5)
+        gemeldet = lambda: [o for o in self.a.basis.andere if o["t"] == "post_knoten"]
+        self.assertEqual(gemeldet(), [])          # eine ältere Basis fragt nicht danach
+        self.a.basis.senden({"t": "post_freunde", "knoten": [self.b.key], "zeit": 1, "karte": True})
+        await bis(lambda: len(gemeldet()) == 2)
+        k = {o["id"]: o for o in gemeldet()}
+        o = k[berg.get_public_key().hex()]
+        self.assertEqual((o["name"], o["lat"], o["lon"], o["stationen"], o["typ"]), ("Bergstation mit sehr la", 47123456, -11500000, 0, 1))
+        self.assertNotIn("lat", k[still.get_public_key().hex()])
+        await asyncio.sleep(0.6)
+        self.assertEqual(len(gemeldet()), 2)      # nichts Neues, nichts gemeldet
+        await self.a.neu(code="")
+        await bis(self.a.bereit)
+        self.a.basis.senden({"t": "post_freunde", "knoten": [self.b.key], "zeit": 1, "karte": True})
+        await bis(lambda: len(gemeldet()) == 4)   # nach dem Verbinden wieder alle
+
+    async def test_gefaelschte_vorstellung_zaehlt_nicht(self):
+        await self.los()
+        paket = PacketBuilder.create_flood_advert(LocalIdentity(), "Echt")
+        for letztes, da in ((ord("s"), 0), (ord("t"), 1)):   # der Name passt erst nicht zur Unterschrift, dann schon
+            p = Packet()
+            p.read_from(paket.write_to()[:-1] + bytes([letztes]))
+            await self.a.bruecke.process_received_packet(p)
+            await asyncio.sleep(0.5)
+            self.assertEqual(len(self.a.d.lager.knoten()), da)
 
     async def test_entfernen_und_falscher_code(self):
         await self.los()

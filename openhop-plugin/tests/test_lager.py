@@ -1,11 +1,13 @@
 # Copyright (c) 2026 Daniel (GitHub: dhartmann1979). Alle Rechte vorbehalten. Siehe LICENSE.
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 
 from tafflyn_post import einstellungen
-from tafflyn_post.lager import MERKEN, PLATZ, VERFALL, Lager
+from tafflyn_post.funk import knoten_lesen
+from tafflyn_post.lager import KNOTEN_ALT, KNOTEN_MAX, MERKEN, PLATZ, VERFALL, Lager
 
 A, B = "aa" * 32, "bb" * 32
 
@@ -18,6 +20,23 @@ class LagerTest(unittest.TestCase):
 
     def auf(self, nr="1", an=A, d=b"x"):
         return self.l.aufgeben("TP1:", nr, 1, an, d)
+
+    def test_knoten_begrenzt_und_vergessen(self):
+        for i in range(KNOTEN_MAX + 5):
+            self.t += 1
+            self.l.knoten_merken({"id": str(i), "name": "x"})
+        k = self.l.knoten()
+        self.assertEqual((len(k), k[0]["id"], k[-1]["id"], k[0]["zeit"]), (KNOTEN_MAX, str(KNOTEN_MAX + 4), "5", int(self.t)))
+        self.t += KNOTEN_ALT + 1
+        self.assertEqual(self.l.knoten(), [])
+
+    def test_knoten_lesen(self):
+        def roh(name, lat=0, lon=0):
+            return bytes(32) + bytes([2, 0, 0xFF]) + bytes(64) + name.ljust(32, b"\0") + bytes(4) + struct.pack("<ii", lat, lon) + bytes(4)
+        self.assertEqual(knoten_lesen(roh("x".encode() * 23 + "ä".encode()))["name"], "x" * 23)
+        self.assertEqual(knoten_lesen(roh(b"a\nb\x07"))["name"], "ab")
+        self.assertNotIn("lat", knoten_lesen(roh(b"a", 91_000_000, 5)))
+        self.assertIsNone(knoten_lesen(roh(b"a")[:100]))
 
     def test_doppelter_auftrag_wird_ein_paeckchen(self):
         self.auf(); self.auf()

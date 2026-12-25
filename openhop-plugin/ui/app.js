@@ -57,6 +57,7 @@ async function zustand() {
     ['Tafflyn-Basis', !r.basis.gekoppelt ? 'nicht gekoppelt' : r.basis.verbunden ? 'verbunden' : r.basis.fehler || 'verbindet …'],
     ['Wartet auf Versand', r.wartet_versand], ['Wartet auf Abholung', r.wartet_abholung],
     ['Gesendet, letzte Stunde', `${r.letzte_stunde} von höchstens ${r.je_stunde}`],
+    ['MeshCore-Knoten gehört', r.knoten || 0],
     ['Letzte Probe', r.probe || 'keine'],
   ];
   if (r.basis.gekoppelt) zeilen.splice(2, 0, ['Freunde von der Basis', (r.freunde_basis || []).length]);

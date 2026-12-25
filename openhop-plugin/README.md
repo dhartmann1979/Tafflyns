@@ -2,13 +2,13 @@
 
 Ein Plugin für [openHop Repeater](https://github.com/openhop-dev/openhop_repeater). Es bringt Briefe der [Tafflyns](https://github.com/dhartmann1979/Tafflyns) über LoRa zu Freunden, auch dorthin, wo das eigene WLAN nicht reicht.
 
-> **Vorschau 0.2.0. Echte Briefe gehen**, zusammen mit einer Tafflyn-Basis ab Firmware **1.1 (Test 4)**. Basen mit 1.0 oder älter haben die Seite „Post“ nicht. Geprüft ist die ganze Strecke am PC: zwei Basen im Emulator, zweimal dieses Plugin, zwei echte Companions von openHop. Dazwischen lag eine nachgebildete Funkstrecke, **über echtes LoRa ist noch nichts gelaufen**.
+> **Vorschau 0.3.0. Echte Briefe gehen**, zusammen mit einer Tafflyn-Basis ab Firmware **1.1 (Test 4)**. Basen mit 1.0 oder älter haben die Seite „Post“ nicht. Geprüft ist die ganze Strecke am PC: zwei Basen im Emulator, zweimal dieses Plugin, zwei echte Companions von openHop. Dazwischen lag eine nachgebildete Funkstrecke, **über echtes LoRa ist noch nichts gelaufen**.
 
 ## Installieren
 
 Du brauchst openHop Repeater mit Plugin-Verwalter und einem LoRa-Funkgerät.
 
-1. Die `.whl`-Datei von der **[Release-Seite](https://github.com/dhartmann1979/Tafflyns/releases/tag/openhop-post-v0.2.0)** laden.
+1. Die `.whl`-Datei von der **[Release-Seite](https://github.com/dhartmann1979/Tafflyns/releases/tag/openhop-post-v0.3.0)** laden.
 2. Im Dashboard unter **System → Plugins** auf **Install wheel** tippen und die Datei wählen. Einen Link zum Repository nimmt openHop dort nicht an.
 3. Unter **Rooms, Companions → Companions** einen **eigenen Companion** nur für die Post anlegen, mit eigenem Port, zum Beispiel 5010.
 4. Das Plugin auf **Installed** einschalten und seine Seite öffnen. Dort den Port des Companions eintragen und speichern. Unter **Zustand** steht dann „verbunden als …“.
@@ -50,6 +50,7 @@ Das geht auch ohne Basis. Tragt euch im Plugin gegenseitig unter **Freunde** ein
 - **Den Inhalt der Briefe soll es nie lesen können:** Die Basis versiegelt sie, bevor sie das Plugin erreichen. Sichtbar bleiben Absender- und Zielknoten, Größe und Zeit.
 - Höchstens 500 Päckchen je Richtung warten in einer Datei im Datenordner des Plugins, bis sie bestätigt sind.
 - Der Kopplungscode wandert beim ersten Start aus den Einstellungen in eine eigene Datei. Andere Plugins laufen unter demselben Konto und könnten sie trotzdem lesen. Installiere nur Plugins, denen du vertraust.
+- Für die MeshCore-Karte merkt es sich höchstens 64 Knoten, die sich im Netz selbst vorgestellt haben: Schlüssel, Name, Art, Position, Zahl der Stationen und wann zuletzt gehört. Nach 14 Tagen Stille vergisst es sie. An die Basis gibt es sie nur, wenn deren Firmware danach fragt. Test 4 und 5 von 1.1 tun das noch nicht.
 - Verbindungen gibt es nur zu deinem Companion und deiner Basis im Heimnetz. Das Plugin ruft nichts aus dem Internet ab und braucht keine weiteren Pakete.
 
 ## Einstellungen

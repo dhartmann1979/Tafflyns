@@ -11,15 +11,29 @@ import struct
 INHALT_MAX = 117   # 160 Byte Text je Nachricht, abzüglich „TP1:“, davon drei Viertel
 ANTWORT = 10
 TEXT_V3 = 16       # Kopf einer empfangenen Nachricht
+NAME_MAX = 24      # Byte, so viel zeigt die Basis
 
 
 class FunkFehler(Exception):
     pass
 
 
+def knoten_lesen(k):
+    """Kontakt, wie openHop ihn beschreibt -> Angaben für die Karte, None = unbrauchbar"""
+    if len(k) < 143:
+        return None
+    name = k[99:131].split(b"\0")[0].decode("utf-8", "ignore")
+    name = "".join(z for z in name if z.isprintable()).encode()[:NAME_MAX].decode("utf-8", "ignore").strip()
+    lat, lon = struct.unpack_from("<ii", k, 135)
+    o = {"id": k[:32].hex(), "name": name, "typ": k[32]}
+    if (lat, lon) != (0, 0) and abs(lat) <= 90_000_000 and abs(lon) <= 180_000_000:
+        o |= {"lat": lat, "lon": lon}
+    return o
+
+
 class Funk:
-    def __init__(self, bei_post, bei_bestaetigung):
-        self.bei_post, self.bei_bestaetigung = bei_post, bei_bestaetigung
+    def __init__(self, bei_post, bei_bestaetigung, bei_vorstellung=lambda k: None):
+        self.bei_post, self.bei_bestaetigung, self.bei_vorstellung = bei_post, bei_bestaetigung, bei_vorstellung
         self.schreiber = None
         self.knoten = self.name = ""
         self._antwort = None
@@ -59,6 +73,10 @@ class Funk:
                     self.bei_bestaetigung(r[1:5])
                 elif r[0] == 0x83:                     # MSG_WAITING
                     self.bei_post()
+                # Ein Knoten hat sich vorgestellt. openHop meldet das nur bei gültiger Unterschrift. 0x8A bringt alle
+                # Angaben mit, 0x80 nur den Schlüssel, weil der Knoten schon als Kontakt gespeichert ist
+                elif r[0] in (0x80, 0x8A) and len(r) >= 33:
+                    self.bei_vorstellung(r[1:])
                 # 9 (Uhrzeit) schickt openHop alle 15 s von selbst als Lebenszeichen, wir fragen nie danach
                 elif r[0] < 0x80 and r[0] != 9 and self._antwort and not self._antwort.done():
                     self._antwort.set_result(r)
@@ -90,6 +108,18 @@ class Funk:
             return
         n = name.encode()[:31].decode("utf-8", "ignore").encode()
         await self.frage(bytes([9]) + k + bytes([1, 0, 0xFF]) + bytes(64) + n.ljust(32, b"\0") + bytes(4), 0)
+
+    async def vorgestellt(self, k):
+        """Angaben zu einem Knoten, der sich gerade vorgestellt hat, None = unbrauchbar"""
+        if len(k) < 143:
+            a = await self.frage(bytes([30]) + k[:32], 3, 1)
+            k = a[1:] if a[0] == 3 else b""
+        o = knoten_lesen(k)
+        if o:
+            a = await self.frage(bytes([42, 0]) + k[:32], 22, 1)
+            if a[0] == 22 and len(a) >= 6:
+                o["stationen"] = a[5] & 63      # die oberen zwei Bit nennen nur die Länge je Station
+        return o
 
     async def senden(self, knoten, kopf, d, zeit, versuch):
         """Übergibt ein Päckchen an openHop. Rückgabe: Kennung der Bestätigung, die später kommt"""

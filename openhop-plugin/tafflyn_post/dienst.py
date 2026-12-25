@@ -21,6 +21,7 @@ BESTAETIGUNG = 30    # so lange warten wir auf die Empfangsbestätigung
 NACHSEHEN = 15       # so oft schauen wir, ob ein neuer Versuch fällig ist
 FENSTER = 4          # so viele Päckchen gehen ohne Quittung an die Basis
 FREUNDE_MAX = 16     # so viele Freunde kennt eine Basis
+KNOTEN_ABSTAND = 1   # Sekunden zwischen zwei Knoten für die Karte
 KENNUNG = re.compile(r"[\x21-\x7e]{1,40}")
 
 
@@ -45,11 +46,13 @@ class Dienst:
         self.von_basis = json.loads(self.lager.merke("freunde_basis") or "[]")
         self.kontakte = set()               # stehen seit dem Verbinden sicher in openHop
         self.frueh = set()                  # Bestätigungen, die vor der Antwort auf das Senden kamen
-        self.funk = Funk(self.post_da.set, self._bestaetigung)
+        self.vorgestellt = asyncio.Queue(100)
+        self.funk = Funk(self.post_da.set, self._bestaetigung, self._vorstellung)
         self.funk_da = self.basis_da = False
         self.funk_fehler = self.basis_fehler = ""
         self.probe_text = self.lager.merke("probe_text") or ""
         self.fremde = 0
+        self.karte = False                  # die Basis will MeshCore-Knoten haben
 
     @property
     def freunde(self):
@@ -64,6 +67,10 @@ class Dienst:
             self.lager.angekommen(id)
             self.bestaetigt.set()
             self.fuer_basis.set()
+
+    def _vorstellung(self, k):
+        if not self.vorgestellt.full():     # sonst kommt der Knoten bei seiner nächsten Vorstellung dran
+            self.vorgestellt.put_nowait(k)
 
     # ---------------------------------------------------------------- openHop
 
@@ -80,7 +87,7 @@ class Dienst:
                 self.funk_da, self.funk_fehler, pause = True, "", 5
                 self.offen.clear()
                 melde("Mit openHop verbunden als", self.funk.knoten[:12])
-                arbeit = [lesen, asyncio.create_task(self._empfangen()), asyncio.create_task(self._versenden())]
+                arbeit = [lesen, asyncio.create_task(self._empfangen()), asyncio.create_task(self._knoten_merken()), asyncio.create_task(self._versenden())]
                 try:
                     fertig, _ = await asyncio.wait(arbeit, return_when=asyncio.FIRST_COMPLETED)
                     for t in fertig:
@@ -108,6 +115,12 @@ class Dienst:
             if k not in self.kontakte:
                 await self.funk.kontakt(k, name)
                 self.kontakte.add(k)
+
+    async def _knoten_merken(self):
+        while True:
+            o = await self.funk.vorgestellt(await self.vorgestellt.get())
+            if o and o["id"] != self.funk.knoten:
+                self.lager.knoten_merken(o)
 
     async def _empfangen(self):
         while True:
@@ -185,10 +198,11 @@ class Dienst:
             try:
                 l = await Leitung.oeffnen(self.e.basis, self.e.zugang, self.basis_port)
                 self.basis_da, self.basis_fehler, pause = True, "", 5
+                self.karte = False
                 melde("Mit der Basis verbunden")
                 await l.senden(self.beschreibung())
                 await l.senden({"t": "stand", "e": {"senden": self.e.senden, "je_stunde": self.e.je_stunde}})
-                arbeit = [asyncio.create_task(self._basis_hoeren(l)), asyncio.create_task(self._basis_beliefern(l))]
+                arbeit = [asyncio.create_task(self._basis_hoeren(l)), asyncio.create_task(self._basis_beliefern(l)), asyncio.create_task(self._knoten_melden(l))]
                 try:
                     fertig, _ = await asyncio.wait(arbeit, return_when=asyncio.FIRST_COMPLETED)
                     for t in fertig:
@@ -252,6 +266,17 @@ class Dienst:
             except asyncio.TimeoutError:
                 pass
 
+    async def _knoten_melden(self, l):
+        """Knoten für die Karte, nach jedem Verbinden alle, dann nur wieder gehörte. Ältere Basen fragen nicht danach"""
+        gemeldet = {}
+        while True:
+            neu = [o for o in self.lager.knoten() if gemeldet.get(o["id"]) != o["zeit"]] if self.karte else []
+            for o in neu:
+                await l.senden({"t": "post_knoten"} | o)
+                gemeldet[o["id"]] = o["zeit"]
+                await asyncio.sleep(KNOTEN_ABSTAND)
+            await asyncio.sleep(5 * KNOTEN_ABSTAND)
+
     async def _basis_hoeren(self, l):
         while True:
             o = await l.lesen()
@@ -266,6 +291,7 @@ class Dienst:
                 self.post_da.set()          # im Lager ist wieder Platz
             elif t == "post_freunde" and isinstance(o.get("knoten"), list):
                 self._freunde_der_basis(o["knoten"])
+                self.karte = o.get("karte") is True
             elif t == "setze" and isinstance(o.get("e"), dict):
                 self._setze(o["e"])
                 await l.senden({"t": "stand", "e": {"senden": self.e.senden, "je_stunde": self.e.je_stunde}})
@@ -338,7 +364,8 @@ class Dienst:
             "basis": {"gekoppelt": bool(self.e.zugang), "verbunden": self.basis_da, "fehler": self.basis_fehler},
             "wartet_versand": self.lager.zahl_aus(), "wartet_abholung": self.lager.zahl_ein(),
             "letzte_stunde": self.lager.letzte_stunde(), "je_stunde": self.e.je_stunde,
-            "probe": self.probe_text, "verworfen": self.fremde, "freunde_basis": self.von_basis}
+            "probe": self.probe_text, "verworfen": self.fremde, "freunde_basis": self.von_basis,
+            "knoten": len(self.lager.knoten())}
 
     async def zustand_schleife(self):
         alt, runde = None, 0

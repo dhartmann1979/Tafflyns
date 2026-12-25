@@ -242,10 +242,17 @@ jobs:
         run: echo "$VERSION" > quelle/VERSION
       - name: App bauen
         run: $LEISE "Handy-App" env -u ANDROID_HOME python3 quelle/android/bauen.py
+      # Uhr und Handy reden nur miteinander, wenn beide Apps aus derselben Teststufe kommen
+      - name: Uhren-App bauen
+        run: |
+          [ -f quelle/uhr/bauen.py ] || exit 0
+          $LEISE "Uhren-App" python3 quelle/uhr/bauen.py && cp quelle/build-uhr/Tafflyn-Uhr-v*.rpk quelle/build-android/ || echo "::warning::Uhren-App fehlt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-handy
-          path: quelle/build-android/Tafflyn-unterwegs-v*.apk
+          path: |
+            quelle/build-android/Tafflyn-unterwegs-v*.apk
+            quelle/build-android/Tafflyn-Uhr-v*.rpk
           if-no-files-found: error
           retention-days: 3
 
@@ -293,6 +300,8 @@ jobs:
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
           test -s release/SHA256SUMS.sig
+          # Die Basen lesen höchstens 8192 Byte
+          [ "$(stat -c %s release/SHA256SUMS.txt)" -le 8000 ] || { echo "::error::SHA256SUMS.txt ist zu groß für die Basen"; exit 1; }
           ls -l release
       - name: Vorabversion veröffentlichen
         run: |
@@ -302,6 +311,7 @@ jobs:
             "- \`…-v$VERSION-update.bin\`: nur das Programm, für Updates." \
             "- \`Tafflyns-Companion_…AppImage.test\`: Companion-App für Linux. Nach dem Laden \`.test\` am Ende entfernen und die Datei ausführbar machen." \
             "- \`Tafflyn-unterwegs-test-v$VERSION.apk\`: Handy-App für Android 10 oder neuer." \
+            "- \`Tafflyn-Uhr-v$VERSION.rpk\`: Uhren-App für die Redmi Watch 6, nur zusammen mit der Handy-App aus dieser Teststufe." \
             "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." > text.md
           compgen -G "release/*.AppImage.test" >/dev/null || printf '\n%s\n' "In dieser Teststufe fehlt die Companion-App für Linux." >> text.md
           compgen -G "release/*.apk" >/dev/null || printf '\n%s\n' "In dieser Teststufe fehlt die Handy-App." >> text.md
@@ -333,7 +343,9 @@ jobs:
           done
       # Zuletzt, damit ein Fehler im Handbuch keine Teststufe aufhält. erzeugen.py nimmt nur Freigegebenes mit und bricht
       # ab, wenn etwas Internes im Text steht
+      # Eine Stufe der alten Reihe 0.1.x soll das Handbuch nicht zurückdrehen
       - name: Handbuch auf den Stand der Teststufe bringen
+        if: ${{ !startsWith(needs.vorbereiten.outputs.nummer, '0.') }}
         run: |
           rm -rf seiten && git fetch -q origin main && git worktree add -q --detach seiten FETCH_HEAD
           $LEISE "Seiten zusammenstellen" python3 quelle/tools/oeffentlich/erzeugen.py --bau --stl --nach "$PWD/seiten"

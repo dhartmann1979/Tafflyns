@@ -44,7 +44,7 @@ for p in pakete:
     with tempfile.TemporaryDirectory() as t:
         aus = pathlib.Path(t) / "aus"
         aus.mkdir()
-        if p.suffix == ".apk":
+        if p.suffix in (".apk", ".rpk"):
             zipfile.ZipFile(p).extractall(aus)
         elif p.suffix == ".deb":
             subprocess.run(["dpkg-deb", "-x", str(p.resolve()), str(aus)], check=True)

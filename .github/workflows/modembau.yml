@@ -1,0 +1,59 @@
+# Baut das TafflynMesh-Modem für einzelne Boards zum Ausprobieren und veröffentlicht nichts. Startet, wenn jemand mit Schreibrecht in
+# modembau.txt eine Zeile „<ganzer Commit> <Board> [<Board> …]“ einträgt. Das Ergebnis liegt 14 Tage als Artefakt beim Lauf.
+name: Modembau
+
+on:
+  push:
+    branches: [main]
+    paths: [modembau.txt]
+
+permissions: {}
+
+concurrency:
+  group: modembau
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  bauen:
+    name: Modem bauen
+    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Auftrag lesen
+        id: a
+        run: |
+          read -r stand boards < modembau.txt
+          [[ "$stand" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Commit ist ungültig"; exit 1; }
+          [[ "$boards" =~ ^[a-z0-9_-]+( [a-z0-9_-]+){0,119}$ ]] || { echo "::error::Boards sind ungültig"; exit 1; }
+          echo "stand=$stand" >> "$GITHUB_OUTPUT"
+          echo "boards=$boards" >> "$GITHUB_OUTPUT"
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ steps.a.outputs.stand }}
+        run: bash .github/skripte/quellcode.sh
+      - name: Bauen
+        env:
+          BOARDS: ${{ steps.a.outputs.boards }}
+        run: |
+          pip install -q platformio==6.1.18
+          read -ra b <<< "$BOARDS"
+          python3 quelle/pi/modem/bauen.py "${b[@]}"
+      - name: Größen
+        if: always()
+        run: ls -l quelle/build-modem/paket || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: modem
+          path: quelle/build-modem/paket/
+          if-no-files-found: error
+          retention-days: 14

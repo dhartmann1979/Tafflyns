@@ -1,6 +1,6 @@
 # Tafflyns · Handbuch
 
-> Dieses Handbuch gehört zur Teststufe 1.1-9. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
+> Dieses Handbuch gehört zur Teststufe 1.1-10. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
 
 > Stand: **v1.0.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed, die Basis, die Büro-Basis und die TV-Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
 
@@ -1730,6 +1730,20 @@ Bei geschlossener App vergeht die Zeit weiter. Hat jemand Hunger, ist krank oder
 
 <br clear="right">
 
+### Ein Tafflyn zum Testen laden
+
+<img src="bilder/handy/testkopie.png" width="240" align="right">
+
+Willst du etwas ausprobieren, etwa die Pflege über die Uhr, ohne dein Tafflyn umzuziehen, lade es aus einer gesicherten Datei als **Testkopie**.
+
+1. Hol dir die Datei: in der Companion-App oder im Webinterface der Basis über **… als Datei speichern**, am Handy im Browser und nicht in dieser App. Sie endet auf `.tafflyn`.
+2. Tippe in „Tafflyn unterwegs“ auf **Einstellungen → Tafflyn aus Datei laden**. Wohnt noch niemand auf dem Handy, steht der Knopf auch auf der Startseite.
+3. Such die Datei aus.
+
+Die Kopie ist gelb als **Testkopie** beschriftet. Sie bleibt auf dem Handy, kann in kein Gerät und in keine Basis einziehen und meldet sich nicht mit Hunger. Was du mit ihr machst, ändert am Original nichts. Mit **Löschen** ist sie wieder weg.
+
+<br clear="right">
+
 ### Zu Hause nachsehen
 
 Ist das Handy im selben WLAN wie deine Basis, zeigt dir **Zu Hause nachsehen**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Die App sucht die Basis selbst und öffnet ihr Webinterface ([Kapitel 18](#18-webinterface-der-basis)), beim ersten Mal mit dem Passwort der Basis. Gibt es mehrere, suchst du dir eine aus. Lange drücken nimmt eine Basis aus der Liste.
@@ -1742,9 +1756,9 @@ Von unterwegs geht das nicht: Die Basis ist nur im Heimnetz erreichbar. Spielst�
 
 <img src="bilder/handy/uhr.png" width="240" align="right">
 
-Auf der **Redmi Watch 6** siehst du dein Tafflyn am Handgelenk und pflegst es mit einem Tipp. Es wohnt weiter auf dem Handy, das in der Nähe sein muss.
+Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie mit einem Tipp: die zu Hause direkt über die Basis, und das auf Reisen über „Tafflyn unterwegs“. Das Handy muss in der Nähe sein, denn über Notify kommt die Uhr ins Netz.
 
-> **Ehrlicher Stand:** Am PC geprüft, auf einer echten Uhr noch nicht. Andere Xiaomi-Uhren mit Vela könnten gehen, sind aber nicht erprobt.
+> **Ehrlicher Stand:** Am PC geprüft. Auf einer echten Uhr ist bisher nur belegt, dass sie über Notify die Basis erreicht. Andere Xiaomi-Uhren mit Vela könnten gehen, sind aber nicht erprobt.
 
 **So kommt es auf die Uhr:**
 
@@ -1758,7 +1772,17 @@ Auf der **Redmi Watch 6** siehst du dein Tafflyn am Handgelenk und pflegst es mi
 
 ![Zuhause, Pflegen und Zusammen auf der Uhr](bilder/uhr/uhr.png)
 
-Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, **Zusammen** und **Verbindung**. Nach rechts wischen schließt die App.
+**Tafflyns der Basis auf die Uhr holen:** Das Handy muss dafür im selben WLAN sein wie die Basis.
+
+1. Wische auf der Uhr bis **Verbindung** und tippe auf **Basis verbinden**. Hat „Tafflyn unterwegs“ die Basis gefunden, steht ihre Adresse schon da. Sonst tippst du sie ein, du findest sie im Webinterface unter **Basis**.
+2. Die Uhr zeigt eine vierstellige Zahl. Im Webinterface erscheint unter **Zuhause** die Karte **Eine Uhr möchte mitmachen**. Steht dort dieselbe Zahl, tippe auf **Ja, dieselbe Zahl**.
+3. Such dir auf dem Blatt **Tafflyns** aus, wen die Uhr zeigen soll. Sie merkt sich deine Wahl.
+
+![Anmelden, aussuchen und pflegen](bilder/uhr/basis.png)
+
+Ein Auftrag wie Füttern braucht bis gut eine Minute, weil das Tafflyn nur ab und zu bei der Basis nachfragt. Die Uhr darf sehen und pflegen, sonst nichts. Entfernen kannst du sie jederzeit im Webinterface.
+
+Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, **Tafflyns**, **Zusammen** und **Verbindung**. Nach rechts wischen schließt die App.
 
 **Was es von dir wissen darf:** Auf der Seite **Uhr** gibst du einzeln frei, was dein Tafflyn mitbekommt. Am Anfang ist alles aus.
 

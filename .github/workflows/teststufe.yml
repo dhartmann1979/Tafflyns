@@ -306,6 +306,7 @@ jobs:
       - name: Vorabversion veröffentlichen
         run: |
           printf '%s\n' "**Teststufe $NUMMER, nur zum Ausprobieren.** Geräte melden sich damit als $VERSION." "" \
+            "**Teststufe 1.1-8 bitte nicht mehr verwenden:** Basen mit Bildschirm bleiben damit nach gut einer Minute hängen." "" \
             "Sie ist auf echter Hardware noch nicht durchgeprüft. Für den Alltag nimm die [neueste stabile Version](https://github.com/$GITHUB_REPOSITORY/releases/latest)." "" \
             "- \`…-v$VERSION.bin\`: ganzes Abbild ab Adresse 0x0, für leere Boards. **Es überschreibt Spielstand und Einstellungen.**" \
             "- \`…-v$VERSION-update.bin\`: nur das Programm, für Updates." \

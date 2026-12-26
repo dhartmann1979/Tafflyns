@@ -403,8 +403,7 @@ jobs:
         if: inputs.probe
         run: |
           for f in '*-setup.exe' '*.msi' '*.dmg' '*.AppImage' '*.deb' '*.rpm'; do compgen -G "release/$f" >/dev/null || { echo "::error::Es fehlt $f"; exit 1; }; done
-          mkdir seiten
-          $LEISE "Seiten zusammenstellen" python3 quelle/tools/oeffentlich/erzeugen.py --bau --stl --nach "$PWD/seiten"
+          $LEISE "Seiten zusammenstellen" python3 quelle/tools/oeffentlich/erzeugen.py --bau --stl
           echo "Alles gebaut und geprüft, nichts veröffentlicht."
       - name: Release anlegen
         if: ${{ !inputs.probe }}

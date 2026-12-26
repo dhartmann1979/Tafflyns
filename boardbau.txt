@@ -1,1 +1,1 @@
-5b69637b832d6a38cf073af5d366865a58b51078 t-deck t-embed-cc1101 cyd-28
+e2fcdcbdaf7d91beb4f0401a062c392aff85cd1a t-deck t-embed-cc1101 waveshare-amoled-175 cyd-28 bruecke-tv-154

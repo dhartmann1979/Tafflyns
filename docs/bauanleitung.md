@@ -235,7 +235,7 @@ Drucke Front und Einsatz zuerst und probiere die Elektronik an.
 2. USB-C-Kabel von hinten durch die Öffnung des Kastens und unten durch den Ausschnitt des Einsatzes führen, dann einstecken.
 3. Einsatz in den Kasten schieben, bis er auf den Leisten aufliegt.
 4. Leuchtbrief von hinten in die Front legen. Front gerade aufdrücken, bis es links und rechts klickt.
-5. Vor dem Zusammenbau die Firmware `postkasten-atoms3` aufspielen und koppeln: Beim ersten Start blinkt der Postkasten blau, dann im Webinterface der Basis **Modul hinzufügen** wählen. Der Brief muss sich leicht drücken lassen. Sitzt er stramm auf der Taste, `reach` im Modell um 0,3 mm kürzen.
+5. Vor dem Zusammenbau die Firmware `postkasten-atoms3` aufspielen und koppeln: Beim ersten Start blinkt der Postkasten blau, dann im Webinterface der Basis **Module suchen** wählen. Der Brief muss sich leicht drücken lassen. Sitzt er stramm auf der Taste, `reach` im Modell um 0,3 mm kürzen.
 6. In den Sockel stellen.
 
 ## 3. Mit Poststelle

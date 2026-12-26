@@ -1,6 +1,6 @@
 # Tafflyns · Handbuch
 
-> Dieses Handbuch gehört zur Teststufe 1.1-7. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
+> Dieses Handbuch gehört zur Teststufe 1.1-8. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
 
 > Stand: **v1.0.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed, die Basis, die Büro-Basis und die TV-Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
 
@@ -261,7 +261,7 @@ Der Akku braucht mindestens 50 %, sonst häng es ans Ladekabel. Geht unterwegs e
 
 ### Sicherungen und Zurückholen
 
-Geht ein Gerät kaputt, ist dein Tafflyn nicht weg. Die Basis sichert jedes Tafflyn, das mit ihr bekannt ist, von selbst: alle paar Stunden, am Ladekabel stündlich. Nach dem Einschalten zeigt es kurz, wann das zuletzt war.
+Geht ein Gerät kaputt, ist dein Tafflyn nicht weg. Die Basis sichert jedes Tafflyn, das mit ihr bekannt ist, von selbst: alle paar Stunden, am Ladekabel stündlich und immer gleich vor einem Update. Nach dem Einschalten zeigt es kurz, wann das zuletzt war.
 
 ![Zurückholen am neuen Gerät](bilder/firmware/zurueckholen.png)
 
@@ -1304,9 +1304,19 @@ Alle zehn Minuten kommt ein Wert dazu. Der Verlauf übersteht Neustart und Abstu
 
 ### Firmware für die Tafflyns
 
-**Von selbst:** Jede volle Stunde sieht die Basis nach, ob es eine neue Version gibt. Braucht ein bekanntes Tafflyn sie, bietet die Basis sie an. Am Tafflyn erscheint sie als Geschenk (Kapitel 11). Packst du es aus, reicht die Basis die Firmware direkt von GitHub per Funk weiter und legt sie nicht bei sich ab. Deine Basis muss dabei im Internet sein. Reißt die Verbindung kurz ab, geht es an derselben Stelle weiter. Module wie Postkasten oder Poststelle spielen Neues ganz von selbst ein. Unter **HomeStation**, **Firmware der Tafflyns** siehst du, wann die Basis zuletzt nachgesehen hat und für wen es etwas gibt.
+**Von selbst:** Jede volle Stunde sieht die Basis nach, ob es eine neue Version gibt, und kümmert sich um alle Geräte:
 
-<img src="bilder/webinterface/updates.png" width="307" alt="Updates auf der Seite HomeStation">
+- **Tafflyns** bekommen sie per ESP-NOW über die Basis. Am Tafflyn erscheint sie als Geschenk (Kapitel 11), eingespielt wird sie erst, wenn du es auspackst.
+- **Module im WLAN** laden sie selbst von GitHub. **Module ohne WLAN** bekommen sie per ESP-NOW über die Basis. Beide fragen nicht nach.
+- **Die Basis** lädt ihr eigenes Update und startet kurz neu.
+
+Unter **HomeStation**, **Firmware** siehst du, wer welche Version hat, wer ein Update bekommen kann und wie weit es gerade ist. Oben steht, wann die Basis nachgesehen hat und wann sie es wieder tut. Auf der TV-Basis zeigt das die Seite **Updates**.
+
+<img src="bilder/webinterface/updates.png" width="460" alt="Übersicht der Updates auf der Seite HomeStation">
+
+<img src="bilder/tv/updates.png" width="460" alt="Seite Updates der TV-Basis: Zwei Geräte laden, danach sind alle aktuell">
+
+Die Basis legt nichts bei sich ab, sie reicht die Firmware direkt aus dem Internet weiter. Reißt die Verbindung kurz ab, geht es an derselben Stelle weiter.
 
 - **Jetzt nachsehen** wartet nicht auf die volle Stunde.
 - **Jede volle Stunde nach Updates sehen** schaltet es aus. Es braucht außerdem den Schalter **Aus dem Internet holen**.
@@ -1338,9 +1348,16 @@ Updates und Einstellungen der Basis bekommt nur ein Tafflyn, das du einmal mit i
 
 > Der Weg von der Basis per Funk zum Tafflyn ist mit einem T-Embed erprobt. Dass die Firmware dabei direkt aus dem Internet kommt, ist bisher nur im Emulator geprüft.
 
-### Ein Modul hinzufügen
+### Module suchen
 
-**Modul hinzufügen** drücken und am Modul das Koppeln auslösen. Es erscheint mit einer Prüfzahl. Zeigt das Modul selbst eine Zahl, müssen beide gleich sein. Nach **Hinzufügen** bekommt es die WLAN-Daten verschlüsselt von der Basis und meldet sich ab dann von selbst. Eintippen musst du am Modul nichts, auch später nicht, wenn sich [das WLAN ändert](#neuer-router-oder-neues-wlan-passwort).
+1. Schalte das neue Modul in der Nähe der Basis ein.
+2. Drücke im Webinterface unter **Module** auf **Module suchen**.
+
+Die Basis sucht 2 Minuten lang per Funk und nimmt jedes neue Modul direkt auf, ohne Code und ohne Rückfrage. Es bekommt die WLAN-Daten verschlüsselt und ist meist nach einer Minute online. Hältst du am Modul die Koppeltaste, geht es schneller. Eintippen musst du nichts, auch später nicht, wenn sich [das WLAN ändert](#neuer-router-oder-neues-wlan-passwort).
+
+Unter **Neu dabei** steht danach, was die Basis aufgenommen hat. **Sieh dort kurz nach:** Während der Suche bekommt jedes Gerät in Funkreichweite, das sich als Modul meldet, dein WLAN. Gehört etwas nicht dir, drücke **Entfernen** und ändere das WLAN-Passwort am Router. Außerhalb der Suche nimmt die Basis niemanden auf.
+
+Ohne Tastendruck finden sich nur Module mit 1.1 (Test 8) oder neuer. Ältere brauchen die Koppeltaste.
 
 ![Koppeln](bilder/webinterface/koppeln.png)
 
@@ -1425,8 +1442,8 @@ Steht eine weitere Basis in der Küche oder im Schlafzimmer, kannst du sie verkn
 Das ist der einfachste Weg, und du richtest an der neuen Basis nichts ein:
 
 1. Schließe die neue Basis in der Nähe der ersten an den Strom. Verbinde dich nicht mit ihrem Einrichtungs-WLAN.
-2. Drücke an der **ersten** Basis im Webinterface unter **Module** auf **Modul hinzufügen**. Nach spätestens einer Minute erscheint dort die neue Basis.
-3. Drücke **Hinzufügen**. Erscheinen mehrere Basen, hilft die Prüfzahl: Die neue Basis schreibt ihre ins USB-Protokoll.
+2. Drücke an der **ersten** Basis im Webinterface unter **Module** auf **Module suchen**. Nach spätestens einer Minute erscheint dort die neue Basis.
+3. Drücke **Hinzufügen**. Anders als Module brauchen Basen dieses Ja. Erscheinen mehrere Basen, hilft die Prüfzahl: Die neue Basis schreibt ihre ins USB-Protokoll.
 
 Die neue Basis bekommt WLAN-Name und Passwort verschlüsselt per Funk, ist gleich mit der ersten verknüpft und übernimmt das Passwort fürs Webinterface, bis du ihr ein eigenes gibst. Beide Basen brauchen dafür 1.1 (Test 7) oder neuer.
 
@@ -1483,7 +1500,7 @@ Die Büro-Basis ist eine zweite Basis zum Mitnehmen ins Büro. Sie läuft für s
 
 **LED:** gleiche Rhythmen wie in Kapitel 17, aber nur eine Farbe. Am LILYGO T7 ist es die grüne. Es hat keine BOOT-Taste: Zum Öffnen des Einrichtungs-WLANs verbindest du stattdessen Pin 0 fünf Sekunden mit GND. Tu das erst, wenn das Board läuft, sonst startet es im Flash-Modus.
 
-**An der Heim-Basis anmelden** ist freiwillig und geht nur, wenn beide im selben WLAN sind: Bei der Büro-Basis **An Heim-Basis anmelden** drücken, bei der Heim-Basis **Modul hinzufügen**. Steht bei beiden dieselbe Prüfzahl, bestätigen. Danach siehst du die Messwerte auch dort.
+**An der Heim-Basis anmelden** ist freiwillig und geht nur, wenn beide im selben WLAN sind: Bei der Büro-Basis **An Heim-Basis anmelden** drücken, bei der Heim-Basis **Module suchen**. Danach siehst du die Messwerte auch dort.
 
 **Sensor nicht gefunden?** Unter **Anschluss** steht, was die Basis sieht. Prüfe 3,3 V, GND und ob SDA und SCL vertauscht sind. Neu starten musst du nicht, sie sucht weiter. Solange er fehlt, zeigt die Karte **I²C-Suche** etwa alle 10 Sekunden neu, was an den beiden Leitungen los ist. So kannst du beim Stecken zusehen:
 
@@ -1720,6 +1737,39 @@ Ist das Handy im selben WLAN wie deine Basis, zeigt dir **Zu Hause nachsehen**, 
 <img src="bilder/handy/basis.png" width="260">
 
 Von unterwegs geht das nicht: Die Basis ist nur im Heimnetz erreichbar. Spielstände sichern geht nur am PC.
+
+### Auf der Uhr
+
+<img src="bilder/handy/uhr.png" width="240" align="right">
+
+Auf der **Redmi Watch 6** siehst du dein Tafflyn am Handgelenk und pflegst es mit einem Tipp. Es wohnt weiter auf dem Handy, das in der Nähe sein muss.
+
+> **Ehrlicher Stand:** Am PC geprüft, auf einer echten Uhr noch nicht. Andere Xiaomi-Uhren mit Vela könnten gehen, sind aber nicht erprobt.
+
+**So kommt es auf die Uhr:**
+
+1. Die Uhr ist mit **Mi Fitness** auf dem Handy verbunden. Lass das so.
+2. Lade aus demselben Release `Tafflyn-unterwegs-v….apk` und `Tafflyn-Uhr-v….rpk`.
+3. Mi Fitness installiert keine fremden Uhren-Apps. Nimm dafür zum Beispiel **Notify for Xiaomi** und dort **Device → Third party app**.
+4. Öffne in „Tafflyn unterwegs“ **Einstellungen → Uhr einrichten**, schalte die Verbindung ein und bestätige die Nachfrage.
+5. Öffne **Tafflyn** auf der Uhr.
+
+<br clear="right">
+
+![Zuhause, Pflegen und Zusammen auf der Uhr](bilder/uhr/uhr.png)
+
+Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, **Zusammen** und **Verbindung**. Nach rechts wischen schließt die App.
+
+**Was es von dir wissen darf:** Auf der Seite **Uhr** gibst du einzeln frei, was dein Tafflyn mitbekommt. Am Anfang ist alles aus.
+
+| Freigabe | Was passiert |
+|---|---|
+| Schritte | Es geht mit dir spazieren: bessere Laune, mehr Hunger. Auf der Uhr erscheint **Zusammen** mit deinen Schritten von heute |
+| Puls | Es merkt, wenn du dich anstrengst |
+| Schlaf | Es schläft, wenn du schläfst. Braucht die Verbindung zur Uhr |
+| Training | Nach deinem Training macht es selbst Sport |
+
+Schritte, Puls und Training brauchen **Android 14** und kommen aus **Health Connect**. Schalte dafür in Mi Fitness die Weitergabe an Health Connect ein. Neue Werte können etwas dauern. Deine Werte bleiben auf Handy und Uhr, und **Alle Uhrdaten löschen** entfernt sie wieder.
 
 ### Updates der App
 

@@ -90,7 +90,10 @@ jobs:
           STAND: ${{ needs.vorbereiten.outputs.commit }}
         run: bash .github/skripte/quellcode.sh
       - name: Bau-Umgebung laden
-        run: docker pull -q espressif/idf:v5.5.1
+        run: |
+          # Docker Hub hat manchmal kurze Aussetzer
+          for i in 1 2 3 4 5; do docker pull -q espressif/idf:v5.5.1 && exit 0; sleep $((i * 20)); done
+          exit 1
       # Der öffentliche Teil steckt in der Firmware: Eine Basis spielt nur ein, was dazu passend unterschrieben ist
       - name: Öffentlichen Schlüssel für Updates bestimmen
         env:

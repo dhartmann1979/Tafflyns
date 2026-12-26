@@ -15,6 +15,6 @@ struct TZustand
 };
 extern TZustand g_Zustand;
 
-boolean WlanSpeichern (const char *pSSID, const char *pPasswort);	// SD:/wlan.conf
+boolean WlanSpeichern (const char *pSSID, const char *pPasswort, const char *pLand);	// SD:/wlan.conf
 unsigned DateiLesen (const char *pPfad, void *pZiel, unsigned nMax);	// 0 = fehlt, leer oder zu groß
 void ZufallsBytes (u8 *pZiel, unsigned n);

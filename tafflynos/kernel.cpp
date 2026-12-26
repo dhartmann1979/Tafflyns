@@ -16,6 +16,16 @@
 #define AP_KANAL 6
 
 static const char Von[] = "basis";
+static void WlanLandLesen (char *pLand)
+{
+	strcpy (pLand, "DE");
+	char Inhalt[2048];
+	const unsigned n = DateiLesen (WLAN_DATEI, Inhalt, sizeof Inhalt - 1);
+	if (!n) return;
+	Inhalt[n] = '\0';
+	const char *p = strstr (Inhalt, "country=");
+	if (p && p[8] >= 'A' && p[8] <= 'Z' && p[9] >= 'A' && p[9] <= 'Z' && (p[10] == '\n' || p[10] == '\r')) { pLand[0] = p[8]; pLand[1] = p[9]; pLand[2] = '\0'; }
+}
 static const u8 kIP[] = {192, 168, 4, 1}, kMaske[] = {255, 255, 255, 0};
 static CBcmRandomNumberGenerator *s_pZufall;
 TZustand g_Zustand;
@@ -56,9 +66,12 @@ unsigned DateiLesen (const char *pPfad, void *pZiel, unsigned nMax)
 	return n;
 }
 
-boolean WlanSpeichern (const char *pSSID, const char *pPasswort)
+boolean WlanSpeichern (const char *pSSID, const char *pPasswort, const char *pLand)
 {
-	CString Text ("country=DE\n# Vom Webinterface der Basis geschrieben. Datei loeschen = neu einrichten\n");
+	if (!pLand || strlen (pLand) != 2) return FALSE;
+	CString Text ("country=");
+	Text.Append (pLand);
+	Text.Append ("\n# Vom Webinterface der Basis geschrieben. Datei loeschen = neu einrichten\n");
 	CString Teil;
 	Text.Append ("network={\n\tssid=");
 	for (const char *p = pSSID; *p; p++) { Teil.Format ("%02x", (unsigned) (u8) *p); Text.Append (Teil); }	// so darf jedes Zeichen vorkommen
@@ -135,7 +148,9 @@ boolean CKernel::NetzStarten (void)
 	const TNetDeviceType Art = NetDeviceTypeEthernet;
 #else
 	const TNetDeviceType Art = NetDeviceTypeWLAN;
-	if (!m_WLAN.Initialize () || !m_WLAN.Control ("country %s", "DE")) return FALSE;
+	char Land[3];
+	WlanLandLesen (Land);
+	if (!m_WLAN.Initialize () || !m_WLAN.Control ("country %s", Land)) return FALSE;
 #endif
 	if (m_bEinrichten)
 	{

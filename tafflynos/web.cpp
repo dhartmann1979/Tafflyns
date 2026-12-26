@@ -66,11 +66,12 @@ static const char *Befehl (const char *pPfad, const char *pForm)
 	if (!strcmp (pPfad, "/wlan"))
 	{
 		if (!g_Zustand.bEinrichten) return Nicht;	// im Heimnetz könnte sonst jeder die Basis umhängen
-		char SSID[33], Wort[64];
+		char SSID[33], Wort[64], Land[3];
 		if (!Feld (pForm, "ssid", SSID, sizeof SSID) || !SSID[0]) return "Der Name des WLANs fehlt oder ist länger als 32 Zeichen.";
 		if (!Feld (pForm, "passwort", Wort, sizeof Wort) || strlen (Wort) < 8) return "Das Passwort hat 8 bis 63 Zeichen.";
 		for (const char *p = Wort; *p; p++) if ((u8) *p > 126) return "Umlaute im WLAN-Passwort gehen nicht.";
-		if (!WlanSpeichern (SSID, Wort)) return "Die SD-Karte nimmt nichts an.";
+		if (!Feld (pForm, "land", Land, sizeof Land) || strlen (Land) != 2 || Land[0] < 'A' || Land[0] > 'Z' || Land[1] < 'A' || Land[1] > 'Z') return "Bitte eine gültige Country-ID auswählen.";
+		if (!WlanSpeichern (SSID, Wort, Land)) return "Die SD-Karte nimmt nichts an.";
 		g_Zustand.bNeustart = TRUE;
 		return "";
 	}

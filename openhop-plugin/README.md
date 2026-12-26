@@ -27,7 +27,7 @@ Gekoppelt wird mit deiner **Tafflyn-Basis**, nicht mit einer Tafflyn-Poststelle.
 
 ![Das Plugin zeigt die Zahl zum Vergleichen](bilder/koppeln.png)
 
-Das Koppeln mit der Zahl braucht eine Basis ab der nächsten Teststufe von 1.1, nach Test 9. Dort findet auch **Module suchen** an der Basis dein openHop. Ältere Basen findet die Suche ebenfalls, dann geht es mit dem Kopplungscode weiter:
+Das Koppeln mit der Zahl braucht eine Basis ab der nächsten Teststufe von 1.1, nach Test 10. Dort findet auch **Module suchen** an der Basis dein openHop. Ältere Basen findet die Suche ebenfalls, dann geht es mit dem Kopplungscode weiter:
 
 1. Im Webinterface der Basis die Seite **Post** öffnen und auf **openHop koppeln** tippen. Der Code `TP1-…` gilt 10 Minuten und nur einmal. Nach einem Neustart der Basis ist er weg.
 2. Auf der Seite des Plugins bei der gefundenen Basis auf **Mit Code koppeln** tippen und ihn eintragen. Findet die Suche nichts, trag unter **Von Hand koppeln** auch die IP-Adresse der Basis ein.

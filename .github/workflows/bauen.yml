@@ -313,6 +313,19 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           overwrite: true
+      # Für den Microsoft Store. Kommt nicht ins Release: Ohne die Unterschrift des Stores lässt es sich nicht installieren
+      - name: MSIX für den Store
+        if: matrix.name == 'Windows'
+        env:
+          VERSION: ${{ needs.start.outputs.version }}
+        run: $LEISE "MSIX" pwsh -NoProfile -File quelle/companion/app/msix/paket.ps1 -Version "$VERSION" -Ziel store -Kennung .github/store.json && ls store
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.name == 'Windows'
+        with:
+          name: store-msix
+          path: store/
+          if-no-files-found: error
+          retention-days: 30
 
   # GitHub hat für macOS manchmal keinen Rechner frei und bricht dann ab. Zweiter Versuch auf einem anderen Typ
   ersatz:

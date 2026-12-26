@@ -8,6 +8,7 @@
 #include <circle/net/ntpdaemon.h>
 #include <circle/string.h>
 #include <circle/util.h>
+#include <string.h>
 
 #define WLAN_DATEI SD "/wlan.conf"
 #define MERKER SD "/einrichten.txt"	// liegt da, wenn das Heimnetz beim letzten Start nicht zu erreichen war
@@ -57,7 +58,7 @@ unsigned DateiLesen (const char *pPfad, void *pZiel, unsigned nMax)
 
 boolean WlanSpeichern (const char *pSSID, const char *pPasswort)
 {
-	CString Text ("# Vom Webinterface der Basis geschrieben. Datei loeschen = neu einrichten\n");
+	CString Text ("country=DE\n# Vom Webinterface der Basis geschrieben. Datei loeschen = neu einrichten\n");
 	CString Teil;
 	Text.Append ("network={\n\tssid=");
 	for (const char *p = pSSID; *p; p++) { Teil.Format ("%02x", (unsigned) (u8) *p); Text.Append (Teil); }	// so darf jedes Zeichen vorkommen
@@ -65,6 +66,19 @@ boolean WlanSpeichern (const char *pSSID, const char *pPasswort)
 	Text.Append (pPasswort);
 	Text.Append ("\"\n\tproto=WPA2\n\tkey_mgmt=WPA-PSK\n\tscan_ssid=1\n}\n");
 	f_unlink (MERKER);
+	return Schreiben (WLAN_DATEI, (const char *) Text, Text.GetLength ());
+}
+
+// Alte WLAN-Dateien beim Start ergänzen: wpa_supplicant braucht den Länder-Code selbst.
+boolean WlanLandSichern (void)
+{
+	char Inhalt[2048];
+	const unsigned n = DateiLesen (WLAN_DATEI, Inhalt, sizeof Inhalt - 1);
+	if (!n) return FALSE;
+	Inhalt[n] = '\0';
+	if (strstr (Inhalt, "country=")) return TRUE;
+	CString Text ("country=DE\n");
+	Text.Append (Inhalt);
 	return Schreiben (WLAN_DATEI, (const char *) Text, Text.GetLength ());
 }
 
@@ -135,7 +149,7 @@ boolean CKernel::NetzStarten (void)
 	m_pNetz = new CNetSubSystem (0, 0, 0, 0, "tafflyns-pi", Art);
 	if (!m_pNetz->Initialize (FALSE)) return FALSE;
 #ifndef TAFFLYN_EMULATOR
-	if (!m_WPA.Initialize ()) return FALSE;
+	if (!WlanLandSichern () || !m_WPA.Initialize ()) return FALSE;
 #endif
 	return TRUE;
 }

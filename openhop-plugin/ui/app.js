@@ -51,7 +51,7 @@ async function schreiben(neu, restart) {
 
 async function laden() {
   config = (await api(`settings?id=${ID}`)).config || {};
-  for (const k of ['companion_host', 'companion_port', 'je_stunde']) form[k].value = config[k] ?? '';
+  for (const [k, vorgabe] of Object.entries({ companion_host: '127.0.0.1', companion_port: 5000, je_stunde: 60 })) form[k].value = config[k] ?? vorgabe;
   form.senden.checked = config.senden !== false;
   $('freunde').replaceChildren();
   (Array.isArray(config.freunde) ? config.freunde : []).forEach(freundZeile);

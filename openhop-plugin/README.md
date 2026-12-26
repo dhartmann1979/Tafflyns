@@ -2,16 +2,16 @@
 
 Ein Plugin für [openHop Repeater](https://github.com/openhop-dev/openhop_repeater). Es bringt Briefe der [Tafflyns](https://github.com/dhartmann1979/Tafflyns) über LoRa zu Freunden, auch dorthin, wo das eigene WLAN nicht reicht.
 
-> **Vorschau 0.3.1. Echte Briefe gehen**, zusammen mit einer Tafflyn-Basis ab Firmware **1.1 (Test 4)**. Basen mit 1.0 oder älter haben die Seite „Post“ nicht. Geprüft ist die ganze Strecke am PC: zwei Basen im Emulator, zweimal dieses Plugin, zwei echte Companions von openHop. Dazwischen lag eine nachgebildete Funkstrecke, **über echtes LoRa ist noch nichts gelaufen**.
+> **Vorschau 0.4.0. Echte Briefe gehen**, zusammen mit einer Tafflyn-Basis ab Firmware **1.1 (Test 4)**. Basen mit 1.0 oder älter haben die Seite „Post“ nicht. Geprüft ist die ganze Strecke am PC: zwei Basen im Emulator, zweimal dieses Plugin, zwei echte Companions von openHop. Dazwischen lag eine nachgebildete Funkstrecke, **über echtes LoRa ist noch nichts gelaufen**.
 
 ## Installieren
 
 Du brauchst openHop Repeater mit Plugin-Verwalter und einem LoRa-Funkgerät.
 
-1. Die `.whl`-Datei von der **[Release-Seite](https://github.com/dhartmann1979/Tafflyns/releases/tag/openhop-post-v0.3.1)** laden.
+1. Die `.whl`-Datei von der **[Release-Seite](https://github.com/dhartmann1979/Tafflyns/releases/tag/openhop-post-v0.4.0)** laden.
 2. Im Dashboard unter **System → Plugins** auf **Install wheel** tippen und die Datei wählen. Einen Link zum Repository nimmt openHop dort nicht an.
 3. Unter **Rooms, Companions → Companions** einen **eigenen Companion** nur für die Post anlegen, mit eigenem Port, zum Beispiel 5010.
-4. Das Plugin auf **Installed** einschalten und seine Seite öffnen. Dort den Port des Companions eintragen und speichern. Unter **Zustand** steht dann „verbunden als …“.
+4. Das Plugin auf **Installed** einschalten und seine Seite öffnen. Dort den Port des Companions eintragen und speichern. Neben **openHop** steht dann „verbunden“.
 
 > **Nimm nicht den Companion, den du mit der MeshCore-App benutzt.** openHop erlaubt je Companion nur eine Verbindung. Außerdem holt das Plugin alle Nachrichten ab und verwirft, was keine Post von Freunden ist.
 
@@ -19,9 +19,22 @@ Du brauchst openHop Repeater mit Plugin-Verwalter und einem LoRa-Funkgerät.
 
 ## Mit der Basis koppeln
 
-1. Im Webinterface der Basis die Seite **Post** öffnen und auf **openHop koppeln** tippen. Der Code `TP1-…` gilt 10 Minuten und nur einmal.
-2. Auf der Seite des Plugins den Code und die Adresse der Basis eintragen, dann speichern. Es ist dieselbe Adresse, unter der du ihr Webinterface öffnest, ab Werk `tafflyns.local` oder bei der TV-Basis `tafflyns-tv.local`. Läuft openHop in Docker, nimm die IP-Adresse der Basis.
-3. Unter **Zustand** steht „Tafflyn-Basis: verbunden“. Die Basis zeigt auf der Seite **Post** jetzt ihren Freundescode `TF1-…`.
+Gekoppelt wird mit deiner **Tafflyn-Basis**, nicht mit einer Tafflyn-Poststelle. Beide Geräte müssen im selben Heimnetz sein.
+
+1. Auf der Seite des Plugins auf **Basis im Netzwerk suchen** tippen. Nach ein paar Sekunden steht deine Basis da.
+2. **Koppeln** tippen. Das Plugin zeigt eine sechsstellige Zahl.
+3. Im Webinterface der Basis unter **Zuhause, Post** steht dieselbe Zahl. Vergleichen und bestätigen, fertig. Ohne dieses Ja koppelt sich nichts.
+
+![Das Plugin zeigt die Zahl zum Vergleichen](bilder/koppeln.png)
+
+Das Koppeln mit der Zahl braucht eine Basis ab der nächsten Teststufe von 1.1, nach Test 9. Dort findet auch **Module suchen** an der Basis dein openHop. Ältere Basen findet die Suche ebenfalls, dann geht es mit dem Kopplungscode weiter:
+
+1. Im Webinterface der Basis die Seite **Post** öffnen und auf **openHop koppeln** tippen. Der Code `TP1-…` gilt 10 Minuten und nur einmal. Nach einem Neustart der Basis ist er weg.
+2. Auf der Seite des Plugins bei der gefundenen Basis auf **Mit Code koppeln** tippen und ihn eintragen. Findet die Suche nichts, trag unter **Von Hand koppeln** auch die IP-Adresse der Basis ein.
+
+Neben **Tafflyn-Basis** steht danach „verbunden“, und die Basis zeigt auf der Seite **Post** ihren Freundescode `TF1-…`. Klappt etwas nicht, steht der Grund an derselben Stelle.
+
+**openHop in Docker** sieht dein Heimnetz nur mit `network_mode: host`. Sonst hilft die IP-Adresse der Basis mit dem Kopplungscode.
 
 ## Der erste Brief
 
@@ -35,7 +48,7 @@ Der Freund braucht ebenfalls eine Tafflyn-Basis und einen Postweg, also openHop 
 
 ![Statusseite des Plugins](bilder/statusseite.png)
 
-Das geht auch ohne Basis. Tragt euch im Plugin gegenseitig unter **Freunde** ein, mit dem Schlüssel unter **Dein Knoten**. Wähl dann unter **Probepäckchen an** den Freund und speichere. Nach spätestens etwa acht Minuten steht unter **Letzte Probe**, ob es angekommen ist.
+Das geht auch ohne Basis. Tragt euch im Plugin gegenseitig unter **Freunde** ein, mit dem Schlüssel unter **Dein Knoten im MeshCore-Netz**. Wähl dann unter **Probepäckchen an** den Freund und speichere. Nach spätestens etwa acht Minuten steht unter **Letzte Probe**, ob es angekommen ist.
 
 ## Was es sendet
 
@@ -51,14 +64,14 @@ Das geht auch ohne Basis. Tragt euch im Plugin gegenseitig unter **Freunde** ein
 - Höchstens 500 Päckchen je Richtung warten in einer Datei im Datenordner des Plugins, bis sie bestätigt sind.
 - Der Kopplungscode wandert beim ersten Start aus den Einstellungen in eine eigene Datei. Andere Plugins laufen unter demselben Konto und könnten sie trotzdem lesen. Installiere nur Plugins, denen du vertraust.
 - Für die MeshCore-Karte merkt es sich höchstens 64 Knoten, die sich im Netz selbst vorgestellt haben: Schlüssel, Name, Art, Position, Zahl der Stationen und wann zuletzt gehört. Nach 14 Tagen Stille vergisst es sie. An die Basis gibt es sie nur, wenn deren Firmware danach fragt. Das kommt mit einer späteren Teststufe von 1.1.
-- Verbindungen gibt es nur zu deinem Companion und deiner Basis im Heimnetz. Das Plugin ruft nichts aus dem Internet ab und braucht keine weiteren Pakete.
+- Verbindungen gibt es nur zu deinem Companion und deiner Basis im Heimnetz. Tippst du auf „Basis im Netzwerk suchen“, fragt es dort einmal jede Adresse auf Port 4280. Auf UDP-Port 4283 hört es, ob eine Basis gerade Module sucht. Das Plugin ruft nichts aus dem Internet ab und braucht keine weiteren Pakete.
 
 ## Einstellungen
 
 | Name | Vorgabe | Bedeutung |
 |---|---|---|
 | `companion_host`, `companion_port` | `127.0.0.1`, `5000` | der eigene Companion für die Post |
-| `basis` | `tafflyns.local` | Adresse der Tafflyn-Basis |
+| `basis` | `tafflyns.local` | Adresse der Tafflyn-Basis, trägt die Suche selbst ein |
 | `code` | leer | Kopplungscode der Basis, wird nach dem Start geleert |
 | `freunde` | leer | zusätzliche Freunde, die nicht auf der Basis stehen: Liste aus `name` und `knoten` (öffentlicher Schlüssel, 64 Zeichen) |
 | `senden` | an | aus = es geht nichts über LoRa hinaus |

@@ -24,6 +24,7 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 | **Tafflyn auf der Uhr** | Redmi Watch 6: `Tafflyn-Uhr-v….rpk`, [so geht es](docs/handbuch.md#auf-der-uhr) |
 | **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Die Tafflyns-App lädt die richtige von selbst |
 | **Druckdateien** | `Tafflyns-Druckdateien-v….zip`: alle Gehäuse als STL |
+| **[TafflynOS](https://github.com/dhartmann1979/Tafflyns/tree/main/tafflynos)** | Vorschau, nur Quelltext: die künftige Basis auf dem Raspberry Pi Zero 2 W, freie Software |
 
 | **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns über LoRa zu Freunden, mit einer Basis ab 1.1.0. Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |
 

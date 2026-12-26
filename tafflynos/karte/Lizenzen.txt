@@ -1,0 +1,13 @@
+TafflynOS: Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+Freie Software unter der GNU General Public License, Version 3 oder spaeter (GPL-3.0.txt). Ohne Gewaehr.
+Quelltext: https://github.com/dhartmann1979/Tafflyns/tree/main/tafflynos
+
+Darin enthalten:
+- Circle, Copyright (c) R. Stange, GPL-3.0      https://github.com/rsta2/circle
+- wpa_supplicant (hostap), Copyright (c) Jouni Malinen und andere, BSD
+- FatFs, Copyright (c) ChaN, BSD-aehnlich
+
+Eigene Werke auf dieser Karte, NICHT unter der GPL:
+- Ordner "wesen": die Figuren der Tafflyns. Copyright (c) 2026 Daniel, alle Rechte vorbehalten.
+- bootcode.bin, start.elf, fixup.dat, bcm2710-rpi-zero-2-w.dtb: Raspberry Pi / Broadcom, siehe LICENCE.broadcom
+- Ordner "firmware": Funk-Firmware von Broadcom, Cypress und Synaptics

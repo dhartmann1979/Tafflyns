@@ -9,6 +9,8 @@ Diese Bedingungen gelten für alles in diesem Repository und in seinen Releases:
 Programme, Firmware, Druckdateien, Texte, Bilder sowie Namen und Gestaltung der Tafflyns.
 Bestandteile Dritter behalten ihre eigenen Lizenzen (siehe THIRD_PARTY.md). Räumen
 diese dir mehr Rechte ein, gehen sie für diese Bestandteile vor.
+Ausnahme: Der Quelltext im Ordner „tafflynos“ ist freie Software unter der GNU GPL,
+Version 3 oder später (tafflynos/LICENSE). Das gilt nicht für die Figuren der Tafflyns.
 
 2. Erlaubt
 Du darfst die veröffentlichten Programme und die Firmware kostenlos herunterladen,
@@ -46,4 +48,5 @@ the parts and assemble devices for your own private, non-commercial use. No
 modification, redistribution, commercial use (including selling printed parts,
 kits or devices), derivative works or reverse engineering without prior written permission, except where mandatory law
 or the GitHub Terms of Service allow it. Third-party components keep their own
-licenses. Provided "as is" to the extent permitted by law.
+licenses. Exception: the source code in the folder "tafflynos" is free software under the
+GNU GPL v3 or later (not the Tafflyn characters). Provided "as is" to the extent permitted by law.

@@ -1,0 +1,19 @@
+TafflynOS fuer den Raspberry Pi Zero 2 W
+
+1. Karte in den Pi, Strom an den Anschluss "PWR IN".
+2. Nach etwa 15 Sekunden mit dem WLAN "Tafflyns-Basis" verbinden (ohne Passwort).
+3. Die Seite oeffnet sich von selbst, sonst http://192.168.4.1
+4. Danach: http://tafflyns-pi.local
+
+Neu einrichten: Datei wlan.conf auf dieser Karte loeschen.
+WLAN lieber am PC eintragen? Datei wlan.conf mit diesem Inhalt anlegen:
+
+network={
+	ssid="Name deines WLANs"
+	psk="Passwort"
+	proto=WPA2
+	key_mgmt=WPA-PSK
+}
+
+Gruene LED: kurzes Blinken jede Sekunde = Einrichten, langsames Blinken = verbindet,
+2x kurz = SD-Karte nicht lesbar, 3x kurz = Funk startet nicht.

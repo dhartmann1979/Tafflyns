@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+#include "tafflyn/draht.hpp"
+
+#include <string.h>
+
+#include "tafflyn/crypto.hpp"
+#include "tafflyn/x25519.hpp"
+
+namespace tafflyn::draht {
+
+namespace {
+constexpr uint8_t kFassung = 1;
+void u32(uint8_t* p, uint32_t v) { for (int i = 0; i < 4; ++i) p[i] = static_cast<uint8_t>(v >> (8 * i)); }
+uint32_t u32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | static_cast<uint32_t>(p[3]) << 24; }
+void mit(uint8_t aus[32], const Schluessel& s, const char* wort) { hmacSha256(s.k, 32, reinterpret_cast<const uint8_t*>(wort), strlen(wort), aus); }
+size_t text(uint8_t* z, const char* t, size_t max) {
+  size_t n = strnlen(t, max);
+  z[0] = static_cast<uint8_t>(n);
+  memcpy(z + 1, t, n);
+  return n + 1;
+}
+bool text(const uint8_t*& p, const uint8_t* ende, char* t, size_t max) {
+  if (p >= ende) return false;
+  const size_t n = *p++;
+  if (n > max || n > static_cast<size_t>(ende - p)) return false;
+  for (size_t i = 0; i < n; ++i) t[i] = p[i] < 32 ? '?' : static_cast<char>(p[i]);  // landet auf Webseiten und Displays
+  t[n] = 0;
+  p += n;
+  return true;
+}
+}  // namespace
+
+bool lies(const uint8_t* p, size_t n, Paket& aus) {
+  if (n < kKopf || n > kPaketMax || p[0] != 'T' || p[1] != 'D' || p[2] != kFassung) return false;
+  aus.art = static_cast<Art>(p[3]);
+  memcpy(aus.von, p + 4, 6);
+  aus.daten = p + kKopf;
+  aus.n = n - kKopf;
+  return true;
+}
+
+size_t baue(uint8_t* z, Art art, const uint8_t von[6], const void* daten, size_t n) {
+  z[0] = 'T', z[1] = 'D', z[2] = kFassung, z[3] = static_cast<uint8_t>(art);
+  memcpy(z + 4, von, 6);
+  if (n) memcpy(z + kKopf, daten, n);
+  return kKopf + n;
+}
+
+size_t baueHier(uint8_t* z, const uint8_t von[6], const Hier& h) {
+  uint8_t d[72];
+  size_t n = 0;
+  d[n++] = h.gekoppelt;
+  n += text(d + n, h.name, sizeof h.name - 1);
+  n += text(d + n, h.board, sizeof h.board - 1);
+  n += text(d + n, h.version, sizeof h.version - 1);
+  return baue(z, Art::Hier, von, d, n);
+}
+
+bool liesHier(const Paket& p, Hier& h) {
+  if (p.art != Art::Hier || p.n < 4) return false;
+  const uint8_t *q = p.daten + 1, *ende = p.daten + p.n;
+  h.gekoppelt = p.daten[0] & 1;
+  return text(q, ende, h.name, sizeof h.name - 1) && text(q, ende, h.board, sizeof h.board - 1) && text(q, ende, h.version, sizeof h.version - 1);
+}
+
+bool vereinbare(Schluessel& aus, const uint8_t geheim[32], const uint8_t fremd[32], const uint8_t idP[6], const uint8_t idB[6], const uint8_t pubP[32], const uint8_t pubB[32]) {
+  uint8_t x[32], oder = 0;
+  x25519(x, geheim, fremd);
+  for (uint8_t b : x) oder |= b;
+  if (!oder) return false;  // Punkt kleiner Ordnung: Das Ergebnis kennt jeder
+  static const char kWort[] = "TAFFLYN-DRAHT1";
+  HmacSha256 h(x, 32);
+  h.update(kWort, sizeof kWort - 1);
+  h.update(idP, 6);
+  h.update(idB, 6);
+  h.update(pubP, 32);
+  h.update(pubB, 32);
+  h.final(aus.k);
+  return true;
+}
+
+void festlegung(uint8_t aus[32], const uint8_t pubP[32]) {
+  Sha256 s;
+  s.update(pubP, 32);
+  s.final(aus);
+}
+
+uint32_t zahl(const Schluessel& s) {
+  uint8_t h[32];
+  mit(h, s, "zahl");
+  return u32(h) % 1000000;
+}
+
+void jaBeweis(uint8_t aus[kMac], const Schluessel& s) {
+  uint8_t h[32];
+  mit(h, s, "ja");
+  memcpy(aus, h, kMac);
+}
+
+bool jaGilt(const Paket& p, const Schluessel& s) {
+  uint8_t soll[kMac];
+  jaBeweis(soll, s);
+  return p.art == Art::Ja && p.n == kMac && gleichKonstant(p.daten, soll, kMac);
+}
+
+void Sitzung::oeffne(const uint8_t a[16], const uint8_t b[16]) {
+  HmacSha256 h(s_.k, 32);
+  h.update("sitzung", 7);
+  h.update(a, 16);
+  h.update(b, 16);
+  h.final(frisch_.k);
+  raus_ = rein_ = fenster_ = 0;
+  offen_ = true;
+}
+
+size_t Sitzung::gruss(uint8_t* z, const uint8_t von[6], const uint8_t zufall[16]) {
+  memcpy(zufall_, zufall, 16);
+  uint8_t d[16 + kMac], h[32];
+  memcpy(d, zufall, 16);
+  HmacSha256 m(s_.k, 32);
+  m.update("gruss", 5);
+  m.update(d, 16);
+  m.final(h);
+  memcpy(d + 16, h, kMac);
+  return baue(z, Art::Gruss, von, d, sizeof d);
+}
+
+size_t Sitzung::willkommen(uint8_t* z, const uint8_t von[6], const Paket& g, const uint8_t zufall[16]) {
+  if (g.art != Art::Gruss || g.n != 16 + kMac) return 0;
+  uint8_t d[16 + kMac], h[32];
+  HmacSha256 m(s_.k, 32);
+  m.update("gruss", 5);
+  m.update(g.daten, 16);
+  m.final(h);
+  if (!gleichKonstant(h, g.daten + 16, kMac)) return 0;
+  memcpy(d, zufall, 16);
+  HmacSha256 w(s_.k, 32);
+  w.update("willkommen", 10);
+  w.update(g.daten, 16);
+  w.update(zufall, 16);
+  w.final(h);
+  memcpy(d + 16, h, kMac);
+  oeffne(g.daten, zufall);
+  return baue(z, Art::Willkommen, von, d, sizeof d);
+}
+
+bool Sitzung::nimmWillkommen(const Paket& p) {
+  if (p.art != Art::Willkommen || p.n != 16 + kMac) return false;
+  uint8_t h[32], oder = 0;
+  for (uint8_t b : zufall_) oder |= b;
+  if (!oder) return false;  // kein Gruss unterwegs
+  HmacSha256 w(s_.k, 32);
+  w.update("willkommen", 10);
+  w.update(zufall_, 16);
+  w.update(p.daten, 16);
+  w.final(h);
+  if (!gleichKonstant(h, p.daten + 16, kMac)) return false;
+  oeffne(zufall_, p.daten);
+  memset(zufall_, 0, sizeof zufall_);
+  return true;
+}
+
+void Sitzung::mac(uint8_t aus[kMac], const uint8_t* p, size_t n, bool vonBasis) const {
+  uint8_t h[32];
+  const uint8_t richtung = vonBasis;  // sonst ließe sich ein Paket zurückspiegeln
+  HmacSha256 m(frisch_.k, 32);
+  m.update(&richtung, 1);
+  m.update(p, n);
+  m.final(h);
+  memcpy(aus, h, kMac);
+}
+
+size_t Sitzung::sende(uint8_t* z, const uint8_t von[6], Inhalt i, const void* daten, size_t n) {
+  if (!offen_ || n > kInhaltMax || raus_ == 0xFFFFFFFFu) return 0;
+  baue(z, Art::Daten, von);
+  u32(z + kKopf, ++raus_);
+  z[kKopf + 4] = static_cast<uint8_t>(i);
+  if (n) memcpy(z + kDatenKopf, daten, n);
+  mac(z + kDatenKopf + n, z, kDatenKopf + n, basis_);
+  return kDatenKopf + n + kMac;
+}
+
+bool Sitzung::empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i, const uint8_t*& daten, size_t& n) {
+  if (!offen_ || p.art != Art::Daten || len < kDatenKopf + kMac) return false;
+  uint8_t soll[kMac];
+  mac(soll, roh, len - kMac, !basis_);
+  if (!gleichKonstant(soll, roh + len - kMac, kMac)) return false;
+  const uint32_t z = u32(roh + kKopf);
+  if (z > rein_) {
+    const uint32_t weiter = z - rein_;
+    fenster_ = weiter >= 32 ? 0 : fenster_ << weiter;
+    fenster_ |= 1;
+    rein_ = z;
+  } else {
+    const uint32_t alt = rein_ - z;
+    if (!z || alt >= 32 || fenster_ >> alt & 1) return false;
+    fenster_ |= 1u << alt;
+  }
+  i = static_cast<Inhalt>(roh[kKopf + 4]);
+  daten = roh + kDatenKopf;
+  n = len - kDatenKopf - kMac;
+  return true;
+}
+
+}  // namespace tafflyn::draht

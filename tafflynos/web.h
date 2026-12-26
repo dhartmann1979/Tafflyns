@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+#pragma once
+#include <circle/net/httpdaemon.h>
+
+class CWeb : public CHTTPDaemon
+{
+public:
+	CWeb (CNetSubSystem *pNetz, CSocket *pSocket = 0) : CHTTPDaemon (pNetz, pSocket, pSocket ? 40000 : 0, HTTP_PORT, 0, 10) {}
+	CHTTPDaemon *CreateWorker (CNetSubSystem *pNetz, CSocket *pSocket) override { return new CWeb (pNetz, pSocket); }
+	THTTPStatus GetContent (const char *pPfad, const char *pParams, const char *pForm, u8 *pZiel, unsigned *pLaenge, const char **ppArt) override;
+	void WriteAccessLog (const CIPAddress &, THTTPRequestMethod, const char *, THTTPStatus, unsigned) override {}	// Pfade gehen niemanden etwas an
+};

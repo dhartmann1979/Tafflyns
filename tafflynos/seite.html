@@ -1,0 +1,71 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TafflynOS</title>
+<style>
+:root{--grund:#f4effb;--karte:#fff;--text:#2b1a45;--leise:#6d5c88;--rand:#e2d8f0;--ton:#7a45d6;--tonauf:#fff;--gut:#1f7a4d;--rot:#b3263e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--grund:#171025;--karte:#231a36;--text:#f1eafb;--leise:#b5a6cf;--rand:#3a2d55;--ton:#b48bff;--tonauf:#1c1030;--gut:#6fd6a0;--rot:#ff8c9f;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--grund);color:var(--text);font:17px/1.5 ui-rounded,"Segoe UI",system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+header{grid-column:1/-1;display:flex;gap:16px;align-items:center}#figur{width:84px;flex:none}#figur svg,#wer svg{width:100%;display:block;overflow:visible}h1{font-size:27px;line-height:1.2;margin:0}h2{font-size:20px;margin:0 0 8px}header p{margin:2px 0 0;color:var(--leise)}
+section{background:var(--karte);border:1px solid var(--rand);border-radius:20px;padding:18px}section.breit{grid-column:1/-1}p{margin:0 0 12px}
+label{display:block;font-weight:600;margin:12px 0 4px}input{width:100%;font:inherit;color:inherit;padding:11px 13px;border:1.5px solid var(--rand);border-radius:12px;background:var(--grund)}
+button{font:inherit;font-weight:650;min-height:46px;padding:9px 18px;border-radius:14px;border:1.5px solid var(--ton);background:none;color:var(--ton);cursor:pointer}button.voll{background:var(--ton);color:var(--tonauf)}
+:focus-visible{outline:3px solid var(--ton);outline-offset:2px}.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--rand)}li:first-child{border:0}small{display:block;color:var(--leise);font-size:15px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}dt{color:var(--leise)}dd{margin:0;font-variant-numeric:tabular-nums}.zahl{font-size:46px;font-weight:750;letter-spacing:.09em;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.gut{color:var(--gut)}.rot{color:var(--rot)}.leise{color:var(--leise)}[hidden]{display:none!important}
+input+p{margin-top:12px}@media(min-width:1000px){#bruecke,#nachbarn{grid-row:3/span 2}#nachricht{grid-column:3;grid-row:3}#technik{grid-column:3;grid-row:4}}
+#assistent{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,340px) minmax(0,460px);gap:12px 36px;justify-content:center;align-items:center;min-height:min(74vh,560px)}
+#assistent>div{min-width:0}.blase{position:relative;background:var(--karte);border:1.5px solid var(--rand);border-radius:22px;padding:16px 20px;font-size:21px;line-height:1.35;font-weight:650;margin-bottom:18px;animation:auf .35s ease-out}
+.blase:before{content:"";position:absolute;left:-11px;top:34px;width:18px;height:18px;background:inherit;border:inherit;border-width:0 0 1.5px 1.5px;border-style:solid;border-color:var(--rand);transform:rotate(45deg)}
+.punkte{display:flex;gap:8px;margin-top:22px}.punkte i{width:10px;height:10px;border-radius:9px;background:var(--rand);transition:.3s}.punkte i.an{width:30px;background:var(--ton)}
+#wer{width:100%;display:block;overflow:visible}#wer *{transform-box:fill-box}.leib{animation:atmen 3.4s ease-in-out infinite;transform-origin:50% 100%}.schweif{animation:wedeln 1.7s ease-in-out infinite;transform-origin:0 100%}.auge{animation:blinzeln 5.2s infinite;transform-origin:50% 50%}.blick{transition:transform .35s}
+.arm{transition:transform .45s cubic-bezier(.3,1.5,.6,1);transform-origin:50% 0}.winkt .r{animation:winken .5s ease-in-out 5 alternate}.zu .l{transform:translate(24px,8px) rotate(-150deg) scale(1.5)}.zu .r{transform:translate(-24px,8px) rotate(150deg) scale(1.5)}
+.sucht .blick{animation:suchen 2.8s ease-in-out infinite}.froh{animation:huepfen .55s ease-out 3}.liest .blick{transform:translate(4px,3px)}
+@keyframes atmen{50%{transform:scale(1.018,.982)}}@keyframes wedeln{50%{transform:rotate(9deg)}}@keyframes blinzeln{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}@keyframes winken{from{transform:rotate(-105deg)}to{transform:rotate(-150deg)}}@keyframes suchen{0%,100%{transform:translate(-6px,0)}50%{transform:translate(6px,1px)}}@keyframes huepfen{35%{transform:translateY(-26px) scale(.97,1.04)}80%{transform:scale(1.05,.95)}}@keyframes auf{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:720px){#assistent{grid-template-columns:1fr;min-height:0;gap:4px}#wer{width:min(62vw,230px);margin:auto}.blase:before{left:calc(50% - 9px);top:-11px;transform:rotate(135deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main><header hidden><div id="figur"><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M60 52v44M40 100h40M38 34a24 24 0 0 1 44 0M22 24a42 42 0 0 1 76 0" fill="none" stroke="var(--ton)" stroke-width="9" stroke-linecap="round"/><circle cx="60" cy="46" r="10" fill="var(--ton)"/></svg></div>
+<div><h1 id="titel">TafflynOS</h1><p id="unter">Einen Moment …</p></div></header>
+<section class="breit" id="weg" hidden role="alert"><b class="rot">Die Basis antwortet gerade nicht.</b> Die Seite versucht es weiter.</section>
+<div id="assistent" hidden><div><div id="wer"><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M60 52v44M40 100h40M38 34a24 24 0 0 1 44 0M22 24a42 42 0 0 1 76 0" fill="none" stroke="var(--ton)" stroke-width="9" stroke-linecap="round"/><circle cx="60" cy="46" r="10" fill="var(--ton)"/></svg></div></div>
+<div><div class="blase" id="sagt" aria-live="polite"></div><form id="schritt"></form><div class="punkte" id="punkte" aria-hidden="true"></div></div></div>
+<section id="bruecke" hidden><h2>Funkbrücke</h2><div id="btext" aria-live="polite"></div></section>
+<section id="nachbarn" hidden><h2>Tafflyns in der Nähe</h2><ul id="nliste"></ul></section>
+<section id="nachricht" hidden><h2>Nachricht aufs Display</h2><form id="meldung"><label for="text">Text</label><input id="text" name="text" maxlength="60" autocomplete="off" required><div class="reihe"><button class="voll">Anzeigen</button><span id="mtext" role="status"></span></div></form></section>
+<section id="technik" hidden><h2>Diese Basis</h2><dl id="daten"></dl></section></main>
+<script>
+const M='{MARKE}',$=i=>document.getElementById(i),e=t=>String(t).replace(/[&<>"]/g,z=>'&#'+z.charCodeAt()+';');let alt={},ruht=0,nr=0,wlan={ssid:'',passwort:''},war=null;
+const zeig=(i,an)=>$(i).hidden=!an,setz=(i,h)=>{if(alt[i]!==h){alt[i]=h;$(i).innerHTML=h}};
+async function tu(p,f={}){try{const r=await fetch(p,{method:'POST',body:new URLSearchParams({...f,marke:M})});return (await r.json()).fehler}catch{return 'Die Basis antwortet nicht.'}}
+const dauer=s=>s<90?s+' s':s<5400?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' h':Math.round(s/86400)+' Tage';
+// Der Assistent: ein Tafflyn sagt, was als Nächstes kommt. was = Haltung, inhalt = Felder und Knöpfe
+function sag(kennung,was,text,inhalt,punkt,von){if(alt.sag===kennung)return;alt.sag=kennung;$('wer').setAttribute('class',was);const b=$('sagt');b.innerHTML=text;b.style.animation='none';b.offsetWidth;b.style.animation='';$('schritt').innerHTML=inhalt;
+$('punkte').innerHTML=Array.from({length:von},(_,i)=>`<i class="${i==punkt?'an':''}"></i>`).join('');const f=$('schritt').querySelector('input,button.voll');if(f&&nr)f.focus()}
+const knopf=(t,a='')=>`<button class="voll" ${a}>${t}</button>`,zurueck='<button type="button" data-schritt="-1">Zurück</button>';
+function einrichten(s){const n=e(wlan.ssid);[
+()=>sag('0','winkt',s.gescheitert?'Da bin ich wieder! In dein WLAN bin ich leider nicht gekommen. Probieren wir es noch einmal?':'Hallo! Schön, dass du da bist. Ich ziehe bei dir ein und brauche nur kurz deine Hilfe.',`<p class="leise">Zwei Angaben, dann bin ich in deinem WLAN.</p><div class="reihe">${knopf(s.gescheitert?'Noch einmal':'Los geht’s')}</div>`,0,4),
+()=>sag('1','liest','Wie heißt dein WLAN?',`<label for="ssid">Name des WLANs</label><input id="ssid" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" required value="${n}"><p class="leise">Es muss 2,4 GHz können, das ist bei fast jedem Router so.</p><div class="reihe">${knopf('Weiter')}${zurueck}</div>`,1,4),
+()=>sag('2','zu','Und das Passwort? Ich schaue auch nicht hin.',`<label for="passwort">Passwort für ${n}</label><input id="passwort" type="password" minlength="8" maxlength="63" autocomplete="off" required><p class="leise">Dieses Einrichtungs-WLAN ist offen, wer ganz in der Nähe mithört, könnte es lesen. Lieber nicht? Dann trag es am PC in die Datei <b>wlan.conf</b> auf der SD-Karte ein.</p><p id="fehler" class="rot" role="alert"></p><div class="reihe">${knopf('Verbinden')}<button type="button" id="zeigen" aria-pressed="false">Zeigen</button>${zurueck}</div>`,2,4),
+()=>sag('3','froh','Danke! Ich starte jetzt neu und gehe in dein WLAN.',`<p>Verbinde dein Gerät wieder mit <b>${n}</b> und öffne in einer Minute</p><p style="font-size:21px;font-weight:700">http://tafflyns-pi.local</p><p class="leise">Klappt das nicht, steht meine Adresse in der Geräteliste deines Routers. Taucht stattdessen wieder das WLAN „Tafflyns-Basis“ auf, stimmte etwas nicht.</p>`,3,4)][nr]()}
+function koppeln(s){if(s.koppelt==2&&s.ich)sag('k3','sucht','Jetzt noch an der Brücke bestätigen: Berühre kurz ihre Taste.',`<div class="zahl">${s.zahl}</div><button type="button" data-tu="trennen">Abbrechen</button>`,2,3);
+else if(s.koppelt==2)sag('k2'+s.zahl,'liest','Steht diese Zahl auch auf dem Display der Brücke?',`<div class="zahl">${s.zahl}</div><div class="reihe"><button type="button" class="voll" data-tu="gleich">Ja, genau die</button><button type="button" data-tu="trennen">Nein</button></div>`,1,3);
+else if(s.koppelt==1)sag('k1','sucht','Einen Moment, ich klopfe bei der Brücke an …','',1,3);
+else if(s.funde.length)sag('f'+s.hinweis+JSON.stringify(s.funde),s.hinweis?'':'froh',s.hinweis?e(s.hinweis):s.funde.length>1?'Ich habe Brücken gefunden! Welche soll es sein?':'Ich habe eine Brücke gefunden! Über sie spreche ich mit den Tafflyns.',`<ul>${s.funde.map(f=>`<li><span><b>${e(f.name)}</b><small>${e(f.board)}, ${f.ip}</small></span>${f.frei?`<button type="button" class="voll" data-tu="koppeln" data-id="${f.id}">Verbinden</button>`:'<small>schon vergeben</small>'}</li>`).join('')}</ul>`,0,3);
+else sag('s','sucht','Geschafft, ich bin zu Hause! Jetzt suche ich eine Funkbrücke …','<p class="leise">Das ist ein ESP32 mit der Brücken-Firmware. Steck ihn ein und verbinde ihn mit demselben WLAN, dann finde ich ihn von selbst.</p>',0,3)}
+let letzter={};
+function male(s){letzter=s;const E=s.einrichten,A=E||!s.gekoppelt;document.querySelector('header').hidden=A;zeig('assistent',A);for(const i of ['bruecke','technik'])zeig(i,!A);for(const i of ['nachbarn','nachricht'])zeig(i,!A&&s.verbunden);
+if(E)return einrichten(s);if(A)return koppeln(s);if(war===false)alt={};war=true;
+$('unter').textContent=s.verbunden?'Alles verbunden.':'Wartet auf die Funkbrücke.';
+setz('btext',`<p><b>${e(s.partner)}</b> <span class="${s.verbunden?'gut':'rot'}">${s.verbunden?'verbunden':'nicht erreichbar'}</span></p>`+(s.verbunden?`<dl><dt>Funkkanal</dt><dd>${s.kanal}</dd><dt>Funkpakete</dt><dd>${s.pakete}</dd><dt>Freier Speicher</dt><dd>${Math.round(s.frei/1024)} KB, kleinster ${Math.round(s.kleinster/1024)} KB</dd><dt>Läuft seit</dt><dd>${dauer(s.laufzeit)}</dd></dl>`:'<p class="leise">Hat sie Strom und ist sie im selben WLAN?</p>')+'<div class="reihe"><button data-tu="trennen" data-frag="1">Trennen</button></div>');
+setz('nliste',s.nachbarn.length?s.nachbarn.map(n=>`<li><span><b>${e(n.name||'Noch ohne Namen')}</b><small>vor ${n.her} s gehört</small></span><span>${n.rssi>-60?'ganz nah':n.rssi>-75?'in der Nähe':'weiter weg'}</span></li>`).join(''):'<li>Gerade ist niemand da.</li>');
+setz('daten',`<dt>Adresse</dt><dd>${s.ip}</dd><dt>System</dt><dd>TafflynOS ${e(s.version)}</dd><dt>Läuft seit</dt><dd>${dauer(s.seit)}</dd><dt>Prozessor</dt><dd>${s.warm} °C</dd><dt>Freier Speicher</dt><dd>${s.speicher} MB</dd>`)}
+async function hol(){if(ruht)return;try{const r=await fetch('/stand',{signal:AbortSignal.timeout(6000)});male(await r.json());zeig('weg',false)}catch{zeig('weg',true)}}
+document.addEventListener('click',async v=>{const q=v.target.closest('[data-schritt]');if(q){nr--;return male(letzter)}
+if(v.target.id=='zeigen'){const p=$('passwort'),an=p.type=='password';p.type=an?'text':'password';v.target.setAttribute('aria-pressed',an);v.target.textContent=an?'Verbergen':'Zeigen';return}
+const b=v.target.closest('[data-tu]');if(!b||b.dataset.frag&&!confirm('Brücke wirklich trennen?'))return;b.disabled=true;const f=await tu('/'+b.dataset.tu,b.dataset.id?{id:b.dataset.id}:{});if(f)alert(f);alt={};hol()});
+$('schritt').onsubmit=async v=>{v.preventDefault();if(!letzter.einrichten)return;if(nr==1)wlan.ssid=$('ssid').value;if(nr==2){wlan.passwort=$('passwort').value;const f=await tu('/wlan',wlan);if(f)return $('fehler').textContent=f;ruht=1}nr++;male(letzter)};
+$('meldung').onsubmit=async v=>{v.preventDefault();const f=await tu('/meldung',{text:$('text').value});$('mtext').textContent=f||'Ist unterwegs.'};
+// Die Figur ist eine eigene Datei auf der SD-Karte (wesen/basis.svg) und gehört nicht zu diesem Programm. Ohne sie bleibt das Funksymbol
+fetch('/wesen.svg').then(r=>r.ok?r.text():'').then(t=>{if(t.startsWith('<svg'))$('wer').innerHTML=t;$('figur').innerHTML=t.replace(/\bg([12])\b/g,'f$1')}).catch(()=>{});
+hol();setInterval(hol,3000)
+</script></html>

@@ -1,6 +1,6 @@
 # Tafflyns · Handbuch
 
-> Dieses Handbuch gehört zur Teststufe 1.1-8. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
+> Dieses Handbuch gehört zur Teststufe 1.1-9. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
 
 > Stand: **v1.0.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed, die Basis, die Büro-Basis und die TV-Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
 
@@ -1748,10 +1748,10 @@ Auf der **Redmi Watch 6** siehst du dein Tafflyn am Handgelenk und pflegst es mi
 
 **So kommt es auf die Uhr:**
 
-1. Die Uhr ist mit **Mi Fitness** auf dem Handy verbunden. Lass das so.
+1. Installiere **Notify for Xiaomi** aus dem Play Store und verbinde die Uhr damit. Mi Fitness darf nicht gleichzeitig verbunden sein: Beende es und nimm ihm in Android die Erlaubnis „Geräte in der Nähe“, oder deinstalliere es. Entkopple die Uhr dort **nicht** vorher.
 2. Lade aus demselben Release `Tafflyn-unterwegs-v….apk` und `Tafflyn-Uhr-v….rpk`.
-3. Mi Fitness installiert keine fremden Uhren-Apps. Nimm dafür zum Beispiel **Notify for Xiaomi** und dort **Device → Third party app**.
-4. Öffne in „Tafflyn unterwegs“ **Einstellungen → Uhr einrichten**, schalte die Verbindung ein und bestätige die Nachfrage.
+3. Wähle in Notify **Device → Third party app** und die `.rpk`-Datei. Lass die Uhr dabei am Handy.
+4. Öffne in „Tafflyn unterwegs“ **Einstellungen → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
 5. Öffne **Tafflyn** auf der Uhr.
 
 <br clear="right">
@@ -1766,10 +1766,10 @@ Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, *
 |---|---|
 | Schritte | Es geht mit dir spazieren: bessere Laune, mehr Hunger. Auf der Uhr erscheint **Zusammen** mit deinen Schritten von heute |
 | Puls | Es merkt, wenn du dich anstrengst |
-| Schlaf | Es schläft, wenn du schläfst. Braucht die Verbindung zur Uhr |
+| Schlaf | Es schläft, wenn du schläfst. Braucht die Verbindung zur Uhr. Ob Notify das meldet, ist noch offen |
 | Training | Nach deinem Training macht es selbst Sport |
 
-Schritte, Puls und Training brauchen **Android 14** und kommen aus **Health Connect**. Schalte dafür in Mi Fitness die Weitergabe an Health Connect ein. Neue Werte können etwas dauern. Deine Werte bleiben auf Handy und Uhr, und **Alle Uhrdaten löschen** entfernt sie wieder.
+Schritte, Puls und Training brauchen **Android 14** und kommen aus **Health Connect**. Notify gibt sie dorthin weiter, sobald du in Notify den Abgleich mit Health Connect einrichtest. Es braucht dafür die Zusatz-App **Simple Health**, der Abgleich kann in Notify etwas kosten. Neue Werte können etwas dauern. Deine Werte bleiben auf Handy und Uhr, und **Alle Uhrdaten löschen** entfernt sie wieder.
 
 ### Updates der App
 

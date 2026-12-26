@@ -2,6 +2,7 @@
 """Liest und prüft config.json. Fehler beenden das Plugin nicht, sie erscheinen auf der Statusseite."""
 import base64
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -99,13 +100,28 @@ def kopplung_uebernehmen(e, pfad):
     Vor anderen Plugins schützt das nicht, sie laufen unter demselben Konto"""
     ablage = pfad.with_name("kopplung.json")
     if e.zugang:
-        schreiben(ablage, {"code": code_bauen(*e.zugang)})
+        kopplung_merken(e.zugang, pfad)
         aendern(pfad, code="")
     elif ablage.exists():
         try:
             e.zugang = code_lesen(json.loads(ablage.read_text("utf-8"))["code"])
         except (OSError, ValueError, KeyError, TypeError):
             e.fehler.append("Die gespeicherte Kopplung ist beschädigt, bitte neu koppeln")
+
+
+def kopplung_merken(zugang, pfad):
+    schreiben(pfad.with_name("kopplung.json"), {"code": code_bauen(*zugang)})
+
+
+def auftrag(pfad):
+    """Was der Mensch auf der Seite des Plugins angetippt hat: {"nr": Zeit in ms, "tu": …, "basis": IPv4}, None = nichts"""
+    try:
+        a = json.loads(pfad.read_text("utf-8")).get("auftrag")
+        if type(a["nr"]) is int and a["tu"] in ("suchen", "koppeln", "abbrechen"):
+            return {"nr": a["nr"], "tu": a["tu"], "basis": str(ipaddress.IPv4Address(a["basis"])) if a["tu"] == "koppeln" else ""}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return None
 
 
 def aendern(pfad, **neu):

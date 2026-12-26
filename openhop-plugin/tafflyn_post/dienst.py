@@ -7,11 +7,12 @@ import json
 import os
 import re
 import signal
+import socket
 import time
 from pathlib import Path
 
-from . import __version__, einstellungen
-from .basis import Abgelehnt, BasisFehler, Leitung
+from . import __version__, einstellungen, suche
+from .basis import Abgelehnt, BasisFehler, Leitung, anklopfen
 from .funk import INHALT_MAX, Funk, FunkFehler
 from .einstellungen import KNOTEN
 from .lager import PLATZ, Lager
@@ -22,6 +23,7 @@ NACHSEHEN = 15       # so oft schauen wir, ob ein neuer Versuch fällig ist
 FENSTER = 4          # so viele Päckchen gehen ohne Quittung an die Basis
 FREUNDE_MAX = 16     # so viele Freunde kennt eine Basis
 KNOTEN_ABSTAND = 1   # Sekunden zwischen zwei Knoten für die Karte
+RUHE_NACH_NEIN = 180  # Sekunden: So lange klopfen wir nach einem Ruf derselben Basis nicht noch einmal an
 KENNUNG = re.compile(r"[\x21-\x7e]{1,40}")
 
 
@@ -54,6 +56,12 @@ class Dienst:
         self.fremde = 0
         self.karte = False                  # die Basis will MeshCore-Knoten haben
         self.gemeldet = {}                  # Knoten -> gehört um, so weit weiß es die Basis
+        self.neu_gekoppelt = asyncio.Event()
+        self.suche = {"laeuft": False, "gefunden": None, "hinweis": ""}
+        self.klopfen = {"adresse": "", "zahl": "", "fehler": ""}   # Koppeln mit einer Zahl
+        self.auftrag = None                 # die laufende Suche oder Kopplung
+        self.letztes_nein = {}              # Adresse -> wann
+        self.netze = None                   # für Tests, sonst die eigenen Heimnetze
 
     @property
     def freunde(self):
@@ -98,7 +106,7 @@ class Dienst:
                         t.cancel()
                     await asyncio.gather(*arbeit, return_exceptions=True)
             except (OSError, EOFError, asyncio.TimeoutError, FunkFehler) as x:
-                neu = str(x) if isinstance(x, FunkFehler) else "openHop ist nicht erreichbar"
+                neu = str(x) if isinstance(x, FunkFehler) else f"Unter {self.e.companion_host}, Port {self.e.companion_port}, antwortet kein Companion von openHop."
                 if neu != self.funk_fehler:
                     melde("openHop:", neu)
                 self.funk_fehler = neu
@@ -192,12 +200,33 @@ class Dienst:
 
     # ---------------------------------------------------------------- Basis
 
+    async def _wo(self):
+        """Adresse der Basis. Hat sie im Heimnetz eine neue IP bekommen, hilft ihr Name"""
+        name = self.lager.merke("rechner") or ""
+        try:
+            socket.inet_aton(self.e.basis)
+            if self.basis_fehler and name and (ip := await suche.adresse(name + ".local")):
+                return ip
+            return self.e.basis
+        except OSError:
+            ip = await suche.adresse(self.e.basis)
+        if ip is None:
+            raise BasisFehler(f"Den Namen {self.e.basis} kennt hier niemand. Such die Basis oder trag ihre IP-Adresse ein.")
+        return ip
+
     async def basis_schleife(self):
         pause = 5
-        while self.e.zugang:
-            l = None
+        while True:
+            self.neu_gekoppelt.clear()
+            if not self.e.zugang:
+                self.basis_fehler = ""
+                await self.neu_gekoppelt.wait()
+                pause = 5
+                continue
+            l, ip = None, self.e.basis
             try:
-                l = await Leitung.oeffnen(self.e.basis, self.e.zugang, self.basis_port)
+                ip = await self._wo()
+                l = await Leitung.oeffnen(ip, self.e.zugang, self.basis_port)
                 self.basis_da, self.basis_fehler, pause = True, "", 5
                 self.karte, self.gemeldet = False, {}
                 melde("Mit der Basis verbunden")
@@ -213,7 +242,7 @@ class Dienst:
                         t.cancel()
                     await asyncio.gather(*arbeit, return_exceptions=True)
             except (OSError, EOFError, asyncio.TimeoutError, BasisFehler) as x:
-                neu = str(x) if isinstance(x, BasisFehler) else "Die Basis ist nicht erreichbar"
+                neu = str(x) if isinstance(x, BasisFehler) else f"Unter {ip} antwortet keine Tafflyn-Basis. Ist sie an und im selben Netz?" if not self.basis_da else "Die Verbindung zur Basis ist abgerissen"
                 if neu != self.basis_fehler:
                     melde("Basis:", neu)
                 self.basis_fehler = neu
@@ -223,8 +252,86 @@ class Dienst:
                 self.basis_da = False
                 if l:
                     l.schliessen()
-            await asyncio.sleep(pause)
-            pause = min(pause * 2, 300)
+            try:
+                await asyncio.wait_for(self.neu_gekoppelt.wait(), pause)
+                pause = 5
+            except asyncio.TimeoutError:
+                pause = min(pause * 2, 300)
+
+    # ---------------------------------------------------------------- Suchen und Koppeln
+
+    async def _suchen(self):
+        self.suche = {"laeuft": True, "gefunden": None, "hinweis": ""}
+        try:
+            wo = suche.netze() if self.netze is None else self.netze
+            l = await suche.suchen(wo, self.basis_port)
+            hinweis = ""
+            if not l:
+                hinweis = "Hier antwortet keine Tafflyn-Basis. Ist sie an und im selben WLAN?"
+                if suche.im_container():
+                    hinweis = "openHop läuft in einem Container und sieht dein Heimnetz nicht. Trag unten die IP-Adresse der Basis ein oder starte den Container mit „network_mode: host“."
+                elif not wo:
+                    hinweis = "Dieser Rechner hat keine Adresse im Heimnetz. Trag unten die IP-Adresse der Basis ein."
+            self.suche = {"laeuft": False, "gefunden": l, "hinweis": hinweis}
+            melde("Suche im Netzwerk:", len(l), "Basis" if len(l) == 1 else "Basen")
+        finally:
+            self.suche["laeuft"] = False
+
+    async def _koppeln(self, ip):
+        self.klopfen = {"adresse": ip, "zahl": "", "fehler": ""}
+
+        def zahl(z):
+            self.klopfen["zahl"] = z
+            melde("Die Basis", ip, "wartet auf die Bestätigung der Zahl")
+
+        try:
+            zugang = await anklopfen(ip, f"openHop auf {socket.gethostname()}", zahl, self.basis_port)
+        except (OSError, EOFError, asyncio.TimeoutError, BasisFehler) as x:
+            self.klopfen["fehler"] = str(x) if isinstance(x, BasisFehler) else f"Unter {ip} antwortet keine Tafflyn-Basis."
+            self.letztes_nein[ip] = time.monotonic()
+            melde("Koppeln:", self.klopfen["fehler"])
+            return
+        finally:
+            self.klopfen["zahl"] = ""
+        self.e.zugang, self.e.basis = zugang, ip
+        einstellungen.aendern(self.pfad, basis=ip)
+        einstellungen.kopplung_merken(zugang, self.pfad)
+        self.lager.merke("rechner", next((b["name"] for b in self.suche["gefunden"] or [] if b["adresse"] == ip), ""))
+        self.klopfen = {"adresse": "", "zahl": "", "fehler": ""}
+        self.basis_fehler = ""
+        melde("Gekoppelt mit der Basis", ip)
+        self.neu_gekoppelt.set()
+
+    def _beginne(self, was):
+        if self.auftrag and not self.auftrag.done():
+            self.auftrag.cancel()
+        self.auftrag = asyncio.create_task(was)
+
+    def _ruf(self, ip):
+        """Eine Basis sucht gerade Module. Entscheiden muss ein Mensch, darum dürfen wir uns ungefragt melden"""
+        if self.basis_da or (self.auftrag and not self.auftrag.done()) or time.monotonic() - self.letztes_nein.get(ip, -1e9) < RUHE_NACH_NEIN:
+            return
+        self._beginne(self._koppeln(ip))
+
+    async def auftrag_schleife(self):
+        """Die Seite des Plugins kann nur Einstellungen schreiben: Was sie will, steht dort unter „auftrag“"""
+        alt = None
+        while True:
+            a = einstellungen.auftrag(self.pfad)
+            if a and str(a["nr"]) != (self.lager.merke("auftrag") or ""):
+                self.lager.merke("auftrag", a["nr"])
+                # Nach dem Start gilt nur, was gerade erst angetippt wurde
+                if alt is not None or abs(time.time() - a["nr"] / 1000) < 60:
+                    if a["tu"] == "suchen":
+                        self.klopfen = {"adresse": "", "zahl": "", "fehler": ""}
+                        self._beginne(self._suchen())
+                    elif a["tu"] == "koppeln":
+                        self._beginne(self._koppeln(a["basis"]))
+                    elif self.auftrag:
+                        self.auftrag.cancel()
+                        self.klopfen = {"adresse": "", "zahl": "", "fehler": ""}
+            alt = a or {}
+            await asyncio.sleep(1)
 
     def beschreibung(self):
         return {
@@ -296,9 +403,11 @@ class Dienst:
             elif t == "setze" and isinstance(o.get("e"), dict):
                 self._setze(o["e"])
                 await l.senden({"t": "stand", "e": {"senden": self.e.senden, "je_stunde": self.e.je_stunde}})
-            elif t == "rechner" and self.e.basis.endswith(".local") and re.fullmatch(r"[a-z0-9-]{1,63}", str(o.get("rechner"))):
-                self.e.basis = o["rechner"] + ".local"
-                einstellungen.aendern(self.pfad, basis=self.e.basis)
+            elif t == "rechner" and re.fullmatch(r"[a-z0-9-]{1,63}", str(o.get("rechner"))):
+                self.lager.merke("rechner", o["rechner"])
+                if self.e.basis.endswith(".local"):
+                    self.e.basis = o["rechner"] + ".local"
+                    einstellungen.aendern(self.pfad, basis=self.e.basis)
             elif t == "vergessen":
                 melde("Die Basis hat das Plugin entfernt")
                 self.e.zugang = None
@@ -362,7 +471,9 @@ class Dienst:
         return {
             "version": __version__, "fehler": self.e.fehler, "senden": self.e.senden,
             "funk": {"verbunden": self.funk_da, "fehler": self.funk_fehler, "knoten": self.funk.knoten, "name": self.funk.name},
-            "basis": {"gekoppelt": bool(self.e.zugang), "verbunden": self.basis_da, "fehler": self.basis_fehler},
+            "basis": {"gekoppelt": bool(self.e.zugang), "verbunden": self.basis_da, "fehler": self.basis_fehler,
+                      "adresse": self.e.basis, "name": self.lager.merke("rechner") or ""},
+            "suche": dict(self.suche), "koppeln": dict(self.klopfen),
             "wartet_versand": self.lager.zahl_aus(), "wartet_abholung": self.lager.zahl_ein(),
             "letzte_stunde": self.lager.letzte_stunde(), "je_stunde": self.e.je_stunde,
             "probe": self.probe_text, "verworfen": self.fremde, "freunde_basis": self.von_basis,
@@ -375,10 +486,10 @@ class Dienst:
             if neu != alt:
                 einstellungen.schreiben(self.ordner / "runtime.json", neu)
                 alt = neu
-            if runde % 1800 == 0:
+            if runde % 3600 == 0:
                 self.lager.aufraeumen()
             runde += 1
-            await asyncio.sleep(2)
+            await asyncio.sleep(1)
 
     async def laufen(self):
         melde("Tafflyn-Post", __version__)
@@ -395,8 +506,14 @@ class Dienst:
             self.lager.merke("probe", self.e.probe)
             if self.e.probe and self.e.senden:
                 self.lager.aufgeben("TP0:", str(time.time_ns()), 1, self.e.probe, os.urandom(8))
-        # Die Basis-Schleife endet, wenn nichts gekoppelt ist. Die anderen laufen weiter
-        await asyncio.gather(self.zustand_schleife(), self.funk_schleife(), self.basis_schleife())
+        rufe = await suche.auf_rufe_hoeren(self._ruf)
+        try:
+            await asyncio.gather(self.zustand_schleife(), self.funk_schleife(), self.basis_schleife(), self.auftrag_schleife())
+        finally:
+            if self.auftrag:
+                self.auftrag.cancel()
+            if rufe:
+                rufe.close()
 
 
 async def _los(ordner):

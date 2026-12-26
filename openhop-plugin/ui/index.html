@@ -10,38 +10,48 @@
 <body>
 <main>
   <h1>Tafflyn-Post</h1>
-  <p id="hinweis" role="status"></p>
+  <p id="hinweis" class="kasten warnt" role="alert"></p>
 
   <section>
-    <h2>Zustand</h2>
+    <h2>Tafflyn-Basis <span id="basis-marke" class="marke"></span></h2>
+    <div id="basis" aria-live="polite"></div>
+    <details id="hand">
+      <summary>Von Hand koppeln, mit Adresse und Kopplungscode</summary>
+      <form id="code-form">
+        <p class="klein">Für Basen, die das Koppeln mit einer Zahl noch nicht können. Im Webinterface der Basis unter <b>Zuhause, Post</b> auf „openHop koppeln“ tippen. Der Code gilt 10 Minuten und nur einmal, nach einem Neustart der Basis ist er weg.</p>
+        <label>IP-Adresse der Basis<input name="basis" required placeholder="192.168.…" autocomplete="off"></label>
+        <label>Kopplungscode<input name="code" required autocomplete="off" placeholder="TP1-…"></label>
+        <button>Mit Code koppeln</button>
+      </form>
+    </details>
+  </section>
+
+  <section>
+    <h2>openHop <span id="funk-marke" class="marke"></span></h2>
+    <p id="funk"></p>
     <dl id="zustand"></dl>
-    <p class="klein">Dein Knoten. Gib diesen Schlüssel deinem Freund:</p>
+    <p class="klein">Dein Knoten im MeshCore-Netz:</p>
     <p class="knoten"><code id="knoten">noch unbekannt</code> <button type="button" id="kopieren" disabled>Kopieren</button></p>
   </section>
 
   <form id="form">
     <section>
-      <h2>Freunde</h2>
-      <p class="klein">Freunde von deiner Tafflyn-Basis gelten von selbst, du brauchst hier nichts einzutragen. Ohne Basis, nur für Probepäckchen, tragt ihr euch hier gegenseitig ein.</p>
-      <div id="freunde"></div>
-      <button type="button" id="neu">Freund hinzufügen</button>
-    </section>
-    <section>
-      <h2>Verbindungen</h2>
+      <h2>Einstellungen</h2>
       <label>Adresse des Companions<input name="companion_host" required></label>
       <label>Port des Companions<input name="companion_port" type="number" min="1" max="65535" required></label>
-      <label>Adresse der Tafflyn-Basis<input name="basis" required></label>
-      <label>Kopplungscode der Basis<input name="code" autocomplete="off" placeholder="TP1-…"></label>
-      <p class="klein">Im Webinterface der Basis unter Post auf „openHop koppeln“ tippen. Der Code gilt 10 Minuten und nur einmal. Das Feld leert sich nach dem Speichern.</p>
-    </section>
-    <section>
-      <h2>Senden</h2>
       <label class="haken"><input name="senden" type="checkbox"> Über LoRa senden</label>
       <label>Höchstens Päckchen je Stunde<input name="je_stunde" type="number" min="1" max="200" required></label>
+    </section>
+    <section>
+      <h2>Funkstrecke probieren</h2>
+      <p class="klein">Freunde von deiner Basis gelten von selbst. Nur wer ohne Basis probieren will, trägt den anderen hier ein.</p>
+      <div id="freunde"></div>
+      <button type="button" id="neu">Freund hinzufügen</button>
       <label>Probepäckchen an<select name="probe"></select></label>
       <p class="klein">Schickt beim Speichern ein kleines Päckchen. Für eine weitere Probe erst „niemand“ speichern.</p>
     </section>
     <button class="haupt">Speichern und neu starten</button>
+    <p id="gespeichert" role="status"></p>
   </form>
 </main>
 <script src="app.js"></script>

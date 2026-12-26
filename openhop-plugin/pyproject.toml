@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tafflyn-post-openhop-plugin"
-version = "0.3.1"
+version = "0.4.0"
 description = "Bringt die Post der Tafflyns über openHop und LoRa zu Freunden"
 readme = "README.md"
 requires-python = ">=3.10"

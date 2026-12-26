@@ -10,8 +10,14 @@ label { display: block; margin: .5rem 0; } label.haken { display: flex; gap: .5r
 input:not([type=checkbox]), select { display: block; width: 100%; padding: .5rem; font: inherit; border: 1px solid var(--rand); border-radius: .5rem; }
 button { font: inherit; padding: .5rem 1rem; border-radius: .5rem; border: 1px solid var(--rand); cursor: pointer; }
 button.haupt { border-color: var(--akzent); font-weight: 600; }
+button:disabled { cursor: default; opacity: .5; }
+summary { cursor: pointer; padding: .25rem 0; } details { margin-top: .75rem; }
+.marke { font-size: .8rem; font-weight: 600; padding: .1rem .6rem; border-radius: 1rem; border: 1px solid var(--rand); vertical-align: middle; } .marke:empty { display: none; }
+.marke.gut { background: #1b7f3b; border-color: #1b7f3b; color: #fff; } .marke.schlecht { background: #b3261e; border-color: #b3261e; color: #fff; } .marke.wartet { background: #8a5a00; border-color: #8a5a00; color: #fff; }
+.kasten { border-left: 4px solid var(--akzent); padding: .25rem 0 .25rem .75rem; margin: .5rem 0; } .kasten:empty { display: none; } .kasten.warnt { border-color: #d3392f; }
+.zahl { display: flex; gap: .4rem; margin: .75rem 0; font-size: 2rem; font-weight: 700; line-height: 1; } .zahl span { border: 2px solid var(--akzent); border-radius: .5rem; padding: .5rem .6rem; min-width: 2.6rem; text-align: center; } .zahl span:nth-child(3) { margin-right: .6rem; }
+.funde { list-style: none; margin: .5rem 0; padding: 0; } .funde li { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .6rem 0; border-top: 1px solid var(--rand); } .funde small { display: block; opacity: .8; }
 code { overflow-wrap: anywhere; } .knoten { margin: 0; }
 .klein { font-size: .875rem; opacity: .8; margin: .25rem 0; }
 .freund { display: grid; grid-template-columns: 1fr 2fr auto; gap: .5rem; margin: .5rem 0; align-items: end; }
-#hinweis:empty { display: none; } #hinweis { border-left: 4px solid var(--akzent); padding-left: .75rem; }
 @media (max-width: 34rem) { .freund { grid-template-columns: 1fr; } }

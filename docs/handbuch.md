@@ -1,8 +1,19 @@
 # Tafflyns · Handbuch
 
-> Dieses Handbuch gehört zur Teststufe 1.1-10. Manches darin kann die [stabile Version](https://github.com/dhartmann1979/Tafflyns/releases/latest) noch nicht.
+> Stand: **1.1.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis und die Büro-Basis. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
-> Stand: **v1.0.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher der T-Embed, die Basis, die Büro-Basis und die TV-Basis ([Probelauf](#17-probelauf-mit-fertigen-boards)). Ausprobieren kannst du alles schon jetzt mit der [Companion-App](#14-companion-app-ausprobieren-ohne-hardware).
+**Schnell zum Ziel**
+
+| Ich möchte … | Dorthin |
+|---|---|
+| mein erstes Tafflyn schlüpfen lassen | [Erster Start](#1-erster-start-das-ei) |
+| es ohne Gerät am PC ausprobieren | [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware) |
+| ein Gerät bauen ([Bauanleitung](bauanleitung.md), [Teile](bestellliste.md)) und Firmware aufspielen | [Fertige Boards](#17-probelauf-mit-fertigen-boards) |
+| eine Basis einrichten | [Einrichten mit dem Handy](#einrichten-mit-dem-handy) |
+| Updates bekommen | [Die Basis und Updates](#11-die-basis-und-updates-am-tafflyn) |
+| mein Tafflyn aufs Handy oder die Uhr holen | [Umziehen mit dem Handy](#20-umziehen-mit-dem-handy) |
+| Briefe verschicken, Post und Archiv nutzen | [Post, Archiv und Display-Basis](#21-post-archiv-und-display-basis) |
+| etwas reparieren | [Problemlösung](#13-problemlösung) |
 
 ![Alle Bildschirme](bilder/firmware/uebersicht.png)
 
@@ -20,7 +31,7 @@ Dein Tafflyn ist ein kleines Wesen, das in deiner Hand lebt. Es schlüpft aus ei
 - **Ei aussuchen:** Das Gerät würfelt dir eine frische Auswahl Eier (meist 5). Jedes ist ein Einzelstück: Farbe und Muster der Schale sind die des späteren Wesens, darunter steht seine Neigung (z. B. „neugierig · nachtaktiv“). Wische durch die Eier (oder tippe links/rechts) und **drücke lang**, um eins zu wählen. Gefällt dir keins, blättere zum **Würfel** am Ende und tippe ihn an (bis zu 2× neu würfeln). Ganz selten ist ein funkelndes **Schimmerei** dabei.
 - Das Ei erscheint. Der Ring zeigt, wie lange es noch bis zum Schlupf dauert.
 - **Halte das Ei warm:** in der Hand halten, sanft streicheln. Sprich mit ihm – die erste Stimme, die es oft hört, prägt es („Prägung“).
-- **Nach dem Schlupf sucht ihr zusammen einen Namen:** Zuerst sagst du, ob du **Papa** oder **Mama** bist (oder tippst auf „später“). Dann lallt dein Tafflyn Vorschläge. Das geht am Gerät und in der Companion-App:
+- **Nach dem Schlupf sucht ihr zusammen einen Namen:** Zuerst sagst du, ob du **Papa** oder **Mama** bist (oder tippst auf „später“). Dann lallt dein Tafflyn Vorschläge. Das geht am Gerät und in der Tafflyns-App:
   - **Ja!** heißt: So heißt es ab jetzt. **anders** bringt einen neuen Vorschlag.
   - Tippst du auf eine **Silbe**, bekommt sie ein Herz und bleibt beim nächsten Vorschlag stehen.
   - **selbst** öffnet das Buchstabenrad. Ein Name hat 2 bis 12 Zeichen, ä, ö, ü und ß zählen dabei doppelt.
@@ -221,9 +232,9 @@ Trifft dein Tafflyn einen Bekannten wieder, erzählen sich beide, **was seit dem
 |---|---|
 | Rundes Gerät | Pflegen → **Einstellen** |
 | T-Embed, CYD | Menü → **Einstellungen** |
-| Basis | Webinterface → **HomeStation** ([Kapitel 18](#18-webinterface-der-basis)), am bekannten Tafflyn unter Basis → Einstellungen oder per USB in der Companion-App unter **HomeStation** |
+| Basis | Webinterface → **HomeStation** ([Kapitel 18](#18-webinterface-der-basis)), am bekannten Tafflyn unter Basis → Einstellungen oder per USB in der Tafflyns-App unter **HomeStation** |
 | Tafflyn aus der Ferne | Webinterface → Tafflyn oben auswählen → **Einstellungen** |
-| Handy | „Tafflyn unterwegs“ → **Einstellungen** |
+| Handy | Tafflyns-App → **Handy → App → Ändern** |
 
 - **Jede Änderung wirkt sofort** und ist kurz nach dem Loslassen gespeichert. Du musst nichts bestätigen, und sie bleibt auch nach dem Ausschalten.
 - **Lautstärke:** Danach sagt dein Tafflyn „Hallo“, damit du hörst, wie laut das ist. Die TV-Basis spielt einen Klang.
@@ -273,17 +284,17 @@ Geht ein Gerät kaputt, ist dein Tafflyn nicht weg. Die Basis sichert jedes Taff
 
 Hol es nur zurück, wenn das alte Gerät wirklich defekt oder verloren ist. Taucht das alte wieder auf, fragt es bei der Basis nach und lässt dich wählen, welches bleibt. Ein bewohntes Gerät wird nie überschrieben.
 
-Im Webinterface und in der Companion-App zeigt auf der Seite **HomeStation** die Karte **Sicherungen**, was auf der Basis liegt. Dort kannst du sofort sichern oder eine Sicherung löschen.
+Im Webinterface und in der Tafflyns-App zeigt auf der Seite **HomeStation** die Karte **Sicherungen**, was auf der Basis liegt. Dort kannst du sofort sichern oder eine Sicherung löschen.
 
 ![Sicherungen im Webinterface](bilder/webinterface/sicherungen.png)
 
-Tafflyn und Basis brauchen beide die neue Firmware. Die Basis bekommt sie beim ersten Mal per USB (Seite **Flashen**, **Aktualisieren, Spielstand behalten**), danach aktualisiert sie sich selbst. Aktualisiere vorher die Companion-App: Erst die neue behält dabei die Einstellungen, weil die Firmware den Speicher der Basis neu aufteilt.
+Tafflyn und Basis brauchen beide die neue Firmware. Die Basis bekommt sie beim ersten Mal per USB (Seite **Flashen**, **Aktualisieren, Spielstand behalten**), danach aktualisiert sie sich selbst. Aktualisiere vorher die Tafflyns-App: Erst die neue behält dabei die Einstellungen, weil die Firmware den Speicher der Basis neu aufteilt.
 
 > Am PC mit gestörtem Funk und Stromausfall an jeder Stelle geprüft. Das Sichern läuft auch zwischen echten Geräten, das Zurückholen ist dort noch nicht erprobt. Ob das CYD genug Speicher für Sicherungen hat, ist offen.
 
 ## 12. Gehäuse öffnen
 
-Nur mit dem gedruckten Werkzeug: Gabel in die 2 Schlitze der Standfläche drücken, Rückschale unten abziehen, oben aushängen. Details in der [Bauanleitung](bauanleitung.md).
+Das gilt für das gedruckte Gehäuse des runden Geräts. Nur mit dem gedruckten Werkzeug: Gabel in die 2 Schlitze der Standfläche drücken, Rückschale unten abziehen, oben aushängen. Details in der [Bauanleitung](bauanleitung.md).
 
 ## 13. Problemlösung
 
@@ -306,16 +317,18 @@ Dein Tafflyn liegt zweimal im Gerät, an getrennten Stellen. Die zweite Kopie wi
 Lassen sich beide Kopien nicht lesen, legt das Gerät kein neues Ei hin. Es meldet, dass der Speicher nicht lesbar ist, und ändert nichts daran. Du kannst:
 
 1. **Neu starten**, manchmal hilft das schon.
-2. Den Speicher am PC sichern (Companion-App, Seite **Flashen**, Sicherung). Alte Stände lassen sich daraus oft noch retten.
+2. Den Speicher am PC sichern (Tafflyns-App, Seite **Flashen**, Sicherung). Alte Stände lassen sich daraus oft noch retten.
 3. Erst danach den Speicher **löschen** und dein Tafflyn von der Basis [zurückholen](#sicherungen-und-zurückholen) oder ein neues Ei aussuchen.
 
-## 14. Companion-App: ausprobieren ohne Hardware
+## 14. Tafflyns-App: ausprobieren ohne Hardware
 
-In der Companion-App läuft die **echte Firmware** auf dem PC. Du kannst also alles testen, bevor ein Gerät gebaut ist. Download: im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases). Es gibt sie zurzeit für Linux. Windows und macOS folgen später.
+Bis Version 0.11.0 hieß sie Companion-App.
+
+In der Tafflyns-App läuft die **echte Firmware** auf dem PC. Du kannst also alles testen, bevor ein Gerät gebaut ist. Download: im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases). Am PC gibt es sie für Linux, Windows und macOS. Die Fassungen für Windows und macOS sind noch auf keinem echten Rechner erprobt. Beide Systeme warnen beim ersten Start, weil die App kein gekauftes Zertifikat hat: unter Windows auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken, am Mac unter „Systemeinstellungen → Datenschutz & Sicherheit“ auf „Dennoch öffnen“. Die Tafflyns-App fürs **Android-Handy** hat keinen Simulator, dort wohnen echte Tafflyns: [Kapitel 20](#20-umziehen-mit-dem-handy).
 
 Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe des Tafflyns, das du gerade ausgewählt hast. Oben zeigt ein kleines Gesicht, wer schläft, wem es gut geht und wem etwas fehlt. Am Handy ist **Ei legen** der Knopf mit dem Ei.
 
-![Companion-App: Zustand](bilder/app/zustand.png)
+![Tafflyns-App: Zustand](bilder/app/zustand.png)
 
 **So geht's:**
 
@@ -350,7 +363,7 @@ Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eine
 
 **Ton testen** und **Mikrofon testen** prüfen hier Lautsprecher und Mikrofon deines Computers.
 
-<img src="bilder/app/mikrofontest.png" width="520" alt="Lautstärke und Mikrofontest in der Companion-App">
+<img src="bilder/app/mikrofontest.png" width="520" alt="Lautstärke und Mikrofontest in der Tafflyns-App">
 
 **Dateien** (`.tafflyn`-Spielstände, Sicherungen, Einstellungen, Protokoll) legt die Desktop-App in deinen Ordner **Downloads** und zeigt den Pfad an. Vorhandene Dateien werden nicht überschrieben.
 
@@ -390,7 +403,7 @@ Ein Tafflyn aus dem Simulator zieht per **USB-Kabel** auf ein Mainmodul um und l
 
 Die Seite **Zuhause** sucht die Basen in deinem Heimnetz. Drücke auf **Tafflyns ansehen**, dann öffnet sich das Webinterface der Basis in einem eigenen Fenster: welche Tafflyns da sind, was sie gerade tun, denken und träumen ([Kapitel 18](#mitlesen-was-es-tut-denkt-und-träumt)). Beim ersten Mal fragt die Basis nach ihrem Passwort.
 
-![Zuhause in der Companion-App](bilder/app/zuhause.png)
+![Zuhause in der Tafflyns-App](bilder/app/zuhause.png)
 
 Findet die Suche deine Basis nicht, trage ihre Adresse ein, zum Beispiel `192.168.178.40`. Rechner und Basis müssen im selben Netz sein, von unterwegs geht es nicht.
 
@@ -436,7 +449,7 @@ eingetragen, löscht die App ihn. Du kannst ihn auch [bei GitHub entfernen](http
 
 <img src="bilder/firmware/fahren.png" width="240" align="right"> <img src="bilder/firmware/karte_fahren.png" width="240" align="right">
 
-Mit dem **Fahrmodul** kann dein Tafflyn durch die Wohnung fahren. Die Bilder rechts sind echte Firmware-Screenshots aus dem Simulator (mit simuliertem Fahrgestell).
+Mit dem **Fahrmodul** kann dein Tafflyn durch die Wohnung fahren. Schritt für Schritt bauen: [Bauanleitung](bauanleitung.md#fahrmodul). Die Bilder rechts sind echte Firmware-Screenshots aus dem Simulator (mit simuliertem Fahrgestell).
 
 - **Einsetzen:** Das Tafflyn von oben in den Sattel drücken, bis es klickt. Display schaut nach vorn.
 - **Koppeln (einmal):** Fahrmodul einschalten, dann innerhalb von 2 Minuten **zweimal kurz oben auf das Tafflyn klopfen**. Beide spüren dasselbe Klopfen und tauschen einen geheimen Schlüssel. Ab jetzt hört das Fahrmodul nur auf dieses Tafflyn. Unter **Karte → „Fahren & Wache“** (unten antippen) steht dann „verbunden“ mit der Akkuspannung. Entkoppeln: 10 Sekunden lang klopfen. Diese Kopplung mit dem Tafflyn und die Anmeldung an der Basis sind unabhängig voneinander.
@@ -482,7 +495,7 @@ Dein bisheriges Tafflyn behält seinen Spielstand. Seine Klasse ergibt sich aus 
 
 Alle paar Minuten steigt auf dem Startbildschirm eine **Denkblase** auf, im Schlaf ein **Traum**. Das ist kein zufälliger Text: Dein Tafflyn denkt an Menschen, Freunde, Orte, Künste und Uhrzeiten, die es wirklich kennt. In seinen Träumen würfelt es sie wild durcheinander („Es hat Glimmerkeks geregnet. Stundenlang.“). Babys denken noch in einzelnen Wörtern.
 
-In der Companion-App und im Webinterface der Basis steht der letzte Gedanke auf der Seite **Zustand**.
+In der Tafflyns-App und im Webinterface der Basis steht der letzte Gedanke auf der Seite **Zustand**.
 
 <br clear="right">
 
@@ -527,7 +540,7 @@ Dabei siehst du sein Zuhause: von außen ein Schneckenhaus, kaum größer als es
 
 ![Vom Häuschen in die Küche](bilder/firmware/zeitvertreib.gif)
 
-Fass es an, und es ist sofort wieder für dich da. **Lobst du es dabei**, macht es das öfter, schimpfst du, seltener. Babys spielen nur mit Ball und Kreisel. Zu sehen ist das auch auf der TV-Basis, im Webinterface unter **Zuhause**, in der Companion-App und in „Tafflyn unterwegs“. Auf echten Geräten ist es noch nicht erprobt.
+Fass es an, und es ist sofort wieder für dich da. **Lobst du es dabei**, macht es das öfter, schimpfst du, seltener. Babys spielen nur mit Ball und Kreisel. Zu sehen ist das auch auf der TV-Basis, im Webinterface unter **Zuhause**, und in der Tafflyns-App am PC und auf dem Handy. Auf echten Geräten ist es noch nicht erprobt.
 
 ### Mehr Freizeit mit Modulen
 
@@ -558,7 +571,7 @@ Vorschlagen kannst du alles im Webinterface der Basis unter **Fernsteuern**. Fü
 
 ![Sechs Tafflyns, jedes mit eigenem Stil](bilder/firmware/stil.png)
 
-Am Gerät öffnest du **Pflegen**, dann **Stil**. In der Companion-App, im Webinterface der Basis und in „Tafflyn unterwegs“ gibt es dafür die Seite **Stil**.
+Am Gerät öffnest du **Pflegen**, dann **Stil**. In der Tafflyns-App am PC, auf dem Handy und im Webinterface der Basis gibt es dafür die Seite **Stil**.
 
 ![Pflegen, Vorschau, noch gesperrt, Antwort](bilder/firmware/stil_geraet.png)
 
@@ -590,7 +603,7 @@ Gerichte und Lieder zählen erst ab dieser Version, Künste, sobald sie sicher s
 
 Ab dem Kindesalter entwickelt dein Tafflyn **Hobbys**: Stricken, Malen, Modellbau, Basteln und Singen. Was ihm liegt, ist angeboren und bei jedem anders. Es übt von selbst, wenn es Zeit hat, und wird vom **Anfänger** über **Geübt** und **Könner** zum **Meister**.
 
-Am Gerät öffnest du **Spielen**, dann **Hobbys**. In der Companion-App, im Webinterface der Basis und in „Tafflyn unterwegs“ gibt es dafür die Seite **Hobbys**.
+Am Gerät öffnest du **Spielen**, dann **Hobbys**. In der Tafflyns-App am PC, auf dem Handy und im Webinterface der Basis gibt es dafür die Seite **Hobbys**.
 
 ![Hobbys, Werke und Schätze am Gerät](bilder/firmware/hobbys_geraet.png)
 
@@ -602,7 +615,7 @@ Am Gerät öffnest du **Spielen**, dann **Hobbys**. In der Companion-App, im Web
 
 **Lesen und Hobbys machen klüger:** Im Köpfchen gibt es dafür den Balken **Wissen**.
 
-![Fertige Werke in der Companion-App](bilder/app/hobbys-werke.png)
+![Fertige Werke in der Tafflyns-App](bilder/app/hobbys-werke.png)
 
 Am T-Embed und CYD ist es eine Liste mit denselben Möglichkeiten. Auf echten Geräten ist das noch nicht erprobt.
 
@@ -666,7 +679,7 @@ Dein Tafflyn hat seinen eigenen Kopf. Von Geburt an mag es manches und anderes n
 - **Es hat Lieblingsfreunde.** Treffen sich zwei Tafflyns, reden sie über ihre Meinungen, machen sich Komplimente, necken und trösten sich.
 - **Es streitet und verträgt sich.** Sind sie sehr verschiedener Meinung, gibt es manchmal Streit. Dann schmollen beide und spielen nicht zusammen. Meist entschuldigt sich eines von selbst, sonst ist der Streit nach spätestens knapp zwei Stunden vergessen.
 
-**Nachsehen:** Companion-App und Webinterface zeigen alles unter **Pflege, Charakter**. Dort erfüllst du einen Wunsch mit einem Klick, siehst, was es mag und was nicht, und schlichtest einen Streit.
+**Nachsehen:** Tafflyns-App und Webinterface zeigen alles unter **Pflege, Charakter**. Dort erfüllst du einen Wunsch mit einem Klick, siehst, was es mag und was nicht, und schlichtest einen Streit.
 
 ![Was Bola mag und was nicht, Beispieldaten](bilder/webinterface/tafflyn-vorlieben.png)
 
@@ -684,7 +697,7 @@ Ab dem Kindesalter treibt dein Tafflyn in seiner Turnhalle Sport: Joggen, Seilsp
 - **Du schlägst vor.** Auf der Seite **Charakter**, Abschnitt **Sport und Alltag**, wählst du eine Sportart. Lob und Tadel zeigen ihm, was dir gefällt. Ist es müde, hungrig oder noch aus der Puste, macht es erst Pause.
 - **Alle Figuren sind gut so.** Ob rund, schlank oder kräftig: Dein Tafflyn ist damit glücklich, und keine Statur bringt Vor- oder Nachteile.
 
-![Sport und Selbstständigkeit in der Companion-App](bilder/app/charakter-sport.png)
+![Sport und Selbstständigkeit in der Tafflyns-App](bilder/app/charakter-sport.png)
 
 ### Mit dem Alter selbstständig
 
@@ -716,13 +729,13 @@ Ab dem Teenageralter kann dein Tafflyn arbeiten. Du suchst ihm auf der Seite **C
 - **Wechseln geht jederzeit,** das Gelernte bleibt. **Kein Beruf** gibt ihm frei, dann fragt es auch nicht mehr.
 - **Es erfindet nichts.** Weiß es etwas nicht, steht das auch so im Dienstbuch.
 
-![Beruf, Hausblatt und Dienstbuch in der Companion-App](bilder/app/charakter-beruf.png)
+![Beruf, Hausblatt und Dienstbuch in der Tafflyns-App](bilder/app/charakter-beruf.png)
 
 > **Polizei und Feuerwehr ersetzen weder Alarmanlage noch Rauchmelder.** Dein Tafflyn hört und spürt nur dort etwas, wo es gerade liegt, und nur wenn die Wache an ist (**Karte**, **Fahren & Wache**). Rauch, Feuer und Gas kann es nicht erkennen.
 
 ### Briefe an Freunde
 
-![Brief schreiben in der Companion-App](bilder/app/charakter-briefe.png)
+![Brief schreiben in der Tafflyns-App](bilder/app/charakter-briefe.png)
 
 Unter **Charakter**, **Briefe** gibst du deinem Tafflyn einen Brief an ein befreundetes Tafflyn mit. Das kann jedes, auch ohne Beruf. Beim nächsten Treffen bringt es ihn hin, und das andere liest ihn vor, sobald jemand da ist. Du siehst, ob er noch wartet, zugestellt oder gelesen ist. Nach zwei Wochen ohne Treffen gibt es auf.
 
@@ -746,17 +759,17 @@ Auch wie sich das Gerät bewegt, erfindet dein Tafflyn. Lobst du es beim Forsche
 - **Es findet nicht alles.** Hören kann es nur ESP-NOW-Geräte, die auf seinem Funkkanal an alle senden. WLAN- und Bluetooth-Geräte gehören nicht dazu.
 - **Es darf sich irren.** Was das Gerät wirklich ist, kann es nur vermuten.
 
-**Nachsehen:** Companion-App und Webinterface zeigen alle entdeckten Geräte mit ihren Trickfilmen unter **Welt, Entdeckungen**. Dort kannst du ihnen einen Namen geben, sie vergessen lassen oder dein Tafflyn zum Forschen schicken.
+**Nachsehen:** Tafflyns-App und Webinterface zeigen alle entdeckten Geräte mit ihren Trickfilmen unter **Welt, Entdeckungen**. Dort kannst du ihnen einen Namen geben, sie vergessen lassen oder dein Tafflyn zum Forschen schicken.
 
 ![Entdeckungen im Webinterface, Beispieldaten](bilder/webinterface/tafflyn-entdeckungen.png)
 
-Mit echten fremden Geräten ist das noch nicht erprobt. Im Simulator der Companion-App gibt es vier erfundene Geräte zum Entdecken.
+Mit echten fremden Geräten ist das noch nicht erprobt. Im Simulator der Tafflyns-App gibt es vier erfundene Geräte zum Entdecken.
 
 ### Spiel gegen dein Tafflyn
 
 ![Glimmerstapel gegen Momo](bilder/app/spielen-karten.png)
 
-Auf der Seite **Spielen** trittst du selbst gegen dein Tafflyn an. Es gibt sie in der Companion-App, im Webinterface der Basis und in „Tafflyn unterwegs“ (Knopf **Spielen**).
+Auf der Seite **Spielen** trittst du selbst gegen dein Tafflyn an. Es gibt sie in der Tafflyns-App am PC und auf dem Handy und im Webinterface der Basis.
 
 | Spiel | ab Köpfchen | so geht es |
 |---|---|---|
@@ -831,7 +844,7 @@ Im Simulator war das Tafflyn nach einem Monat Grübelmeister (65 %). Am meisten 
 
 <br clear="right">
 
-**Genauer nachsehen:** Die Seite **Köpfchen** in der Companion-App und im [Webinterface der Basis](#ein-tafflyn-aus-der-ferne-steuern-pflegen-und-warten) zeigt, was es gelernt hat.
+**Genauer nachsehen:** Die Seite **Köpfchen** in der Tafflyns-App und im [Webinterface der Basis](#ein-tafflyn-aus-der-ferne-steuern-pflegen-und-warten) zeigt, was es gelernt hat.
 
 ![Köpfchen im Webinterface](bilder/webinterface/tafflyn-koepfchen.png)
 
@@ -847,28 +860,33 @@ Im Simulator war das Tafflyn nach einem Monat Grübelmeister (65 %). Am meisten 
 
 ## 17. Probelauf mit fertigen Boards
 
-Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards gehen auch:
+Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards gehen auch, Schritt für Schritt in der [Bauanleitung](bauanleitung.md):
 
 | Aufgabe | Board | Bedienung | Stand |
 |---|---|---|---|
 | Mainmodul (das Wesen) | LilyGO T-Embed CC1101 | Drehrad, OK, Zurück | läuft auf echter Hardware |
 | Mainmodul | Waveshare ESP32-S3-Touch-AMOLED-1.75 (rundes Gerät) | Touch | gebaut, noch nicht eingeschaltet |
-| Mainmodul | [LilyGO T-Deck oder T-Deck Plus](#bedienung-am-t-deck) | Tastatur, Rollkugel, Touch | gebaut, noch nicht eingeschaltet |
+| Mainmodul | [LilyGO T-Deck oder T-Deck Plus](#bedienung-am-t-deck) | Tastatur, Rollkugel, Touch | läuft auf echter Hardware (T-Deck Plus) |
 | Mainmodul | CYD 2.8 Zoll (ESP32-2432S028R) | Touch | gebaut, noch nicht eingeschaltet |
 | Mainmodul [ohne Display](#tafflyn-ohne-display) | ESP32-S3-Entwicklerboard N16R8 oder N8R8 mit WS2812 | über Basis und Webinterface; am Board BOOT-Taste, Status-LED | gebaut, am Gerät noch ungeprüft |
 | Mainmodul ohne Display | ESP32-Entwicklerboard mit 4 MB | wie oben, einfache LED | Versuch |
-| Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812 | BOOT-Taste, Status-LED | läuft auf echter Hardware: Funk, Befehle vom PC, WLAN-Suche |
+| Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812 | BOOT-Taste, Status-LED | läuft auf echter Hardware |
 | [TV-Basis](#tv-basis-nerdminer-tv) | NMMiner NM-TV-154 („Nerdminer TV“ 1,54 Zoll) mit Lautsprecher und WS2812 | Touch-Taste, Bildschirm | läuft, Klang noch nicht bestätigt |
 | [Büro-Basis](#büro-basis-mit-ladeschale-und-luftsensor) | LILYGO T7 V1.5 oder anderes ESP32-Entwicklerboard (4 MB), mit Sensor BME680 | LED, BOOT-Taste (nicht am T7) | läuft auf echter Hardware: Funk, WLAN, Webinterface und Updates; Sensor dort noch ungeprüft |
+| [Display-Basis](#display-basis) | Waveshare ESP32-S3-Touch-LCD-3.5 | Touch, zwei Tasten | gebaut, noch nicht eingeschaltet |
+| [Poststelle (Modul)](#poststelle) | Heltec Vision Master E290, WiFi LoRa 32 V3, V4, Vision Master T190 | Tasten USER und BOOT | als Modul noch nicht am Gerät geprüft |
+| [Postkasten, Postamt (Modul)](#postkasten-und-postamt) | M5Stack AtomS3 Lite, MINI D1 ESP32 mit 1,14-Zoll-Display | eine Taste | gebaut, noch nicht eingeschaltet |
+| [Speicherbasis (Modul)](#speicherbasis) | Waveshare ESP32-S3-ETH mit microSD | Status-LED | gebaut, noch nicht eingeschaltet |
+| [Fahrmodul](#15-fahrmodul-und-hüter-ausbaustufe) | Waveshare General Driver for Robots | über Tafflyn und Basis | gebaut, noch nicht eingeschaltet |
 
 ### Firmware aufspielen
 
-Per USB geht das nur mit der Companion-App für Linux, auf der Seite **Flashen**. Dort stehen alle Module und Boards, für die es Firmware gibt. Kommt ein neues dazu, erscheint es von selbst, ohne dass du die App aktualisierst.
+Per USB geht das nur mit der Tafflyns-App am PC (Linux, Windows oder macOS), auf der Seite **Flashen**. Dort stehen alle Module und Boards, für die es Firmware gibt. Kommt ein neues dazu, erscheint es von selbst, ohne dass du die App aktualisierst.
 
 Bei jedem Start sucht die App auf GitHub nach der neuesten Version:
 
 - **Neueste Version** ist die stabile und meist vorgewählt.
-- **Neueste Testversion** erscheint, wenn es etwas Neueres zum Ausprobieren gibt oder dein Board noch keine stabile Version hat. Achtung: Von einer Testversion für 1.1 geht es erst mit 1.1 weiter, 1.0.x bekommt das Gerät dann nicht mehr. Läuft auf dem Gerät schon eine Testversion, wählt die App nach **Board erkennen** die nächste derselben Reihe.
+- **Neueste Testversion** erscheint nur, wenn es etwas Neueres zum Ausprobieren gibt. Seit 1.1.0 kommen neue Funktionen direkt als stabile Version.
 - **Mitgeliefert** steckt in der App und geht ohne Internet.
 
 1. Board per USB-C anstecken und in der App Modul und Board wählen.
@@ -1010,7 +1028,7 @@ Es leuchtet immer das Wichtigste. Jedes Zeichen hat einen eigenen Rhythmus, du m
 
 ## 18. Webinterface der Basis
 
-Die Basis bringt ihre eigene Oberfläche mit. Du öffnest sie im Browser am PC, Tablet oder Handy, ohne etwas zu installieren. Sie ist aufgebaut wie die Companion-App: dasselbe Menü, oben die Auswahl der Tafflyns, links das ausgewählte Tafflyn. Nur steht links hier kein simuliertes Gerät, sondern dein echtes: was es gerade tut und denkt, sein Akku und sein Empfang.
+Die Basis bringt ihre eigene Oberfläche mit. Du öffnest sie im Browser am PC, Tablet oder Handy, ohne etwas zu installieren. Sie ist aufgebaut wie die Tafflyns-App: dasselbe Menü, oben die Auswahl der Tafflyns, links das ausgewählte Tafflyn. Nur steht links hier kein simuliertes Gerät, sondern dein echtes: was es gerade tut und denkt, sein Akku und sein Empfang.
 
 ![Ein Tafflyn im Webinterface](bilder/webinterface/tafflyn-zustand.png)
 
@@ -1053,7 +1071,7 @@ Das Einrichtungs-WLAN schließt sich nach der Einrichtung, sonst nach 15 Minuten
 
 ### Neuer Router oder neues WLAN-Passwort
 
-Gib die neuen Daten nur an **einer** Basis ein: im Einrichtungs-WLAN (oben) oder über USB in der Companion-App. Verknüpfte Basen und Module bekommen sie von dort, verschlüsselt. Das kann ein paar Minuten dauern, die Geräte müssen dafür in Funkreichweite sein.
+Gib die neuen Daten nur an **einer** Basis ein: im Einrichtungs-WLAN (oben) oder über USB in der Tafflyns-App. Verknüpfte Basen und Module bekommen sie von dort, verschlüsselt. Das kann ein paar Minuten dauern, die Geräte müssen dafür in Funkreichweite sein.
 
 Aussperren kannst du dich dabei nicht. Jedes Gerät probiert die neuen Daten zuerst und behält die alten. Klappt es nach etwa einer halben Minute nicht, etwa wegen eines Tippfehlers, nimmt es wieder das bisherige WLAN. Du darfst das neue Passwort auch schon eingeben, bevor du es am Router änderst: Fällt das alte WLAN dann aus, nehmen die Geräte das neue.
 
@@ -1063,15 +1081,15 @@ Ein Modul, das beim Wechsel ausgeschaltet war, fragt später selbst nach. Findet
 
 ### Einrichten am PC
 
-Geht genauso über USB: In der Companion-App auf der Seite **HomeStation** die **Echte Station am USB-Kabel** verbinden und die Karte **WLAN und Webinterface** ausfüllen.
+Geht genauso über USB: In der Tafflyns-App auf der Seite **HomeStation** die **Echte Station am USB-Kabel** verbinden und die Karte **WLAN und Webinterface** ausfüllen.
 
-![Einrichten in der Companion-App](bilder/webinterface/einrichten.png)
+![Einrichten in der Tafflyns-App](bilder/webinterface/einrichten.png)
 
 Danach reicht der Basis ein USB-Netzteil. Sie bleibt dauerhaft im WLAN, ist nur im Heimnetz erreichbar und holt sich [Uhrzeit, Standort und Wetter](#uhrzeit-standort-und-wetter) und [Updates für die Tafflyns](#firmware-für-die-tafflyns) aus dem Internet, wenn du das nicht ausschaltest. Richte im Router keine Portfreigabe für sie ein: Die Verbindung im Heimnetz ist nicht verschlüsselt.
 
 Hast du zwei Basen im selben WLAN, heißt die zweite von selbst `tafflyns-2.local`.
 
-**Eigener Name:** Unter **HomeStation**, Karte **Verbindung**, änderst du mit **Name im Heimnetz ändern** die Adresse, zum Beispiel in `tafflyns-kueche.local`. Erlaubt sind Buchstaben, Ziffern und Bindestriche, höchstens 31 Zeichen. Aus „Tafflyns Küche“ macht die Seite von selbst `tafflyns-kueche`. Ist der Name schon vergeben, hängt die Basis eine Zahl an und zeigt dir die Adresse, die wirklich gilt. Er bleibt nach Neustart und Update. Die Companion-App und die Android-App finden die Basis weiter, wenn sie Version 0.12 oder neuer haben. Verbundene Module erfahren den Namen sofort, andere fragen nach etwa fünf Minuten nach.
+**Eigener Name:** Unter **HomeStation**, Karte **Verbindung**, änderst du mit **Name im Heimnetz ändern** die Adresse, zum Beispiel in `tafflyns-kueche.local`. Erlaubt sind Buchstaben, Ziffern und Bindestriche, höchstens 31 Zeichen. Aus „Tafflyns Küche“ macht die Seite von selbst `tafflyns-kueche`. Ist der Name schon vergeben, hängt die Basis eine Zahl an und zeigt dir die Adresse, die wirklich gilt. Er bleibt nach Neustart und Update. Die Tafflyns-App und die Android-App finden die Basis weiter, wenn sie Version 0.12 oder neuer haben. Verbundene Module erfahren den Namen sofort, andere fragen nach etwa fünf Minuten nach.
 
 ### Neu starten, ausschalten, Werkseinstellungen
 
@@ -1097,6 +1115,7 @@ Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eine
 |---|---|---|
 | **Zuhause** | **Übersicht** | alle Tafflyns, die die Basis hört: was sie tun und denken, Stimmung, Akku, Empfang; dazu Wetter und Module |
 | | **Radio** | [echte Radiosender](#radio-aus-dem-internet) suchen und auf den Tafflyns abspielen |
+| | **Post** | [Briefe an Freunde](#briefe-in-die-ferne) in anderen Wohnungen, dazu das Archiv |
 | | **Fernwartung** | Akku, Empfang und Firmware aller bekannten Tafflyns auf einen Blick, siehe [Fernwartung](#ein-tafflyn-aus-der-ferne-steuern-pflegen-und-warten) |
 | **Pflege** | **Zustand**, **Charakter**, **Fernsteuern** | ein einzelnes Tafflyn versorgen, verstehen und steuern. Oben wählst du aus, welches |
 | **Lernen** | **Lernkurve**, **Köpfchen**, **Üben**, **Tagebuch** | sehen, [wie schnell](#die-lernkurve) und [was](#wie-viel-köpfchen-hat-mein-tafflyn) es lernt, mit ihm üben, [jeden Tag nachlesen](#das-tagebuch-lesen) |
@@ -1107,7 +1126,7 @@ Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eine
 | | **Module** | Fahrmodul und Add-ons hinzufügen, Messwerte und Karten ansehen, Einstellungen ändern |
 | | **Webinterface** | hell oder dunkel, Passwort ändern, abmelden, Version der Basis |
 
-Zeitraffer, Eier legen und das simulierte Gerät zum Schütteln gibt es nur in der Companion-App: Hier leben echte Tafflyns.
+Zeitraffer, Eier legen und das simulierte Gerät zum Schütteln gibt es nur in der Tafflyns-App: Hier leben echte Tafflyns.
 
 Ein graues Tafflyn heißt: Die Basis kennt erst seine Gestalt, noch nicht seine Farben. Tafflyns ab Firmware 1.0.0 (und die Testfassungen ab 0.1.0) stellen sich der Basis kurz nach der Ankunft von selbst vor. Bleibt es grau, aktualisiere das Tafflyn.
 
@@ -1175,7 +1194,7 @@ Unter **Zuhause** steht bei jedem Tafflyn, was es gerade macht, und als Sprechbl
 - **Gedanken und Träume** kommen verschlüsselt und nur von Tafflyns, die mit der Basis [bekannt](#tafflyns-mit-der-basis-bekannt-machen) sind. Bei allen anderen siehst du, was sie tun und wie die Stimmung ist.
 - Die Basis merkt sich je Tafflyn die letzten zehn Momente, bis sie neu startet.
 
-Basis und Tafflyn brauchen dafür beide eine Version nach 0.9.0. Denselben Blick gibt es in der [Companion-App](#deine-echten-tafflyns-ansehen) und auf dem [Handy](#zu-hause-nachsehen).
+Basis und Tafflyn brauchen dafür beide eine Version nach 0.9.0. Denselben Blick gibt es in der [Tafflyns-App](#deine-echten-tafflyns-ansehen) und auf dem [Handy](#zu-hause-nachsehen).
 
 > Am PC mit gestörtem Funk und im Emulator geprüft, zwischen echten Geräten noch nicht.
 
@@ -1183,7 +1202,7 @@ Basis und Tafflyn brauchen dafür beide eine Version nach 0.9.0. Denselben Blick
 
 Unter **Lernen**, Reiter **Lernkurve**, siehst du, wie dein Tafflyn klüger wird. Die Werte kommen aus dem [Tagebuch](#das-tagebuch-lesen), darum geht es auch, wenn es schläft oder unterwegs ist. Jede Nacht kommt ein Punkt dazu.
 
-![Lernkurve in der Companion-App](bilder/app/lernkurve-hell.png)
+![Lernkurve in der Tafflyns-App](bilder/app/lernkurve-hell.png)
 
 - **Vier Kacheln:** Köpfchen, Wörter, Verknüpfungen und Trefferquote, jeweils mit der Veränderung in den letzten sieben Tagen. Tippe eine an, dann zeigt das große Bild sie im Verlauf.
 - **Großes Bild:** 7 Tage, 30 Tage oder alles, höchstens 90 Tage. Fahr mit Maus oder Finger darüber, um einen Tag abzulesen. Gestrichelt steht, wann es sich entwickelt hat.
@@ -1212,7 +1231,7 @@ Jedes Tafflyn führt Protokoll wie in einem Experiment: ein Blatt je Tag. Legt e
 - **Tag als Bericht** speichert das Blatt als Text, **Alle Tage als Daten** alle Tage, die auf der Basis liegen oder die du schon geöffnet hast, als JSON-Datei für eigene Auswertungen.
 - Beim Umzug in ein anderes Gerät oder aufs Handy reisen nur der laufende Tag und die Köpfchen-Kurve mit. Speichere vorher, was du behalten möchtest.
 
-In der Companion-App gibt es dieselbe Seite für die Tafflyns im Simulator. Basis und Tafflyn brauchen dafür beide diese Version.
+In der Tafflyns-App gibt es dieselbe Seite für die Tafflyns im Simulator. Basis und Tafflyn brauchen dafür beide diese Version.
 
 > Am PC mit gestörtem Funk und im Emulator geprüft, zwischen echten Geräten noch nicht.
 
@@ -1264,7 +1283,7 @@ Unter **Üben** hast du nach der Antwort etwa neun Sekunden Zeit zum Belohnen. S
 - **Neu starten:** speichert vorher den Spielstand.
 - **Ausschalten:** speichert vorher den Spielstand. Klappt das nicht, bleibt es an. Wieder einschalten geht nur am Gerät.
 - **Werkseinstellungen:** löscht das Tafflyn mit allem, was es gelernt hat, und alle Einstellungen des Geräts. Vorher lädt die Seite auf Wunsch eine Sicherung herunter. Gelingt sie nicht, wird nichts gelöscht.
-- **Spielstand sichern:** lädt eine `.tafflyn`-Datei herunter, auch über das Menü oben rechts. Die Companion-App kann sie in den Simulator laden. Das Gruppen-Passwort ist nicht darin.
+- **Spielstand sichern:** lädt eine `.tafflyn`-Datei herunter, auch über das Menü oben rechts. Die Tafflyns-App kann sie in den Simulator laden. Das Gruppen-Passwort ist nicht darin.
 - **Hardware, letzte 24 Stunden:** siehe [Hardware-Statistik](#hardware-statistik).
 
 Steht dort **Erst aktualisieren**, ist die Firmware des Tafflyns älter als die Fernwartung. Starte das Update dann einmal am Tafflyn selbst oder spiele es per USB auf.
@@ -1357,7 +1376,7 @@ Die Basis sucht 2 Minuten lang per Funk und nimmt jedes neue Modul direkt auf, o
 
 Unter **Neu dabei** steht danach, was die Basis aufgenommen hat. **Sieh dort kurz nach:** Während der Suche bekommt jedes Gerät in Funkreichweite, das sich als Modul meldet, dein WLAN. Gehört etwas nicht dir, drücke **Entfernen** und ändere das WLAN-Passwort am Router. Außerhalb der Suche nimmt die Basis niemanden auf.
 
-Ohne Tastendruck finden sich nur Module mit 1.1 (Test 8) oder neuer. Ältere brauchen die Koppeltaste.
+Ohne Tastendruck finden sich nur Module mit 1.1.0 oder neuer. Ältere brauchen die Koppeltaste.
 
 ![Koppeln](bilder/webinterface/koppeln.png)
 
@@ -1445,7 +1464,7 @@ Das ist der einfachste Weg, und du richtest an der neuen Basis nichts ein:
 2. Drücke an der **ersten** Basis im Webinterface unter **Module** auf **Module suchen**. Nach spätestens einer Minute erscheint dort die neue Basis.
 3. Drücke **Hinzufügen**. Anders als Module brauchen Basen dieses Ja. Erscheinen mehrere Basen, hilft die Prüfzahl: Die neue Basis schreibt ihre ins USB-Protokoll.
 
-Die neue Basis bekommt WLAN-Name und Passwort verschlüsselt per Funk, ist gleich mit der ersten verknüpft und übernimmt das Passwort fürs Webinterface, bis du ihr ein eigenes gibst. Beide Basen brauchen dafür 1.1 (Test 7) oder neuer.
+Die neue Basis bekommt WLAN-Name und Passwort verschlüsselt per Funk, ist gleich mit der ersten verknüpft und übernimmt das Passwort fürs Webinterface, bis du ihr ein eigenes gibst. Beide Basen brauchen dafür 1.1.0 oder neuer.
 
 **Zwei eingerichtete Basen verknüpfen**
 
@@ -1521,7 +1540,7 @@ Der kleine Würfel „Nerdminer TV“ wird zur Basis mit Bildschirm. Er zeigt di
 
 > Die Bilder zeichnet die echte Firmware am PC. Auf dem Gerät gehen Bild, Taste, Licht und WLAN, der Klang ist noch nicht bestätigt.
 
-**Aufbauen:** Lautsprecher an GPIO 4, WS2812 an GPIO 5, die Touch-Taste ist schon eingebaut. Ein Piezo darf direkt an den Pin, für einen normalen Lautsprecher ist ein kleiner Verstärker besser. Ab Werk ist der Ton leise (20 %). Dann auf der Seite **Flashen** (Kapitel 17) das Modul **Basis** und das Board **NMMiner NM-TV-154** wählen. **Lass die Sicherung angeschaltet:** Die ursprüngliche Miner-Firmware bekommst du sonst nicht zurück. Danach wie oben [mit dem Handy einrichten](#einrichten-mit-dem-handy), WLAN-Name und Passwort stehen auf dem Bildschirm. Die Adresse ist <http://tafflyns-tv.local>.
+**Aufbauen:** Die Touch-Taste ist eingebaut, Lautsprecher und Licht rüstest du auf Wunsch nach: Lautsprecher an GPIO 4, WS2812 an GPIO 5. Ein Piezo darf direkt an den Pin, für einen normalen Lautsprecher ist ein kleiner Verstärker besser. Ab Werk ist der Ton leise (20 %). Dann auf der Seite **Flashen** (Kapitel 17) das Modul **Basis** und das Board **NMMiner NM-TV-154** wählen. **Lass die Sicherung angeschaltet:** Die ursprüngliche Miner-Firmware bekommst du sonst nicht zurück. Danach wie oben [mit dem Handy einrichten](#einrichten-mit-dem-handy), WLAN-Name und Passwort stehen auf dem Bildschirm. Die Adresse ist <http://tafflyns-tv.local>.
 
 **Gedanken und Träume:** Alle zehn Sekunden macht die Uhr kurz Platz und zeigt, was ein Tafflyn denkt, träumt oder sagt, reihum. Ist es länger als zwei Minuten her, steht das Alter dabei, nach einer Viertelstunde verschwindet es. Das geht nur bei Tafflyns, die mit der Basis bekannt sind.
 
@@ -1603,7 +1622,7 @@ Dein Tafflyn lernt, wie du heißt, spricht deinen Namen aus und erkennt dich an 
 
 - **Rundes Gerät:** Menü → **Lernen** → unten **Menschen** → **Vorstellen**. Buchstaben am Rad drehen, in der Mitte antippen, dann **fertig**.
 - **T-Embed und CYD:** Menü → **Menschen** → **Neuen Menschen vorstellen**. Buchstaben mit dem Drehrad und OK wählen oder antippen.
-- **Companion-App:** Seite **Menschen**, Namen eintippen, **Vorstellen**.
+- **Tafflyns-App:** Seite **Menschen**, Namen eintippen, **Vorstellen**.
 
 Danach sagst du **dreimal deinen Namen** mit kurzer Pause dazwischen und erzählst **zweimal einen ganzen Satz**. Die Punkte zeigen, wie weit ihr seid.
 
@@ -1621,7 +1640,7 @@ Hört es eine Stimme öfter, die es nicht kennt, steht sie als **„Wer ist das?
 
 <br clear="right">
 
-![Seite Menschen in der Companion-App](bilder/app/menschen.png)
+![Seite Menschen in der Tafflyns-App](bilder/app/menschen.png)
 
 ### Auf Fragen antworten
 
@@ -1672,17 +1691,21 @@ Dein Tafflyn merkt sich von selbst, was bei euch immer wieder zu hören ist: die
 
 <img src="bilder/handy/zuhause.png" width="250" align="right">
 
-Mit der Android-App **„Tafflyn unterwegs“** nimmst du dein Tafflyn mit: Es zieht vom Gerät aufs Handy, lebt dort weiter und zieht im Büro, im Auto oder zu Hause wieder in ein Gerät ein. Mit umziehen **Aussehen, Namen, Erinnerungen, Wörter, Künste, Freunde und die Stimmen**, die es kennt.
+Mit der **Tafflyns-App für Android** nimmst du dein Tafflyn mit: Es zieht vom Gerät aufs Handy, lebt dort weiter und zieht im Büro, im Auto oder zu Hause wieder in ein Gerät ein. Mit umziehen **Aussehen, Namen, Erinnerungen, Wörter, Künste, Freunde und die Stimmen**, die es kennt.
 
 - Es zieht um und wird **nicht kopiert**. Ein Tafflyn wohnt immer nur an einem Ort.
 - Reißt die Verbindung mittendrin ab, geht es nicht verloren.
-- Das geht mit jedem Mainmodul mit Display (Waveshare, T-Embed, CYD), **ohne Basis und ohne Internet**.
+- Das geht mit jedem Mainmodul mit Display (Waveshare, T-Embed, T-Deck, CYD), **ohne Basis und ohne Internet**.
 - Vom **Simulator der PC-App** geht es per USB-Kabel, siehe [Kapitel 14](#vom-simulator-auf-ein-echtes-gerät).
 - Aufs Handy passen bis zu zwölf Tafflyns, in ein Gerät immer eins.
 
-> **Ehrlicher Stand:** Umzug und App sind am PC gegen dieselbe Umzugs-Software geprüft, die in den Geräten steckt. Zwischen einem echten Handy und einem echten Gerät ist noch kein Tafflyn umgezogen. Mach vorher eine Sicherung des Spielstands (Companion-App → Flashen).
+> **Ehrlicher Stand:** Umzug und App sind am PC gegen dieselbe Umzugs-Software geprüft, die in den Geräten steckt. Zwischen einem echten Handy und einem echten Gerät ist noch kein Tafflyn umgezogen. Mach vorher eine Sicherung des Spielstands (Tafflyns-App → Flashen).
 
 <br clear="right">
+
+**Hattest du „Tafflyn unterwegs“?** Die Tafflyns-App ersetzt sie und kommt als ganz normales Update. Deine Tafflyns, die Einstellungen und die Uhr bleiben, wie sie sind. **Lösche die alte App nicht**, sonst sind ihre Bewohner weg. Auf dem Handy heißt die App jetzt **Tafflyns**, die Datei im Release behält ihren Namen.
+
+Beim ersten Start legt sie von jedem Bewohner eine Sicherung in **Downloads/Tafflyns** ab, einmalig und nur auf dem Handy. Brauchst du sie je, öffne die Datei in der Tafflyns-App am PC und [übertrage das Tafflyn per USB-Kabel](#vom-simulator-auf-ein-echtes-gerät) auf ein Gerät. Mach das nur, wenn es auf dem Handy wirklich weg ist, sonst gibt es es doppelt. Die Dateien enthalten alles, was dein Tafflyn weiß, auch Merkmale eurer Stimmen. Du kannst sie löschen, wenn alles läuft.
 
 ### App installieren
 
@@ -1696,7 +1719,7 @@ Mit der Android-App **„Tafflyn unterwegs“** nimmst du dein Tafflyn mit: Es z
 ![Dasselbe am T-Embed](bilder/handy/geraet_t_embed.png)
 
 1. Öffne am Gerät **Pflegen → Umziehen** und wähle **Koffer packen**. Es zeigt einen QR-Code.
-2. Tippe in der App auf **Tafflyn abholen** (oder **Umziehen**, wenn dort schon eins wohnt) und halte die Kamera auf den Code. Geht die Kamera nicht, tippe den Code ab.
+2. Tippe in der App auf **Tafflyn holen**. Wohnt dort schon eins, tippe oben auf **Umziehen** und dann auf **Vom Gerät aufs Handy**. Halte die Kamera auf den Code. Geht die Kamera nicht, tippe den Code ab.
 3. Android fragt, ob die App das WLAN **„Tafflyn-…“** benutzen darf. Tippe auf **Verbinden**.
 4. Tippe auf **… aufs Handy holen**. Nach ein paar Sekunden ist es da, das Gerät startet neu und ist leer.
 
@@ -1707,7 +1730,7 @@ Mit der Android-App **„Tafflyn unterwegs“** nimmst du dein Tafflyn mit: Es z
 Das Gerät muss frei sein. Wohnt dort noch ein Tafflyn, hol es zuerst aufs Handy.
 
 1. Öffne am leeren Gerät **Einziehen lassen**. Bei einem ganz neuen Gerät steht das in der Ei-Auswahl an letzter Stelle.
-2. Wähle in der App oben das Tafflyn, das umziehen soll, und tippe auf **Umziehen**. Scanne den Code.
+2. Wähle in der App oben das Tafflyn, das umziehen soll, tippe auf **Umziehen** und dann auf **… auf ein Gerät**. Scanne den Code.
 3. Tippe auf **… dort einziehen lassen**.
 
 ![Vom Handy in ein Gerät](bilder/handy/bringen.png)
@@ -1716,17 +1739,34 @@ In einem leeren Gerät kannst du statt dessen auch ein neues Ei aussuchen.
 
 ### Leben auf dem Handy
 
-Das runde Bild bedienst du wie das Gerät: streicheln, lang drücken oder vom Rand zur Mitte wischen fürs Menü. Darunter schaltest du **Ton** und **Zuhören** ein und aus. Zuhören geht nur, solange die App offen ist. Lautstärke und Mikrofontest findest du unter **Einstellungen**, die Helligkeit regelt das Handy selbst.
+Das runde Bild auf der Seite **Zustand** bedienst du wie das Gerät: streicheln, lang drücken oder vom Rand zur Mitte wischen fürs Menü. Darunter schaltest du **Ton** und **Zuhören** ein und aus. Zuhören geht nur, solange die App offen ist. Lautstärke und Mikrofontest findest du unter **Handy → App → Ändern**, die Helligkeit regelt das Handy selbst.
+
+Sonst sieht alles aus wie in der Tafflyns-App am PC. Unten wechselst du den Bereich:
+
+| Bereich | Was dort ist |
+|---|---|
+| **Zuhause** | Nachsehen, was die Tafflyns an der Basis tun |
+| **Pflege** | Zustand und Pflege-Knöpfe, Charakter |
+| **Lernen** | Köpfchen, Künste, Wörter und Sätze üben |
+| **Freizeit** | Spielen, Stil, Hobbys |
+| **Welt** | Menschen, Freunde, Entdeckungen |
+| **Handy** | Umziehen, Uhr, App (Updates, hell oder dunkel, Ton, Testkopie) |
+
+![Charakter, Üben, Menschen und Umziehen](bilder/handy/seiten.png)
 
 Bei geschlossener App vergeht die Zeit weiter. Hat jemand Hunger, ist krank oder vermisst dich, meldet sich das Handy, nachts nicht. Andere Tafflyns treffen kann es vom Handy aus nicht, denn Handys verstehen den Tafflyn-Funk nicht.
 
 <img src="bilder/handy/spielen.png" width="240" align="right">
 
-**Spielen:** Der Knopf unter dem Bild öffnet Schnick-Schnack-Schnuck, TicTacToe, Vier in Reihe und Glimmerstapel gegen das Tafflyn, das gerade hier wohnt ([Kapitel 16](#spiel-gegen-dein-tafflyn)). Das geht ohne Internet.
+**Spielen:** Unter **Freizeit** gibt es Schnick-Schnack-Schnuck, TicTacToe, Vier in Reihe und Glimmerstapel gegen das Tafflyn, das gerade hier wohnt ([Kapitel 16](#spiel-gegen-dein-tafflyn)). Das geht ohne Internet.
 
-**Hobbys:** Der Knopf daneben zeigt Können, Werke und Schätze ([Kapitel 16](#hobbys-schätze-und-wissen)).
+**Hobbys:** Die Seite zeigt Können, Werke und Schätze ([Kapitel 16](#hobbys-schätze-und-wissen)).
 
-**Stil:** Der Knopf darunter öffnet den Kleiderschrank ([Kapitel 16](#stylen-haare-kleidung-und-make-up)).
+**Stil:** Hier ist der Kleiderschrank ([Kapitel 16](#stylen-haare-kleidung-und-make-up)).
+
+**Hell oder dunkel:** Die App richtet sich nach dem Handy. Unter **Handy → App** legst du es fest.
+
+![Hell, und die Seite App](bilder/handy/aussehen.png)
 
 <br clear="right">
 
@@ -1736,17 +1776,17 @@ Bei geschlossener App vergeht die Zeit weiter. Hat jemand Hunger, ist krank oder
 
 Willst du etwas ausprobieren, etwa die Pflege über die Uhr, ohne dein Tafflyn umzuziehen, lade es aus einer gesicherten Datei als **Testkopie**.
 
-1. Hol dir die Datei: in der Companion-App oder im Webinterface der Basis über **… als Datei speichern**, am Handy im Browser und nicht in dieser App. Sie endet auf `.tafflyn`.
-2. Tippe in „Tafflyn unterwegs“ auf **Einstellungen → Tafflyn aus Datei laden**. Wohnt noch niemand auf dem Handy, steht der Knopf auch auf der Startseite.
+1. Hol dir die Datei: in der Tafflyns-App oder im Webinterface der Basis über **… als Datei speichern**, am Handy im Browser und nicht in dieser App. Sie endet auf `.tafflyn`.
+2. Tippe in der App auf **Handy → App → Tafflyn aus Datei laden**.
 3. Such die Datei aus.
 
-Die Kopie ist gelb als **Testkopie** beschriftet. Sie bleibt auf dem Handy, kann in kein Gerät und in keine Basis einziehen und meldet sich nicht mit Hunger. Was du mit ihr machst, ändert am Original nichts. Mit **Löschen** ist sie wieder weg.
+Die Kopie ist gelb als **Testkopie** beschriftet. Sie bleibt auf dem Handy, kann in kein Gerät und in keine Basis einziehen und meldet sich nicht mit Hunger. Was du mit ihr machst, ändert am Original nichts. Unter **Umziehen** löschst du sie mit dem Mülleimer.
 
 <br clear="right">
 
 ### Zu Hause nachsehen
 
-Ist das Handy im selben WLAN wie deine Basis, zeigt dir **Zu Hause nachsehen**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Die App sucht die Basis selbst und öffnet ihr Webinterface ([Kapitel 18](#18-webinterface-der-basis)), beim ersten Mal mit dem Passwort der Basis. Gibt es mehrere, suchst du dir eine aus. Lange drücken nimmt eine Basis aus der Liste.
+Ist das Handy im selben WLAN wie deine Basis, zeigt dir **Zuhause → Basis öffnen**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Die App sucht die Basis selbst und öffnet ihr Webinterface ([Kapitel 18](#18-webinterface-der-basis)), beim ersten Mal mit dem Passwort der Basis. Gibt es mehrere, suchst du dir eine aus. Lange drücken nimmt eine Basis aus der Liste.
 
 <img src="bilder/handy/basis.png" width="260">
 
@@ -1756,7 +1796,7 @@ Von unterwegs geht das nicht: Die Basis ist nur im Heimnetz erreichbar. Spielst�
 
 <img src="bilder/handy/uhr.png" width="240" align="right">
 
-Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie mit einem Tipp: die zu Hause direkt über die Basis, und das auf Reisen über „Tafflyn unterwegs“. Das Handy muss in der Nähe sein, denn über Notify kommt die Uhr ins Netz.
+Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie mit einem Tipp: die zu Hause direkt über die Basis, und das auf Reisen über die Tafflyns-App auf dem Handy. Das Handy muss in der Nähe sein, denn über Notify kommt die Uhr ins Netz.
 
 > **Ehrlicher Stand:** Am PC geprüft. Auf einer echten Uhr ist bisher nur belegt, dass sie über Notify die Basis erreicht. Andere Xiaomi-Uhren mit Vela könnten gehen, sind aber nicht erprobt.
 
@@ -1765,7 +1805,7 @@ Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie
 1. Installiere **Notify for Xiaomi** aus dem Play Store und verbinde die Uhr damit. Mi Fitness darf nicht gleichzeitig verbunden sein: Beende es und nimm ihm in Android die Erlaubnis „Geräte in der Nähe“, oder deinstalliere es. Entkopple die Uhr dort **nicht** vorher.
 2. Lade aus demselben Release `Tafflyn-unterwegs-v….apk` und `Tafflyn-Uhr-v….rpk`.
 3. Wähle in Notify **Device → Third party app** und die `.rpk`-Datei. Lass die Uhr dabei am Handy.
-4. Öffne in „Tafflyn unterwegs“ **Einstellungen → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
+4. Öffne in der Tafflyns-App auf dem Handy **Handy → Uhr → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
 5. Öffne **Tafflyn** auf der Uhr.
 
 <br clear="right">
@@ -1774,7 +1814,7 @@ Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie
 
 **Tafflyns der Basis auf die Uhr holen:** Das Handy muss dafür im selben WLAN sein wie die Basis.
 
-1. Wische auf der Uhr bis **Verbindung** und tippe auf **Basis verbinden**. Hat „Tafflyn unterwegs“ die Basis gefunden, steht ihre Adresse schon da. Sonst tippst du sie ein, du findest sie im Webinterface unter **Basis**.
+1. Wische auf der Uhr bis **Verbindung** und tippe auf **Basis verbinden**. Hat die Handy-App die Basis gefunden, steht ihre Adresse schon da. Sonst tippst du sie ein, du findest sie im Webinterface unter **Basis**.
 2. Die Uhr zeigt eine vierstellige Zahl. Im Webinterface erscheint unter **Zuhause** die Karte **Eine Uhr möchte mitmachen**. Steht dort dieselbe Zahl, tippe auf **Ja, dieselbe Zahl**.
 3. Such dir auf dem Blatt **Tafflyns** aus, wen die Uhr zeigen soll. Sie merkt sich deine Wahl.
 
@@ -1784,7 +1824,7 @@ Ein Auftrag wie Füttern braucht bis gut eine Minute, weil das Tafflyn nur ab un
 
 Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, **Tafflyns**, **Zusammen** und **Verbindung**. Nach rechts wischen schließt die App.
 
-**Was es von dir wissen darf:** Auf der Seite **Uhr** gibst du einzeln frei, was dein Tafflyn mitbekommt. Am Anfang ist alles aus.
+**Was es von dir wissen darf:** Unter **Handy → Uhr** gibst du einzeln frei, was dein Tafflyn mitbekommt. Am Anfang ist alles aus.
 
 | Freigabe | Was passiert |
 |---|---|
@@ -1814,3 +1854,113 @@ Ein GitHub-Konto brauchst du dafür nicht. Hattest du bis 0.8.0 einen Lese-Schl�
 | Der Koffer wartet noch | Der Umzug riss kurz vor dem Ende ab. Verbinde dieselben beiden noch einmal, dann klärt es sich von selbst |
 | Das alte Gerät ist kaputt, der Koffer wartet | **Trotzdem auspacken**. Nur dann, denn lebt es dort noch, gibt es es danach doppelt |
 | Handy wechseln | Erst in ein Gerät umziehen, dann aufs neue Handy. Android-Backups enthalten die Tafflyns absichtlich nicht. **Löschst du die App, sind ihre Bewohner weg** |
+
+## 21. Post, Archiv und Display-Basis
+
+Mit diesen Geräten reicht die Welt deiner Tafflyns über die Wohnung hinaus. Alle melden sich an deiner Basis an, die Module mit [Module suchen](#module-suchen). Bauen: [Bauanleitung](bauanleitung.md#module).
+
+> **Ehrlicher Stand:** Am PC und im Emulator geprüft. Auf echter Hardware lief davon nur ein Heltec E290 mit einer früheren Firmware. **Über echtes LoRa ging noch kein Brief.**
+
+### Briefe in die Ferne
+
+Über deine Basis schreiben deine Tafflyns auch Freunden in einer anderen Wohnung. Den Weg dorthin bringt eine [Poststelle](#poststelle) oder [openHop](#post-über-openhop-vorschau), jeder Haushalt braucht eins von beiden.
+
+![Die Seite Post](bilder/post/web-post.png)
+
+1. Öffne im Webinterface **Zuhause**, **Post**. Dort steht deine **Freundeskarte**, sie beginnt mit `TF1-`.
+2. Tausche sie mit deinem Freund über einen Weg, dem ihr vertraut, und trag seine ein.
+3. Beide Basen zeigen dieselbe **sechsstellige Zahl**. Vergleicht sie am Telefon. Weicht sie ab, stimmt eine Karte nicht.
+4. Wähle Freund, Absender und Empfänger und schreib los, bis zu 480 Zeichen. Umlaute zählen doppelt.
+
+![Einen Brief schreiben](bilder/post/web-post-schreiben.png)
+
+| Am Brief steht | Bedeutung |
+|---|---|
+| wartet | noch auf deiner Basis |
+| unterwegs | abgeschickt, noch keine Antwort von drüben |
+| zugestellt | bei der Basis deines Freundes angekommen |
+| gelesen | dein Freund hat ihn gelesen |
+| gescheitert | nach 7 Tagen nicht angekommen. Ein Tipp schickt ihn neu |
+
+- **Ist Post für dich da,** erscheint ein Umschlag neben deinem Tafflyn, bis der Brief gelesen ist. Zwischen 22 und 7 Uhr bleibt es still.
+- **Von selbst** schreibt ein Tafflyn etwa einmal am Tag an ferne Freunde.
+- **Niemand liest mit:** Der Brief ist von Basis zu Basis versiegelt. Wer dazwischen funkt, sieht nur Größe, Zeitpunkt und die Funkknoten.
+- **Freund entfernen** löscht auch den gemeinsamen Schlüssel.
+
+### Poststelle
+
+Ein kleines Gerät mit LoRa, das versiegelte Briefe sendet und empfängt. Sie ist ein **Modul** und braucht eine Basis. Ist deine Basis gerade aus, bewahrt sie angekommene Post auf und liefert sie nach.
+
+1. **Antenne anstecken, bevor sie Strom bekommt.** Senden ohne Antenne kann den Funkchip beschädigen.
+2. An der Basis **Module suchen** drücken. Findet sie sich nicht, an der Poststelle **USER** 1 bis 10 Sekunden halten.
+3. Freunde eintragen, siehe oben. Die Poststelle übernimmt sie von selbst.
+
+War dein E290 bisher selbst eine Basis: Briefe, Sicherungen und WLAN bleiben beim Umstieg auf dem Gerät, wenn du **Aktualisieren, Spielstand behalten** wählst. Lade deine Sicherungen trotzdem vorher im Webinterface als Datei herunter. Danach koppelst du es an deine Hauptbasis und tauschst die Freundeskarten neu.
+
+### Postkasten und Postamt
+
+![Anzeigen für neue Post](bilder/post/anzeigen.png)
+
+**Der Postkasten** leuchtet, solange Post ungelesen ist. Ein Druck auf den Brief macht das Licht aus, gelesen ist er damit noch nicht.
+
+| Licht | Bedeutung |
+|---|---|
+| atmet warm | ungelesene Post, nachts nur ein schwaches Glimmen |
+| blinkt schnell blau | sucht gerade seine Basis, zwei Minuten lang |
+| blitzt alle fünf Sekunden blau | noch keine Basis eingetragen. Taste 1 bis 10 Sekunden halten, dann **Module suchen** |
+| dunkel | keine Post, oder keine Verbindung zur Basis |
+
+**Das Postamt** ist der Postkasten mit Display. Es zeigt Postfächer mit den Gesichtern deiner Tafflyns, Karten und Statistik und hebt die Briefe auf. Kurz drücken blättert.
+
+![Seiten am Display](bilder/postamt/display.png)
+
+Seine eigene Webseite öffnest du mit <http://postamt.local>, das Passwort ist das der Basis:
+
+- **Post:** je Tafflyn ein Postfach mit Eingang, Gesendet, Unterwegs und Archiv. Suchen, antworten, löschen.
+- **Tagebücher:** Wörter, Träume, Briefe und Stimmung der letzten 14 Tage als Grafik.
+- **Karten:** Funkknoten rund ums Haus und wie gut du jedes Tafflyn empfängst. **Flüsse und Straßen zeigen** holt den Hintergrund aus dem Internet. Der Kartendienst erfährt dabei die ungefähre Gegend, ohne den Knopf nichts.
+- **Anzeige:** Helligkeit bei Tag und Nacht, Kontrast und Farben des Displays, mit Vorschau.
+
+![Postfächer im Browser](bilder/postamt/web-post.png)
+
+![Tagebuch als Grafik](bilder/postamt/web-tagebuch.png)
+
+Ist das Archiv voll, wird nichts gelöscht. Neue Briefe bleiben dann auf der Basis, und die Webseite sagt dir Bescheid.
+
+### Speicherbasis
+
+Das Lager für Briefe, Tagebücher und ältere Sicherungen, auf einer microSD-Karte ab 16 GB. Trotz des Namens ist sie ein **Modul**. Sie arbeitet von selbst, du liest das Archiv im Webinterface deiner Basis.
+
+![Das Archiv im Webinterface](bilder/speicherbasis/web-archiv.png)
+
+- **Schreib den Wiederherstellungscode auf.** Er beginnt mit `TL1-` und steht nach dem Koppeln im Webinterface. Geht deine Basis kaputt, öffnet nur er das Archiv. Ohne Basis und ohne Code kann es niemand mehr lesen. Bewahre ihn nicht bei der Karte auf.
+- **Auf der Karte** liegt alles verschlüsselt. Wer sie mitnimmt, kann nichts lesen.
+- **Eine Karte ist keine Sicherungskopie.** Kopiere sie ab und zu am PC auf ein anderes Laufwerk.
+- **Fällt sie aus,** läuft alles weiter. Deine Basis liefert später nach.
+- Alte Tagebuchblätter kannst du zurückholen, alte Sicherungen noch nicht.
+
+| LED | Bedeutung |
+|---|---|
+| kurzer Blitz alle fünf Sekunden | alles gut |
+| flackert | speichert gerade etwas |
+| blinkt schnell | koppelt gerade |
+| langsam rot | Störung, zum Beispiel fehlt die Karte. Was es ist, steht im Webinterface unter **Module** |
+
+### Display-Basis
+
+Eine vollwertige Basis mit 3,5-Zoll-Bildschirm zum Antippen, Lichtleiste und Akku für den Stromausfall. Alles aus [Kapitel 18](#18-webinterface-der-basis) gilt auch für sie.
+
+![Bildschirme der Display-Basis](bilder/displaybasis/bildschirme.png)
+
+| Taste | Wirkung |
+|---|---|
+| **Weiter** | nächstes Tafflyn groß, danach zurück zur Übersicht |
+| **Wetter**, **Post** | Vorhersage und der älteste ungelesene Brief. **Gelesen** hakt ihn ab |
+| **Licht** | Lichtleiste an oder aus. Warnungen leuchten trotzdem |
+| **PWR** kurz | Bildschirm und Leiste an oder aus, schaltet auch eine ausgeschaltete Basis ein |
+| **BOOT** | wie bei den [anderen Basen](#die-led-der-basis) |
+
+- Im Webinterface unter **HomeStation** stellst du die Lage des Bildschirms und die Helligkeit der Leiste ein.
+- **Fällt der Strom aus,** ruhen nach einer Minute WLAN und Leiste, der Funk zu den Tafflyns läuft weiter. Der Bildschirm geht nach einer Berührung für 20 Sekunden an.
+- **Ist der Akku fast leer,** sichert die Basis alles und schaltet sich aus.
+- **Kartenleser:** noch ohne Funktion.

@@ -1,4 +1,4 @@
-Fremde Bestandteile der Tafflyns Companion-App
+Fremde Bestandteile der Tafflyns-App
 
 Pakete unter MPL-2.0 sind unverändert, ihr Quellcode liegt unter der jeweils genannten Adresse und auf crates.io.
 Pakete ohne eigenen Lizenztext nennen nur den Namen ihrer Lizenz: alloc-stdlib 0.3.0, deku_derive 0.18.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, esp-metadata-generated 0.5.3, libappindicator-sys 0.10.0, parse_int 0.9.0, selectors 0.41.0, @tauri-apps/plugin-opener 2.7.3.

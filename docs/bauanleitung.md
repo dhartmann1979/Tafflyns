@@ -1,11 +1,152 @@
-# Tafflyns · Bauanleitung (Klips-Version v0.2)
+# Tafflyns · Bauanleitung
 
-> **Nur stecken und klipsen – kein Löten, keine Schrauben.** Öffnen nur mit dem gedruckten Werkzeug.
-> Status: Entwurf, noch nicht mit einem echten Board probegebaut. Deshalb zuerst den **Testring** drucken (Schritt 2).
+Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firmware darauf kommt, wie du es zusammenbaust und woran du merkst, dass es läuft. Was die Teile kosten und wo es sie gibt, steht in der [Bestellliste](bestellliste.md), die Bedienung im [Handbuch](handbuch.md).
+
+## Was möchtest du bauen?
+
+**Am einfachsten fängst du so an:** ein fertiges [T-Embed](#t-embed-cc1101) als Tafflyn und ein [ESP32-S3-Entwicklerboard](#einfache-basis) als Basis. Beides läuft auf echter Hardware, und du brauchst weder Lötkolben noch 3D-Drucker.
+
+| Gerät | Aufgabe | Arbeit | Stand |
+|---|---|---|---|
+| [T-Embed CC1101](#t-embed-cc1101) | Tafflyn | nur Firmware | **läuft auf echter Hardware** |
+| [T-Deck, T-Deck Plus](#t-deck-und-t-deck-plus) | Tafflyn | nur Firmware | **läuft auf echter Hardware** (T-Deck Plus) |
+| [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
+| [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | nur Firmware | ungetestet |
+| [Board ohne Display](#tafflyn-ohne-display) | Tafflyn | nur Firmware | ungetestet |
+| [Einfache Basis](#einfache-basis) | Basis | nur Firmware | **läuft auf echter Hardware** |
+| [TV-Basis](#tv-basis) | Basis mit Bildschirm | Firmware, Umbau freiwillig | **läuft auf echter Hardware**, Klang nicht bestätigt |
+| [Büro-Basis](#büro-basis) | Basis mit Luftsensor | vier Kabel | **läuft auf echter Hardware**, Sensor nicht bestätigt |
+| [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | drucken, stecken, klemmen | ungetestet, Gehäuse noch nie gedruckt |
+| [Poststelle (Modul)](#poststelle-heltec-e290) | Briefe über LoRa | drucken, stecken | Gehäuse noch nie gedruckt, noch kein Brief über echtes LoRa |
+| [Postkasten](#postkasten) | leuchtet bei Post | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
+| [Postamt](#postamt) | Postfächer und Archiv | acht Kabel | ungetestet, noch ohne Gehäuse |
+| [Speicherbasis (Modul)](#speicherbasis) | Lager auf microSD | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
+| [Fahrmodul](#fahrmodul) | fährt dein Tafflyn | drucken, stecken, verkabeln | ungetestet, Gehäuse noch nie gedruckt |
+| [Nest-Sockel](#nest-sockel) | hält zwei runde Geräte | drucken | noch nie gedruckt |
+
+**Ungetestet** heißt: am PC und zum Teil im Emulator geprüft, aber noch nie auf diesem Gerät gelaufen. **Noch nie gedruckt** heißt: am PC konstruiert und auf Überschneidungen geprüft. Rechne dort mit Nacharbeit, drucke zuerst das genannte Probeteil und bestelle nicht gleich mehrere Sätze.
+
+## Bevor du anfängst
+
+### Werkzeug
+
+- PC (Linux, Windows oder macOS) mit der [Tafflyns-App](handbuch.md#14-tafflyns-app-ausprobieren-ohne-hardware), dazu ein USB-Kabel **mit Datenleitungen**
+- für alles mit Akku oder losen Kabeln: ein Multimeter
+- für die Gehäuse: ein 3D-Drucker, 0,4-mm-Düse, PETG
+
+Alle Gehäuse sind zum Stecken und Klipsen gemacht, ohne Schrauben und ohne Löten.
+
+### Drucken
+
+Alle Druckdateien (STL) liegen nach Gerät sortiert im Ordner [„gehaeuse“](../druck/gehaeuse) und seinen Nachbarn. Lade eine einzelne Datei dort mit **Download raw file**. Die Teile liegen schon richtig auf dem Druckbett. Wenn beim Gerät nichts anderes steht, gilt:
+
+| Einstellung | Wert |
+|---|---|
+| Material | PETG. PLA bricht an den Rasthaken leichter |
+| Schicht | 0,2 mm |
+| Wände | 4, damit die Haken federn, ohne zu brechen |
+| Füllung | 15 bis 20 % |
+| Stützen | keine, außer bei der Rückschale des runden Geräts und der Wanne des Fahrmoduls |
+
+**Immer zuerst das Probeteil drucken** und die Platine anprobieren. Danach erst die großen Teile.
+
+### Firmware aufspielen
+
+Das geht bei jedem Board gleich, am besten **vor** dem Zusammenbau:
+
+1. Board mit dem Datenkabel an den PC stecken. Bei Geräten mit LoRa vorher die Antenne anstecken, einen Akku noch nicht.
+2. In der Tafflyns-App **Technik**, **Flashen** öffnen. **Modul** und **Board** wählen, die Namen stehen unten bei jedem Gerät.
+3. **Board erkennen** drücken. Findet die App nichts, den Boot-Modus von Hand starten, siehe Tabelle.
+4. Beim ersten Mal **Komplett neu** wählen und die Sicherung angeschaltet lassen. Das löscht, was vorher auf dem Board war.
+5. **Flashen** drücken und warten, bis das Board von selbst neu startet.
+
+![Die Seite Flashen](bilder/flasher/start.png)
+
+| Board | Boot-Modus von Hand |
+|---|---|
+| T-Embed | Drehrad gedrückt halten, kurz RST drücken, Drehrad loslassen |
+| T-Deck | einschalten, Rollkugel gedrückt halten, kurz RST an der Seite drücken, Kugel loslassen |
+| Waveshare (rund, 3,5 Zoll, ETH), ESP32-S3, CYD | BOOT gedrückt halten, kurz RESET oder RST drücken, BOOT loslassen |
+| ESP32-Entwicklerboard, General Driver | BOOT gedrückt halten, kurz EN drücken, BOOT loslassen |
+| Heltec E290, V4, T190 | USER gedrückt halten, kurz RST drücken, USER loslassen |
+| Heltec V3 | PRG gedrückt halten, kurz RST drücken, PRG loslassen |
+| AtomS3 Lite | Reset an der Seite etwa zwei Sekunden halten, bis es grün leuchtet |
+| LILYGO T7, MINI D1 ESP32 | Pin 0 mit GND verbinden, kurz RST drücken, Verbindung lösen |
+
+Mehr zur App und zu Fehlern unter Linux: [Handbuch, Kapitel 17](handbuch.md#firmware-aufspielen).
+
+### Reihenfolge und Koppeln
+
+1. **Zuerst die Basis** aufspielen und [mit dem Handy ins WLAN bringen](handbuch.md#einrichten-mit-dem-handy).
+2. **Tafflyns** aufspielen, ein Ei aussuchen und sie am Gerät unter **Menü, Basis** [bekannt machen](handbuch.md#11-die-basis-und-updates-am-tafflyn).
+3. **Module** (Poststelle, Postkasten, Speicherbasis, Fahrmodul) einschalten und im Webinterface der Basis unter **Module** auf [**Module suchen**](handbuch.md#module-suchen) drücken. Sie bekommen das WLAN von der Basis, du tippst nichts ein.
+
+Danach kommen neue Versionen von selbst, siehe [Updates](handbuch.md#firmware-für-die-tafflyns).
+
+### Sicherheit beim Akku
+
+Gilt für jedes Gerät mit LiPo-Akku. Falsch behandelt kann er brennen.
+
+- Nur Akkus **mit Schutzschaltung** nehmen. Einen verbeulten, aufgeblähten oder riechenden Akku nicht einbauen, sondern zur Sammelstelle bringen.
+- **Polarität messen**, bevor du ihn zum ersten Mal einsteckst: Plus muss auf der Seite „+“ der Buchse liegen. Die Kabelfarbe allein sagt es nicht. Wie das geht, steht in der [Bestellliste](bestellliste.md#️-akku-polarität-prüfen-wichtig).
+- Nicht knicken, nicht bohren, nichts Spitzes in seine Nähe. Er muss **ohne Druck** ins Fach passen.
+- Rot und Schwarz dürfen sich nie berühren.
+- Das erste Laden beaufsichtigen, auf fester, nicht brennbarer Unterlage. Wird er mehr als handwarm: Netzteil ziehen, Akku abstecken, nach draußen bringen.
+- Alle paar Monate nachsehen. Steht das Gehäuse ab, bläht sich der Akku auf: nicht weiter benutzen.
+- Bist du dir unsicher, lass den Aufbau vor dem Dauerbetrieb von jemandem prüfen, der sich mit LiPo-Akkus auskennt.
+
+---
+
+# Tafflyns
+
+## T-Embed CC1101
+
+Fertiges Gerät im Gehäuse mit Drehrad. **Läuft auf echter Hardware.**
+
+1. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **LilyGO T-Embed CC1101**. War vorher eine andere Firmware darauf, lass die Sicherung an, sonst bekommst du sie nicht zurück.
+2. Mit dem Drehrad ein Ei aussuchen, mit OK bestätigen.
+3. Die Uhrzeit unter **Einstellungen** stellen, oder das Tafflyn mit einer Basis [bekannt machen](handbuch.md#11-die-basis-und-updates-am-tafflyn), dann stellt sie die Uhr.
+
+**Es läuft, wenn** das Ei auf dem Bildschirm steht und der Ring auf Drehen reagiert. [Bedienung am T-Embed](handbuch.md#bedienung-am-t-embed)
+
+## T-Deck und T-Deck Plus
+
+Fertiges Gerät mit Tastatur, eine Firmware für beide. Auf dem T-Deck Plus läuft sie auf echter Hardware mit 51 bis 62 Bildern je Sekunde.
+
+1. T-Deck am Schalter einschalten, dann ans USB-Kabel.
+2. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **LilyGO T-Deck und T-Deck Plus**. Eine andere Firmware darauf, zum Beispiel Meshtastic, wird ersetzt.
+3. Mit der Rollkugel ein Ei aussuchen, mit der Eingabetaste bestätigen.
+
+LoRa, GPS und Speicherkarte nutzt dein Tafflyn noch nicht. [Bedienung am T-Deck](handbuch.md#bedienung-am-t-deck)
+
+## CYD 2,8 Zoll
+
+Günstiges Board mit Touch-Bildschirm (ESP32-2432S028R). **Ungetestet**, rechne mit Kleinigkeiten wie einem verschobenen Bild.
+
+1. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **CYD 2.8 Zoll**.
+2. Ein Ei antippen und bestätigen.
+
+Das CYD hat wenig Speicher: Updates gehen nur per USB, und der gemeinsame Radioempfang fehlt. [Bedienung am CYD](handbuch.md#bedienung-am-cyd)
+
+## Tafflyn ohne Display
+
+Ein nacktes Entwicklerboard als vollwertiges Tafflyn, bedient über eine Basis. **Ungetestet.**
+
+1. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **ESP32-S3-Entwicklerboard ohne Display** (N16R8 oder N8R8). Für ein ESP32 mit 4 MB gibt es eine Versuchsfassung.
+2. In der Nähe der Basis an ein USB-Netzteil stecken und dort lassen, es funkt dauernd.
+3. Im Webinterface der Basis unter **Zuhause** die Anfrage von „Ohne Display“ annehmen und ein Ei aussuchen.
+
+**Es läuft, wenn** die LED blau an- und abschwillt. Bleibt sie dunkel, sitzt sie an einem anderen Pin als GPIO 48, alles andere geht trotzdem. [Mehr dazu](handbuch.md#tafflyn-ohne-display)
+
+## Rundes Gerät mit Gehäuse
+
+Das Tafflyn für die Hand: Waveshare ESP32-S3-Touch-AMOLED-1.75 im gedruckten Gehäuse „Kiesel“, rund 74 × 70 × 40 mm. Stecken und klipsen, geöffnet wird nur mit dem gedruckten Werkzeug.
+
+> **Ungetestet.** Das Gehäuse wurde noch nie gedruckt, die Firmware lief noch auf keinem runden Board. Drucke zuerst den **Testring** (Schritt 2).
 
 ![Explosionsansicht](bilder/gehaeuse/explosion.png)
 
-## Teile
+### Teile und Druck
 
 - Elektronik: siehe [Bestellliste](bestellliste.md) (Board, Lautsprecher 2030 Type B, Akku 103450 mit 1,25-mm-Stecker, microSD)
 - Druckteile: Ordner [„gehaeuse“](../druck/gehaeuse)
@@ -24,11 +165,13 @@ Beispiel-Aufsätze für alle 12 Grundformen liegen im Unterordner `aufsaetze`.
 
 Einstellungen: 0,2 mm Schicht, **4 Wände** (Rastnasen!), 20 % Füllung, Düse 0,4 mm.
 
-## 1. Board testen
+### 1. Board testen und Firmware aufspielen
 
-Board per USB-C an den PC – die Werks-Demo muss laufen. microSD-Karte einstecken (der Steckplatz ist am Rand des Boards; nach dem Einbau nicht mehr erreichbar).
+1. Board per USB-C an den PC stecken: Die Werks-Demo muss laufen.
+2. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **Waveshare ESP32-S3-Touch-AMOLED-1.75**. Danach muss die Ei-Auswahl erscheinen und auf Wischen reagieren.
+3. microSD-Karte einstecken. Der Steckplatz ist am Rand des Boards und nach dem Einbau nicht mehr erreichbar.
 
-## 2. Passungstest mit dem Testring
+### 2. Passungstest mit dem Testring
 
 Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, USB-C- und PWR-Öffnung.
 
@@ -36,7 +179,7 @@ Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, U
 2. Prüfen: Sitzt das Board ohne Wackeln? Ist die **USB-C-Buchse mittig** in der Öffnung? Liegt die **PWR-Taste** hinter dem Loch oben rechts?
 3. Board mit der Spatel-Seite des Werkzeugs wieder lösen (Rastnasen nach außen drücken).
 
-## 3. Zusammenbau
+### 3. Zusammenbau
 
 1. **Taster-Stößel** von innen in das Loch oben rechts der Frontschale stecken (Bund innen).
 2. **Board** von hinten in die Frontschale drücken, bis die 3 Rastnasen klicken. USB-C zeigt nach links (Blick auf das Display).
@@ -46,9 +189,11 @@ Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, U
 6. Kabel ordentlich in die Zwischenräume legen.
 7. **Rückschale oben einhängen:** die Zunge oben schräg in die Tasche der Frontschale schieben.
 8. **Unten zuklappen**, bis die 2 Rasthaken in der Standfläche einrasten (klick).
-9. Aufsätze oben einstecken – passend zur Entwicklungsstufe.
+9. Aufsätze oben einstecken, passend zur Entwicklungsstufe.
 
-## 4. Öffnen
+**Es läuft, wenn** das Tafflyn nach langem Druck auf PWR angeht und am Netzteil das Ladezeichen erscheint. Prüfe Ton und Mikrofon mit dem [Mikrofontest](handbuch.md#helligkeit-lautstärke-und-mikrofontest).
+
+### 4. Öffnen
 
 1. Kreatur auf den Rücken legen, Standfläche zeigt zu dir.
 2. **Gabel des Werkzeugs** mit beiden Stiften in die 2 Schlitze der Standfläche drücken.
@@ -58,7 +203,7 @@ Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, U
 
 ![Werkzeug](bilder/gehaeuse/werkzeug.png)
 
-## Bekannte offene Punkte
+### Bekannte offene Punkte
 
 - USB-C-Tiefe und PWR-Tasten-Lage stammen aus der Waveshare-Zeichnung, die Tiefe ist geschätzt → **Testring zuerst**.
 - Mikrofone sitzen auf der Board-Rückseite; die 2 × 3 kleinen Löcher links sind ihre Schallöffnungen.
@@ -66,7 +211,54 @@ Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, U
 
 ---
 
-# Display-Basis (3,5 Zoll)
+# Basen
+
+## Einfache Basis
+
+Ein ESP32-S3-Entwicklerboard N16R8 mit zwei USB-C-Buchsen und einer LED. **Läuft auf echter Hardware.** Mehr als Board, Kabel und Netzteil brauchst du nicht.
+
+1. [Firmware aufspielen](#firmware-aufspielen): Modul **Basis**, Board **ESP32-S3-Entwicklerboard N16R8**. Klappt es an einer USB-Buchse nicht, nimm die andere.
+2. Basis an ein USB-Netzteil stecken, nicht an einen schwachen USB-Hub.
+3. Mit dem Handy das WLAN **Tafflyns-Basis** wählen und die Basis [einrichten](handbuch.md#einrichten-mit-dem-handy).
+
+**Es läuft, wenn** <http://tafflyns.local> im Browser das Webinterface zeigt. Was die LED bedeutet, steht im [Handbuch](handbuch.md#die-led-der-basis).
+
+## TV-Basis
+
+Der kleine Würfel „Nerdminer TV“ (NMMiner NM-TV-154) mit 1,54-Zoll-Bildschirm. **Läuft auf echter Hardware**, nur der Klang ist noch nicht bestätigt.
+
+1. [Firmware aufspielen](#firmware-aufspielen): Modul **Basis**, Board **NMMiner NM-TV-154**. **Lass die Sicherung angeschaltet**, sonst bekommst du die Miner-Firmware nicht zurück.
+2. Der Bildschirm zeigt WLAN-Name und Passwort. Damit [einrichten](handbuch.md#einrichten-mit-dem-handy).
+
+**Es läuft, wenn** die Uhr mit Landschaft erscheint und <http://tafflyns-tv.local> das Webinterface zeigt.
+
+**Lautsprecher und Licht (freiwillig).** Beides ist nicht eingebaut und muss an die Platine im Würfel, je nach Ausführung mit dem Lötkolben. Ohne läuft alles andere genauso. Vor dem Öffnen den Stecker ziehen.
+
+| Teil | Anschluss |
+|---|---|
+| Lautsprecher, Signal | GPIO 4. Ein Piezo darf direkt daran, für einen Lautsprecher mit 4 oder 8 Ohm gehört ein kleiner Verstärker dazwischen |
+| WS2812, DIN | GPIO 5, bis zu 8 LEDs |
+| WS2812, Strom | 5V und GND |
+
+## Büro-Basis
+
+Basis fürs Büro mit dem Sensor BME680 für Temperatur, Luftfeuchte, Luftdruck und Luftqualität. Board, Funk und WLAN **laufen auf echter Hardware**. Der Sensor hat dort mit dieser Firmware noch nicht geantwortet, plan ihn als Versuch ein. Ein Gehäuse gibt es nicht.
+
+1. Ohne Strom vier Kabel stecken, **nach dem Aufdruck, nicht nach der Farbe**. Falsch gepolt kann der Sensor kaputtgehen.
+
+| Sensor BME680 | ESP32-Entwicklerboard | LILYGO T7 V1.5, weißer Stecker |
+|---|---|---|
+| VCC oder VIN | 3V3 | 3V |
+| GND | GND | GND |
+| SCL oder SCK | GPIO 22 | 22 |
+| SDA oder SDI | GPIO 21 | 21 |
+
+2. [Firmware aufspielen](#firmware-aufspielen): Modul **Büro-Basis**, Board **ESP32-Entwicklerboard mit BME680** oder **LILYGO T7 V1.5**.
+3. Im WLAN des Büros [einrichten](handbuch.md#einrichten-mit-dem-handy). Die Adresse ist <http://tafflyns-buero.local>.
+
+**Es läuft, wenn** im Webinterface unter **Module**, **Büro** Messwerte stehen. Fehlen sie, zeigt dort die Karte **I²C-Suche**, was an den Kabeln los ist, siehe [Handbuch](handbuch.md#büro-basis-mit-ladeschale-und-luftsensor).
+
+## Display-Basis (3,5 Zoll)
 
 Teile: [Bestellliste](bestellliste.md#display-basis-35-zoll). Werkzeug: Schere, Abisolierzange, Multimeter.
 
@@ -74,30 +266,25 @@ Teile: [Bestellliste](bestellliste.md#display-basis-35-zoll). Werkzeug: Schere, 
 
 ![Alle Teile](bilder/displaybasis/explosion.png)
 
-## Sicherheit beim Akku
+### Akku in diesem Gerät
 
-Der Akku speichert 37 Wh. Falsch behandelt kann er brennen.
+Es gelten die [Hinweise oben](#sicherheit-beim-akku). Hier ist der Akku besonders groß, er speichert 37 Wh. Darum zusätzlich:
 
-- Nur einen Akku **mit Schutzschaltung** nehmen. Einen verbeulten, aufgeblähten oder riechenden Akku nicht einbauen, sondern zur Sammelstelle bringen.
-- Nicht knicken, nicht bohren, nichts Spitzes in seine Nähe. Er muss **ohne Druck** ins Fach passen.
-- Rot und Schwarz dürfen sich nie berühren. Nur ein Kabel zugleich anfassen, nie beide zusammen abschneiden.
 - **Den Akku erst anschließen, wenn die passende Firmware auf der Platine ist.** Sie stellt Ladestrom und Ladeschluss am Laderegler ein und meldet das über USB. Fehlt die Meldung, bleibt der Akku ab. Bis dahin nur mit Netzteil betreiben.
-- Das erste Laden beaufsichtigen, auf fester, nicht brennbarer Unterlage. Wird er mehr als handwarm: Netzteil ziehen, Akku abstecken, nach draußen bringen.
 - Nicht in die Sonne, nicht auf die Heizung, nicht ans Bett stellen.
-- Alle paar Monate nachsehen. Steht die Rückschale ab, bläht sich der Akku auf: nicht weiter benutzen.
 - Lass den Aufbau vor dem Dauerbetrieb von jemandem prüfen, der sich mit LiPo-Akkus auskennt.
 
-## 1. Drucken
+### 1. Drucken
 
 1. **Testrahmen** drucken. Platine von hinten einlegen: Das Glas muss ohne Kraft hineinpassen, der USB-C-Stecker durch die Öffnung rechts ganz einrasten, und die Tasten PWR und BOOT müssen unter den Löchern liegen.
-2. Passt etwas nicht, die Maße im Modell ändern, bevor die großen Teile gedruckt werden.
+2. Passt etwas nicht, drucke die großen Teile noch nicht.
 3. Die übrigen Teile drucken, PETG, 0,2 mm, ohne Stützen. `taste.stl` zweimal. Lichtscheibe und Lichtträger weiß oder transparent.
 
-## 2. Platine testen
+### 2. Platine testen und Firmware aufspielen
 
-Platine allein per USB-C anschließen, noch **ohne Akku**. Das Display muss angehen. Den Lautsprecher in die Buchse **SPK** stecken und mit etwas Klebeband hinten auf der Platine befestigen.
+Platine allein per USB-C anschließen, noch **ohne Akku**. Das Display muss angehen. Dann die [Firmware aufspielen](#firmware-aufspielen): Modul **Basis**, Board **Waveshare ESP32-S3-Touch-LCD-3.5 (Display-Basis)**. Den Lautsprecher in die Buchse **SPK** stecken und mit etwas Klebeband hinten auf der Platine befestigen.
 
-## 3. Lichtleiste
+### 3. Lichtleiste
 
 1. Vom Anfang des Streifens (dort, wo das Kabel sitzt und die Pfeile wegzeigen) **15 LEDs** an der Schnittmarke abschneiden.
 2. In den Lichtträger kleben. Das Kabel kommt durch das Loch am Ende nach hinten. Von vorn gesehen sitzt es **links**.
@@ -115,7 +302,7 @@ Es gilt der Aufdruck auf dem Streifen, nicht die Kabelfarbe. Außen ist die Reih
 
 **Vorher messen,** weil Waveshare die Reihen je nach Platinenstand verschieden nummeriert: Netzteil an USB-C, kein Akku. Schwarze Messspitze an das 2. Paar (beide GND), rote an das 1. Paar, innen. Dort müssen rund **5 V** stehen. Sind es höchstens 4,2 V, sind die Reihen vertauscht: dann nichts anschließen und erst nachfragen. Beim Messen keine zwei Stifte überbrücken.
 
-## 4. Front bestücken
+### 4. Front bestücken
 
 ![Front von innen](bilder/displaybasis/front_innen.png)
 
@@ -125,7 +312,7 @@ Es gilt der Aufdruck auf dem Streifen, nicht die Kabelfarbe. Außen ist die Reih
 4. Platine einlegen, Tasten der Platine zu den gedruckten Tasten, USB-C zur großen Öffnung.
 5. Die drei Dupont-Stecker nach der Tabelle einstecken.
 
-## 5. Akku prüfen und einlegen
+### 5. Akku prüfen und einlegen
 
 1. Mit dem Multimeter am Akkustecker messen: 3,0 bis 4,2 V. Notieren, welcher Kontakt Plus ist.
 2. Adapter anstecken, am 1,25-mm-Ende noch einmal messen. **Plus muss auf der Seite „+“ der Buchse BAT liegen.** Liegt es falsch, nicht einstecken: anderen Adapter nehmen. Platinen mit Aufdruck „Rev2.0“ haben zwar einen Verpolschutz mit Warn-LED, darauf aber nicht verlassen.
@@ -133,47 +320,67 @@ Es gilt der Aufdruck auf dem Streifen, nicht die Kabelfarbe. Außen ist die Reih
 
 ![Zwischenwand auf der Rückschale](bilder/displaybasis/zwischenwand.png)
 
-## 6. Schließen
+### 6. Schließen
 
 1. Zwischenwand mit den Säulen nach unten in die Front legen. Vier Säulen stehen auf den Messinghülsen der Platine, zwei auf dem Lichtträger. Das Akkukabel geht durch die Aussparung an der Seite.
 2. Akku in **BAT** einstecken. Kein Kabel darf auf einer Säule oder am Rand liegen.
 3. Rückschale oben mit den zwei Zungen schräg einhängen, dann unten zudrücken, bis es zweimal klickt. Geht es schwer, wieder öffnen und nach einem eingeklemmten Kabel suchen, nicht pressen.
 4. Klebefüße in die Mulden unter dem Fuß kleben, Gehäuse in den Fuß stellen.
 5. Netzteil rechts einstecken. Ohne Netzteil schaltet die Taste **PWR** (die rechte) ein.
+6. Mit dem Handy [einrichten](handbuch.md#einrichten-mit-dem-handy).
 
-## 7. Öffnen
+**Es läuft, wenn** die Übersicht mit Uhr und Tafflyns erscheint und die Leiste unter dem Display leuchtet, sobald du **Licht** antippst.
+
+### 7. Öffnen
 
 Netzteil abziehen, Gehäuse aus dem Fuß heben. Die zwei Zapfen des Werkzeugs in die Fenster an der Unterseite drücken und dabei die Rückschale unten abziehen. Dann **zuerst den Akku ausstecken**.
 
+### microSD-Karte (freiwillig)
+
+Die Firmware nutzt den Kartenleser **noch nicht**. Heute bewahrt die [Speicherbasis](#speicherbasis) das Archiv auf. Willst du die Karte für später gleich mit einbauen:
+
+1. Karte **vor** dem Schließen einstecken: Der Kartenleser ist das Metallkästchen in der Ecke gegenüber von USB-C, auf der Seite der Tasten. Kontakte zur Platine, Einschub vom Rand her.
+2. Beim Anprobieren mit `testrahmen.stl` die Karte schon einstecken. Zwischen Platinenrand und Glaskante sind rechnerisch rund 4 mm Platz.
+3. Neue Karten bis 32 GB sind fertig eingerichtet. Größere vorher am PC mit FAT32 formatieren.
+4. Karte nie im Betrieb herausziehen. Nach dem Einbau kommst du nur über das geöffnete Gehäuse heran.
+
 ---
 
-# Poststelle (Heltec E290)
+# Module
+
+## Poststelle (Heltec E290)
+
+Ein **Modul** für die Basis, das Briefe der Tafflyns über LoRa zu Freunden bringt. Eine Basis brauchst du zusätzlich.
 
 ![Ansicht](bilder/poststelle/ansicht.png)
 
-> Entwurf vom 24.12.2026, **noch nicht gedruckt oder gebaut**. Die Firmware ist fertig gebaut, aber auf keiner echten Platine geprüft. Teile: [Bestellliste](bestellliste.md#poststelle-heltec-e290).
+> **Das Gehäuse wurde noch nie gedruckt.** Ein E290 lief schon mit einer früheren Firmware, die Fassung als Modul noch nicht. Über echtes LoRa ging noch kein Brief. Teile: [Bestellliste](bestellliste.md#poststelle-heltec-e290).
 
-**Für den Akku gelten die Hinweise der Display-Basis weiter oben**, mit einem Unterschied: Diese Platine lädt den Akku auch ohne unsere Firmware, sobald USB-C steckt. Sie misst seine Temperatur nicht. Das erste Laden deshalb beaufsichtigen. Lass den Aufbau vor dem Dauerbetrieb von jemandem prüfen, der sich mit LiPo-Akkus auskennt.
+**Für den Akku gelten die [Hinweise oben](#sicherheit-beim-akku)**, mit einer Besonderheit: Diese Platine lädt den Akku auch ohne unsere Firmware, sobald USB-C steckt. Sie misst seine Temperatur nicht. Das erste Laden deshalb beaufsichtigen. Lass den Aufbau vor dem Dauerbetrieb von jemandem prüfen, der sich mit LiPo-Akkus auskennt.
 
-## 1. Drucken und anprobieren
+### 1. Drucken und anprobieren
 
 1. Zuerst nur `front.stl` drucken. Platine mit dem Display nach unten einlegen, **ohne auf das Glas zu drücken**. Sie muss leicht hineingleiten, der USB-Stecker ganz einrasten, und die Tasten BOOT und USER (Aufdruck „21“) müssen unter den zwei großen Löchern liegen.
 2. Passt es, die übrigen Teile drucken: PETG, 0,2 mm, ohne Stützen.
 
-## 2. Antenne
+### 2. Antenne
 
 1. **Vor dem ersten Einschalten** die LoRa-Antenne auf die kleine runde Buchse am **Metallkästchen** der Platine drücken, gerade von oben. Die zweite, gleiche Buchse neben USB-C ist für WLAN und bleibt frei.
 2. Mit großer Antenne: Einbaubuchse von innen durch das Loch der Rückschale stecken, Zahnscheibe und Mutter außen mit den Fingern festziehen, Antenne aufschrauben und hochklappen.
 3. Mit der beiliegenden Antenne: Sie bleibt im Fach links neben dem Akku. Sie darf den Akku nicht berühren oder drücken.
 
-## 3. Akku
+### 3. Firmware aufspielen
+
+Mit angesteckter Antenne, noch ohne Akku: [Firmware aufspielen](#firmware-aufspielen), Modul **Poststelle (Modul)**, dann dein Board: **Heltec Vision Master E290**, **WiFi LoRa 32 V3**, **V4** oder **Vision Master T190**.
+
+### 4. Akku
 
 1. Mit dem Multimeter am Stecker messen: 3,0 bis 4,2 V. **Plus muss auf der Seite „+“ der Buchse liegen.** Sonst nicht einstecken.
 2. Akku rechts in die Rückschale legen, Kabel nach links zum Antennenloch. Er darf nicht klemmen. Einen kleineren Akku mit etwas Schaumstoff gegen Verrutschen sichern.
 
 ![Akkufach](bilder/poststelle/akkufach.png)
 
-## 4. Schließen
+### 5. Schließen
 
 1. Beide Tasten von innen in die großen Löcher stecken, Platine einlegen.
 2. Akku- und Antennenkabel durch die Öffnung der Zwischenwand führen. Zwischenwand mit den vier Säulen auf die Ecken der Platine setzen.
@@ -184,11 +391,17 @@ Netzteil abziehen, Gehäuse aus dem Fuß heben. Die zwei Zapfen des Werkzeugs in
 
 Rechts liegt oben BOOT, darunter USER, darunter RST hinter dem Nadelloch (Büroklammer). **Nichts darüber abstellen, was tropfen kann:** USB-Buchse und Lüftung zeigen nach oben.
 
-## 5. Öffnen
+### 6. Koppeln und prüfen
+
+1. Im Webinterface der Basis unter **Module** auf **Module suchen** drücken. Dauert es länger als eine Minute, an der Poststelle **USER** 1 bis 10 Sekunden halten.
+2. **Es läuft, wenn** die Poststelle unter **Module** steht und ihr Bildschirm „Post-Modul“ zeigt.
+3. Danach [Freunde eintragen](handbuch.md#briefe-in-die-ferne).
+
+### 7. Öffnen
 
 USB-C abziehen, Gehäuse aus dem Fuß heben. Beide Zapfen des Werkzeugs in die zwei Fenster gegenüber den Tasten drücken und dabei die Rückschale dort abziehen. **Zuerst den Akku ausstecken**, dann erst die Antenne.
 
-## 6. Mit Heltec V3, V4 oder T190
+### 8. Mit Heltec V3, V4 oder T190
 
 ![V3 und T190](bilder/poststelle/varianten.png)
 
@@ -208,15 +421,13 @@ Alles andere geht wie oben, mit diesen Unterschieden:
 4. **LoRa-Antenne:** V3 und V4 haben den Anschluss an der Spitze gegenüber von USB-C. Beim T190 sitzt er auf dem Metallkästchen „HT-RA62“. Erst Antenne, dann Strom.
 5. **Akku:** Die Buchse sitzt hinten neben USB-C. Das **V4 hat dort zwei gleiche Buchsen**: Der Akku gehört in die **obere** (Seite der Taste USER). Die untere ist für eine Solarzelle. Vergleiche mit dem Aufdruck, bevor du einsteckst.
 
----
-
-# Postkasten
+## Postkasten
 
 ![Postkasten](bilder/postkasten/leuchtbrief.png)
 
-> Entwurf vom 24.12.2026, **noch nicht gedruckt oder gebaut**. Die Firmware ist gebaut, aber auf keiner echten Platine geprüft. Teile: [Bestellliste](bestellliste.md#postkasten).
+> **Ungetestet.** Das Gehäuse wurde noch nie gedruckt, die Firmware lief noch auf keinem dieser Boards. Teile: [Bestellliste](bestellliste.md#postkasten).
 
-## 1. Drucken
+### 1. Drucken
 
 PETG, 0,2 mm, ohne Stützen. Alle Teile liegen schon richtig.
 
@@ -227,7 +438,7 @@ PETG, 0,2 mm, ohne Stützen. Alle Teile liegen schon richtig.
 
 Drucke Front und Einsatz zuerst und probiere die Elektronik an.
 
-## 2. Leuchtbrief
+### 2. Leuchtbrief
 
 ![Schnitt](bilder/postkasten/leuchtbrief_schnitt.png)
 
@@ -235,14 +446,16 @@ Drucke Front und Einsatz zuerst und probiere die Elektronik an.
 2. USB-C-Kabel von hinten durch die Öffnung des Kastens und unten durch den Ausschnitt des Einsatzes führen, dann einstecken.
 3. Einsatz in den Kasten schieben, bis er auf den Leisten aufliegt.
 4. Leuchtbrief von hinten in die Front legen. Front gerade aufdrücken, bis es links und rechts klickt.
-5. Vor dem Zusammenbau die Firmware `postkasten-atoms3` aufspielen und koppeln: Beim ersten Start blinkt der Postkasten blau, dann im Webinterface der Basis **Module suchen** wählen. Der Brief muss sich leicht drücken lassen. Sitzt er stramm auf der Taste, `reach` im Modell um 0,3 mm kürzen.
+5. Vor dem Zusammenbau die [Firmware aufspielen](#firmware-aufspielen) (Modul **Postkasten**, Board **M5Stack AtomS3 Lite**) und koppeln: Beim ersten Start blinkt der Postkasten blau, dann im Webinterface der Basis **Module suchen** wählen. Der Brief muss sich leicht drücken lassen. Sitzt er stramm auf der Taste, feile seinen Stift hinten um etwa 0,3 mm kürzer.
 6. In den Sockel stellen.
 
-## 3. Mit Poststelle
+**Es läuft, wenn** der Brief warm atmet, sobald ein Tafflyn oder ein Freund geschrieben hat. Drückst du darauf, geht er aus.
+
+### 3. Mit Poststelle
 
 ![Schnitt](bilder/postkasten/mit_v3_schnitt.png)
 
-**Für den Akku gelten die Hinweise der Display-Basis und der Poststelle weiter oben.** Lass den Aufbau vor dem Dauerbetrieb von jemandem prüfen, der sich mit LiPo-Akkus auskennt.
+**Für den Akku gelten die [Hinweise oben](#sicherheit-beim-akku) und die der [Poststelle](#poststelle-heltec-e290).** Firmware ist die der Poststelle, Board **WiFi LoRa 32 V3** oder **V4**. Lass den Aufbau vor dem Dauerbetrieb von jemandem prüfen, der sich mit LiPo-Akkus auskennt.
 
 1. Antennenbuchse von innen durch das Loch oben in der Rückwand stecken, Mutter außen mit den Fingern festziehen, Antenne aufschrauben.
 2. Akku messen (Plus auf der Seite „+“) und zwischen die zwei Leisten an der Rückwand legen, Kabel nach unten. Er darf nicht klemmen. Mit etwas Schaumstoff sichern.
@@ -251,39 +464,57 @@ Drucke Front und Einsatz zuerst und probiere die Elektronik an.
 5. **Zuerst die Antenne**, dann den Akku einstecken. Beim V4 ist die Akkubuchse von hinten gesehen die **rechte**, die linke ist für Solar. Aufdruck vergleichen.
 6. USB-C-Winkelstecker einstecken. Front aufdrücken, bis es links und rechts klickt. Kein Kabel darf unter einer Säule liegen.
 
-## 4. Öffnen
+### 4. Öffnen
 
 Netzteil abziehen, Kasten aus dem Sockel heben. Mit einem Holz- oder Kunststoffstab durch die Fenster links und rechts die Haken leicht nach innen drücken und die Front an der Kerbe unten abziehen. Kein Metall benutzen, innen liegt der Akku. **Zuerst den Akku ausstecken.**
 
----
+## Postamt
 
-# microSD in der Display-Basis
+Der Postkasten mit 1,14-Zoll-Display: Postfächer mit Gesichtern, Karten, Archiv und eine eigene Webseite. Er hängt dauerhaft am USB-Netzteil und braucht eine Basis. Teile: [Bestellliste](bestellliste.md#postamt).
 
-Nur nötig, wenn diese Basis auch das Archiv aufbewahren soll. Sonst übernimmt das die [Speicherbasis](#speicherbasis).
+> **Ungetestet.** Am PC und im Emulator geprüft, auf der echten Platine noch nicht. Ein Gehäuse gibt es noch nicht.
 
-1. Karte **vor** dem Schließen einstecken: Der Kartenleser ist das Metallkästchen in der Ecke gegenüber von USB-C, auf der Seite der Tasten. Kontakte zur Platine, Einschub vom Rand her.
-2. Beim Anprobieren mit `testrahmen.stl` die Karte schon einstecken. Zwischen Platinenrand und Glaskante sind rechnerisch rund 4 mm Platz.
-3. Neue Karten bis 32 GB sind fertig eingerichtet. Größere vorher am PC mit FAT32 formatieren.
-4. Karte nie im Betrieb herausziehen. Nach dem Einbau kommst du nur über das geöffnete Gehäuse heran.
+![Die Seiten am Display](bilder/postamt/display.png)
 
----
+1. **Ohne Strom** nach dem Aufdruck verbinden:
 
-# Speicherbasis
+| Display | MINI D1 ESP32 |
+|---|---|
+| GND | GND |
+| VCC | **3.3V**. Nicht an VCC der Platine, dort liegen 5 V |
+| SCL | IO18 |
+| SDA | IO23 |
+| RES | IO26 |
+| DC | IO19 |
+| CS | IO5 |
+| BLK | IO22 |
+
+2. Einen Taster zwischen IO21 und GND setzen, wenn du am Gerät blättern möchtest. Ohne geht alles über die Webseite.
+3. [Firmware aufspielen](#firmware-aufspielen): Modul **Postkasten**, Board **Wemos ESP32 mit 1,14-Zoll-Display**.
+4. An der Basis **Module suchen** drücken.
+
+**Es läuft, wenn** das Display die Postfächer zeigt und <http://postamt.local> im Browser aufgeht. Das Passwort ist das der Basis. [Bedienung](handbuch.md#postkasten-und-postamt)
+
+## Speicherbasis
 
 Kiste auf einer Palette mit Speicherkarte. Teile: [Bestellliste](bestellliste.md#speicherbasis).
 
-> **Entwurf.** Am PC geprüft, noch nicht gedruckt. Die Firmware ist gebaut, lief aber noch auf keiner echten Platine.
+> **Ungetestet.** Das Gehäuse wurde noch nie gedruckt, die Firmware lief noch auf keiner echten Platine und mit keiner echten Karte. Trotz des Namens ist sie ein **Modul**, keine Basis.
 
 ![Speicherbasis](bilder/speicherbasis/ansicht.png)
 
-## 1. Drucken
+### 1. Drucken
 
 PETG, 0,2 mm, ohne Stützen, so wie die Dateien liegen. **Zuerst nur `einsatz.stl`** und die Platine anprobieren, dann `kiste.stl`, `palette.stl` und eine Front:
 
 - `front_ohne_display.stl` passt immer.
 - `front_muster.stl` mit 2 × `querleiste.stl` passt **nur**, wenn die Platine deines Displays 86 × 50 mm groß ist. Für jedes andere wird die Front angepasst: Miss Breite und Höhe der Platine, die Bildfläche und ihren Abstand zu den Rändern.
 
-## 2. Platine einsetzen
+### 2. Firmware aufspielen
+
+[Firmware aufspielen](#firmware-aufspielen): Modul **Speicherbasis**, Board **Waveshare ESP32-S3-ETH mit microSD-Karte**. Karten bis 32 GB sind fertig eingerichtet, größere vorher am PC mit FAT32 formatieren.
+
+### 3. Platine einsetzen
 
 1. Netzteil ist nicht angeschlossen. microSD-Karte einstecken, bis sie sitzt.
 2. Platine mit der Netzwerkbuchse **nach unten** halten, die Stifte zeigen nach oben.
@@ -292,7 +523,9 @@ PETG, 0,2 mm, ohne Stützen, so wie die Dateien liegen. **Zuerst nur `einsatz.st
 
 ![Innen](bilder/speicherbasis/innen.png)
 
-## 3. Display anschließen (wenn vorhanden)
+### 4. Display anschließen (wenn vorhanden)
+
+Die fertige Firmware lässt das Display **ausgeschaltet**, weil sie den Typ nicht kennt. Lass es fürs Erste weg und nimm die Front ohne Display. Die Belegung für später:
 
 **Immer ohne Strom stecken und nach Aufdruck gehen, nicht nach Reihenfolge.**
 
@@ -311,10 +544,106 @@ Zwischen IO18 und IO15 liegt RUN, dort kommt nichts hin. Alles andere am Display
 
 Display von hinten in die vier Winkel der Front legen. Die zwei Querleisten leicht biegen und in die Schlitze links und rechts einsetzen, die Polster drücken auf die Ecken der Platine, nicht auf Bauteile.
 
-## 4. Schließen
+### 5. Schließen
 
 Kabel nach oben in den freien Raum legen, nichts einklemmen. Front gerade ansetzen und drücken, bis die vier Haken einrasten. Kiste auf die Palette stellen, dann USB-C anschließen.
 
-## 5. Karte wechseln
+### 6. Koppeln und prüfen
+
+1. An der Basis **Module suchen** drücken.
+2. Im Webinterface den **Wiederherstellungscode** (`TL1-…`) anzeigen, aufschreiben und bestätigen. Ohne Basis **und** ohne diesen Code kann niemand das Archiv lesen. Bewahre ihn getrennt von der Karte auf.
+3. **Es läuft, wenn** die LED alle fünf Sekunden kurz blitzt.
+
+### 7. Karte wechseln
 
 Netzteil und Netzwerkkabel abziehen. Haken durch die Fenster oben und unten leicht nach innen drücken, Front an der Kerbe oben abziehen. Die Karte steckt links am Ende der Platine und lässt sich dort zur Seite herausziehen. **Nie im Betrieb herausziehen.**
+
+## Fahrmodul
+
+Das Fahrgestell „Wanderkiesel“ für das [runde Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse). Teile: [Bestellliste](bestellliste.md#fahrmodul-ausbaustufe).
+
+> **Ungetestet.** Noch nie gedruckt und nie auf echter Hardware gefahren, nur mit einem Fahr-Simulator am PC geprüft. Lass es am Anfang nie unbeaufsichtigt und nicht in der Nähe einer Treppe fahren.
+
+| Fertig mit Tafflyn | Innen |
+|---|---|
+| ![Fahrmodul mit Tafflyn](bilder/fahrmodul/fahrmodul_schraeg.png) | ![Fahrmodul innen](bilder/fahrmodul/fahrmodul_innen.png) |
+
+![Alle Teile](bilder/fahrmodul/fahrmodul_explosion.png)
+
+### 1. Drucken
+
+Dateien: [Ordner „fahrmodul“](../druck/fahrmodul). PETG, 0,2 mm, 3 bis 4 Wände, zusammen rund 150 g.
+
+| Datei | Anzahl | Stützen |
+|---|---|---|
+| `testteil.stl` | 1, **zuerst drucken** | nein |
+| `wanne.stl` | 1 | **ja, nur in den Radkästen** |
+| `deckel.stl` | 1 | nein |
+| `rad.stl` | 2 | nein |
+| `kugelhalter.stl` | 2 | nein |
+| `sensorhalter.stl` | 2 | nein |
+
+Mit dem Testteil prüfen: Der Motor klickt mit leichtem Druck in den Kanal, das Rad geht straff auf die Welle, der Stift schnappt durch ein Loch der Platine.
+
+### 2. Firmware aufspielen
+
+[Firmware aufspielen](#firmware-aufspielen): Modul **Fahrmodul**, Board **Waveshare General Driver for Robots**. Noch ohne Akku.
+
+### 3. Verdrahtung
+
+| Teil | Anschluss |
+|---|---|
+| Motor links | Stecker **A** (PH2.0, 6-polig) |
+| Motor rechts | Stecker **B** (PH2.0, 6-polig) |
+| PCF8574-Modul | Buchse **IIC**: VCC, GND, SDA, SCL. Alle Adress-Jumper auf GND (0x20) |
+| Abgrund-Sensor links, D0 | PCF8574 **P0** |
+| Abgrund-Sensor rechts, D0 | PCF8574 **P1** |
+| Hindernis-Sensor links, OUT | PCF8574 **P2** |
+| Hindernis-Sensor rechts, OUT | PCF8574 **P3** |
+| VCC aller vier Sensoren | 40-Pin-Leiste, **3,3 V** (Pin 1 oder 17) |
+| GND aller vier Sensoren | 40-Pin-Leiste, GND (Pin 6, 9, 14 oder 20) |
+
+**Ohne PCF8574-Modul fährt es nicht:** Es sieht dann keinen Boden und bleibt aus Sicherheit stehen.
+
+### 4. Zusammenbau
+
+1. **Kugeln:** Je eine Kugel von oben in einen Kugelhalter legen. Halter von unten in die runden Löcher vorn und hinten drücken, bis die drei Finger einrasten.
+2. **Abgrund-Sensoren:** TCRT5000 mit den Bauteilen nach unten in den Sensorhalter legen, Halter vorn links und rechts ins Bodenfenster stecken.
+3. **Hindernis-Sensoren:** FC-51 von innen hinter die zwei Fenster vorn legen, LEDs nach außen. Einen eigenen Halter gibt es noch nicht, ein Streifen Klebeband hilft.
+4. **Motoren:** Kabel anstecken, dann von oben in die Kanäle drücken. Das Getriebe zeigt zum Radkasten, die Welle liegt im Schlitz.
+5. **Akku:** Polarität am Aufdruck der Platine prüfen. Von vorn unter die Brücke schieben, bis die Nase einrastet. **Stecker noch nicht einstecken.**
+6. **Platine:** Kabel nach der Tabelle anschließen, Platine auf die vier Stifte drücken. USB-C zeigt nach hinten zur Öffnung.
+7. **Räder:** O-Ring in die Nut spannen, Rad auf die Welle drücken, flache Seite der Bohrung auf die Abflachung.
+8. **Akku einstecken**, Deckel auflegen und rundum eindrücken, bis die vier Zungen klicken.
+
+### 5. Koppeln und erste Fahrt
+
+1. An der Basis **Module suchen** drücken, sie gibt dem Fahrmodul das WLAN.
+2. Fahrmodul aufbocken, damit die Räder frei drehen. Das Tafflyn von oben in den Sattel drücken, bis es klickt, Display nach vorn.
+3. Fahrmodul einschalten und innerhalb von zwei Minuten **zweimal kurz oben auf das Tafflyn klopfen**.
+4. **Es läuft, wenn** unter **Karte**, **Fahren & Wache** „verbunden“ mit der Akkuspannung steht.
+5. Halte im Webinterface die Hand unter die Abgrund-Sensoren und wieder weg: Die Anzeige muss wechseln. Erst dann auf den Boden stellen.
+6. Von selbst losfahren darf es erst, wenn du es am Tafflyn [erlaubst](handbuch.md#15-fahrmodul-und-hüter-ausbaustufe).
+
+### 6. Öffnen
+
+Akku-Schalter aus. Spatel des Öffnungswerkzeugs in eine Kerbe am Deckelrand stecken, die Zunge nach außen drücken und den Deckel dort anheben. Reihum wiederholen.
+
+### Bekannte offene Punkte
+
+- Die Maße der Motoren sind Normmaße, darum zuerst das Testteil.
+- Die Lage von Schalter und USB-C an der Platine ist noch nicht an einer echten geprüft.
+
+---
+
+# Zubehör
+
+## Nest-Sockel
+
+Ein Sockel mit zwei Mulden für zwei runde Geräte im [Kiesel-Gehäuse](#rundes-gerät-mit-gehäuse): eine Station und ein Tafflyn. **Noch nie gedruckt.** Eine Firmware, die das runde Gerät zur Basis macht, gibt es noch nicht. Bis dahin ist der Sockel ein Ladeplatz für zwei Tafflyns.
+
+![Nest](bilder/homestation/nest_schraeg.png)
+
+1. [`nest_sockel.stl`](../druck/homestation/nest_sockel.stl) drucken: 176 × 108 × 15 mm, PETG oder PLA, 10 bis 15 % Füllung, ohne Stützen, flache Seite aufs Bett. Das Druckbett braucht mindestens 180 × 180 mm.
+2. USB-Kabel in die Kanäle legen und nach hinten herausführen.
+3. Geräte in die Mulden stellen und anstecken.

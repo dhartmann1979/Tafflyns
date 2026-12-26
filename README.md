@@ -19,20 +19,33 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 
 | Was | Für |
 |---|---|
-| **Companion-App** | Für Linux (Windows und macOS folgen später): Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
-| **Tafflyn unterwegs** | Android ab Version 10: dein Tafflyn zieht aufs Handy und wieder zurück |
-| **Firmware** | Mainmodul, Basis, Büro-Basis und Fahrmodul, je Board eine Datei |
-| **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns über LoRa zu Freunden, mit einer Basis ab 1.1 (Test 4). Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |
+| **Tafflyns-App** | Für Linux, Windows und macOS: Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
+| **Tafflyns-App für Android** | Ab Android 10: dein Tafflyn zieht aufs Handy und wieder zurück. Sie ersetzt „Tafflyn unterwegs“ als normales Update. Dateiname: `Tafflyn-unterwegs-v….apk` |
+| **Tafflyn auf der Uhr** | Redmi Watch 6: `Tafflyn-Uhr-v….rpk`, [so geht es](docs/handbuch.md#auf-der-uhr) |
+| **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Die Tafflyns-App lädt die richtige von selbst |
+| **Druckdateien** | `Tafflyns-Druckdateien-v….zip`: alle Gehäuse als STL |
 
-Beide Apps finden neue Versionen selbst und prüfen jede Datei vor dem Installieren. Zum Ausprobieren brauchst du kein Gerät, in der Companion-App läuft die echte Firmware.
+| **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns über LoRa zu Freunden, mit einer Basis ab 1.1.0. Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |
+
+Die Apps für PC und Android finden neue Versionen selbst und prüfen jede Datei vor dem Installieren. Zum Ausprobieren brauchst du kein Gerät, in der Tafflyns-App läuft die echte Firmware.
+
+## Geräte
+
+| | Geräte |
+|---|---|
+| **Läuft auf echter Hardware** | T-Embed CC1101, T-Deck Plus, einfache Basis (ESP32-S3), TV-Basis, Büro-Basis |
+| **Am PC geprüft, noch nicht auf dem Gerät** | rundes Gerät, CYD, Board ohne Display, Display-Basis, Poststelle als Modul, Postkasten, Postamt, Speicherbasis, Fahrmodul, Apps für Handy und Uhr |
+| **Noch nie gedruckt** | alle Gehäuse. Drucke zuerst das Probeteil |
+
+**Einfachster Anfang:** ein T-Embed als Tafflyn und ein ESP32-S3-Board als Basis, ganz ohne Löten und Drucken.
 
 ## Anleitungen
 
 - **[Handbuch](docs/handbuch.md):** alles vom ersten Ei bis zum Umzug aufs Handy, mit Bildern
 - **[Die Geschichte der Tafflyns (PDF)](docs/tafflyns-geschichte.pdf):** wie sie entstanden sind, was schon läuft und was noch kommt, Stand 24.12.2026
-- **[Bauanleitung](docs/bauanleitung.md):** Gehäuse drucken und zusammenstecken
-- **[Bestellliste](docs/bestellliste.md):** welche Teile du brauchst
-- **[Druckdateien](druck/gehaeuse):** STL für das Gehäuse, dazu [Basis](druck/homestation) und [Fahrmodul](druck/fahrmodul)
+- **[Bauanleitung](docs/bauanleitung.md):** jedes Gerät Schritt für Schritt, mit Verdrahtung, Firmware und Zusammenbau
+- **[Bestellliste](docs/bestellliste.md):** welche Teile du brauchst und was sie kosten
+- **Druckdateien (STL):** [rundes Gerät](druck/gehaeuse), [Fahrmodul](druck/fahrmodul), [Display-Basis](druck/displaybasis), [Poststelle](druck/poststelle), [Postkasten](druck/postkasten), [Speicherbasis](druck/speicherbasis), [Nest-Sockel](druck/homestation)
 
 > Tafflyns ist in Entwicklung. Was schon auf echten Geräten geprüft ist und was noch nicht, steht im Handbuch und bei jedem Release.
 

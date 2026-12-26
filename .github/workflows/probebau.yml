@@ -1,0 +1,44 @@
+# Baut und prüft alles wie beim echten Release, veröffentlicht aber nichts. Startet, wenn jemand mit Schreibrecht in
+# probe.txt den ganzen Commit des Quellcodes einträgt.
+name: Probebau
+
+on:
+  push:
+    branches: [main]
+    paths: [probe.txt]
+
+permissions: {}
+
+concurrency:
+  group: probebau
+  cancel-in-progress: true
+
+jobs:
+  lesen:
+    name: Auftrag lesen
+    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read }
+    outputs:
+      stand: ${{ steps.s.outputs.stand }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: s
+        shell: bash
+        run: |
+          stand=$(tr -d ' \r\n' < probe.txt)
+          [[ "$stand" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Commit ist ungültig"; exit 1; }
+          echo "stand=$stand" >> "$GITHUB_OUTPUT"
+  bauen:
+    name: Probe
+    needs: lesen
+    permissions:
+      contents: write   # verlangt bauen.yml; bei einer Probe wird nichts angelegt
+      actions: read
+    uses: ./.github/workflows/bauen.yml
+    secrets: inherit
+    with:
+      stand: ${{ needs.lesen.outputs.stand }}
+      probe: true

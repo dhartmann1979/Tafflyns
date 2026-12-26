@@ -1,4 +1,4 @@
-# Baut Tafflyns auf den GitHub-Rechnern: Firmware, Companion-App für Linux, Windows und macOS, Handy-App.
+# Baut Tafflyns auf den GitHub-Rechnern: Firmware, Tafflyns-App für Linux, Windows und macOS, Handy-App.
 #
 # Der Quellcode ist nicht öffentlich. Er wird zum Bauen mit einem reinen Leseschlüssel geholt (Secret
 # QUELLCODE_SCHLUESSEL) und erscheint weder in Protokollen noch in Artefakten oder Caches. Darum laufen alle
@@ -195,7 +195,7 @@ jobs:
           retention-days: 3
 
   linux:
-    name: Companion-App Linux
+    name: Tafflyns-App Linux
     needs: [start, firmware, kern]
     runs-on: ubuntu-latest
     # Auf Ubuntu 22.04 gebaut läuft die App auch auf älteren Systemen
@@ -256,7 +256,7 @@ jobs:
           retention-days: 3
 
   desktop:
-    name: Companion-App ${{ matrix.name }}
+    name: Tafflyns-App ${{ matrix.name }}
     needs: [start, firmware, kern]
     if: needs.start.outputs.desktop == 'ja'
     strategy:
@@ -316,7 +316,7 @@ jobs:
 
   # GitHub hat für macOS manchmal keinen Rechner frei und bricht dann ab. Zweiter Versuch auf einem anderen Typ
   ersatz:
-    name: Companion-App macOS (Ersatz)
+    name: Tafflyns-App macOS (Ersatz)
     needs: [start, firmware, kern, desktop]
     if: ${{ !cancelled() && needs.start.outputs.desktop == 'ja' && needs.firmware.result == 'success' && needs.kern.result == 'success' && needs.desktop.result != 'success' }}
     strategy:
@@ -391,6 +391,8 @@ jobs:
           zip -qj "release/tafflyns-gehaeuse-stl-v$VERSION.zip" quelle/hardware/gehaeuse/stl/*.stl quelle/hardware/homestation/stl/*.stl
           zip -qj "release/tafflyns-aufsaetze-stl-v$VERSION.zip" quelle/hardware/gehaeuse/stl/aufsaetze/*.stl
           zip -qj "release/tafflyns-fahrmodul-stl-v$VERSION.zip" quelle/hardware/fahrmodul/stl/*.stl
+          # Alle Geräte in einer Datei, nach Ordnern sortiert
+          (cd quelle/hardware && zip -qr "$GITHUB_WORKSPACE/release/Tafflyns-Druckdateien-v$VERSION.zip" */stl -i '*.stl')
           for f in release/*' '*; do [ -e "$f" ] && mv "$f" "${f// /-}"; done
           python3 -I .github/skripte/pruefen.py release
           (cd release && sha256sum -- * > SHA256SUMS.txt)
@@ -424,10 +426,10 @@ jobs:
           compgen -G "release/*-setup.exe" >/dev/null || sed -i '/^| `.*-setup\.exe`/d' text.md
           compgen -G "release/*.dmg" >/dev/null || sed -i '/^| `.*\.dmg`/d' text.md
           if [ "$DESKTOP" = aus ]; then
-            printf '\nDie Companion-App gibt es in dieser Version für Linux. Windows und macOS folgen später.\n' >> text.md
+            printf '\nDie Tafflyns-App gibt es in dieser Version für Linux. Windows und macOS folgen später.\n' >> text.md
           elif [ "$DESKTOP" = fehlt ]; then
             echo "::warning::Windows oder macOS fehlt, darum nur ein Entwurf"
-            printf '\n**In dieser Version fehlt die Companion-App für Windows oder macOS.**\n' >> text.md
+            printf '\n**In dieser Version fehlt die Tafflyns-App für Windows oder macOS.**\n' >> text.md
           fi
           # Keine Vorabversion: Die Basen finden neue Firmware über releases/latest, und das übergeht Vorabversionen
           # Ohne --target zeigt der Tag auf main: Hat sich der Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab

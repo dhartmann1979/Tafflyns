@@ -329,6 +329,7 @@ class Dienst:
                         self._beginne(self._koppeln(a["basis"]))
                     elif self.auftrag:
                         self.auftrag.cancel()
+                        self.letztes_nein[self.klopfen["adresse"]] = time.monotonic()   # sonst holte uns der nächste Ruf zurück
                         self.klopfen = {"adresse": "", "zahl": "", "fehler": ""}
             alt = a or {}
             await asyncio.sleep(1)

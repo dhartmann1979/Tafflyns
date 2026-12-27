@@ -83,7 +83,6 @@ const m=Math.max(1,Math.min(Math.floor((($('geraet').clientWidth-60)/w)*2)/2,w<=
 let zug=0,ST=null;async function holStat(){try{ST=await(await fetch('/mesh-statistik')).json();linkkarte()}catch{}}
 async function hol(){try{const r=await fetch('/mesh',{signal:AbortSignal.timeout(6000)});male(await r.json());$('weg').hidden=true;if(++zug%4==1)holStat()}catch(x){$('weg').hidden=false}}
 function seite(){const s=['funkland','nachbarn','modem','observer','regeln'].includes(location.hash.slice(1))?location.hash.slice(1):'funkland';document.querySelectorAll('.seite').forEach(d=>d.hidden=d.id!=s);document.querySelectorAll('.app nav a').forEach(a=>a.getAttribute('href')=='#'+s?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));schirm();tippWeg();stliste();scrollTo(0,0)}
-addEventListener('hashchange',seite);if(location.hash=='#luecke')location.hash='modem',setTimeout(()=>document.querySelector('[data-teil=t-mqtt]').click());
 document.addEventListener('click',async v=>{const b=v.target.closest('button');if(!b)return;const q=b.dataset;
 if(q.teil){document.querySelectorAll('[data-teil]').forEach(k=>{k.setAttribute('aria-pressed',k==b);$(k.dataset.teil).hidden=k!=b});return}
 if(q.zu){$('dia').close();return}if(q.graf){graf(q.graf);return}if(q.ansicht||q.zeit!=null||q.wer){Object.assign(sicht,q);merke();return}
@@ -204,5 +203,6 @@ c.beginPath();c.moveTo(-64,-20);c.quadraticCurveTo(-52,20,-30,20);c.lineTo(30,20
 let letztes=0;const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;(function f(z){if(!$('modem').hidden&&!$('t-mqtt').hidden&&z-letztes>30){letztes=z;fahrt(ruhig?1.9:z/1000)}if(!$('funkland').hidden&&!$('c').hidden&&z-letztes>(ruhig?1000:30)){letztes=z;land(ruhig?1.9:z/1000)}requestAnimationFrame(f)})(0);
 fetch('/wesen.svg').then(r=>r.ok?r.text():'').then(t=>{if(t.startsWith('<svg'))$('figur').innerHTML=t}).catch(()=>{});
 {const s=document.createElement('script');s.src='/wesen.js';document.body.append(s)}
+addEventListener('hashchange',seite);if(location.hash=='#luecke')location.hash='modem',setTimeout(()=>document.querySelector('[data-teil=t-mqtt]').click());
 merke();seite();hol();setInterval(hol,2500);setInterval(schirm,2500);
 </script></html>

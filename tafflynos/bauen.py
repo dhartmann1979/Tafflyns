@@ -109,6 +109,8 @@ def config_pruefen():
 
 def main():
     config_pruefen()
+    if shutil.which("node"):
+        los("node", HIER / "seiten.js")
     version = re.search(r'TAFFLYN_VERSION "([^"]+)"', (HIER / "kernel.h").read_text()).group(1)
     BAU.mkdir(exist_ok=True)
     quelltexte()

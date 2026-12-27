@@ -1,1 +1,1 @@
-227a778ccf3913602437e0870600c2c79e1fb0b4 heltec_e290 heltec_t190 heltec_v3 heltec_v4 heltec_v2 heltec_ct62
+775ec41fe96635beac224ac2c7040cdcbdbffc99 heltec_v3 heltec_e290

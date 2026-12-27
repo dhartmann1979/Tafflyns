@@ -98,7 +98,11 @@ struct Strecke { uint8_t a[4], b[4], ga, gb; uint32_t wann; uint16_t mal; bool m
 struct Stunde { uint16_t rein, raus, hin, her, promille; int8_t rauschen; };
 struct Verlauf { uint16_t stunde[24]; int16_t rssi[24]; int8_t snr[24]; uint8_t n; };  // n: so oft gemessen, höchstens 24
 constexpr int kStrecken = 500;
-constexpr int kNachbarn = 400, kZeilen = 24, kGehoert = 64;
+constexpr int kNachbarn = 400, kZeilen = 24, kGehoert = 64, kPings = 120, kSprung = 15;
+// So kam das letzte Hallo einer Station her: die Stationen dazwischen ab ihr, je ein Byte ihrer Kennung
+struct Weg { uint8_t id[6], n, h[kSprung]; uint32_t wann; };
+// snr: was jede Station auf dem Weg hin und zurück gehört hat, in Vierteln, zuletzt ich. ms 0 = keine Antwort
+struct Pingzeile { uint8_t id[6], g, nWeg, weg[2 * kSprung + 1]; int8_t snr[2 * kSprung + 2]; bool ueber; uint32_t wann, ms; int16_t rssi; };
 
 class Tafflynmesh : public MyMesh {
  public:
@@ -118,6 +122,13 @@ class Tafflynmesh : public MyMesh {
   int skN = 0;
   Gehoert gh[kGehoert];
   uint32_t ghNr = 0;
+  Weg wg[kNachbarn] = {};
+  int wgN = 0;
+  Pingzeile pz[kPings] = {};
+  uint32_t pzNr = 0;
+  Pingzeile pg = {};           // der laufende Ping
+  uint32_t pgMarke = 0, pgAb = 0, pgFrist = 0, pgNaechster = 0;
+  int pgNoch = 0;
   bool anders = false;         // seit dem letzten Sichern
   uint32_t geraeumt = 0, gesichert = 0, gesucht = 0, sucheAb = 0, sucheMarke = 0, bereitAb = 0;
   uint16_t behalten = 30;      // Tage, danach fällt eine stille Station von selbst weg. 0 = nie
@@ -192,10 +203,23 @@ class Tafflynmesh : public MyMesh {
     anders = true;
     return sk[i];
   }
+  // Der erste Weg eines Hallos war der schnellste. Spätere Kopien desselben kommen hier auch vorbei, darum gilt innerhalb einer Minute der kürzeste
+  void merkeWeg(const uint8_t* id, const uint8_t* path, uint8_t g, uint8_t n) {
+    int i = 0;
+    while (i < wgN && memcmp(wg[i].id, id, 6)) ++i;
+    if (i == wgN) {
+      if (wgN < kNachbarn) ++wgN;
+      else { i = 0; for (int k = 1; k < wgN; ++k) if (alter(wg[k].wann) > alter(wg[i].wann)) i = k; }
+    } else if (alter(wg[i].wann) < 60 && wg[i].n <= n) return;
+    memcpy(wg[i].id, id, 6), wg[i].n = n, wg[i].wann = sekunden();
+    for (int k = 0; k < n; ++k) wg[i].h[k] = path[k * g];
+    anders = true;
+  }
   // Der Weg eines Pakets erzählt, wer wen gehört hat
   void wege(const mesh::Packet* p) {
     if (!p->isRouteFlood()) return;
     const uint8_t g = p->getPathHashSize(), n = p->getPathHashCount();
+    if (p->getPayloadType() == PAYLOAD_TYPE_ADVERT && p->payload_len >= PUB_KEY_SIZE && n && n <= kSprung && g && !radio_driver.ueberZweites()) merkeWeg(p->payload, p->path, g, n);
     const uint8_t* vor = p->getPayloadType() == PAYLOAD_TYPE_ADVERT && p->payload_len >= PUB_KEY_SIZE ? p->payload : nullptr;
     uint8_t gv = vor ? 4 : 0;
     if (g > 4) return;
@@ -291,6 +315,56 @@ class Tafflynmesh : public MyMesh {
     sendZeroHop(p);
     return true;
   }
+  // ---- Ping
+  const Weg* wegZu(const uint8_t* id) const { for (int i = 0; i < wgN; ++i) if (!memcmp(wg[i].id, id, 6)) return &wg[i]; return nullptr; }
+  const char* ping(const uint8_t* id, uint8_t g, bool ueber, int mal) {
+    if (!radio_driver.bereit()) return "Das Funkmodem ist nicht verbunden.";
+    if (pgMarke) return "Ein Ping ist noch unterwegs.";
+    pg = {};
+    memcpy(pg.id, id, g), pg.g = g, pg.ueber = ueber;
+    bool gibtWeiter = true;  // Teilnehmer und Sensoren reichen nichts weiter, sie können also auch nicht antworten
+    for (int i = 0; i < nbN; ++i) if (g == 6 && !memcmp(nb[i].id, id, 6)) gibtWeiter = nb[i].art == ADV_TYPE_REPEATER || nb[i].art == ADV_TYPE_ROOM;
+    int n = 0;
+    if (ueber) {
+      const Weg* w = g == 6 ? wegZu(id) : nullptr;
+      if (!w) return "Zu dieser Station habe ich noch keinen Weg gelernt. Das geht, sobald ihr nächstes Hallo über andere Stationen ankommt.";
+      for (int i = w->n; i--;) pg.weg[n++] = w->h[i];
+      if (gibtWeiter) { pg.weg[n++] = id[0]; for (int i = 0; i < w->n; ++i) pg.weg[n++] = w->h[i]; }
+      else for (int i = 1; i < w->n; ++i) pg.weg[n++] = w->h[i];  // bis zur letzten Station davor
+    } else if (!gibtWeiter) return "Nur Repeater und Räume antworten auf einen Ping.";
+    else pg.weg[n++] = id[0];
+    pg.nWeg = static_cast<uint8_t>(n);
+    pgNoch = mal < 1 ? 1 : mal > 20 ? 20 : mal;
+    return sendePing() ? "" : "Das Modem nimmt gerade nichts an.";
+  }
+  bool sendePing() {
+    do getRNG()->random(reinterpret_cast<uint8_t*>(&pgMarke), 4); while (!pgMarke);
+    mesh::Packet* p = createTrace(pgMarke, 0, 0);
+    if (!p) return pgMarke = 0, false;
+    --pgNoch;
+    pgAb = millis();
+    // Je Sprung die Sendezeit und die Zufallspause der Station, dazu Luft für andere, die gerade senden
+    pgFrist = 4000 + pg.nWeg * (3 * radio_driver.getEstAirtimeFor(12 + pg.nWeg * 2) + 1200);
+    sendDirect(p, pg.weg, pg.nWeg, 0);
+    return true;
+  }
+  void pingFertig(uint32_t dauer) {
+    pg.wann = sekunden(), pg.ms = dauer;
+    pz[pzNr++ % kPings] = pg;
+    pgMarke = 0, pgNaechster = millis() + 1500;
+  }
+  void onTraceRecv(mesh::Packet* p, uint32_t marke, uint32_t, uint8_t flags, const uint8_t* snrs, const uint8_t* hashes, uint8_t len) override {
+    if (!pgMarke || marke != pgMarke || (flags & 3) || len != pg.nWeg || p->path_len != len || memcmp(hashes, pg.weg, len)) return;
+    memcpy(pg.snr, snrs, len);
+    pg.snr[len] = static_cast<int8_t>(p->getSNR() * 4), pg.rssi = static_cast<int16_t>(radio_driver.getLastRSSI());
+    const uint32_t d = static_cast<uint32_t>(millis()) - pgAb;
+    if (!pg.ueber) for (int i = 0; i < nbN; ++i) if (pg.g == 6 && !memcmp(nb[i].id, pg.id, 6)) { direkt(i, pg.rssi, p->getSNR()); nb[i].hinSnr = static_cast<int8_t>(pg.snr[0] / 4); }
+    pingFertig(d ? d : 1);
+  }
+  void pingTakt() {
+    if (pgMarke && static_cast<uint32_t>(millis()) - pgAb > pgFrist) memset(pg.snr, 0, sizeof pg.snr), pg.rssi = 0, pingFertig(0);
+    if (!pgMarke && pgNoch > 0 && static_cast<int32_t>(static_cast<uint32_t>(millis()) - pgNaechster) >= 0 && !sendePing()) pgNoch = 0;
+  }
   // Von selbst: kurz nachdem das Modem da ist, danach alle sechs Stunden
   void suchTakt() {
     if (!radio_driver.bereit()) { bereitAb = 0; return; }
@@ -326,7 +400,7 @@ class Tafflynmesh : public MyMesh {
 
   // Was die Basis über das Netz weiß, überlebt einen Neustart. Zeiten stehen als Uhrzeit darin
   struct Kopf { char art[4]; uint32_t stand; uint16_t nachbar, verlauf, strecke, nN, nS; };
-  static constexpr size_t kMaxDatei = sizeof(Kopf) + kNachbarn * (sizeof(Nachbar) + sizeof(Verlauf)) + kStrecken * sizeof(Strecke);
+  static constexpr size_t kMaxDatei = sizeof(Kopf) + kNachbarn * (sizeof(Nachbar) + sizeof(Verlauf)) + kStrecken * sizeof(Strecke) + 4 + kNachbarn * sizeof(Weg);
   void merke() {
     const uint32_t jetzt = plattform::uhrzeit();
     if (!anders || !jetzt || alter(gesichert) < 300) return;
@@ -339,6 +413,9 @@ class Tafflynmesh : public MyMesh {
     dazu(&k, sizeof k);
     for (int i = 0; i < nbN; ++i) { Nachbar q = nb[i]; q.gehoert = jetzt - alter(q.gehoert), q.nahAb = jetzt - alter(q.nahAb), dazu(&q, sizeof q), dazu(&vl[i], sizeof vl[i]); }
     for (int i = 0; i < skN; ++i) { Strecke q = sk[i]; q.wann = jetzt - alter(q.wann), dazu(&q, sizeof q); }
+    const uint32_t nW = static_cast<uint32_t>(wgN) | sizeof(Weg) << 16;  // seit 0.5.9, ältere Dateien enden vorher
+    dazu(&nW, 4);
+    for (int i = 0; i < wgN; ++i) { Weg q = wg[i]; q.wann = jetzt - alter(q.wann), dazu(&q, sizeof q); }
     if (ablage::schreibe("/stationen.bin", d, static_cast<size_t>(z - d))) anders = false;
     delete[] d;
   }
@@ -349,7 +426,7 @@ class Tafflynmesh : public MyMesh {
     Kopf k;
     if (n >= sizeof k) memcpy(&k, d, sizeof k);
     if (n >= sizeof k && !memcmp(k.art, "TMS1", 4) && k.nachbar == sizeof(Nachbar) && k.verlauf == sizeof(Verlauf) && k.strecke == sizeof(Strecke) && k.nN <= kNachbarn && k.nS <= kStrecken &&
-        n == sizeof k + k.nN * (sizeof(Nachbar) + sizeof(Verlauf)) + k.nS * sizeof(Strecke)) {
+        n >= sizeof k + k.nN * (sizeof(Nachbar) + sizeof(Verlauf)) + k.nS * sizeof(Strecke)) {
       const uint32_t uhr = plattform::uhrzeit(), jetzt = uhr > k.stand ? uhr : k.stand;
       const uint8_t* q = d + sizeof k;
       auto hin = [&](uint32_t wann) { return sekunden() - (jetzt > wann ? jetzt - wann : 0); };
@@ -370,6 +447,13 @@ class Tafflynmesh : public MyMesh {
         sk[skN].wann = hin(sk[skN].wann);
         ++skN;
       }
+      uint32_t nW = 0;
+      if (static_cast<size_t>(d + n - q) >= 4) memcpy(&nW, q, 4), q += 4;
+      if (nW >> 16 == sizeof(Weg) && (nW & 0xFFFF) <= kNachbarn && static_cast<size_t>(d + n - q) == (nW & 0xFFFF) * sizeof(Weg))
+        for (uint32_t i = nW & 0xFFFF; i--; q += sizeof(Weg)) {
+          memcpy(&wg[wgN], q, sizeof(Weg));
+          if (wg[wgN].n && wg[wgN].n <= kSprung && !(jetzt - wg[wgN].wann > kLang && jetzt > wg[wgN].wann)) wg[wgN].wann = hin(wg[wgN].wann), ++wgN;
+        }
     }
     delete[] d;
   }
@@ -449,6 +533,7 @@ void takt() {
   s_m->loop();  // ruft auch radio_driver.loop()
   s_m->minutenTakt();
   s_m->suchTakt();
+  s_m->pingTakt();
   s_m->vergesseAlte();
   s_m->merke();
   const uint32_t ms = static_cast<uint32_t>(millis());
@@ -483,6 +568,36 @@ void befehl(const char* zeile, char* antwort) {
 }
 
 bool suche() { return s_m && s_m->suche(); }
+const char* ping(const char* kennung, bool weg, int mal) {
+  uint8_t id[6] = {};
+  const size_t l = strlen(kennung);
+  if (!s_m || l < 2 || l > 12 || l & 1 || !mesh::Utils::fromHex(id, static_cast<int>(l / 2), kennung)) return "Diese Station kenne ich nicht.";
+  return s_m->ping(id, static_cast<uint8_t>(l / 2), weg, mal);
+}
+void pingEnde() { if (s_m) s_m->pgNoch = 0; }
+size_t pingJson(char* ziel, size_t max) {
+  Text t{ziel, max};
+  if (!s_m) return 0;
+  const Tafflynmesh& m = *s_m;
+  char id[13];
+  mesh::Utils::toHex(id, m.pg.id, m.pg.g);
+  id[2 * m.pg.g] = 0;
+  t.f("{\"laeuft\":%s,\"noch\":%d,\"id\":\"%s\",\"ueber\":%s,\"ab\":%lu,\"frist\":%lu,\"liste\":[", m.pgMarke ? "true" : "false", m.pgNoch, id, m.pg.ueber ? "true" : "false",
+      m.pgMarke ? static_cast<unsigned long>(static_cast<uint32_t>(millis()) - m.pgAb) : 0ul, static_cast<unsigned long>(m.pgFrist));
+  const uint32_t n = m.pzNr < kPings ? m.pzNr : kPings;
+  for (uint32_t i = 0; i < n; ++i) {  // neueste zuerst: Nummer, Station, über Weg, vor s, ms, RSSI, Weg, SNR in Vierteln
+    const Pingzeile& z = m.pz[(m.pzNr - 1 - i) % kPings];
+    t.f("%s[%lu,\"", i ? "," : "", static_cast<unsigned long>(m.pzNr - i));
+    t.hex(z.id, z.g);
+    t.f("\",%d,%lu,%lu,%d,\"", z.ueber, static_cast<unsigned long>(m.alter(z.wann)), static_cast<unsigned long>(z.ms), z.rssi);
+    t.hex(z.weg, z.nWeg);
+    t.f("\",[");
+    if (z.ms) for (int k = 0; k <= z.nWeg; ++k) t.f("%s%d", k ? "," : "", z.snr[k]);
+    t.f("]]");
+  }
+  t.f("]}");
+  return t.gut ? t.n : 0;
+}
 int raeumeAuf(uint32_t tage, const char* kennung) {
   uint8_t id[6];
   if (!s_m || (*kennung && (strlen(kennung) != 12 || !mesh::Utils::fromHex(id, 6, kennung)))) return -1;
@@ -570,6 +685,7 @@ size_t json(char* ziel, size_t max) {
     if (q.mal) t.f(",\"mal\":%lu", static_cast<unsigned long>(q.mal));
     if (q.nah) t.f(",\"nah\":%lu,\"nrssi\":%d,\"nsnr\":%d", static_cast<unsigned long>(s_m->alter(q.nahAb)), q.nahRssi, q.nahSnr);
     if (q.nah && q.hinSnr != 127) t.f(",\"hin\":%d", q.hinSnr);
+    if (const Weg* w = s_m->wegZu(q.id)) t.f(",\"weg\":\""), t.hex(w->h, w->n), t.f("\",\"wegher\":%lu", static_cast<unsigned long>(s_m->alter(w->wann)));
     if (q.ort) t.f(",\"lat\":%ld,\"lon\":%ld", static_cast<long>(q.lat), static_cast<long>(q.lon));
     t.f("}");
   }

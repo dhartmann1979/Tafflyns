@@ -307,6 +307,14 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	if (!pM->Laeuft ()) return "Der Repeater startet noch.";
 	if (!strcmp (pPfad, "/mesh-dreh")) return Feld (pForm, "viertel", t, sizeof t) && t[0] >= '0' && t[0] <= '3' && !t[1] ? tafflynmesh::drehe (t[0] - '0'), "" : Nicht;
 	if (!strcmp (pPfad, "/mesh-suchen")) return tafflynmesh::suche () ? "" : "Das Funkmodem ist nicht verbunden, oder die letzte Suche läuft noch.";
+	if (!strcmp (pPfad, "/mesh-ping"))		// direkt oder über den gelernten Weg, mal = so oft
+	{
+		char Id[13] = "", Mal[4] = "1";
+		if (!Feld (pForm, "id", Id, sizeof Id) || !Feld (pForm, "weg", t, sizeof t)) return Nicht;
+		Feld (pForm, "mal", Mal, sizeof Mal);
+		return tafflynmesh::ping (Id, t[0] == '1', atoi (Mal));
+	}
+	if (!strcmp (pPfad, "/mesh-ping-ende")) return tafflynmesh::pingEnde (), "";
 	if (!strcmp (pPfad, "/mesh-aufraeumen"))	// Antwort: so viele Stationen sind weg
 	{
 		char Id[13] = "";
@@ -456,7 +464,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/musik-stand") || !strcmp (pPfad, "/musik-liste") || !strcmp (pPfad, "/fern-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/musik-stand") || !strcmp (pPfad, "/musik-liste") || !strcmp (pPfad, "/fern-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/geraete"))
 	{
@@ -581,6 +589,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	if (pM && !strcmp (pPfad, "/mesh-statistik"))
 	{
 		if (!pM->Laeuft () || !(*pLaenge = tafflynmesh::statistik ((char *) pZiel, *pLaenge))) return HTTPNotFound;
+		*ppArt = Json;
+		return HTTPOK;
+	}
+	if (pM && !strcmp (pPfad, "/mesh-ping-stand"))
+	{
+		if (!pM->Laeuft () || !(*pLaenge = tafflynmesh::pingJson ((char *) pZiel, *pLaenge))) return HTTPNotFound;
 		*ppArt = Json;
 		return HTTPOK;
 	}

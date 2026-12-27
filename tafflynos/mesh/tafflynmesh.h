@@ -14,6 +14,11 @@ void takt();  // so oft wie möglich, mindestens alle 20 ms
 void befehl(const char* zeile, char* antwort);
 // Fragt alle, die mich direkt hören, wer sie sind. false = kein Modem oder eben erst gefragt
 bool suche();
+// Ping: ein Spurpaket hin und zurück, jede Station darauf schreibt dazu, wie gut sie gehört hat. Kennung: 12 Hexziffern, bei Namenlosen 2 bis 6.
+// weg: über den gelernten Weg statt direkt. Leer = unterwegs, sonst der Grund. mal: so oft nacheinander, höchstens 20
+const char* ping(const char* kennung, bool weg, int mal);
+void pingEnde();
+size_t pingJson(char* ziel, size_t max);  // laufender Ping und die letzten Ergebnisse, 0 = passt nicht
 // Entfernt Stationen, die länger als tage still sind (0 = alle), oder nur eine (12 Hexziffern). Wie viele es waren, -1 = Angabe falsch
 int raeumeAuf(uint32_t tage, const char* kennung);
 void behalte(uint16_t tage);  // so lange bleibt eine stille Station stehen, 0 = für immer

@@ -2,6 +2,7 @@
 #include "meshdienst.h"
 #include "mesh/tafflynmesh.h"
 #include "bruecke.h"
+#include "monitor.h"
 #include "zustand.h"
 #include <circle/cputhrottle.h>
 #include <circle/logger.h>
@@ -16,6 +17,8 @@
 #define MODEM ORDNER "/modem.txt"
 #define MQTT ORDNER "/mqtt.txt"
 #define FUNKLAND ORDNER "/funkland.txt"
+#define ORT ORDNER "/ort.txt"
+#define APRS ORDNER "/aprs.txt"
 static const char Von[] = "mesh";
 CMeshDienst *CMeshDienst::s_pIch = 0;
 CNetSubSystem *CMeshDienst::s_pNetz = 0;
@@ -83,7 +86,7 @@ bool CModemLeitung::schreibe (const uint8_t *p, int n) { return m_pSocket && m_p
 // ---------------------------------------------------------------- Aufgabe
 CMeshDienst::CMeshDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_pSuche (0), m_nFunde (0), m_pObserver (), m_ModulLeitung (pNetz), m_pModul (0),
-	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bLaeuft (FALSE), m_bNeu (FALSE), m_nGleich (0), m_Neu (NeuNichts), m_nNeuProzent (0), m_nNeuVersuch (0), m_pNeuFehler (""), m_Passwort ()
+	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bZeigen (FALSE), m_pAprs (0), m_bLaeuft (FALSE), m_bNeu (FALSE), m_nGleich (0), m_Neu (NeuNichts), m_nNeuProzent (0), m_nNeuVersuch (0), m_pNeuFehler (""), m_Passwort ()
 {
 	SetName ("mesh");
 }
@@ -191,6 +194,95 @@ const char *CMeshDienst::FunklandSetzen (const char *pOwner, const char *pMail, 
 	return "";
 }
 
+// ---------------------------------------------------------------- eigener Ort und APRS
+CAprsDienst::CAprsDienst (CNetSubSystem *pNetz, const Aprs::Wahl &rWahl)
+:	CTask (0x20000), m_Leitung (pNetz), m_pAprs (new Aprs (m_Leitung, rWahl)), m_bEnde (FALSE)
+{
+	SetName ("aprs");
+}
+void CAprsDienst::Run (void)
+{
+	u64 nArbeit = 0, nZeit = 0;
+	CMonitor::Arbeit (&nArbeit, &nZeit);
+	Aprs::Werte w = {};
+	for (unsigned nAb = 0; !m_bEnde; )
+	{
+		const unsigned t = CTimer::Get ()->GetUptime ();
+		if (t >= nAb)		// Prozessorlast über eine Minute gemittelt
+		{
+			u64 a, z;
+			CMonitor::Arbeit (&a, &z);
+			w.last = z > nZeit ? (a - nArbeit) * 100 / (z - nZeit) : 0;
+			nArbeit = a, nZeit = z, nAb = t + 60;
+			w.grad = plattform::grad ();
+			w.speicher = CMonitor::Get () ? CMonitor::Get ()->Speicher () : 0;
+		}
+		m_pAprs->takt (millis (), w);
+		CScheduler::Get ()->MsSleep (50);
+	}
+	m_pAprs->ende ();
+}
+
+static int Ganz (const char *p) { const boolean bMinus = *p == '-'; int v = 0; for (p += bMinus; *p >= '0' && *p <= '9' && v < 200000000; p++) v = v * 10 + *p - '0'; return bMinus ? -v : v; }
+void CMeshDienst::OrtLaden (void)	// ort.txt: Breite, Länge, zeigen. aprs.txt: Host, Port, Rufzeichen, Passcode, Umkreis, Schalter. Je eine Zeile
+{
+	char t[200];
+	auto Zeilen = [&] (const char *pDatei, char **f, unsigned nMax)
+	{
+		t[DateiLesen (pDatei, t, sizeof t - 1)] = 0;
+		unsigned n = 0;
+		for (char *p = t, *q; n < nMax && (q = strchr (p, '\n')); p = q + 1) *q = 0, f[n++] = p;
+		return n == nMax;
+	};
+	char *f[6];
+	if (Zeilen (ORT, f, 3)) m_Aprs.lat = Ganz (f[0]), m_Aprs.lon = Ganz (f[1]), m_bZeigen = *f[2] == '1', m_Aprs.ort = TRUE;
+	if (Zeilen (APRS, f, 6) && strlen (f[0]) < sizeof m_Aprs.host && strlen (f[2]) < sizeof m_Aprs.ruf && strlen (f[3]) < sizeof m_Aprs.code)
+	{
+		strcpy (m_Aprs.host, f[0]), strcpy (m_Aprs.ruf, f[2]), strcpy (m_Aprs.code, f[3]);
+		m_Aprs.port = Zahl (f[1]), m_Aprs.umkreis = Zahl (f[4]);
+		const unsigned s = Zahl (f[5]);
+		m_Aprs.eigene = s & 1, m_Aprs.mesh = s & 2, m_Aprs.teilnehmer = s & 4;
+	}
+}
+void CMeshDienst::AprsNeu (void)
+{
+	if (m_pAprs) m_pAprs->Beenden (), m_pAprs = 0;		// Schalter() startet ihn wieder
+}
+boolean CMeshDienst::AprsSetzen (Aprs::Wahl w)
+{
+	if (!strcmp (w.code, "*")) strcpy (w.code, m_Aprs.code);
+	w.ort = m_Aprs.ort, w.lat = m_Aprs.lat, w.lon = m_Aprs.lon;
+	CString T;
+	T.Format ("%s\n%u\n%s\n%s\n%u\n%u\n", w.host, w.port, w.ruf, w.code, w.umkreis, (unsigned) (w.eigene | w.mesh << 1 | w.teilnehmer << 2));
+	if (!DateiSchreiben (APRS, (const char *) T, T.GetLength ())) return FALSE;
+	m_Aprs = w;
+	AprsNeu ();
+	return TRUE;
+}
+boolean CMeshDienst::OrtSetzen (boolean bDa, int nLat, int nLon, boolean bZeigen)
+{
+	bZeigen = bZeigen && bDa;
+	CString T;
+	T.Format ("%d\n%d\n%u\n", nLat, nLon, bZeigen ? 1 : 0);
+	if (bDa ? !DateiSchreiben (ORT, (const char *) T, T.GetLength ()) : !DateiWeg (ORT)) return FALSE;
+	m_Aprs.ort = bDa, m_Aprs.lat = nLat, m_Aprs.lon = nLon;
+	if (bZeigen || m_bZeigen)		// MeshCore bekommt nur den groben Ort, und nur solange er gezeigt werden soll
+	{
+		static char Antwort[220];
+		const int l[2] = {bZeigen ? Aprs::grob (nLat) / 10000 : 0, bZeigen ? Aprs::grob (nLon) / 10000 : 0};
+		for (unsigned i = 0; i < 2; i++)
+		{
+			const int a = l[i] < 0 ? -l[i] : l[i];
+			T.Format ("set %s %s%d.%02d", i ? "lon" : "lat", l[i] < 0 ? "-" : "", a / 100, a % 100);
+			tafflynmesh::befehl (T, Antwort);
+		}
+		tafflynmesh::befehl (bZeigen ? "set advert.loc prefs" : "set advert.loc none", Antwort);
+	}
+	m_bZeigen = bZeigen;
+	AprsNeu ();
+	return TRUE;
+}
+
 boolean CMeshDienst::ObserverSetzen (unsigned nNr, const Observer::Wahl &rWahl)
 {
 	if (nNr >= Observers) return FALSE;
@@ -211,6 +303,8 @@ void CMeshDienst::Schalter (void)
 		if (!bO && m_pObserver[i]) m_pObserver[i]->Beenden (), m_pObserver[i] = 0;
 		else if (bO && !m_pObserver[i] && m_Wahl[i].ziel.host[0]) m_pObserver[i] = new CObserverDienst (m_pNetz, m_Wahl[i]);
 	}
+	const boolean bA = modul::An (modul::Aprs) && m_Aprs.ruf[0];
+	if (!bA) AprsNeu (); else if (!m_pAprs) m_pAprs = new CAprsDienst (m_pNetz, m_Aprs);
 	if (bL != m_bLuecke) m_bLuecke = bL, m_bModulNeu = TRUE;
 }
 
@@ -303,6 +397,7 @@ void CMeshDienst::Run (void)
 	Laden ();
 	MqttLaden ();
 	FunklandLaden ();
+	OrtLaden ();
 	m_bModulNeu = TRUE;
 	m_pSuche = new CSocket (m_pNetz, IPPROTO_UDP);
 	if (m_pSuche->Bind (5056) < 0 || m_pSuche->SetOptionBroadcast (TRUE) < 0) CLogger::Get ()->Write (Von, LogWarning, "Modemsuche geht nicht");
@@ -373,6 +468,13 @@ void CMeshDienst::Json (CString *pZiel)
 	T.Format (",\"owner\":\"%s\",\"tage\":%u,\"mail\":", m_Owner, m_nTage);
 	pZiel->Append (T);
 	JsonText (pZiel, m_Mail);
+	if (m_Aprs.ort) T.Format (",\"ort\":[%d,%d],\"zeigen\":%s", m_Aprs.lat, m_Aprs.lon, m_bZeigen ? "true" : "false"); else T = ",\"ort\":null,\"zeigen\":false";
+	pZiel->Append (T);
+	const Aprs *pA = AprsStand ();
+	T.Format (",\"aprs\":{\"host\":\"%s\",\"port\":%u,\"ruf\":\"%s\",\"code\":%s,\"umkreis\":%u,\"eigene\":%s,\"mesh\":%s,\"teilnehmer\":%s,\"lage\":%u,\"darf\":%s,\"gesendet\":%u,\"gehoert\":%d}",
+		  m_Aprs.host, m_Aprs.port, m_Aprs.ruf, m_Aprs.code[0] ? "true" : "false", m_Aprs.umkreis, m_Aprs.eigene ? "true" : "false", m_Aprs.mesh ? "true" : "false", m_Aprs.teilnehmer ? "true" : "false",
+		  pA ? (unsigned) pA->lage () : 0, pA && pA->darf () ? "true" : "false", pA ? pA->gesendet () : 0, pA ? pA->gehoert () : 0);
+	pZiel->Append (T);
 	pZiel->Append (",\"funde\":[");
 	const char *pTrenner = "";
 	for (unsigned i = 0; i < m_nFunde; i++, pTrenner = ",")

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // TafflynMesh als Aufgabe in TafflynOS: sucht das Funkmodem im Heimnetz, hält die Verbindung und lässt den Repeater laufen
 #pragma once
+#include "mesh/aprs.h"
 #include "mesh/mqttnetz.h"
 #include "modulschalter.h"
 #include <circle/net/ipaddress.h>
@@ -44,6 +45,21 @@ private:
 	volatile boolean m_bEnde;
 };
 
+// APRS: ebenfalls eine eigene Aufgabe
+class CAprsDienst : public CTask
+{
+public:
+	CAprsDienst (CNetSubSystem *pNetz, const Aprs::Wahl &rWahl);
+	~CAprsDienst (void) { delete m_pAprs; }
+	void Run (void) override;
+	void Beenden (void) { m_bEnde = TRUE; }		// danach nicht mehr anfassen
+	const Aprs &Stand (void) const { return *m_pAprs; }
+private:
+	CModemLeitung m_Leitung;
+	Aprs *m_pAprs;
+	volatile boolean m_bEnde;
+};
+
 class CMeshDienst : public CTask
 {
 public:
@@ -58,7 +74,10 @@ public:
 	static const unsigned Observers = 4;
 	boolean ObserverSetzen (unsigned nNr, const Observer::Wahl &rWahl);	// Leerer Host: weg
 	const char *FunklandSetzen (const char *pOwner, const char *pMail, unsigned nTage);	// "" = gut. Ohne Besitzer: leer. 0 Tage: stille Stationen bleiben
-	boolean Fertig (modul::TModul m) const { boolean b = FALSE; for (const auto &w : m_Wahl) b |= w.ziel.host[0] != 0; return m == modul::Mesh ? m_IP[0] != 0 : m == modul::Luecke ? m_Modul.ziel.host[0] != 0 : b; }
+	boolean AprsSetzen (Aprs::Wahl w);			// Leeres Passcode-Feld „*“: der alte bleibt
+	boolean OrtSetzen (boolean bDa, int nLat, int nLon, boolean bZeigen);	// Millionstel Grad. bZeigen: grob im eigenen Hallo
+	const Aprs *AprsStand (void) const { return m_pAprs ? &m_pAprs->Stand () : 0; }
+	boolean Fertig (modul::TModul m) const { if (m == modul::Aprs) return m_Aprs.ruf[0] != 0; boolean b = FALSE; for (const auto &w : m_Wahl) b |= w.ziel.host[0] != 0; return m == modul::Mesh ? m_IP[0] != 0 : m == modul::Luecke ? m_Modul.ziel.host[0] != 0 : b; }
 	void Json (CString *pZiel);	// Einstellungen und gefundene Modems
 	void Erwarten (void);		// gleich kommt ein neues Modem ins WLAN
 	const char *ModemErneuern (const char *pPasswort);	// neue Firmware übers WLAN. pPasswort: nur für openHop, das von dessen Webseite
@@ -88,6 +107,11 @@ private:
 	unsigned m_nPort;
 	char m_Owner[65], m_Mail[64];
 	unsigned m_nTage;
+	Aprs::Wahl m_Aprs;		// samt dem eigenen Ort
+	boolean m_bZeigen;
+	CAprsDienst *m_pAprs;
+	void OrtLaden (void);
+	void AprsNeu (void);
 	boolean m_bLaeuft, m_bNeu;
 	unsigned m_nGleich;		// bis dahin verbindet sich ein eben aufgenommenes Modem von selbst
 	// Firmware des Modems (modemupdate.cpp)

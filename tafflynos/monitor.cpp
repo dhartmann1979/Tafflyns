@@ -23,6 +23,8 @@ CMonitor *CMonitor::s_pIch = 0;
 // Geräte des Pi nicht, Circle lässt es liegen. Früher stand es hier als belegt
 static const u32 s_nSpeicher = CMemorySystem::Get ()->GetHeapFreeSpace (HEAP_ANY) / 1024;
 
+unsigned CMonitor::Speicher (void) const { return m_nWerte && s_nSpeicher ? 100 - (u64) m_pWert[(m_nWerte - 1) % Platz].nFrei * 100 / s_nSpeicher : 0; }
+
 // ---------------------------------------------------------------- Wer rechnet wie lange?
 // Alle Aufgaben teilen sich einen Kern und geben ihn freiwillig ab. Gemessen wird jedes Mal dazwischen, darum hier nur das Nötigste
 struct TAnteil { CTask *p; u64 nZeit; char Name[20]; };

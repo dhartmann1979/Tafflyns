@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Besuch: Tafflyns aus der Tafflyns-App (Handy, PC) sind auf TafflynOS zu sehen und treffen über die Funkbrücke die Tafflyns auf den Geräten.
-// UDP im Heimnetz, ohne Anmeldung (docs/53-besuch.md). Ohne Standardbibliothek, wie draht.hpp
+// UDP im Heimnetz, ohne Anmeldung (docs/55-besuch.md). Ohne Standardbibliothek, wie draht.hpp
 //   App -> Rundruf: Suche. Basis -> App: Hier (Name). Danach App -> Basis: Gast alle zwei Sekunden, Funk in beide Richtungen, zum Schluss Weg
 #pragma once
 

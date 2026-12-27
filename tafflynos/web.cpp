@@ -7,6 +7,7 @@
 #include "bruecke.h"
 #include "kernel.h"
 #include "funkland.h"
+#include "funkkarte.h"
 #include "mesh/tafflynmesh.h"
 #include "datenbank.h"
 #include "einstellung.h"
@@ -326,6 +327,33 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		strcpy (pAntwort, N);
 		return "";
 	}
+	if (!strcmp (pPfad, "/mesh-ort"))	// eigener Ort in Millionstel Grad, leer = vergessen
+	{
+		char Lon[14], Zeigen[2];
+		if (!Feld (pForm, "lat", t, 14) || !Feld (pForm, "lon", Lon, sizeof Lon) || !Feld (pForm, "zeigen", Zeigen, sizeof Zeigen)) return Nicht;
+		const int nLat = atoi (t), nLon = atoi (Lon);
+		if (nLat < -90000000 || nLat > 90000000 || nLon < -180000000 || nLon > 180000000) return "Diesen Ort gibt es nicht.";
+		return pM->OrtSetzen (t[0] && Lon[0], nLat, nLon, *Zeigen == '1') ? "" : "Die SD-Karte nimmt nichts an.";
+	}
+	if (!strcmp (pPfad, "/mesh-aprs"))
+	{
+		Aprs::Wahl w;
+		if (!Feld (pForm, "host", w.host, sizeof w.host) || !w.host[0]) return "Der Server fehlt oder ist zu lang.";
+		for (const char *p = w.host; *p; p++) if (!strchr ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-", *p)) return "Der Server ist ein Name oder eine IP-Adresse, ohne Leerzeichen und ohne „https“.";
+		if (!Feld (pForm, "ruf", w.ruf, sizeof w.ruf)) return "Das Rufzeichen ist zu lang.";
+		for (char *p = w.ruf; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
+		if (w.ruf[0] && !Aprs::rufzeichen (w.ruf)) return "Das Rufzeichen stimmt nicht. Es sieht aus wie DL1ABC oder DL1ABC-10.";
+		if (!Feld (pForm, "code", w.code, sizeof w.code)) return "Der Passcode hat höchstens fünf Ziffern.";
+		if (strcmp (w.code, "*")) for (const char *p = w.code; *p; p++) if (*p < '0' || *p > '9') return "Der Passcode besteht nur aus Ziffern.";
+		if (!Feld (pForm, "port", t, 6) || atoi (t) < 1 || atoi (t) > 65535) return "Der Port stimmt nicht.";
+		w.port = atoi (t);
+		if (!Feld (pForm, "umkreis", t, 4) || atoi (t) < 0 || atoi (t) > 300) return "Der Umkreis geht bis 300 km.";
+		w.umkreis = atoi (t);
+		w.eigene = Feld (pForm, "eigene", t, 2) && *t == '1';
+		w.mesh = Feld (pForm, "mesh", t, 2) && *t == '1';
+		w.teilnehmer = Feld (pForm, "teilnehmer", t, 2) && *t == '1';
+		return pM->AprsSetzen (w) ? "" : "Die SD-Karte nimmt nichts an.";
+	}
 	if (!strcmp (pPfad, "/mesh-funkland"))
 	{
 		char Mail[64], Tage[6];
@@ -451,6 +479,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		*ppArt = "text/javascript; charset=utf-8";
 		return HTTPOK;
 	}
+	if (!strcmp (pPfad, "/funkkarte.js"))
+	{
+		memcpy (pZiel, kFunkkarte, *pLaenge = sizeof kFunkkarte - 1);
+		*ppArt = "text/javascript; charset=utf-8";
+		return HTTPOK;
+	}
 	if (!strcmp (pPfad, "/anmelden.js"))
 	{
 		CString K;
@@ -464,7 +498,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/musik-stand") || !strcmp (pPfad, "/musik-liste") || !strcmp (pPfad, "/fern-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/musik-stand") || !strcmp (pPfad, "/musik-liste") || !strcmp (pPfad, "/fern-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/geraete"))
 	{
@@ -595,6 +629,14 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	if (pM && !strcmp (pPfad, "/mesh-ping-stand"))
 	{
 		if (!pM->Laeuft () || !(*pLaenge = tafflynmesh::pingJson ((char *) pZiel, *pLaenge))) return HTTPNotFound;
+		*ppArt = Json;
+		return HTTPOK;
+	}
+	if (pM && !strcmp (pPfad, "/aprs-stand"))
+	{
+		const Aprs *pA = pM->AprsStand ();
+		if (!pA) return HTTPNotFound;
+		*pLaenge = pA->json ((char *) pZiel, *pLaenge);
 		*ppArt = Json;
 		return HTTPOK;
 	}

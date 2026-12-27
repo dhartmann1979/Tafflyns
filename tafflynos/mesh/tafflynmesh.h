@@ -41,5 +41,13 @@ const char* kurz();                                      // die ersten 8 Ziffern
 const char* kennung();                                   // öffentlicher Schlüssel, große Hexziffern
 bool unterschrift(const char* fuer, char* ziel, size_t max);  // Anmeldung für einen Server, gilt eine Stunde
 unsigned long ms();
+// Für APRS, siehe aprs.h
+struct Station { uint8_t id[6]; char name[32]; uint8_t art, stationen; bool nah, mqtt, ort; int16_t rssi; int8_t snr; int32_t lat, lon; uint32_t her; };  // her: vor so vielen Sekunden gehört
+struct Ich { int frisch; uint32_t promille, akkuMv; };
+struct Tag { unsigned tag, stunde, minute; };
+int stationen();
+Station station(int i);
+Ich ich();
+Tag tag(uint32_t unix);
 uint32_t sendedauer(int n);  // ms für n Byte
 }  // namespace tafflynmesh

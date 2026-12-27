@@ -94,7 +94,10 @@ struct Zeile { uint32_t wann; uint8_t art, stationen; bool raus, mqtt; int16_t r
 // Für die Observer: das Paket, wie es aus der Luft kam
 struct Gehoert { uint32_t wann; uint8_t d[255], n, art, inhalt, hash[MAX_HASH_SIZE]; bool direkt; float snr; int16_t rssi, guete; uint16_t dauer; };
 // Wer hört wen: b hat gehört, was a gesendet hat. Kennungen so lang, wie sie im Weg eines Pakets stehen (g), g = 0 heißt „ich“
-struct Strecke { uint8_t a[4], b[4], ga, gb; uint32_t wann; uint16_t mal; bool mqtt; int16_t rssi; int8_t snr; };
+// fehl: so viele Pings gingen darauf zuletzt verloren, jede Stunde einer weniger. Liegt, wo vorher ein Füllbyte war, die gemerkte Datei bleibt also lesbar
+struct Strecke { uint8_t a[4], b[4], ga, gb; uint32_t wann; uint16_t mal; bool mqtt; int16_t rssi; int8_t snr; uint8_t fehl; };
+static_assert(sizeof(Strecke) == 24, "sonst vergisst ein Update alle Stationen");
+constexpr uint8_t kFehl = 6;
 struct Stunde { uint16_t rein, raus, hin, her, promille; int8_t rauschen; };
 struct Verlauf { uint16_t stunde[24]; int16_t rssi[24]; int8_t snr[24]; uint8_t n; };  // n: so oft gemessen, höchstens 24
 constexpr int kStrecken = 500;
@@ -126,7 +129,7 @@ class Tafflynmesh : public MyMesh {
   Weg wg[kNachbarn] = {};
   // Berechnete Routen zu allen Stationen, siehe rechneRouten()
   struct Knoten { uint8_t k[4], g; int16_t nb, vor; uint8_t sprung; float kosten; };
-  struct Kante { int16_t a, b; uint8_t richtung; uint32_t alt; uint16_t mal; int8_t snr; };  // snr 127 = unbekannt
+  struct Kante { int16_t a, b; uint8_t richtung, fehl; uint32_t alt; uint16_t mal; int8_t snr; };  // snr 127 = unbekannt
   Weg rt[kNachbarn] = {};
   Knoten kn[2 * kNachbarn + 1] = {};
   Kante ka[kStrecken + kNachbarn] = {};
@@ -165,6 +168,7 @@ class Tafflynmesh : public MyMesh {
       stNr = sekunden() / 3600;
       st[stNr % 24] = {};
       for (Verlauf& v : vl) v.stunde[stNr % 24] = 0;
+      for (int i = 0; i < skN; ++i) if (sk[i].fehl) --sk[i].fehl;
     }
   }
 
@@ -340,24 +344,25 @@ class Tafflynmesh : public MyMesh {
     return knN++;
   }
   // richtung 1: b hört a, 2: a hört b
-  void kante(int a, int b, uint8_t richtung, uint32_t alt, uint16_t mal, int8_t snr) {
+  void kante(int a, int b, uint8_t richtung, uint32_t alt, uint16_t mal, int8_t snr, uint8_t fehl) {
     if (a < 0 || b < 0 || a == b) return;
     if (a > b) { const int t = a; a = b, b = t; richtung = static_cast<uint8_t>(3 - richtung); }
     int i = 0;
     while (i < kaN && (ka[i].a != a || ka[i].b != b)) ++i;
     if (i == kaN) {
       if (kaN == static_cast<int>(sizeof ka / sizeof *ka)) return;
-      ka[kaN++] = {static_cast<int16_t>(a), static_cast<int16_t>(b), richtung, alt, mal, snr};
+      ka[kaN++] = {static_cast<int16_t>(a), static_cast<int16_t>(b), richtung, fehl, alt, mal, snr};
       return;
     }
     Kante& q = ka[i];
     q.richtung |= richtung;
     if (alt < q.alt) q.alt = alt;
     if (mal > q.mal) q.mal = mal;
+    if (fehl > q.fehl) q.fehl = fehl;
     if (snr != 127 && (q.snr == 127 || snr < q.snr)) q.snr = snr;  // die schwächere Richtung zählt
   }
   // Beste Route zu jeder Station aus allem, was ich über die Funkstrecken weiß. Jeder Sprung kostet 1, dazu Aufschläge für Strecken, die nur in
-  // eine Richtung bestätigt, alt, selten gehört oder schwach sind. So gewinnen zwei gute Sprünge gegen einen wackeligen
+  // eine Richtung bestätigt, alt, selten gehört oder schwach sind oder auf denen Pings verloren gingen. So gewinnen zwei gute Sprünge gegen einen wackeligen
   void rechneRouten() {
     if (rtDa && alter(rtAb) < 10) return;
     rtDa = true, rtAb = sekunden(), rtN = 0, kaN = 0, knN = 1;
@@ -366,12 +371,12 @@ class Tafflynmesh : public MyMesh {
       const Strecke& s = sk[i];
       if (s.mqtt || alter(s.wann) > 7 * 86400) continue;
       const int a = knoten(s.a, s.ga);
-      kante(a, knoten(s.b, s.gb), 1, alter(s.wann), s.mal, s.rssi || s.snr ? s.snr : 127);
+      kante(a, knoten(s.b, s.gb), 1, alter(s.wann), s.mal, s.rssi || s.snr ? s.snr : 127, s.fehl);
     }
     for (int i = 0; i < nbN; ++i) if (nb[i].nah && alter(nb[i].nahAb) <= 7 * 86400) {
       const int a = knoten(nb[i].id, 4);
-      kante(a, 0, 1, alter(nb[i].nahAb), 3, nb[i].nahSnr);
-      if (nb[i].hinSnr != 127) kante(a, 0, 2, alter(nb[i].nahAb), 3, nb[i].hinSnr);
+      kante(a, 0, 1, alter(nb[i].nahAb), 3, nb[i].nahSnr, 0);
+      if (nb[i].hinSnr != 127) kante(a, 0, 2, alter(nb[i].nahAb), 3, nb[i].hinSnr, 0);
     }
     for (int i = 1; i < knN; ++i) kn[i].kosten = 1e9f, kn[i].vor = -1;
     auto weiter = [&](int n) { return !n || kn[n].nb < 0 || nb[kn[n].nb].art == ADV_TYPE_REPEATER || nb[kn[n].nb].art == ADV_TYPE_ROOM; };
@@ -382,6 +387,7 @@ class Tafflynmesh : public MyMesh {
         const Kante& q = ka[i];
         float k = 1 + (q.richtung == 3 ? 0 : 0.7f) + (q.alt > 2 * 86400 ? 1 : q.alt / 172800.0f) + (q.mal < 3 ? 0.3f : 0);
         if (q.snr != 127) k += q.snr < -10 ? 1.5f : q.snr < -5 ? 0.6f : q.snr < 0 ? 0.2f : 0;
+        k += 0.8f * q.fehl;
         for (int r = 0; r < 2; ++r) {
           const int u = r ? q.b : q.a, v = r ? q.a : q.b;
           if (!v || !weiter(u) || kn[u].kosten >= 1e8f || kn[u].sprung > kSprung || kn[u].kosten + k >= kn[v].kosten - 0.001f) continue;
@@ -451,11 +457,23 @@ class Tafflynmesh : public MyMesh {
       s.snr = static_cast<int8_t>(pg.snr[i] / 4);
       if (i == len) s.rssi = pg.rssi;
     }
-    rtDa = false;
+    striche(false);
     pingFertig(d ? d : 1);
   }
+  // Welcher Sprung einen Ping verschluckt hat, weiß niemand: Alle bekommen einen Strich. Kommt einer durch, sind die Striche auf seinem Weg weg
+  void striche(bool verloren) {
+    rechneRouten();
+    int16_t a[kStrecken], b[kStrecken];
+    for (int k = 0; k < skN; ++k) a[k] = static_cast<int16_t>(knoten(sk[k].a, sk[k].ga)), b[k] = static_cast<int16_t>(knoten(sk[k].b, sk[k].gb));
+    for (int i = 0; i <= pg.nWeg; ++i) {
+      const int von = i ? knoten(pg.weg + i - 1, 1) : 0, nach = i < pg.nWeg ? knoten(pg.weg + i, 1) : 0;
+      for (int k = 0; von >= 0 && nach >= 0 && k < skN; ++k)
+        if (!sk[k].mqtt && a[k] == von && b[k] == nach) sk[k].fehl = !verloren ? 0 : sk[k].fehl < kFehl ? static_cast<uint8_t>(sk[k].fehl + 1) : kFehl;
+    }
+    rtDa = false, anders = true;
+  }
   void pingTakt() {
-    if (pgMarke && static_cast<uint32_t>(millis()) - pgAb > pgFrist) memset(pg.snr, 0, sizeof pg.snr), pg.rssi = 0, pingFertig(0);
+    if (pgMarke && static_cast<uint32_t>(millis()) - pgAb > pgFrist) memset(pg.snr, 0, sizeof pg.snr), pg.rssi = 0, striche(true), pingFertig(0);
     if (!pgMarke && pgNoch > 0 && static_cast<int32_t>(static_cast<uint32_t>(millis()) - pgNaechster) >= 0 && !sendePing()) pgNoch = 0;
   }
   // Von selbst: kurz nachdem das Modem da ist, danach alle sechs Stunden
@@ -539,6 +557,7 @@ class Tafflynmesh : public MyMesh {
         memcpy(&sk[skN], q, sizeof(Strecke)), q += sizeof(Strecke);
         if ((jetzt - sk[skN].wann > kLang && jetzt > sk[skN].wann) || sk[skN].ga > 4 || sk[skN].gb > 4) continue;
         sk[skN].wann = hin(sk[skN].wann);
+        if (sk[skN].fehl > kFehl) sk[skN].fehl = 0;
         ++skN;
       }
       uint32_t nW = 0;
@@ -736,7 +755,7 @@ size_t statistik(char* ziel, size_t max) {
     const Strecke& s = m.sk[i];
     t.f("%s[", i ? "," : "");
     kennung(s.a, s.ga), t.f(","), kennung(s.b, s.gb);
-    t.f(",%u,%lu,%d]", s.mal, static_cast<unsigned long>(m.alter(s.wann)), s.mqtt);
+    t.f(",%u,%lu,%d,%d,%d,%u]", s.mal, static_cast<unsigned long>(m.alter(s.wann)), s.mqtt, s.rssi, s.snr, s.fehl);
   }
   t.f("],\"verlauf\":{");
   for (int i = 0; i < m.nbN; ++i) {
@@ -810,6 +829,18 @@ size_t json(char* ziel, size_t max) {
 
 // ---------------------------------------------------------------- Observer: Format von MeshCoreToMQTT, wie es openHop schickt
 unsigned long ms() { return millis(); }
+int stationen() { return s_m ? s_m->nbN : 0; }
+Station station(int i) {
+  Station z = {};
+  const Nachbar& q = s_m->nb[i];
+  memcpy(z.id, q.id, 6), snprintf(z.name, sizeof z.name, "%s", q.name);
+  z.art = q.art, z.stationen = q.stationen, z.nah = q.nah && s_m->alter(q.nahAb) < 86400, z.mqtt = q.mqtt, z.ort = q.ort && (q.lat || q.lon);
+  if (q.lat > 90000000 || q.lat < -90000000 || q.lon > 180000000 || q.lon < -180000000) z.ort = false;
+  z.rssi = q.nahRssi, z.snr = q.nahSnr, z.lat = q.lat, z.lon = q.lon, z.her = s_m->alter(q.gehoert);
+  return z;
+}
+Ich ich() { return s_m ? Ich{s_m->frisch(), s_m->promille(), radio_driver.akkuMv() < 65535 ? radio_driver.akkuMv() : 0u} : Ich{}; }
+Tag tag(uint32_t unix) { const DateTime d(unix); return {static_cast<unsigned>(d.day()), static_cast<unsigned>(d.hour()), static_cast<unsigned>(d.minute())}; }
 uint32_t sendedauer(int n) { return radio_driver.getEstAirtimeFor(n); }
 uint32_t pakete() { return s_m ? s_m->ghNr : 0; }
 const char* kennung() {

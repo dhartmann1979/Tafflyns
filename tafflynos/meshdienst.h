@@ -57,6 +57,7 @@ public:
 	boolean ModulSetzen (const MqttModul::Wahl &rWahl);		// MQTT-Modul. Leerer Host: aus
 	static const unsigned Observers = 4;
 	boolean ObserverSetzen (unsigned nNr, const Observer::Wahl &rWahl);	// Leerer Host: weg
+	const char *FunklandSetzen (const char *pOwner, const char *pMail, unsigned nTage);	// "" = gut. Ohne Besitzer: leer. 0 Tage: stille Stationen bleiben
 	boolean Fertig (modul::TModul m) const { boolean b = FALSE; for (const auto &w : m_Wahl) b |= w.ziel.host[0] != 0; return m == modul::Mesh ? m_IP[0] != 0 : m == modul::Luecke ? m_Modul.ziel.host[0] != 0 : b; }
 	void Json (CString *pZiel);	// Einstellungen und gefundene Modems
 
@@ -66,6 +67,7 @@ private:
 	void Laden (void);
 	void MqttLaden (void);
 	boolean MqttSpeichern (void);
+	void FunklandLaden (void);
 	void Schalter (void);
 	static CMeshDienst *s_pIch;
 	static CNetSubSystem *s_pNetz;
@@ -82,5 +84,7 @@ private:
 	boolean m_bModulNeu, m_bLuecke;
 	char m_IP[16], m_Token[33];
 	unsigned m_nPort;
+	char m_Owner[65], m_Mail[64];
+	unsigned m_nTage;
 	boolean m_bLaeuft, m_bNeu;
 };

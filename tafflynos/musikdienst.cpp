@@ -580,7 +580,7 @@ unsigned CMusikDienst::Stand (char *pZiel, unsigned nMax)
 		s.f ("}");
 	}
 	s.f ("],\"sender\":[");
-	if (CModulDienst::Get ()) { const Radio &r = CModulDienst::Get ()->DasRadio (); for (int i = 0; i < r.n; i++) s.f ("%s", i ? "," : ""), s.text (r.sender[i].name); }
+	if (CModulDienst::Get ()) { const Radio &r = CModulDienst::Get ()->DasRadio (); for (int i = 0; i < r.n; i++) s.f ("%s{\"name\":", i ? "," : ""), s.text (r.sender[i].name), s.f (","), r.bild (s, i), s.f ("}"); }
 	s.f ("]}");
 	return s.passt () ? s.n : 0;
 }

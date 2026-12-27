@@ -2,13 +2,15 @@
 // Radio auf dem Sonos: Er holt den Sender selbst aus dem Internet, die Basis sagt ihm nur, welchen.
 // Sender findet man über das freie Verzeichnis radio-browser.info. Mitgeliefert wird keiner
 #pragma once
+#include "senderbild.h"
 #include "wetter.h"
 
 class Radio {
  public:
   static constexpr int kSender = 12;
   enum class Lage : uint8_t { Unbekannt, Aus, Pause, Laedt, Spielt };
-  struct Sender { char name[64] = "", url[256] = ""; };
+  // stand: 0 = noch nicht nachgesehen, 1 = Logo und Seite geprüft, 2 = auch die Webcam, 3 = Webcam von Hand
+  struct Sender { char name[64] = "", url[256] = "", logo[256] = "", seite[256] = "", kam[256] = ""; char stand = 0; };
   struct Fund { Sender s; char land[40] = "", art[32] = ""; };
   Radio(Http& h, char* p, size_t max) : http_(h), p_(p), max_(max) {}
   Sender sender[kSender];
@@ -25,6 +27,7 @@ class Radio {
   // Leerer Name: was in Deutschland am meisten gehört wird
   static bool suche(Http& h, const char* name, char* p, size_t max, Fund* funde, int* n, int hoechstens, char* fehler, size_t fmax);
   void json(Schreiber& s) const;
+  void bild(Schreiber& s, int i) const;  // Logo und Webcam eines Senders
   bool spielt() const { return nr_ >= 0 && lage_ >= Lage::Laedt; }  // einen Sender von uns
   const char* fehler() const { return fehler_; }
 

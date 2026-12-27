@@ -15,6 +15,7 @@
 #define ORDNER "SD:/mesh"
 #define MODEM ORDNER "/modem.txt"
 #define MQTT ORDNER "/mqtt.txt"
+#define FUNKLAND ORDNER "/funkland.txt"
 static const char Von[] = "mesh";
 CMeshDienst *CMeshDienst::s_pIch = 0;
 CNetSubSystem *CMeshDienst::s_pNetz = 0;
@@ -82,7 +83,7 @@ bool CModemLeitung::schreibe (const uint8_t *p, int n) { return m_pSocket && m_p
 // ---------------------------------------------------------------- Aufgabe
 CMeshDienst::CMeshDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_pSuche (0), m_nFunde (0), m_pObserver (), m_ModulLeitung (pNetz), m_pModul (0),
-	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_bLaeuft (FALSE), m_bNeu (FALSE)
+	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bLaeuft (FALSE), m_bNeu (FALSE)
 {
 	SetName ("mesh");
 }
@@ -145,6 +146,49 @@ void CMeshDienst::MqttLaden (void)
 		if (bM) m.ziel = w.ziel, m_Modul = m;
 		else if (*f[0] >= '0' && *f[0] < '0' + (int) Observers) m_Wahl[*f[0] - '0'] = w;
 	}
+}
+
+// Für das Funkland: Besitzer, E-Mail und wie viele Tage eine stille Station bleibt, je eine Zeile
+void CMeshDienst::FunklandLaden (void)
+{
+	char t[160];
+	t[DateiLesen (FUNKLAND, t, sizeof t - 1)] = 0;
+	char *f[3] = {t, 0, 0};
+	unsigned i = 0;
+	for (char *p = t; *p; p++) if (*p == '\n') { *p = 0; if (i < 2) f[++i] = p + 1; }
+	if (f[2])
+	{
+		if (strlen (f[0]) < sizeof m_Owner) strcpy (m_Owner, f[0]);
+		if (strlen (f[1]) < sizeof m_Mail) strcpy (m_Mail, f[1]);
+		m_nTage = Zahl (f[2]);
+	}
+	tafflynmesh::besitzer (m_Owner, m_Mail);
+	tafflynmesh::behalte (m_nTage);
+}
+const char *CMeshDienst::FunklandSetzen (const char *pOwner, const char *pMail, unsigned nTage)
+{
+	char o[65];
+	const unsigned n = strlen (pOwner);
+	if (n && n != 64) return "Der Schlüssel hat genau 64 Zeichen. Du findest ihn in der MeshCore-App in deinem Profil.";
+	for (unsigned i = 0; i <= n; i++)
+	{
+		const char c = pOwner[i];
+		if (c && !strchr ("0123456789abcdefABCDEF", c)) return "Im Schlüssel stehen nur Ziffern und die Buchstaben A bis F.";
+		o[i] = c >= 'a' ? c - 32 : c;
+	}
+	if (strlen (pMail) >= sizeof m_Mail || (*pMail && !strchr (pMail, '@'))) return "Die E-Mail-Adresse stimmt nicht.";
+	for (const char *p = pMail; *p; p++) if (*p <= ' ' || strchr ("\"\\<>", *p)) return "Die E-Mail-Adresse stimmt nicht.";
+	if (nTage > 3650) return "Höchstens 3650 Tage.";
+	const boolean bNeu = strcmp (o, m_Owner) || strcmp (pMail, m_Mail);
+	strcpy (m_Owner, o), strcpy (m_Mail, pMail), m_nTage = nTage;
+	tafflynmesh::besitzer (m_Owner, m_Mail);
+	tafflynmesh::behalte (m_nTage);
+	CString T;
+	T.Format ("%s\n%s\n%u\n", m_Owner, m_Mail, m_nTage);
+	if (!DateiSchreiben (FUNKLAND, (const char *) T, T.GetLength ())) return "Die SD-Karte nimmt nichts an.";
+	// Der Besitzer steht in der Anmeldung: Observer melden sich damit neu an, Schalter() startet sie wieder
+	if (bNeu) for (unsigned i = 0; i < Observers; i++) if (m_pObserver[i] && m_Wahl[i].ziel.unterschrift) m_pObserver[i]->Beenden (), m_pObserver[i] = 0;
+	return "";
 }
 
 boolean CMeshDienst::ObserverSetzen (unsigned nNr, const Observer::Wahl &rWahl)
@@ -256,6 +300,7 @@ void CMeshDienst::Run (void)
 {
 	Laden ();
 	MqttLaden ();
+	FunklandLaden ();
 	m_bModulNeu = TRUE;
 	m_pSuche = new CSocket (m_pNetz, IPPROTO_UDP);
 	if (m_pSuche->Bind (5056) < 0 || m_pSuche->SetOptionBroadcast (TRUE) < 0) CLogger::Get ()->Write (Von, LogWarning, "Modemsuche geht nicht");
@@ -322,6 +367,9 @@ void CMeshDienst::Json (CString *pZiel)
 	T.Format ("{\"laeuft\":%s,\"port\":%u,\"ip\":", m_bLaeuft ? "true" : "false", m_nPort);
 	pZiel->Append (T);
 	JsonText (pZiel, m_IP);
+	T.Format (",\"owner\":\"%s\",\"tage\":%u,\"mail\":", m_Owner, m_nTage);
+	pZiel->Append (T);
+	JsonText (pZiel, m_Mail);
 	pZiel->Append (",\"funde\":[");
 	const char *pTrenner = "";
 	for (unsigned i = 0; i < m_nFunde; i++, pTrenner = ",")

@@ -14,6 +14,7 @@
 #define ORDNER SD "/module"
 #define EINGANG "sicherung/einspielen.tfp"	// geprüft und angenommen, wird beim nächsten Start eingespielt
 #define PUFFER 0x20000
+#define SEITE 0x180000				// so groß darf die Webseite eines Senders sein
 static const char Von[] = "module";
 CModulDienst *CModulDienst::s_pIch = 0;
 
@@ -115,7 +116,7 @@ static unsigned Felder (char *z, char **f, unsigned nMax)
 }
 void CModulDienst::Laden (void)
 {
-	static char t[4200];
+	static char t[14000];
 	char *f[4];
 	t[DateiLesen (ORDNER "/wetter.txt", t, 300)] = 0;
 	if (char *e = strchr (t, '\n')) *e = 0;
@@ -128,15 +129,30 @@ void CModulDienst::Laden (void)
 		pNaechste = strchr (z, '\n');
 		if (!pNaechste) break;
 		*pNaechste++ = 0;
-		if (Felder (z, f, 2) < 2 || !Radio::taugt (f[0], f[1])) continue;
+		char *g[6];
+		const unsigned nFelder = Felder (z, g, 6);	// ältere Listen haben nur Name und Adresse
+		f[0] = g[0], f[1] = g[1];
+		if (nFelder < 2 || !Radio::taugt (f[0], f[1])) continue;
 		Radio::Sender &s = m_Radio.sender[m_Radio.n++];
 		strcpy (s.name, f[0]), strcpy (s.url, f[1]);
+		if (nFelder < 6) continue;
+		if (senderbild::taugt (g[2])) strcpy (s.logo, g[2]);
+		if (senderbild::taugt (g[3])) strcpy (s.seite, g[3]);
+		if (senderbild::taugt (g[4])) strcpy (s.kam, g[4]);
+		s.stand = *g[5] >= '0' && *g[5] <= '3' ? *g[5] - '0' : 0;
 	}
 }
 boolean CModulDienst::SenderSichern (void)
 {
 	CString T;
-	for (int i = 0; i < m_Radio.n; i++) T.Append (m_Radio.sender[i].name), T.Append ("\t"), T.Append (m_Radio.sender[i].url), T.Append ("\n");
+	for (int i = 0; i < m_Radio.n; i++) 
+	{
+		const Radio::Sender &s = m_Radio.sender[i];
+		const char *const F[] = {s.name, s.url, s.logo, s.seite, s.kam};
+		for (const char *f : F) T.Append (f), T.Append ("\t");
+		const char Stand[] = {(char) ('0' + s.stand), '\n', 0};
+		T.Append (Stand);
+	}
 	return DateiSchreiben (ORDNER "/sender.txt", (const char *) T, T.GetLength ());
 }
 
@@ -144,7 +160,7 @@ void CModulDienst::Run (void)
 {
 	Laden ();
 	new CRadioDienst (this);
-	unsigned nWetter = 0, nSuche = 0;
+	unsigned nWetter = 0, nSuche = 0, nBild = 0;
 	while (1)
 	{
 		const unsigned t = CTimer::Get ()->GetUptime ();
@@ -166,6 +182,34 @@ void CModulDienst::Run (void)
 			strcpy (m_SuchFehler, Fehler);
 			m_nFunde = n;
 			m_bSucht = FALSE;
+		}
+		// Zu jedem Sender einmal Logo und Webcam suchen, in Ruhe nacheinander
+		if (modul::An (modul::Radio) && t >= nBild && plattform::uhrzeit ())
+		{
+			nBild = t + 5;
+			int i = 0;
+			while (i < m_Radio.n && m_Radio.sender[i].stand >= 2) i++;
+			if (i < m_Radio.n)
+			{
+				Radio::Sender s = m_Radio.sender[i];
+				boolean bGut;
+				if (!s.stand)
+				{
+					char Logo[senderbild::kLang], Seite[senderbild::kLang];
+					bGut = (s.logo[0] && s.seite[0]) || senderbild::nachschlagen (m_HttpNetz, s.url, m_pNetzPuffer, PUFFER, Logo, Seite);
+					if (bGut && !(s.logo[0] && s.seite[0])) { if (Logo[0]) strcpy (s.logo, Logo); if (Seite[0]) strcpy (s.seite, Seite); }
+				}
+				else
+				{
+					char *p = new char[SEITE];
+					senderbild::Art a;
+					bGut = p && senderbild::webcam (m_HttpNetz, s.seite, p, SEITE, s.kam, &a);
+					delete [] p;
+				}
+				if (bGut) s.stand++; else nBild = t + 600;	// gerade kein Internet
+				// Inzwischen kann jemand die Liste geändert haben
+				if (bGut) for (int k = 0; k < m_Radio.n; k++) if (!strcmp (m_Radio.sender[k].url, s.url) && m_Radio.sender[k].stand < 3) m_Radio.sender[k] = s, SenderSichern ();
+			}
 		}
 		// Ohne Uhr geht keine verschlüsselte Verbindung, darum erst danach
 		if (modul::An (modul::Wetter) && m_Wetter.ort.da () && (m_bWetterNeu || t >= nWetter) && plattform::uhrzeit ())
@@ -268,8 +312,18 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		if (!pFeld (pForm, "url", s.url, sizeof s.url) || !Radio::taugt (s.name, s.url)) return "Die Adresse beginnt mit http:// oder https:// und hat keine Leerzeichen.";
 		for (int i = 0; i < m_Radio.n; i++) if (!strcmp (m_Radio.sender[i].url, s.url)) return "Den Sender hast du schon.";
 		if (m_Radio.n == Radio::kSender) return "Es gehen höchstens 12 Sender. Entferne zuerst einen.";
+		if (!pFeld (pForm, "logo", s.logo, sizeof s.logo) || !senderbild::taugt (s.logo)) s.logo[0] = 0;
+		if (!pFeld (pForm, "seite", s.seite, sizeof s.seite) || !senderbild::taugt (s.seite)) s.seite[0] = 0;
 		m_Radio.sender[m_Radio.n++] = s;
 		return SenderSichern () ? "" : (m_Radio.n--, Voll);
+	}
+	if (!strcmp (pWas, "sender-bild"))	// Webcam von Hand, leer = wieder selbst suchen
+	{
+		char k[senderbild::kLang];
+		if (!pFeld (pForm, "url", a, sizeof a) || !pFeld (pForm, "kam", k, sizeof k) || (k[0] && !senderbild::taugt (k))) return "Die Adresse beginnt mit http:// oder https:// und führt ins Internet.";
+		for (int i = 0; i < m_Radio.n; i++)
+			if (!strcmp (m_Radio.sender[i].url, a)) return strcpy (m_Radio.sender[i].kam, k), m_Radio.sender[i].stand = k[0] ? 3 : 0, SenderSichern () ? "" : Voll;
+		return Nicht;
 	}
 	if (!strcmp (pWas, "sender-weg"))	// mit Adresse: Die Liste kann sich inzwischen verschoben haben
 	{
@@ -323,7 +377,7 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 		s.f (",\"land\":");
 		s.text (m_Suche == Orte ? m_Ort[i].land : m_Fund[i].land);
 		if (m_Suche == Orte) s.f (",\"breite\":\"%s\",\"laenge\":\"%s\"}", m_Ort[i].breite, m_Ort[i].laenge);
-		else s.f (",\"art\":"), s.text (m_Fund[i].art), s.f (",\"url\":"), s.text (m_Fund[i].s.url), s.f ("}");
+		else s.f (",\"art\":"), s.text (m_Fund[i].art), s.f (",\"url\":"), s.text (m_Fund[i].s.url), s.f (",\"logo\":"), s.text (m_Fund[i].s.logo), s.f (",\"seite\":"), s.text (m_Fund[i].s.seite), s.f ("}");
 	}
 	s.f ("]}}");
 	return s.passt () ? s.n : 0;

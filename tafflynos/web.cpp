@@ -3,6 +3,7 @@
 #include "aktualisieren.h"
 #include "anmeldung.h"
 #include "anmelden.h"
+#include "senderbildseite.h"
 #include "bruecke.h"
 #include "kernel.h"
 #include "funkland.h"
@@ -301,6 +302,24 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	}
 	if (!pM->Laeuft ()) return "Der Repeater startet noch.";
 	if (!strcmp (pPfad, "/mesh-dreh")) return Feld (pForm, "viertel", t, sizeof t) && t[0] >= '0' && t[0] <= '3' && !t[1] ? tafflynmesh::drehe (t[0] - '0'), "" : Nicht;
+	if (!strcmp (pPfad, "/mesh-suchen")) return tafflynmesh::suche () ? "" : "Das Funkmodem ist nicht verbunden, oder die letzte Suche läuft noch.";
+	if (!strcmp (pPfad, "/mesh-aufraeumen"))	// Antwort: so viele Stationen sind weg
+	{
+		char Id[13] = "";
+		if (!Feld (pForm, "tage", t, sizeof t) || !Feld (pForm, "id", Id, sizeof Id)) return Nicht;
+		const int n = tafflynmesh::raeumeAuf (atoi (t), Id);
+		if (n < 0) return Nicht;
+		CString N;
+		N.Format ("%d", n);
+		strcpy (pAntwort, N);
+		return "";
+	}
+	if (!strcmp (pPfad, "/mesh-funkland"))
+	{
+		char Mail[64], Tage[6];
+		if (!Feld (pForm, "owner", t, sizeof t) || !Feld (pForm, "mail", Mail, sizeof Mail) || !Feld (pForm, "tage", Tage, sizeof Tage)) return "Angaben fehlen oder sind zu lang.";
+		return pM->FunklandSetzen (t, Mail, atoi (Tage));
+	}
 	if (!strcmp (pPfad, "/mesh-befehl"))
 	{
 		if (!Feld (pForm, "zeile", t, sizeof t) || !t[0]) return "Der Befehl fehlt oder ist zu lang.";
@@ -413,6 +432,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		JsonText (&A, Text);
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+	if (!strcmp (pPfad, "/senderbild.js"))
+	{
+		memcpy (pZiel, kSenderbild, *pLaenge = sizeof kSenderbild - 1);
+		*ppArt = "text/javascript; charset=utf-8";
+		return HTTPOK;
 	}
 	if (!strcmp (pPfad, "/anmelden.js"))
 	{

@@ -42,7 +42,7 @@ bool MqttZugang::takt(uint32_t ms, const char* kennung, const char* willeThema, 
     if (ziel_.ws && !ws().beginne(ziel_.host, "/mqtt")) return scheitere(ms, Lage::Sucht);
   }
   if (schritt_ == 2 && (!ziel_.ws || ws().bereit())) {
-    char nutzer[72], token[640];
+    char nutzer[72], token[900];
     Mqtt::Anmeldung a{kennung, ziel_.nutzer, ziel_.passwort, willeThema, wille, bleibt};
     if (ziel_.unterschrift) {
       snprintf(nutzer, sizeof nutzer, "v1_%s", tafflynmesh::kennung());

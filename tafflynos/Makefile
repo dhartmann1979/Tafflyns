@@ -4,7 +4,7 @@ MESHCORE ?= ../build-pi/MeshCore
 CRYPTO ?= ../build-pi/arduinolibs/libraries/Crypto
 BEARSSL ?= ../build-pi/bearssl
 SQLITE ?= ../build-pi/sqlite
-MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o radio.o boxen.o etikett.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
+MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o radio.o senderbild.o boxen.o etikett.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
@@ -20,7 +20,7 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
 include $(CIRCLEHOME)/Rules.mk
-web.o: musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h
+web.o: musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
 musikseite.h: musik.html
 	@printf 'static const char kMusikseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 weltseite.h: welt.html
@@ -33,6 +33,8 @@ modulseite.h: module.html
 	@printf 'static const char kModulseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 sprachseite.h: sprache.html
 	@printf 'static const char kSprachseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+senderbildseite.h: senderbild.js
+	@printf 'static const char kSenderbild[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 anmelden.h: anmelden.js
 	@printf 'static const char kAnmelden[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 funkland.h: funkland.html

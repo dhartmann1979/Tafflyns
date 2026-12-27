@@ -172,6 +172,8 @@ bool Radio::suche(Http& h, const char* name, char* p, size_t max, Fund* funde, i
     bool doppelt = false;
     for (int i = 0; i < *n; ++i) doppelt |= !strcmp(ohneArt(funde[i].s.url), ohneArt(f.s.url));
     if (doppelt) continue;
+    if (!j["favicon"].text(f.s.logo, sizeof f.s.logo) || !senderbild::taugt(f.s.logo)) f.s.logo[0] = 0;
+    if (!j["homepage"].text(f.s.seite, sizeof f.s.seite) || !senderbild::taugt(f.s.seite)) f.s.seite[0] = 0;
     if (!j["country"].text(t, sizeof t)) t[0] = 0;
     kopiere(f.land, sizeof f.land, !strcmp(t, "Germany") ? "Deutschland" : !strcmp(t, "Austria") ? "Österreich" : !strcmp(t, "Switzerland") ? "Schweiz" : t);
     const int b = j["bitrate"].zahl();
@@ -186,6 +188,9 @@ void Radio::json(Schreiber& s) const {
   s.f("{\"lautsprecher\":"), s.text(!sonos[0] ? "" : !strcmp(nameVon_, sonos) ? name_ : "Sonos");
   s.f(",\"lage\":\"%s\",\"nr\":%d,\"laut\":%d,\"titel\":", kLage[static_cast<int>(lage_)], nr_, laut_), s.text(titel_);
   s.f(",\"fehler\":"), s.text(fehler_), s.f(",\"sender\":[");
-  for (int i = 0; i < n; ++i) s.f("%s{\"name\":", i ? "," : ""), s.text(sender[i].name), s.f(",\"url\":"), s.text(sender[i].url), s.f("}");
+  for (int i = 0; i < n; ++i) s.f("%s{\"name\":", i ? "," : ""), s.text(sender[i].name), s.f(",\"url\":"), s.text(sender[i].url), s.f(","), bild(s, i), s.f("}");
   s.f("]}");
+}
+void Radio::bild(Schreiber& s, int i) const {
+  s.f("\"logo\":"), s.text(sender[i].logo), s.f(",\"kam\":"), s.text(sender[i].kam), s.f(",\"kamart\":%d", static_cast<int>(senderbild::art(sender[i].kam)));
 }

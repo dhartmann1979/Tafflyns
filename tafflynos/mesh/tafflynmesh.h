@@ -12,6 +12,13 @@ void starte(Leitung* l, const char* token);
 void takt();  // so oft wie möglich, mindestens alle 20 ms
 // Befehle wie in der MeshCore-App unter „Repeater“, zum Beispiel „set name Turm“. antwort: mindestens 200 Byte
 void befehl(const char* zeile, char* antwort);
+// Fragt alle, die mich direkt hören, wer sie sind. false = kein Modem oder eben erst gefragt
+bool suche();
+// Entfernt Stationen, die länger als tage still sind (0 = alle), oder nur eine (12 Hexziffern). Wie viele es waren, -1 = Angabe falsch
+int raeumeAuf(uint32_t tage, const char* kennung);
+void behalte(uint16_t tage);  // so lange bleibt eine stille Station stehen, 0 = für immer
+// Für die Karten der Observer: wem diese Station gehört (öffentlicher Schlüssel der MeshCore-App, 64 Hexziffern, oder leer)
+void besitzer(const char* schluessel, const char* email);
 void neuesModem(Leitung* l, const char* token);
 void zweites(Zweitmodem* z);  // Weg neben dem Funk, nullptr = keiner
 void drehe(uint8_t viertel);  // Anzeige des Modems, Viertelumdrehungen im Uhrzeigersinn

@@ -369,7 +369,7 @@ jobs:
         with:
           name: handy
           path: |
-            quelle/build-android/Tafflyn-unterwegs-v*.apk
+            quelle/build-android/Tafflyns.apk
             quelle/build-uhr/Tafflyn-Uhr-v*.rpk
           if-no-files-found: error
           retention-days: 3
@@ -401,7 +401,7 @@ jobs:
         run: |
           python3 -I .github/skripte/boards.py teile release
           find teile/app-* teile/handy -type f -exec cp {} release/ \;
-          ls release/Tafflyn-unterwegs-v"$VERSION".apk release/Tafflyn-Uhr-v"$VERSION".rpk >/dev/null
+          ls release/Tafflyns.apk release/Tafflyn-Uhr-v"$VERSION".rpk >/dev/null
           # Unter diesem Namen sucht die Companion-App das Update-Abbild des Hauptgeräts
           cp "release/tafflyns-mainmodul-waveshare-amoled-175-v$VERSION-update.bin" "release/tafflyns-ota-v$VERSION.bin"
           # Druckdateien, dieselben wie im Ordner druck

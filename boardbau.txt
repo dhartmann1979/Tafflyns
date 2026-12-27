@@ -1,1 +1,1 @@
-f3b24a2092444b93fc67e341e92e4edd1313fe6b waveshare-amoled-175 t-embed-cc1101 bruecke-esp32s3 bruecke-esp32
+3555f1a9f04d15963c68c1c00bafe07c049a1b8c waveshare-amoled-175 t-embed-cc1101 bruecke-esp32s3 bruecke-esp32

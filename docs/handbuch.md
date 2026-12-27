@@ -30,7 +30,7 @@ Dein Tafflyn ist ein kleines Wesen, das in deiner Hand lebt. Es schlüpft aus ei
 <img src="bilder/firmware/ei_wahl.png" width="220" align="right"> <img src="bilder/firmware/ei.png" width="220" align="right">
 
 - Gerät einschalten (PWR-Taste lang drücken).
-- **Ei aussuchen:** Das Gerät würfelt dir eine frische Auswahl Eier (meist 5). Jedes ist ein Einzelstück: Farbe und Muster der Schale sind die des späteren Wesens, darunter steht seine Neigung (z. B. „neugierig · nachtaktiv“). Wische durch die Eier (oder tippe links/rechts) und **drücke lang**, um eins zu wählen. Gefällt dir keins, blättere zum **Würfel** am Ende und tippe ihn an (bis zu 2× neu würfeln). Ganz selten ist ein funkelndes **Schimmerei** dabei.
+- **Ei aussuchen:** Das Gerät würfelt dir eine frische Auswahl Eier (meist 5). Jedes ist ein Einzelstück: Farbe und Muster der Schale sind die des späteren Wesens, darunter steht seine Neigung (z. B. „neugierig · nachtaktiv“). Wische durch die Eier (oder tippe links/rechts) und **drücke lang**, um eins zu wählen. Gefällt dir keins, blättere zum **Würfel** am Ende und tippe ihn an (so oft du willst, vor Version 1.4.0 höchstens zweimal). Ganz selten ist ein funkelndes **Schimmerei** dabei.
 - Das Ei erscheint. Der Ring zeigt, wie lange es noch bis zum Schlupf dauert.
 - **Halte das Ei warm:** in der Hand halten, sanft streicheln. Sprich mit ihm – die erste Stimme, die es oft hört, prägt es („Prägung“).
 - **Nach dem Schlupf sucht ihr zusammen einen Namen:** Zuerst sagst du, ob du **Papa** oder **Mama** bist (oder tippst auf „später“). Dann lallt dein Tafflyn Vorschläge. Das geht am Gerät und in der Tafflyns-App:
@@ -387,7 +387,38 @@ Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du
 
 <img src="bilder/app/zustand-handy.png" width="240"> <img src="bilder/app/station-handy.png" width="240"> <img src="bilder/app/spielen-tictactoe-handy.png" width="240">
 
+### Ausbrüten und Großziehen
+
+Unter dem runden Display steht **Ausbrüten**, solange dein Tafflyn im Ei ist, danach **Großziehen**. Der Knopf blendet alles andere aus. Zu sehen sind nur noch das Display und die Werte: hochkant darunter, im Querformat rechts daneben.
+
+![Ausbrüten und Großziehen am PC](bilder/app/kapsel.png)
+
+- **Das Display** bedienst du wie am Gerät: tippen, streicheln, wischen, lange drücken.
+- **Der Weg** zeigt, wie weit es vom Ei bis zum Erwachsenen ist.
+- **Der Rat** sagt, was es gerade braucht, mit dem passenden Knopf dazu, etwa **Ei wärmen**.
+- **Die Werte:** beim Ei die Wärme, danach Bedürfnisse, Gesundheit und wie selbstständig es schon ist. Darunter steht, was es als Nächstes allein kann, wenn der Platz reicht.
+
+Zurück geht es mit dem Kreuz, am PC auch mit **Esc**, am Handy mit der Zurück-Geste.
+
+![Großziehen auf dem Handy, hochkant und quer](bilder/handy/kapsel.png)
+
+### Zu Besuch auf der Basis
+
+Steht im selben Heimnetz ein Raspberry Pi mit TafflynOS, findet ihn die App von selbst. Oben am **Basis-Modus** steht dann **gefunden, zu Besuch**. Deine Tafflyns aus der App sind auf der Basis zu sehen und treffen über die Funkbrücke die Tafflyns auf den Geräten. Anmelden musst du dafür nichts.
+
+![Basis gefunden, Seiten der Basis, Bereich Zuhause](bilder/handy/zu-besuch.png)
+
+- **Am PC** gilt das, solange die App läuft, auch mit geschlossenem Fenster. Im Zeitraffer funken sie nicht mit.
+- **Am Handy** gilt das bei offener App. Mit **Handy → App → Immer zu Besuch** bleiben sie auch bei geschlossener App dort. Das braucht mehr Akku und ist ab Werk aus. Android zeigt solange eine Mitteilung.
+- **Im Basis-Modus** ruhen sie und sind nicht zu Besuch. Dafür öffnen Kacheln die Seiten der Basis: Übersicht, Tafflyns Welt, Funkland, Musik und System. Das Passwort der Basis gibst du nur beim ersten Mal ein.
+
+> **Ehrlicher Stand:** Mit einer nachgestellten Basis am PC geprüft, noch nicht mit echtem Raspberry Pi, echtem Handy, Windows oder macOS.
+
+### Einstellungen, Ton und Dateien
+
 **Einstellungen:** Zeitzone, Nachtruhe, Helligkeit, Bildschirm-aus-Zeit, Ton, Lautstärke, Mikrofontest, Funk an/aus, Gruppen-Passwort (nur Tafflyns mit gleichem Passwort verstehen sich), Funkkanal, Funkfenster und nur in der PC-App das Entwicklungstempo (24 = ein Tag dauert eine Stunde). Auf Geräten wachsen Tafflyns immer in Echtzeit. **einstellungen.bin** ist genau die Datei, die das Gerät beim Start liest.
+
+**Bedürfnis-Tempo:** wie schnell Hunger, Müdigkeit und Langeweile kommen, für jedes Tafflyn von 0,1-fach bis 24-fach. Normal ist 1. Bei 24-fach hat es nach einer halben bis ganzen Stunde wieder Hunger. Damit ihm das nicht schadet, gilt ab mehr als 3-fach: Im Schlaf vergeht alles höchstens so schnell wie bei 3-fach, es ruht sich schneller aus, wird vom Warten nicht krank und meldet sich im Hintergrund nicht mit Hunger. Wie schnell es wächst, ändert sich nicht. Geräte brauchen dafür Version 1.4.0, ältere bleiben bei höchstens 10-fach.
 
 **Ton testen** und **Mikrofon testen** prüfen hier Lautsprecher und Mikrofon deines Computers.
 
@@ -400,6 +431,18 @@ Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du
 **Im Hintergrund:** Schließt du am PC das Fenster, leben deine Tafflyns weiter. Zurück kommst du über das Symbol in der Leiste neben der Uhr oder indem du die App noch einmal startest. Hat eines Hunger, ist es krank oder vermisst es dich, meldet es sich, höchstens alle drei Stunden und nie nachts. Unter **Technik → App → Im Hintergrund** schaltest du beides ab, dort und im Menü des Symbols beendest du die App auch ganz. Dann steht die Zeit still. Manche Linux-Oberflächen zeigen solche Symbole nicht an, etwa GNOME ohne Erweiterung. Pflegst du über die Basis, beendet Schließen die App wie gewohnt.
 
 ![Im Hintergrund](bilder/app/hintergrund.png)
+
+**Bildschirmschoner:** Läuft die App in der Leiste und du bist eine Weile nicht am PC, spazieren deine Tafflyns über den Bildschirm. Unter **Technik → App → Im Hintergrund** wählst du **Aus**, 5, 10, 20 oder 30 Minuten, **Jetzt ansehen** zeigt ihn gleich. Jede Taste und jede Mausbewegung beendet ihn. Bei Filmen und Vorträgen bleibt er weg. Manche Linux-Oberflächen verraten der App nicht, wann du weg bist, dann sagt sie es dir dort.
+
+![Der Bildschirmschoner](bilder/app/bildschirmschoner.jpg)
+
+Über der Wiese steht der Himmel zur aktuellen Uhrzeit: Sonne, Mond mit seiner Phase, Planeten, Sterne und Sternbilder, auch Finsternisse. Sonne und Mond sind größer gezeichnet, als sie sind. Zwischendurch schwenkt die Kamera zu dem, was gerade zu sehen ist.
+
+**Echter Himmel** holt dazu Wetter, Flugzeuge, Raumstation und andere Satelliten, Polarlicht und Kometen aus dem Internet. Schalte ihn an derselben Stelle ein und suche deinen Ort. Die Dienste erfahren den Ort nur auf etwa zehn Kilometer genau. Ohne den Schalter fragt niemand etwas ab, dann gilt der Himmel über der Mitte Deutschlands. Die einzelnen Sternschnuppen sind gewürfelt, aber so häufig und aus der Richtung, wie es für die Nacht zu erwarten ist. **Sternbilder zeigen** blendet Linien und Namen ein oder aus.
+
+![Echter Himmel einstellen](bilder/app/echter-himmel.png)
+
+Kann der PC die 3D-Wiese nicht zeichnen, kommt eine einfachere, flache Wiese ohne echten Himmel.
 
 **Gespeichert wird von selbst,** alle 20 Sekunden und beim Schließen. Wann zuletzt, steht unten im Menü mit den drei Punkten. Im Browser liegt der Spielstand nur in diesem Browser und unter genau dieser Adresse: Öffnest du die Seite über einen anderen Namen oder die IP-Adresse, beginnt dort ein neues Ei. Sind zwei Fenster offen, speichert nur das zuletzt geöffnete.
 
@@ -1850,7 +1893,7 @@ Du brauchst kein Gerät, um anzufangen. Tippe oben auf das **Ei** oder unter **H
 
 ![Neues Ei, Umziehen und Einstellungen](bilder/handy/neues-ei.png)
 
-Wohnen mehrere Tafflyns auf dem Handy, leben alle gleichzeitig und lernen sich kennen. Nachtruhe und Bedürfnis-Tempo stellst du für jedes einzeln unter **Gerät → Einstellungen** ein, unter **Protokoll** steht, was es zuletzt gesagt und getan hat.
+Wohnen mehrere Tafflyns auf dem Handy, leben alle gleichzeitig und lernen sich kennen. Nachtruhe und Bedürfnis-Tempo stellst du für jedes einzeln unter **Gerät → Einstellungen** ein ([mehr zum Tempo](#einstellungen-ton-und-dateien)), unter **Protokoll** steht, was es zuletzt gesagt und getan hat.
 
 ### Als Datei sichern und zurückholen
 
@@ -1872,7 +1915,7 @@ Wohnt es schon hier oder ist es von diesem Handy auf ein Gerät gezogen, gibt es
 Beim ersten Start fragt die App, wie du deine Tafflyns pflegen möchtest. Ändern kannst du das jederzeit unter **Handy → App**.
 
 - **Ohne Basis:** Die Tafflyns leben hier auf dem Handy.
-- **Über die Basis:** Ein Raspberry Pi mit TafflynOS ist ihr Zuhause. Unter **Meine Basis** siehst du, wer da ist. **Pflegen** füttert, wäscht, lobt oder spielt über den Funk der Basis und zeigt danach, wie es dem Tafflyn geht. Wer auf dem Handy wohnt, ruht so lange und wird nicht hungrig.
+- **Über die Basis:** Ein Raspberry Pi mit TafflynOS ist ihr Zuhause. Unter **Meine Basis** siehst du, wer da ist. Kacheln öffnen die Seiten der Basis, [mehr dazu](#zu-besuch-auf-der-basis). **Pflegen** füttert, wäscht, lobt oder spielt über den Funk der Basis und zeigt danach, wie es dem Tafflyn geht. Wer auf dem Handy wohnt, ruht so lange und wird nicht hungrig.
 
 Den Knopf **Pflegen** gibt es auch in der App am PC.
 

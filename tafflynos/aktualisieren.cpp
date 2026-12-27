@@ -41,7 +41,7 @@
 #define CONFIG SD "/config.txt"
 #define PROBE SD "/tryboot.txt"
 #define STAND SD "/update.txt"		// „<Version> <Versuche> <lief>“: zuletzt eingespielte Fassung
-#define MAX (2u << 20)
+#define MAX (8u << 20)		// so groß darf ein Kernel werden
 #define VORRAT SD "/vorrat"		// je Fassung ein Ordner mit allen Firmware-Dateien
 #define VORRAT_MAX (9u << 20)
 

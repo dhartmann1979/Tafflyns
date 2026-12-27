@@ -26,6 +26,7 @@ class Ohr {
   static float grenze(const Muster* gelernt, int n);
   static float abstand(const Muster& a, const Muster& b);  // 0 = gleich
   float pegel() const { return laut_; }
+  int nachlauf = 45;  // so viele stille Schritte beenden einen Satz
 
  private:
   void werte(const int16_t* d, float* w);

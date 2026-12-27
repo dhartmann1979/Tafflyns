@@ -54,7 +54,7 @@ bool Boxen::lies(const char* ip) {
   entxml(t);
   static Box neu[kBoxen];
   int k = 0;
-  char chef[40] = "";
+  char chef[sizeof Box::chef] = "";
   for (char* p = t; (p = strstr(p, "<ZoneGroup")) && k < kBoxen; ++p) {
     const char* e = strchr(p, '>');
     if (!e) break;
@@ -78,7 +78,7 @@ bool Boxen::lies(const char* ip) {
   for (int i = 0; i < k; ++i) {
     const int a = finde(neu[i].id);
     alt[i] = a < 0 ? BoxStand() : st[a];
-    if (a >= 0) neu[i].laut = b[a].laut, neu[i].stumm = b[a].stumm;
+    if (a >= 0) neu[i].laut = b[a].laut, neu[i].stumm = b[a].stumm, neu[i].bass = b[a].bass, neu[i].hoehen = b[a].hoehen, neu[i].fuelle = b[a].fuelle;
   }
   for (int i = 0; i < k; ++i) b[i] = neu[i], st[i] = alt[i];
   n = k;
@@ -104,6 +104,39 @@ bool Boxen::stumm(int i, bool an) {
   if (!gut(regler(i, "SetMute", t))) return false;
   b[i].stumm = an;
   return true;
+}
+bool Boxen::klangLesen(int i) {
+  char z[8];
+  if (!gut(regler(i, "GetBass", ""))) return false;
+  if (feld("CurrentBass", z, sizeof z)) b[i].bass = atoi(z);
+  if (regler(i, "GetTreble", "") == 200 && feld("CurrentTreble", z, sizeof z)) b[i].hoehen = atoi(z);
+  if (regler(i, "GetLoudness", "<Channel>Master</Channel>") == 200 && feld("CurrentLoudness", z, sizeof z)) b[i].fuelle = z[0] == '1';
+  return true;
+}
+bool Boxen::bass(int i, int v) {
+  char t[60];
+  snprintf(t, sizeof t, "<DesiredBass>%d</DesiredBass>", v);
+  return gut(regler(i, "SetBass", t)) && (b[i].bass = v, true);
+}
+bool Boxen::hoehen(int i, int v) {
+  char t[60];
+  snprintf(t, sizeof t, "<DesiredTreble>%d</DesiredTreble>", v);
+  return gut(regler(i, "SetTreble", t)) && (b[i].hoehen = v, true);
+}
+bool Boxen::fuelle(int i, bool an) {
+  char t[100];
+  snprintf(t, sizeof t, "<Channel>Master</Channel><DesiredLoudness>%d</DesiredLoudness>", an);
+  return gut(regler(i, "SetLoudness", t)) && (b[i].fuelle = an, true);
+}
+bool Boxen::tauf(int i, const char* name) {  // Symbol und Aufbau (Stereopaar) müssen unverändert mit zurück
+  char symbol[100] = "", aufbau[40] = "", t[600], n[200];
+  if (!gut(seife(b[i].ip, "/DeviceProperties", "DeviceProperties", "GetZoneAttributes", ""))) return false;
+  feld("CurrentIcon", symbol, sizeof symbol), feld("CurrentConfiguration", aufbau, sizeof aufbau);
+  if (!xml(n, sizeof n, name)) return false;
+  snprintf(t, sizeof t, "<DesiredZoneName>%s</DesiredZoneName><DesiredIcon>%s</DesiredIcon><DesiredConfiguration>%s</DesiredConfiguration><DesiredTargetRoomName></DesiredTargetRoomName>", n, symbol, aufbau);
+  char ip[sizeof Box::ip];
+  strcpy(ip, b[i].ip);
+  return gut(seife(ip, "/DeviceProperties", "DeviceProperties", "SetZoneAttributes", t)) && (plattform::warte(400), lies(ip));
 }
 bool Boxen::dazu(int i, int chef) {
   if (i == chef) return true;

@@ -16,7 +16,12 @@ class Tls : public Leitung {
   bool schreibe(const uint8_t* d, int n) override;
   void trenne() override { u_.trenne(); }
 
+  void jeder() { jeder_ = true; }                     // vor beginne: nimmt auch selbst gemachte Zertifikate. Nur für Geräte im Heimnetz
+
  private:
+  struct Egal { const br_x509_class* art; br_x509_decoder_context d; bool erstes; } egal_;
+  static const br_x509_class kEgal;
+  bool jeder_ = false;
   void pumpe();
   Leitung& u_;
   br_ssl_client_context c_;

@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+#include "besuch.h"
+#include "bruecke.h"
+#include <circle/logger.h>
+#include <circle/net/in.h>
+#include <circle/netdevice.h>
+#include <circle/timer.h>
+#include <circle/util.h>
+
+namespace b = tafflyn::besuch;
+CBesuch *CBesuch::s_pIch = 0;
+static const char Von[] = "besuch";
+
+void CBesuch::Run (void)
+{
+	m_pSocket = new CSocket (m_pNetz, IPPROTO_UDP);
+	if (m_pSocket->Bind (b::kPort) < 0 || m_pSocket->SetOptionBroadcast (TRUE) < 0) { CLogger::Get ()->Write (Von, LogError, "Anschluss belegt"); return; }
+	m_pSocket->SetOptionReceiveTimeout (2000000);
+	static u8 p[FRAME_BUFFER_SIZE];
+	while (1)
+	{
+		CIPAddress IP;
+		u16 nPort = 0;
+		const int n = m_pSocket->ReceiveFrom (p, sizeof p, 0, &IP, &nPort);
+		if (n > 0) Empfangen (p, n, IP, nPort);
+		const unsigned t = CTimer::Get ()->GetUptime ();
+		for (unsigned i = 0; i < m_nGaeste;)
+			if (t > m_Gast[i].nZuletzt + Frist) { CLogger::Get ()->Write (Von, LogNotice, "Ein Tafflyn ist wieder weg"); m_Gast[i] = m_Gast[--m_nGaeste]; }
+			else i++;
+	}
+}
+
+void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
+{
+	b::Art a;
+	if (!b::lies (p, n, a)) return;
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	if (a == b::Art::Suche)
+	{
+		static const char Name[] = "TafflynOS";
+		u8 z[b::kKopf + sizeof Name];
+		b::kopf (z, b::Art::Hier);
+		memcpy (z + b::kKopf, Name, sizeof Name - 1);
+		m_pSocket->SendTo (z, b::kKopf + sizeof Name - 1, MSG_DONTWAIT, rVon, nPort);
+		return;
+	}
+	if (a == b::Art::Gast)
+	{
+		static b::Gast G;
+		if (!b::liesGast (p, n, G)) return;
+		unsigned i = 0;
+		while (i < m_nGaeste && m_Gast[i].g.id != G.id) i++;
+		if (i == m_nGaeste)
+		{
+			if (i == Hoechstens) return;
+			CLogger::Get ()->Write (Von, LogNotice, "Ein Tafflyn ist zu Besuch");
+			m_nGaeste++, m_Gast[i].nSekunde = m_Gast[i].nPakete = 0;
+		}
+		TGast &x = m_Gast[i];
+		x.g = G, x.IP = rVon, x.nPort = nPort, x.nZuletzt = t, x.nAb = CTimer::GetClockTicks64 ();
+		return;
+	}
+	if (a == b::Art::Weg && n == b::kKopf + 4)
+	{
+		const u32 nID = p[4] | p[5] << 8 | p[6] << 16 | (u32) p[7] << 24;
+		for (unsigned i = 0; i < m_nGaeste; i++) if (m_Gast[i].g.id == nID && m_Gast[i].IP == rVon) { m_Gast[i] = m_Gast[--m_nGaeste]; break; }
+		return;
+	}
+	if (a != b::Art::Funk || !b::darf (p + b::kKopf, n - b::kKopf)) return;
+	u8 *q = p + b::kKopf;
+	const unsigned l = n - b::kKopf;
+	for (unsigned i = 0; i < m_nGaeste; i++)	// nur für Tafflyns, die von dort auch gemeldet sind
+	{
+		TGast &x = m_Gast[i];
+		if (x.g.id != b::absender (q) || x.IP != rVon) continue;
+		if (x.nSekunde != t) x.nSekunde = t, x.nPakete = 0;
+		if (++x.nPakete > 40) return;
+		CBruecke *pB = CBruecke::Get ();
+		const char *pGruppe = pB ? pB->Gruppe () : "";
+		if (!b::umschreiben (q, l, pGruppe, pGruppe) && !b::umschreiben (q, l, "", pGruppe)) return;
+		if (pB && pB->Offen ()) pB->Funk (q, l);
+		Weiter (q, l, pGruppe, &rVon, nPort);
+		return;
+	}
+}
+
+// Die App spricht in der öffentlichen Gruppe. Hat die Funkbrücke eine eigene, schreibt die Basis um
+void CBesuch::Weiter (const u8 *p, unsigned n, const char *pGruppe, const CIPAddress *pAusser, u16 nAusser)
+{
+	u8 z[b::kKopf + 250];
+	boolean bFertig = FALSE;
+	for (unsigned i = 0; i < m_nGaeste; i++)
+	{
+		const TGast &x = m_Gast[i];
+		boolean bSchon = pAusser && x.IP == *pAusser && x.nPort == nAusser;
+		for (unsigned k = 0; k < i && !bSchon; k++) bSchon = m_Gast[k].IP == x.IP && m_Gast[k].nPort == x.nPort;	// eine App, mehrere Tafflyns
+		if (bSchon) continue;
+		if (!bFertig)
+		{
+			b::kopf (z, b::Art::Funk);
+			memcpy (z + b::kKopf, p, n);
+			if (!b::umschreiben (z + b::kKopf, n, pGruppe, "")) return;
+			bFertig = TRUE;
+		}
+		m_pSocket->SendTo (z, b::kKopf + n, MSG_DONTWAIT, x.IP, x.nPort);
+	}
+}
+void CBesuch::Funk (const u8 *p, unsigned n)
+{
+	if (m_nGaeste && b::darf (p, n)) Weiter (p, n, CBruecke::Get ()->Gruppe (), 0, 0);
+}
+
+static void Hex (CString *pZiel, const u8 *p, unsigned n)
+{
+	char h[129] = "";
+	for (unsigned i = 0; i < n; i++) h[2 * i] = "0123456789abcdef"[p[i] >> 4], h[2 * i + 1] = "0123456789abcdef"[p[i] & 15], h[2 * i + 2] = 0;
+	pZiel->Append (h);
+}
+void CBesuch::NachbarnJson (CString *pZiel, boolean bErster)
+{
+	CString T;
+	for (unsigned i = 0; i < m_nGaeste; i++)
+	{
+		const b::Gast &g = m_Gast[i].g;
+		const unsigned nHer = (CTimer::GetClockTicks64 () - m_Gast[i].nAb) / 1000;
+		pZiel->Append (bErster ? "{\"besuch\":" : ",{\"besuch\":");
+		bErster = FALSE;
+		JsonText (pZiel, g.wo[0] ? g.wo : "Tafflyns-App");
+		T.Format (",\"rssi\":0,\"her\":%u,\"akku\":%d,\"schlaeft\":%s,\"laedt\":%s,\"art\":%u,\"id\":%u,\"tutms\":%u,\"name\":", nHer / 1000, g.akku > 100 ? -1 : (int) g.akku,
+			  g.merkmal & 1 ? "true" : "false", g.merkmal & 2 ? "true" : "false", (unsigned) g.art, (unsigned) g.id, (unsigned) (g.tutSeit % 1000000) * 1000 + nHer);
+		pZiel->Append (T);
+		JsonText (pZiel, g.name);
+		pZiel->Append (",\"tut\":");
+		JsonText (pZiel, g.tut);
+		pZiel->Append (",\"gedanke\":");
+		JsonText (pZiel, g.gedanke);
+		if (g.regungNr)
+		{
+			T.Format (",\"regungnr\":%u,\"regungms\":%u,\"regung\":", (unsigned) g.regungNr, g.regungVor * 100u + nHer);
+			pZiel->Append (T);
+			JsonText (pZiel, g.regung);
+		}
+		pZiel->Append (",\"bild\":\"");
+		Hex (pZiel, g.bild, g.bildLen);
+		pZiel->Append ("\"}");
+	}
+}
+void CBesuch::BewohnerJson (CString *pZiel, boolean bErster)
+{
+	CString T;
+	for (unsigned i = 0; i < m_nGaeste; i++)
+	{
+		const b::Gast &g = m_Gast[i].g;
+		T.Format ("%s{\"id\":%u,\"seit\":0,\"erwachsen\":0,\"her\":0,\"stufe\":%u,\"form\":%u,\"ton\":%u,\"satt\":%u,\"hell\":%u,\"anhang\":%u,\"beruf\":%u,\"lehrling\":%u,\"farbe\":true,\"da\":true,\"schlaeft\":%s,\"bild\":\"",
+			  bErster ? "" : ",", (unsigned) g.id, (unsigned) g.stufe, (unsigned) g.form, (unsigned) g.ton, (unsigned) g.satt, (unsigned) g.hell, (unsigned) g.anhang, (unsigned) g.beruf, (unsigned) g.lehrling, g.merkmal & 1 ? "true" : "false");
+		bErster = FALSE;
+		pZiel->Append (T);
+		Hex (pZiel, g.bild, g.bildLen);
+		pZiel->Append ("\",\"name\":");
+		JsonText (pZiel, g.name[0] ? g.name : "Tafflyn");
+		pZiel->Append (",\"tut\":");
+		JsonText (pZiel, g.tut);
+		pZiel->Append (",\"besuch\":");
+		JsonText (pZiel, g.wo[0] ? g.wo : "Tafflyns-App");
+		pZiel->Append ("}");
+	}
+}

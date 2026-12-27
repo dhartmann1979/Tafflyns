@@ -1,0 +1,100 @@
+# Baut den TafflynOS Flasher (schreibt TafflynOS auf eine SD-Karte) für Linux, Windows und macOS und veröffentlicht ihn.
+# Startet, wenn jemand mit Schreibrecht in flasher.txt eine Zeile „<Nummer> <ganzer Commit>“ einträgt.
+name: TafflynOS Flasher
+
+on:
+  push:
+    branches: [main]
+    paths: [flasher.txt]
+
+permissions: {}
+
+concurrency:
+  group: flasher
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  bauen:
+    name: Flasher ${{ matrix.name }}
+    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-22.04 }
+          - { name: Windows, os: windows-latest }
+          - { name: macOS, os: macos-latest, ziele: "aarch64-apple-darwin x86_64-apple-darwin", args: "--target universal-apple-darwin" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, package-manager-cache: false }
+      - name: Auftrag lesen
+        run: |
+          read -r version stand < flasher.txt || true
+          [[ "$version" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ && "$stand" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Auftrag ist ungültig"; exit 1; }
+          printf '%s\n' "VERSION=$version" "STAND=$stand" >> "$GITHUB_ENV"
+      - name: Rust und Bibliotheken
+        run: |
+          rustup update stable --no-self-update >/dev/null 2>&1
+          rustup default stable >/dev/null 2>&1
+          for z in ${{ matrix.ziele }}; do rustup target add "$z" >/dev/null 2>&1; done
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev patchelf mtools dosfstools >/dev/null
+          fi
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+        run: bash .github/skripte/quellcode.sh
+      - name: Prüfen
+        working-directory: quelle/tafflynos-flasher
+        run: bash "$GITHUB_WORKSPACE/.github/skripte/leise.sh" "Tests" cargo test
+      - name: Bauen
+        working-directory: quelle/tafflynos-flasher/app
+        env:
+          ARGS: ${{ matrix.args }}
+          APPLE_SIGNING_IDENTITY: "-"   # ohne Apple-Konto
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/skripte/leise.sh" "Flasher bauen" npx --yes @tauri-apps/cli@2.9.4 build $ARGS --config "{\"version\":\"$VERSION\"}"
+          mkdir -p "$GITHUB_WORKSPACE/fertig"
+          cd ..
+          find target -path '*/release/bundle/*' -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.dmg' \) -name "*$VERSION*" | while read -r f; do n=$(basename "$f"); cp "$f" "$GITHUB_WORKSPACE/fertig/${n// /-}"; done
+          ls "$GITHUB_WORKSPACE/fertig"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flasher-${{ matrix.name }}
+          path: fertig/
+          if-no-files-found: error
+          retention-days: 3
+
+  veroeffentlichen:
+    name: Veröffentlichen
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: flasher-*, path: release, merge-multiple: true }
+      - run: |
+          read -r version _ < flasher.txt
+          (cd release && sha256sum -- * > SHA256SUMS.txt && ls -l)
+          printf '%s\n' "**TafflynOS Flasher $version** schreibt TafflynOS auf eine SD-Karte: Karte wählen, auf Wunsch das WLAN eintragen, schreiben, fertig." "" \
+            "Er lädt die neueste Fassung selbst, nutzt die ganze Karte und liest danach alles zur Kontrolle zurück. Beim Schreiben wird die Karte gelöscht." "" \
+            "- Windows: \`…-setup.exe\`. Windows fragt nach, weil die Datei nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“." \
+            "- macOS: \`.dmg\`. Beim ersten Start in den Systemeinstellungen unter „Datenschutz & Sicherheit“ erlauben." \
+            "- Linux: \`.deb\`, \`.rpm\` oder \`.AppImage\`." "" \
+            "**Noch nicht mit einer echten SD-Karte geprüft**, nur mit nachgebauten unter Linux. Nimm eine Karte, auf der nichts Wichtiges liegt." > text.md
+          gh release create "tafflynos-flasher-v$version" release/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "TafflynOS Flasher $version" --notes-file text.md

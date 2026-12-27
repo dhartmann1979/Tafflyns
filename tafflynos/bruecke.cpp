@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bruecke.h"
+#include "besuch.h"
 #include "kernel.h"
 #include "funkradio.h"
 #include "meshdienst.h"
@@ -251,6 +252,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
+		if (n > 7 && CBesuch::Get ()) CBesuch::Get ()->Funk (p + 7, n - 7);
 		if (n > 7 && CFunkRadio::Get () && CFunkRadio::Get ()->Funk (p + 7, n - 7)) return;
 		if (n > 7 && CTafflynRuf::Get ()) CTafflynRuf::Get ()->Funk (p + 7, n - 7);
 	}
@@ -386,6 +388,7 @@ void CBruecke::BewohnerJson (CString *pZiel)
 		JsonText (pZiel, nN >= 0 ? m_Nachbar[nN].Tut : "");
 		pZiel->Append ("}");
 	}
+	if (CBesuch::Get ()) CBesuch::Get ()->BewohnerJson (pZiel, !m_nBewohner);
 	pZiel->Append ("]");
 }
 
@@ -657,6 +660,7 @@ void CBruecke::Json (CString *pZiel)
 		}
 		pZiel->Append ("}");
 	}
+	if (CBesuch::Get ()) CBesuch::Get ()->NachbarnJson (pZiel, !m_nNachbarn);
 	pZiel->Append ("],\"neulinge\":[");
 	const char *pTrenner = "";
 	const unsigned nJetzt = CTimer::Get ()->GetUptime ();

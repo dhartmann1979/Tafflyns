@@ -7,6 +7,9 @@
 #include "kernel.h"
 #include "zustand.h"
 #include <circle/logger.h>
+#include <circle/devicenameservice.h>
+#include <circle/sound/usbsoundbasedevice.h>
+#include <circle/usb/usbhcidevice.h>
 #include <circle/net/in.h>
 #include <circle/sched/scheduler.h>
 #include <circle/sound/i2ssoundbasedevice.h>
@@ -28,58 +31,154 @@ unsigned long ms (void) { return CTimer::GetClockTicks64 () / 1000; }
 }
 
 // ---------------------------------------------------------------- Mikrofon am I2S-Anschluss: Takt GPIO 18, Kanal GPIO 19, Daten GPIO 20
+// Zwei Arten: I2S an den Stiftleisten oder USB (Mikrofon, Headset, Webcam). Beide liefern hier 48 kHz in einer Spur
+class CTonquelle
+{
+public:
+	virtual ~CTonquelle (void) {}
+	virtual boolean Beginne (void) = 0;
+	virtual void Hole (float *pZiel) = 0;		// 480 Werte, 10 ms. Wartet
+};
+class CI2SQuelle : public CTonquelle
+{
+public:
+	CI2SQuelle (CInterruptSystem *p) : m_I2S (p, 48000, 384, FALSE, 0, 0, CI2SSoundBaseDevice::DeviceModeRXOnly) {}
+	~CI2SQuelle (void) override { m_I2S.Cancel (); while (m_I2S.IsActive ()) CScheduler::Get ()->MsSleep (10); }
+	boolean Beginne (void) override { m_I2S.SetReadFormat (SoundFormatSigned24_32, 2); return m_I2S.AllocateReadQueue (400) && m_I2S.Start (); }
+	void Hole (float *pZiel) override
+	{
+		static s32 Roh[480 * 2];
+		unsigned nDa = 0;
+		while (nDa < sizeof Roh)
+		{
+			const int n = m_I2S.Read ((u8 *) Roh + nDa, sizeof Roh - nDa);
+			if (n > 0) nDa += n; else CScheduler::Get ()->MsSleep (4);
+		}
+		// Ein Mikrofon liefert links oder rechts, der andere Kanal bleibt still: zusammenzählen
+		for (unsigned i = 0; i < 480; i++) pZiel[i] = (Roh[i*2] + Roh[i*2+1]) * (6 / 256.f);	// diese Mikrofone sind leise
+	}
+private:
+	CI2SSoundBaseDevice m_I2S;
+};
+#if RASPPI >= 4	// darunter schafft Circle keinen gleichmäßigen Ton über USB
+class CUsbQuelle : public CTonquelle, public CUSBSoundBaseDevice
+{
+public:
+	CUsbQuelle (void) : CUSBSoundBaseDevice (48000, DeviceModeRXOnly), m_nEin (0), m_nAus (0) {}
+	~CUsbQuelle (void) override { Cancel (); while (IsActive ()) CScheduler::Get ()->MsSleep (10); }
+	boolean Beginne (void) override { return Start (); }
+	void PutChunk (const s16 *p, unsigned n) override	// im Interrupt, abwechselnd links und rechts
+	{
+		for (unsigned i = 0; i + 1 < n && m_nEin - m_nAus < Platz; i += 2) m_Ring[m_nEin % Platz] = (p[i] + p[i+1]) / 2, m_nEin = m_nEin + 1;
+	}
+	void Hole (float *pZiel) override
+	{
+		for (unsigned n = 0, nWarte = 0; n < 480;)
+		{
+			if (m_nEin == m_nAus) { if (nWarte++ > 50) { pZiel[n++] = 0; continue; } CScheduler::Get ()->MsSleep (4); continue; }	// abgezogen: Stille
+			nWarte = 0;
+			pZiel[n++] = m_Ring[m_nAus % Platz];
+			m_nAus = m_nAus + 1;
+		}
+	}
+private:
+	enum { Platz = 9600 };				// 200 ms
+	s16 m_Ring[Platz];
+	volatile unsigned m_nEin, m_nAus;
+};
+boolean CSprachDienst::UsbDa (void)			// weckt USB erst, wenn jemand es braucht
+{
+	static CUSBHCIDevice *pUSB;
+	if (!pUSB && !CDeviceNameService::Get ()->GetDevice ("uaudio1-1", FALSE) && !g_Zustand.bUsb)
+	{
+		pUSB = new CUSBHCIDevice (m_pInterrupt, CTimer::Get (), TRUE);
+		g_Zustand.bUsb = TRUE;
+		if (!pUSB->Initialize ()) CLogger::Get ()->Write (Von, LogWarning, "USB startet nicht");
+	}
+	for (unsigned i = 0; i < 15; i++)		// Geräte melden sich nacheinander
+	{
+		if (pUSB) pUSB->UpdatePlugAndPlay ();
+		if (CDeviceNameService::Get ()->GetDevice ("uaudio1-1", FALSE)) return TRUE;
+		CScheduler::Get ()->MsSleep (200);
+	}
+	return FALSE;
+}
+#else
+boolean CSprachDienst::UsbDa (void) { return FALSE; }
+#endif
+
 class CMikrofon : public CTask
 {
 public:
 	CMikrofon (CSprachDienst *p) : CTask (0x10000), m_p (p) { SetName ("mikrofon"); }
+	CTonquelle *Oeffnen (boolean bUsb)
+	{
+		if (bUsb && !m_p->UsbDa ()) return 0;
+#if RASPPI >= 4
+		CTonquelle *q = bUsb ? static_cast<CTonquelle *> (new CUsbQuelle) : new CI2SQuelle (m_p->m_pInterrupt);
+#else
+		CTonquelle *q = new CI2SQuelle (m_p->m_pInterrupt);
+#endif
+		if (q->Beginne ()) { CLogger::Get ()->Write (Von, LogNotice, "Mikrofon: %s", bUsb ? "USB" : "I2S"); return q; }
+		delete q;
+		return 0;
+	}
 	void Run (void) override
 	{
-		CI2SSoundBaseDevice *pI2S = new CI2SSoundBaseDevice (m_p->m_pInterrupt, 48000, 384, FALSE, 0, 0, CI2SSoundBaseDevice::DeviceModeRXOnly);
-		pI2S->SetReadFormat (SoundFormatSigned24_32, 2);
-		if (!pI2S->AllocateReadQueue (400) || !pI2S->Start ())
-		{
-			CLogger::Get ()->Write (Von, LogWarning, "Mikrofon startet nicht");
-			delete pI2S;
-			m_p->m_bMikroStumm = TRUE;
-			m_p->m_bMikroAufgabe = FALSE;
-			return;
-		}
-		static s32 Roh[480 * 2];
+		static float Roh[480];
 		static s16 Vor[15 * Ohr::kSchritt];	// was vor dem erkannten Anfang war
 		unsigned nVor = 0, nStill = 0;
-		boolean bNimmt = FALSE;
+		boolean bNimmt = FALSE, bUsb = FALSE;
+		CTonquelle *q = 0;
+		float fSelbst = 1, fHoch = 0;
 		float Gleich = 0, Tief[2] = {};
 		while (m_p->m_bMikro)
 		{
-			unsigned nDa = 0;
-			while (nDa < sizeof Roh)
+			// Andere Quelle gewählt, oder von selbst: I2S bleibt drei Sekunden ganz still, dann ist dort keins, und USB kommt an die Reihe
+			const unsigned nWunsch = m_p->m_Mikro.nQuelle;
+			if (q && ((nWunsch && nWunsch != (bUsb ? 2u : 1u)) || (!nWunsch && nStill > 300))) delete q, q = 0, bUsb = nWunsch ? nWunsch == 2 : !bUsb, nStill = 0;
+			if (!q)
 			{
-				const int n = pI2S->Read ((u8 *) Roh + nDa, sizeof Roh - nDa);
-				if (n > 0) nDa += n;
-				else CScheduler::Get ()->MsSleep (4);
+				if (nWunsch) bUsb = nWunsch == 2;
+				if (!(q = Oeffnen (bUsb)))
+				{
+					m_p->m_bMikroDa = FALSE;
+					if (!nWunsch) bUsb = !bUsb;
+					for (unsigned i = 0; i < 20 && m_p->m_bMikro && nWunsch == m_p->m_Mikro.nQuelle; i++) CScheduler::Get ()->MsSleep (100);
+					continue;
+				}
+				Gleich = Tief[0] = Tief[1] = 0;
 			}
-			// Ein Mikrofon liefert links oder rechts, der andere Kanal bleibt still: zusammenzählen. Dann Tiefpass und jeder dritte Wert
+			m_p->m_nMikroArt = bUsb ? 2 : 1;
+			q->Hole (Roh);
+			// Tiefpass und jeder dritte Wert
 			s16 d[Ohr::kSchritt];
-			s32 nSpitze = 0;
+			float fSpitze = 0, fLaut = 0;
+			const float fMal = m_p->m_Mikro.nStaerke ? m_p->m_Mikro.nStaerke / 100.f : fSelbst;
 			for (unsigned i = 0; i < Ohr::kSchritt; i++)
 			{
 				float s = 0;
 				for (unsigned k = 0; k < 3; k++)
 				{
-					const s32 r = Roh[(i*3+k)*2] + Roh[(i*3+k)*2+1];
-					if (r > nSpitze) nSpitze = r;
-					const float x = r / 256.f;
+					const float x = Roh[i*3+k];
+					if (x > fSpitze) fSpitze = x; else if (-x > fSpitze) fSpitze = -x;
 					Gleich += (x - Gleich) * .001f;
 					Tief[0] += ((x - Gleich) - Tief[0]) * .62f;
 					Tief[1] += (Tief[0] - Tief[1]) * .62f;
 					s += Tief[1];
 				}
-				s = s / 3 * 6;	// diese Mikrofone sind leise
+				s = s / 3 * fMal;
+				if (s > fLaut) fLaut = s; else if (-s > fLaut) fLaut = -s;
 				d[i] = s > 32767 ? 32767 : s < -32768 ? -32768 : (s16) s;
 			}
-			nStill = nSpitze ? 0 : nStill + 1;
+			// Von selbst: Wird es zu laut, sofort leiser. Bleibt gesprochene Sprache zu leise, langsam lauter. Rauschen verstärkt es nicht
+			if (fLaut > 26000) fSelbst *= .7f;
+			else if (bNimmt && fLaut > fHoch) fHoch = fLaut;
+			if (fSelbst < .25f) fSelbst = .25f;
+			nStill = fSpitze ? 0 : nStill + 1;
 			m_p->m_bMikroDa = nStill < 100;		// nur Nullen: Da steckt keins
 			if (m_p->m_bTon || m_p->m_pS->lage == Sprache::Lage::Spricht) { bNimmt = FALSE; nVor = 0; continue; }	// nicht auf sich selbst hören
+			m_p->m_Ohr.nachlauf = m_p->m_Mikro.nPause / 10;
 			const Ohr::Was w = m_p->m_Ohr.hoere (d);
 			if (!bNimmt)
 			{
@@ -98,11 +197,15 @@ public:
 				memcpy (m_p->m_pTon + m_nTon, d, sizeof d);
 				m_nTon += Ohr::kSchritt;
 			}
+			if (w == Ohr::Was::Ende)
+			{
+				if (fHoch && fHoch < 9000) fSelbst *= fHoch < 4500 ? 1.4f : 1.15f;
+				if (fSelbst > 6) fSelbst = 6;
+				fHoch = 0;
+			}
 			if (w == Ohr::Was::Ende && bNimmt) bNimmt = FALSE, m_p->Satz (m_p->m_pTon, m_nTon);
 		}
-		pI2S->Cancel ();
-		while (pI2S->IsActive ()) CScheduler::Get ()->MsSleep (10);
-		delete pI2S;
+		delete q;
 		m_p->m_bMikroDa = FALSE;
 		m_p->m_bMikroAufgabe = FALSE;
 	}
@@ -165,7 +268,7 @@ private:
 CSprachDienst::CSprachDienst (CNetSubSystem *pNetz, CInterruptSystem *pInterrupt)
 :	CTask (0x20000), m_pNetz (pNetz), m_pInterrupt (pInterrupt), m_Leitung (pNetz), m_pS (new Sprache (m_Leitung, new char[PUFFER], PUFFER)),
 	m_GoogleCode (), m_bGoogle (FALSE), m_pGast (0), m_bMikro (FALSE), m_bMikroStumm (FALSE), m_bMikroAufgabe (FALSE), m_bMikroDa (FALSE), m_bLaut (TRUE), m_bNeu (FALSE), m_bTon (FALSE), m_bSuche (FALSE), m_Hoer (Taub), m_nHorchtBis (0),
-	m_Frage (), m_Antwort (), m_nNr (0), m_pTon (0), m_nTon (0), m_pAnsage (new u8[ANSAGE_MAX]), m_nAnsage (0), m_Pfad (), m_nGelernt (0), m_nSonos (0)
+	m_Frage (), m_Antwort (), m_nNr (0), m_pTon (0), m_nTon (0), m_pAnsage (new u8[ANSAGE_MAX]), m_nAnsage (0), m_Pfad (), m_nGelernt (0), m_nSonos (0), m_Mikro {0, 0, 1, 450}, m_nMikroArt (0)
 {
 	SetName ("sprache");
 }
@@ -196,7 +299,7 @@ boolean CSprachDienst::Sichern (void)
 	T.Append (Z);
 	Z.Format ("sprechen\t%s\t%s\t%s\nhaus\t%s\t\t%s\n", w.sprechen.url, w.sprechen.modell, w.sprechen.schluessel, w.haus, w.hausSchluessel);
 	T.Append (Z);
-	Z.Format ("sonos\t%s\t%u\t\nname\t%s\t\t\nmikro\t%s\t\t\n", w.sonos, w.laut, w.name, modul::Gewaehlt (modul::Mikro) ? "an" : "");
+	Z.Format ("sonos\t%s\t%u\t\nname\t%s\t\t\nmikro\t%s\t%u,%u,%u,%u\t\n", w.sonos, w.laut, w.name, modul::Gewaehlt (modul::Mikro) ? "an" : "", m_Mikro.nQuelle, m_Mikro.nStaerke, m_Mikro.nStreng, m_Mikro.nPause);
 	T.Append (Z);
 	static const char *const E[] = {"hoeren2", "denken2", "sprechen2"};
 	for (unsigned i = 0; i < 3; i++) Z.Format ("%s\t%s\t%s\t%s\n", E[i], w.ersatz[i].url, w.ersatz[i].modell, w.ersatz[i].schluessel), T.Append (Z);
@@ -254,7 +357,13 @@ const char *CSprachDienst::Setzen (const char *pTeil, const char *pUrl, const ch
 		if (strcmp (w.name, pUrl) && w.name[0]) m_nGelernt = 0;	// neuer Name, neu beibringen
 		strcpy (w.name, pUrl);
 	}
-	else if (!strcmp (pTeil, "mikro")) return "";	// steht seit der Modulverwaltung im Schalter
+	else if (!strcmp (pTeil, "mikro"))	// Quelle, Verstärkung in Prozent (0 = von selbst), wie genau der Name passen muss, Pause bis zum Satzende in ms
+	{
+		unsigned v[4] = {m_Mikro.nQuelle, m_Mikro.nStaerke, m_Mikro.nStreng, m_Mikro.nPause}, k = 0;
+		for (const char *p = pModell; *p && k < 4; k++) { v[k] = 0; while (*p >= '0' && *p <= '9' && v[k] < 10000) v[k] = v[k] * 10 + *p++ - '0'; if (*p) p++; }
+		if (v[0] > 2 || v[1] > 600 || v[2] > 2 || v[3] < 300 || v[3] > 2000) return "Das kenne ich nicht.";
+		m_Mikro = {v[0], v[1], v[2], v[3]};
+	}
 	else return "Das kenne ich nicht.";
 	return m_bNeu || Sichern () ? "" : "Die SD-Karte nimmt nichts an.";
 }
@@ -332,7 +441,7 @@ void CSprachDienst::Satz (const s16 *, unsigned n)
 	{
 		boolean bGelernt = m_nGelernt == Ohr::kMuster;
 		bool bDahinter = false;
-		if (!bGelernt || m_Ohr.name (m_Name, Ohr::kMuster, &bDahinter) > Ohr::grenze (m_Name, Ohr::kMuster)) return;	// nicht gemeint. Der Ton bleibt hier
+		if (!bGelernt || m_Ohr.name (m_Name, Ohr::kMuster, &bDahinter) > Ohr::grenze (m_Name, Ohr::kMuster) * (m_Mikro.nStreng == 0 ? 1.15f : m_Mikro.nStreng == 2 ? .87f : 1.f)) return;	// nicht gemeint. Der Ton bleibt hier
 		if (!bDahinter) { m_nHorchtBis = t + 8; m_Hoer = Horcht; return; }
 	}
 	m_Hoer = Wacht;
@@ -543,6 +652,8 @@ void CSprachDienst::Json (CString *pZiel, boolean bSuche)
 	JsonText (pZiel, m_pS->lage == Sprache::Lage::Fehler ? m_pS->fehler () : "");
 	pZiel->Append (",\"name\":");
 	JsonText (pZiel, w.name);
+	T.Format (",\"mikrousb\":%s,\"mikroart\":%u,\"mikrowahl\":[%u,%u,%u,%u]", RASPPI >= 4 ? "true" : "false", m_bMikroDa ? m_nMikroArt : 0, m_Mikro.nQuelle, m_Mikro.nStaerke, m_Mikro.nStreng, m_Mikro.nPause);
+	pZiel->Append (T);
 	pZiel->Append (",\"sonos\":");
 	JsonText (pZiel, w.sonos);
 	const Dienst Haus = [&] { Dienst d; strcpy (d.url, w.haus); d.schluessel[0] = w.hausSchluessel[0]; return d; } ();

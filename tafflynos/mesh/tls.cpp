@@ -9,9 +9,23 @@
 #endif
 #include WURZELN
 
+// Liest nur den Schlüssel aus dem ersten Zertifikat und glaubt ihm
+const br_x509_class Tls::kEgal = {
+    sizeof(Egal),
+    [](const br_x509_class** c, const char*) { reinterpret_cast<Egal*>(c)->erstes = true; },
+    [](const br_x509_class** c, uint32_t) { Egal* e = reinterpret_cast<Egal*>(c); if (e->erstes) br_x509_decoder_init(&e->d, nullptr, nullptr, nullptr, nullptr); },
+    [](const br_x509_class** c, const unsigned char* p, size_t n) { Egal* e = reinterpret_cast<Egal*>(c); if (e->erstes) br_x509_decoder_push(&e->d, p, n); },
+    [](const br_x509_class** c) { reinterpret_cast<Egal*>(c)->erstes = false; },
+    [](const br_x509_class** c) -> unsigned { return br_x509_decoder_get_pkey(&reinterpret_cast<Egal*>(c)->d) ? 0 : BR_ERR_X509_EMPTY_CHAIN; },
+    [](const br_x509_class* const* c, unsigned* wozu) -> const br_x509_pkey* {
+      if (wozu) *wozu = BR_KEYTYPE_KEYX | BR_KEYTYPE_SIGN;
+      return br_x509_decoder_get_pkey(const_cast<br_x509_decoder_context*>(&reinterpret_cast<const Egal*>(c)->d));
+    }};
+
 bool Tls::beginne(const char* host, uint32_t t, const char* sprache) {
-  if (!t) return false;  // ohne Uhr lässt sich kein Zertifikat prüfen
+  if (!t && !jeder_) return false;  // ohne Uhr lässt sich kein Zertifikat prüfen
   br_ssl_client_init_full(&c_, &x_, kWurzeln, sizeof kWurzeln / sizeof kWurzeln[0]);
+  if (jeder_) egal_.art = &kEgal, br_ssl_engine_set_x509(&c_.eng, &egal_.art);
   br_ssl_engine_set_buffer(&c_.eng, puffer_, sizeof puffer_, 1);
   br_x509_minimal_set_time(&x_, t / 86400 + 719528, t % 86400);  // BearSSL zählt die Tage ab dem Jahr 0
   uint8_t z[32];

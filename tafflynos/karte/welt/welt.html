@@ -284,6 +284,7 @@ const NACH_BERUF={1:['Radio'],2:['Post','Schalter','Bote'],3:['Haustechnik','Wac
 const heimStand=l=>l.haus<0?0:Math.max(0,Math.min(1,(DATEN.uhr()-l.erwachsen-l.warten*TAG)/(10*TAG)));
 function echteLeute(L){const weg=new Set,rest=Object.keys(JOBS);let k=0,h=0,w=0;const wohnung=[9,14,10,17,21,12,19,23,18,11,22,15,13,16,20,24,25,26,27,28,5,6,7,8];
  return L.slice().sort((a,b)=>(a.erwachsen||9e9)-(b.erwachsen||9e9)||a.id-b.id).map((b,i)=>{const klein=b.stufe<4,l={n:b.name,echt:1,id:b.id,stufe:b.stufe,klein,hue:b.ton/255*360-262,sat:.6+b.satt/255*.6,ohr:b.id&1,bild:b.bild,da:b.da,schlaeft:b.schlaeft,erwachsen:b.erwachsen,thema:['buecher','kochen','malen','musik','garten','basteln'][b.id%6],r:0,haus:-1,kap:-1};
+  if(b.besuch)return l.gast=1,l.n+=' (zu Besuch)',l.job='Senior',l.tut='ist zu Besuch',l;	// aus der Tafflyns-App, wohnt nicht hier
   if(klein)return l.kap=k++%KAPSELN.length,l.tut='wächst in der Kapsel auf',l.job='Kapsel',l;
   if(b.stufe==5)l.job='Senior',l.tut='genießt den Dachgarten';else{const job=[...(NACH_BERUF[b.beruf]||[]),...(NACH_GESTALT[b.form]||[]),...rest].find(j=>!weg.has(j))||'Laden';weg.add(job);Object.assign(l,{job},JOBS[job])}
   l.warten=21+b.id%30;if(b.id%5<2&&h<HEIME.length)l.haus=h++;if(heimStand(l)<1)l.r=wohnung[w++%wohnung.length];return l})}
@@ -570,7 +571,12 @@ let alt=0,langsam=0,ruhNr=0;if(location.hash!='#film')requestAnimationFrame(func
 
 
 {const name=new Map(NACHBARN.map((n,i)=>[n.name,i]));let zuletzt=null;const verkehr=v=>{if(!v||!DATEN.funk)return;const l=v.filter(z=>z.raus||name.has(z.von)).slice(0,8).reverse().map(z=>z.raus?{art:z.art,von:-1,an:NACHBARN.length?0:-1}:{art:z.art,von:name.get(z.von),an:-1});DATEN.funk.verkehr=l};verkehr(f&&f.mesh&&f.mesh.verkehr);
- setInterval(async()=>{if(document.hidden)return;const x=await hol('/welt-stand').catch(()=>null);if(!x||!x.bewohner)return;if(zeichen(x.bewohner)!=zeichen(B0))return location.reload();for(const b of x.bewohner){const w=bewohner.find(y=>y.l.id==b.id);if(w&&(w.l.da!=b.da||w.l.schlaeft!=b.schlaeft))w.l.da=b.da,w.l.schlaeft=b.schlaeft,w.rest=0,w.liste=plan(w.l,nachts(),w.k),w.nr=-1}},10000);
+ const fest=l=>l.filter(b=>!b.besuch),neu=()=>{try{sessionStorage.blick=JSON.stringify({t:Date.now(),modus,wer:folge>=0?bewohner[folge].l.id||bewohner[folge].l.n:'',raum,wo,Z,K1})}catch{}location.reload()};
+ try{const v=JSON.parse(sessionStorage.blick||'0');delete sessionStorage.blick;if(v&&Date.now()-v.t<60000){const i=v.wer?bewohner.findIndex(b=>(b.l.id||b.l.n)==v.wer):-1;if(v.modus!='folge'||i>=0){modus=v.modus;folge=i;raum=v.raum;wo=v.wo;Z=v.Z;K1=v.K1;zeigKarte()}}}catch{}
+ setInterval(async()=>{if(document.hidden)return;const x=await hol('/welt-stand').catch(()=>null);if(!x||!x.bewohner)return;if(zeichen(fest(x.bewohner))!=zeichen(fest(B0)))return neu();
+  for(const b of x.bewohner)if(b.besuch&&!bewohner.some(y=>y.l.id==b.id)){const l=echteLeute([b])[0];LEUTE.push(l);const w=new Wesen(l,LEUTE.length-1);w.t=tex();w.neu=-1;bewohner.push(w)}
+  for(const w of bewohner)if(w.l.gast&&!x.bewohner.some(b=>b.id==w.l.id))x.bewohner.push({id:w.l.id,da:false,schlaeft:false});
+  for(const b of x.bewohner){const w=bewohner.find(y=>y.l.id==b.id);if(w&&(w.l.da!=b.da||w.l.schlaeft!=b.schlaeft))w.l.da=b.da,w.l.schlaeft=b.schlaeft,w.rest=0,w.liste=plan(w.l,nachts(),w.k),w.nr=-1}},10000);
  if(!B0.length)document.getElementById('niemand').hidden=false;
  setInterval(async()=>{if(document.hidden)return;try{const x=await hol('/module-stand');if(x)DATEN.wetter=x.wetter||null}catch{}},300000);if(DATEN.funk)setInterval(async()=>{if(document.hidden)return;const x=await hol('/mesh').catch(()=>null);if(x&&x.mesh)verkehr(x.mesh.verkehr)},20000)}
 })()</script></html>

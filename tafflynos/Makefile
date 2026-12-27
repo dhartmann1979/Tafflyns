@@ -4,11 +4,11 @@ MESHCORE ?= ../build-pi/MeshCore
 CRYPTO ?= ../build-pi/arduinolibs/libraries/Crypto
 BEARSSL ?= ../build-pi/bearssl
 SQLITE ?= ../build-pi/sqlite
-MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o radio.o senderbild.o boxen.o etikett.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
+MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o radio.o senderbild.o boxen.o guss.o echo.o etikett.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o modemupdate.o $(MESH)
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o besuch.o tafflynbesuch.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o modemupdate.o $(MESH)
 EXTRAINCLUDE += -I $(SQLITE) -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
@@ -41,6 +41,9 @@ funkland.h: funkland.html
 	@printf 'static const char kFunkland[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 seite.h: seite.html assistent.js assistent.css
 	@printf 'static const char kSeite[] = R"SEITE(' > $@; sed -e '/^{{assistent.js}}$$/{r assistent.js' -e 'd}' -e '/^{{assistent.css}}$$/{r assistent.css' -e 'd}' $< >> $@; printf ')SEITE";\n' >> $@
+tafflynbesuch.o: $(KERN)/src/besuch.cpp
+	@echo "  CPP   $@"
+	@$(CPP) $(CPPFLAGS) -c -o $@ $<
 %.o: $(KERN)/src/%.cpp
 	@echo "  CPP   $@"
 	@$(CPP) $(CPPFLAGS) -c -o $@ $<

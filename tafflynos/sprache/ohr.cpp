@@ -105,7 +105,7 @@ Ohr::Was Ohr::hoere(const int16_t* d) {
   if (n_ < kLang + 40) memcpy(w_[n_], w, sizeof w);
   ++n_;
   if (laut) ruhig_ = 0, stimmeBis_ = n_; else ++ruhig_;
-  if (ruhig_ < 45 && n_ < 1000) return Was::Nichts;
+  if (ruhig_ < nachlauf && n_ < 1000) return Was::Nichts;
   im_ = false, stimme_ = 0;
   const int l = n_;
   n_ = 0;

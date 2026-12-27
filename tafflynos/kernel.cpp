@@ -2,6 +2,7 @@
 #include "kernel.h"
 #include "aktualisieren.h"
 #include "anmeldung.h"
+#include "besuch.h"
 #include "bruecke.h"
 #include "datenbank.h"
 #include "einstellung.h"
@@ -57,6 +58,9 @@ void ZufallsBytes (u8 *pZiel, unsigned n)
 	}
 }
 
+#if AARCH == 64
+extern "C" unsigned long __getauxval (unsigned long) { return 0; }	// fragt die Bibliothek des Compilers für unteilbare Zugriffe. 0 = die einfache Art, die kann jeder Pi
+#endif
 boolean DateiDa (const char *pPfad) { return datenbank::Gehoert (pPfad) ? datenbank::Groesse (pPfad) >= 0 : f_stat (pPfad, 0) == FR_OK; }
 boolean DateiWeg (const char *pPfad) { return datenbank::Gehoert (pPfad) ? datenbank::Loeschen (pPfad) : f_unlink (pPfad) == FR_OK || f_stat (pPfad, 0) != FR_OK; }
 
@@ -252,6 +256,7 @@ boolean CKernel::KabelSteckt (void)
 	if (Modell != MachineModel3B && Modell != MachineModel3BPlus) return FALSE;
 #endif
 	CUSBHCIDevice *pUSB = new CUSBHCIDevice (&m_Interrupt, &m_Timer);
+	g_Zustand.bUsb = TRUE;
 	if (!pUSB->Initialize ()) return FALSE;
 #elif RASPPI == 4
 	CBcm54213Device *pGeraet = new CBcm54213Device;
@@ -387,6 +392,7 @@ void CKernel::Heimnetz (void)
 	CAktualisierung::Starten (m_pNetz);
 	CmDNSDaemon::Get ();
 	CBruecke::Starten (m_pNetz);
+	CBesuch::Starten (m_pNetz);
 	CSpeicher::Starten ();
 	DateiWeg (WLAN_KURZ);
 	if (!m_bKabel) DateiSchreiben (WLAN_GUT, "1", 1);

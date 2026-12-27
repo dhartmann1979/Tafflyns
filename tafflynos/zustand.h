@@ -12,6 +12,7 @@ struct TZustand
 	unsigned nGrund;		// warum wieder eingerichtet wird, siehe TGrund
 	char Zuletzt[33];		// Name des WLANs in wlan.conf
 	boolean bKabel;			// im Heimnetz über das Netzwerkkabel
+	boolean bUsb;			// USB läuft
 	boolean bNeustart;		// jemand hat WLAN-Daten gespeichert
 	boolean bAus;			// dabei nicht wieder starten: Der Stecker soll gezogen werden
 	unsigned nLetzterBesuch;	// Laufzeit in s, für den neuen Versuch mit dem Heimnetz

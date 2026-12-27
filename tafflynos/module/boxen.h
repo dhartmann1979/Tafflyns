@@ -4,7 +4,7 @@
 #pragma once
 #include "wetter.h"
 
-struct Box { char ip[24] = "", id[40] = "", name[48] = "", chef[40] = ""; int laut = -1; bool stumm = false; };  // ip: mit Port. chef: wer die Gruppe führt
+struct Box { enum { kSonos, kGoogle, kEcho }; char ip[24] = "", id[72] = "", name[48] = "", chef[72] = ""; char typ = kSonos; int laut = -1; bool stumm = false; int bass = 99, hoehen = 99; bool fuelle = false; };  // 99: noch nicht gelesen  // ip: mit Port. chef: wer die Gruppe führt
 struct BoxStand {
   enum class Lage : uint8_t { Unbekannt, Aus, Pause, Laedt, Spielt } lage = Lage::Unbekannt;
   char titel[120] = "", kuenstler[100] = "", album[100] = "", bild[200] = "", quelle[160] = "";
@@ -29,6 +29,11 @@ class Boxen {
   bool schaue(int chef);            // was läuft in dieser Gruppe?
   bool laut(int i, int v);
   bool stumm(int i, bool an);
+  bool klangLesen(int i);           // Bass, Höhen, Loudness
+  bool bass(int i, int v);          // -10 bis 10
+  bool hoehen(int i, int v);
+  bool fuelle(int i, bool an);      // Loudness: füllt leise Musik unten und oben auf
+  bool tauf(int i, const char* name);
   bool dazu(int i, int chef);
   bool allein(int i);
   bool weiter(int chef, int schritt);

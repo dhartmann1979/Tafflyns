@@ -59,7 +59,7 @@ T('SD-Karte',['steckt','gut'],[['Größe',k.mb?gr(k.mb*1024):''],['Nutzbar',gr(k
 T('Netzwerk',['verbunden','gut'],[['Über',S.kabel?'Netzwerkkabel':`WLAN „${S.wlan}“`],['Adresse',S.ip],!S.kabel&&w&&w[6]&&['Empfang',w[6]+' dBm']]),
 s?.gekoppelt?T('Funkbrücke',s.verbunden?['verbunden','gut']:['nicht erreichbar','rot'],[['Name',s.partner],['Firmware',s.brueckenversion],b?.frei&&['Speicher frei',b.frei+' KB'],b?.kanal&&['Funkkanal',b.kanal],b?.seit&&['Läuft seit',seit(b.seit)]]):T('Funkbrücke',['nicht gekoppelt'],[]),
 M.mesh?T('Funkmodem',o?.modem=='bereit'?['verbunden','gut']:['nicht erreichbar','rot'],[['Firmware',o?.modemversion],['Adresse',m?.dienst?.ip]]):'',
-M.mikro?T('Mikrofon',spr?.mikroda?['angeschlossen','gut']:['nicht gefunden','rot'],[['Anschluss','I2S, GPIO 18, 19 und 20']]):'',
+M.mikro?T('Mikrofon',spr?.mikroda?['angeschlossen','gut']:['nicht gefunden','rot'],[['Anschluss',spr?.mikroart==2?'USB':'I2S, GPIO 18, 19 und 20']]):'',
 spr?.sonos?T('Lautsprecher',['eingerichtet','gut'],[['Adresse',spr.sonos],['Lautstärke',spr.laut+' %']]):''].join('');if($('hteile').dataset.h!=html)$('hteile').innerHTML=$('hteile').dataset.h=html}
 for(const n of['von','bis']){$(n).oninput=()=>{zieht=1;const v=$('von'),w=$('bis');if(+v.value>+w.value)n=='von'?w.value=v.value:v.value=w.value;griffe()};$(n).onchange=async()=>{const f=await tu('/system-takt',{von:$('von').value,bis:$('bis').value});$('mfehler').textContent=f||'';await hol();zieht=0;hardware()}}
 // Datenbank: was drin ist, Pflege und Sicherungen
@@ -85,7 +85,7 @@ $('tatext').textContent='';let R={},marken=[];if(taZeit==8){for(const[k]of HW)if
 else{const z=d.stunden||[];[['frei',1],['last',3],['grad',4],['empfang',5],['akku',6]].forEach(([k,i])=>{const w=z.map(x=>x[i]);if(w.some(x=>x!=null))R[k]=[w,w.at(-1)]});marken=z.map((x,i)=>x[7]>1?i:-1).filter(i=>i>=0)}
 $('tagraf').innerHTML=HW.filter(([k])=>R[k]).map(([k,n,ein,ton])=>`<figure><figcaption><span>${n}</span><b>${R[k][1]??'–'}${R[k][1]!=null?ein:''}</b></figcaption>${kurve(R[k][0],ton,marken)}</figure>`).join('')+(marken.length?'<p class="l" style="grid-column:1/-1;margin:0">Rote Linien: Neustart.</p>':'')}
 $('tawahl').onchange=taHol;document.addEventListener('click',v=>{const b=v.target.closest('[data-zeit]');if(!b)return;taZeit=+b.dataset.zeit;for(const k of document.querySelectorAll('[data-zeit]'))k.setAttribute('aria-pressed',k==b);taHol()});
-function taListe(){const l=(G?.s?.nachbarn||[]).filter(n=>n.id),h=l.length?'<option value="">Tafflyn auswählen …</option>'+l.map(n=>`<option value="${n.id}">${e(n.name||'Ohne Namen')}</option>`).join(''):'';$('tahw').hidden=!h;if($('tawahl').dataset.h!=h){const w=$('tawahl').value;$('tawahl').innerHTML=$('tawahl').dataset.h=h;$('tawahl').value=w}}
+function taListe(){const l=(G?.s?.nachbarn||[]).filter(n=>n.id&&!n.besuch),h=l.length?'<option value="">Tafflyn auswählen …</option>'+l.map(n=>`<option value="${n.id}">${e(n.name||'Ohne Namen')}</option>`).join(''):'';$('tahw').hidden=!h;if($('tawahl').dataset.h!=h){const w=$('tawahl').value;$('tawahl').innerHTML=$('tawahl').dataset.h=h;$('tawahl').value=w}}
 // Tafflyns bekommen ihre Firmware von der Funkbrücke per ESP-NOW. Von selbst fragt ein Tafflyn vorher, der Knopf hier ist dein Ja
 let tuBitte={};const tv=v=>v?`${v>>>16&255}.${v>>>8&255}.${v&255}`:'unbekannt';
 function tafflynUpdates(s){if(!s?.verbunden)return'';const n=s.tafflynneu;return(s.geraete||[]).map(g=>{const b=tuBitte[g.id],l=g.lage;if(b&&(l>1||g.version==b.v||Date.now()-b.t>24e4))delete tuBitte[g.id];

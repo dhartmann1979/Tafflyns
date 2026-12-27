@@ -31,8 +31,8 @@ Dein Tafflyn ist ein kleines Wesen, das in deiner Hand lebt. Es schlüpft aus ei
 
 - Gerät einschalten (PWR-Taste lang drücken).
 - **Ei aussuchen:** Das Gerät würfelt dir eine frische Auswahl Eier (meist 5). Jedes ist ein Einzelstück: Farbe und Muster der Schale sind die des späteren Wesens, darunter steht seine Neigung (z. B. „neugierig · nachtaktiv“). Wische durch die Eier (oder tippe links/rechts) und **drücke lang**, um eins zu wählen. Gefällt dir keins, blättere zum **Würfel** am Ende und tippe ihn an (so oft du willst, vor Version 1.4.0 höchstens zweimal). Ganz selten ist ein funkelndes **Schimmerei** dabei.
-- Das Ei erscheint. Der Ring zeigt, wie lange es noch bis zum Schlupf dauert.
-- **Halte das Ei warm:** in der Hand halten, sanft streicheln. Sprich mit ihm – die erste Stimme, die es oft hört, prägt es („Prägung“).
+- Das Ei erscheint. Der Ring zeigt, wie lange es noch bis zum Schlupf dauert: höchstens 12 Stunden, warm gehalten etwa die Hälfte (vor Version 1.6.0 doppelt so lange).
+- **Halte das Ei warm:** in der Hand halten, sanft streicheln. Sprich mit ihm – die erste Stimme, die es oft hört, prägt es („Prägung“). Wird es zu kalt, meldet es sich, am Gerät mit einem Ton, sonst über die App oder die Basis. Das passiert höchstens alle drei Stunden und nie nachts.
 - **Nach dem Schlupf sucht ihr zusammen einen Namen:** Zuerst sagst du, ob du **Papa** oder **Mama** bist (oder tippst auf „später“). Dann lallt dein Tafflyn Vorschläge. Das geht am Gerät und in der Tafflyns-App:
   - **Ja!** heißt: So heißt es ab jetzt. **anders** bringt einen neuen Vorschlag.
   - Tippst du auf eine **Silbe**, bekommt sie ein Herz und bleibt beim nächsten Vorschlag stehen.
@@ -383,14 +383,14 @@ Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe 
 
 ### Die Seiten
 
-![Beim ersten Start: ohne Basis oder über die Basis](bilder/app/erster-start.png)
+![Beim ersten Start: App-Modus oder Basis-Modus](bilder/app/erster-start.png)
 
-Beim ersten Start fragt die App, wie du deine Tafflyns pflegen möchtest. Wechseln kannst du jederzeit unter **Technik**, **App**, verloren geht dabei nichts:
+Beim ersten Start fragt die App, womit du anfangen möchtest. Wechseln kannst du jederzeit oben auf jeder Seite, verloren geht dabei nichts:
 
-- **Ohne Basis:** Dein Tafflyn lebt in der App oder auf einem Gerät am USB-Kabel. Im Menü stehen alle Bereiche außer **Zuhause**.
-- **Über die Basis:** Ein Raspberry Pi mit TafflynOS ist ihr Zuhause. Im Menü stehen nur **Zuhause** und **Technik**. **Zuhause** zeigt, wer da ist, und öffnet die Seite deiner Basis. Tafflyns in der App ruhen so lange. Füttern, Einstellungen und Sicherungen gehen über TafflynOS noch nicht. Für die bisherige Basis mit ESP32 gibt es weiter **Andere Basen** und **HomeStation**.
+- **App-Modus:** Dein Tafflyn lebt in der App oder auf einem Gerät am USB-Kabel.
+- **Basis-Modus:** Die App zeigt deine Basis, einen Raspberry Pi mit TafflynOS, mit allen Seiten und Funktionen: Übersicht, Tafflyns Welt, Funkland, Musik und System. [Mehr dazu](#der-basis-modus). Für die bisherige Basis mit ESP32 gibt es weiter **Andere Basen** und **HomeStation** unter **Technik**.
 
-Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Zuhause** (Meine Basis, Andere Basen) · **Pflege** (Zustand, Charakter) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Familie, Entdeckungen, Lebensraum) · **Gerät** (Einstellungen, Protokoll, Umziehen) · **Technik** (HomeStation, Flashen, App). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst.
+Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Pflege** (Zustand, Charakter) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Familie, Entdeckungen, Lebensraum) · **Gerät** (Einstellungen, Protokoll, Umziehen) · **Technik** (HomeStation, Andere Basen, Flashen, App). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst.
 
 | | |
 |---|---|
@@ -400,7 +400,7 @@ Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du
 | ![Spielen](bilder/app/spielen.png) **Spielen:** Partien gegen dein Tafflyn ([Kapitel 16](#spiel-gegen-dein-tafflyn)). | ![Vier in Reihe](bilder/app/spielen-vier.png) **Vier in Reihe:** eins von vier Spielen. Mit jeder Partie wird es besser. |
 | ![Stil](bilder/app/stil.png) **Stil:** Haare, Kleidung, Schmuck und Make-up vorschlagen ([Kapitel 16](#stylen-haare-kleidung-und-make-up)). | ![Hobbys](bilder/app/hobbys.png) **Hobbys:** Können, Werke, Schätze und Wissen ([Kapitel 16](#hobbys-schätze-und-wissen)). |
 | ![Einstellungen](bilder/app/einstellungen.png) **Einstellungen:** genau die der Firmware, wirken sofort. Geänderte Werte sind markiert und einzeln zurücksetzbar. | ![Protokoll](bilder/app/protokoll.png) **Protokoll:** alles, was passiert, mit Suche und Filter, als Textdatei speicherbar. |
-| ![Tagebuch](bilder/app/tagebuch.png) **Tagebuch:** jeder Tag als Forschungsprotokoll, siehe [Das Tagebuch lesen](#das-tagebuch-lesen). | ![HomeStation](bilder/app/station.png) **HomeStation:** die Basis mit ESP32 am USB-Kabel, zu sehen im Modus **Über die Basis**. Einstellungen lesen und senden, sichern, Firmware schicken. |
+| ![Tagebuch](bilder/app/tagebuch.png) **Tagebuch:** jeder Tag als Forschungsprotokoll, siehe [Das Tagebuch lesen](#das-tagebuch-lesen). | ![HomeStation](bilder/app/station.png) **HomeStation:** die Basis mit ESP32 am USB-Kabel, zu finden unter **Technik**. Einstellungen lesen und senden, sichern, Firmware schicken. |
 | ![App](bilder/app/system.png) **App:** Aussehen (hell, dunkel, wie das System), Updates, Berechtigungen. | ![Familie](bilder/familie/dunkel.png) **Familie:** der Stammbaum mit Eltern, Geschwistern und Kindern ([Kapitel 9](#nachwuchs-und-familie)). |
 
 <img src="bilder/app/zustand-handy.png" width="240"> <img src="bilder/app/station-handy.png" width="240"> <img src="bilder/app/spielen-tictactoe-handy.png" width="240">
@@ -422,15 +422,27 @@ Zurück geht es mit dem Kreuz, am PC auch mit **Esc**, am Handy mit der Zurück-
 
 ### Zu Besuch auf der Basis
 
-Steht im selben Heimnetz ein Raspberry Pi mit TafflynOS, findet ihn die App von selbst. Oben am **Basis-Modus** steht dann **gefunden, zu Besuch**. Deine Tafflyns aus der App sind auf der Basis zu sehen und treffen über die Funkbrücke die Tafflyns auf den Geräten. Anmelden musst du dafür nichts.
+Steht im selben Heimnetz ein Raspberry Pi mit TafflynOS, findet ihn die App von selbst. Oben am **Basis-Modus** steht dann **gefunden, zu Besuch**. Deine Tafflyns aus der App sind auf der Basis zu sehen und treffen über die Funkbrücke die Tafflyns auf den Geräten. Anmelden musst du dafür nichts. Zu Besuch sind sie in beiden Modi, auch dort leben sie weiter.
 
-![Basis gefunden, Seiten der Basis, Bereich Zuhause](bilder/handy/zu-besuch.png)
+Bewohner der Basis werden sie erst, wenn sie auf ein Gerät umziehen, siehe [Umziehen mit dem Handy](#20-umziehen-mit-dem-handy).
 
 - **Am PC** gilt das, solange die App läuft, auch mit geschlossenem Fenster. Im Zeitraffer funken sie nicht mit.
 - **Am Handy** gilt das bei offener App. Mit **Handy → App → Immer zu Besuch** bleiben sie auch bei geschlossener App dort. Das braucht mehr Akku und ist ab Werk aus. Android zeigt solange eine Mitteilung.
-- **Im Basis-Modus** ruhen sie und sind nicht zu Besuch. Dafür öffnen Kacheln die Seiten der Basis: Übersicht, Tafflyns Welt, Funkland, Musik und System. Das Passwort der Basis gibst du nur beim ersten Mal ein.
 
-> **Ehrlicher Stand:** Mit einer nachgestellten Basis am PC geprüft, noch nicht mit echtem Raspberry Pi, echtem Handy, Windows oder macOS.
+### Der Basis-Modus
+
+![Übersicht der Basis und Tafflyns Welt im Basis-Modus](bilder/app/basis-modus.png)
+
+Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Seiten deiner Basis das Fenster. Es sind dieselben wie im Browser, mit allem, was die Basis kann.
+
+1. Tippe oben auf **Basis-Modus**. Die App findet deine Basis im Heimnetz von selbst.
+2. Gib beim ersten Mal das Passwort der Basis ein. Die App merkt sich danach nur ihren eigenen Zugang, nicht das Passwort.
+3. Der Knopf neben dem Umschalter öffnet die Einstellungen der App. Noch einmal tippen führt zurück zur Basis.
+
+- **Mehrere Basen:** In den Einstellungen der App steht die Karte **Deine Basis**. Mit **Andere Basis** suchst du neu oder trägst eine Adresse ein.
+- **Bleibt das Bild am PC leer,** bietet die App nach ein paar Sekunden **Eigenes Fenster öffnen** an.
+
+> **Ehrlicher Stand:** Mit einer nachgestellten Basis unter Linux geprüft, noch nicht mit echtem Raspberry Pi, echtem Handy, Windows oder macOS.
 
 ### Einstellungen, Ton und Dateien
 
@@ -446,7 +458,7 @@ Steht im selben Heimnetz ein Raspberry Pi mit TafflynOS, findet ihn die App von 
 
 **Solange die App zu ist, steht die Zeit still.** Dein Tafflyn wartet genau so, wie du es verlassen hast.
 
-**Im Hintergrund:** Schließt du am PC das Fenster, leben deine Tafflyns weiter. Zurück kommst du über das Symbol in der Leiste neben der Uhr oder indem du die App noch einmal startest. Hat eines Hunger, ist es krank oder vermisst es dich, meldet es sich, höchstens alle drei Stunden und nie nachts. Unter **Technik → App → Im Hintergrund** schaltest du beides ab, dort und im Menü des Symbols beendest du die App auch ganz. Dann steht die Zeit still. Manche Linux-Oberflächen zeigen solche Symbole nicht an, etwa GNOME ohne Erweiterung. Pflegst du über die Basis, beendet Schließen die App wie gewohnt.
+**Im Hintergrund:** Schließt du am PC das Fenster, leben deine Tafflyns weiter. Zurück kommst du über das Symbol in der Leiste neben der Uhr oder indem du die App noch einmal startest. Hat eines Hunger, ist es krank oder vermisst es dich, meldet es sich, höchstens alle drei Stunden und nie nachts. Unter **Technik → App → Im Hintergrund** schaltest du beides ab, dort und im Menü des Symbols beendest du die App auch ganz. Dann steht die Zeit still. Manche Linux-Oberflächen zeigen solche Symbole nicht an, etwa GNOME ohne Erweiterung.
 
 ![Im Hintergrund](bilder/app/hintergrund.png)
 
@@ -494,9 +506,9 @@ Ein Tafflyn aus der PC-App zieht per **USB-Kabel** auf ein Mainmodul um und lebt
 
 ### Tafflyns auf deinen Geräten ansehen
 
-Die Seite **Andere Basen** (Bereich **Zuhause**, nur im Modus **Über die Basis**) sucht die bisherigen Basen in deinem Heimnetz. Drücke auf **Tafflyns ansehen**, dann öffnet sich das Webinterface der Basis in einem eigenen Fenster: welche Tafflyns da sind, was sie gerade tun, denken und träumen ([Kapitel 18](#mitlesen-was-es-tut-denkt-und-träumt)). Beim ersten Mal fragt die Basis nach ihrem Passwort.
+Die Seite **Andere Basen** (Bereich **Technik**) sucht die bisherigen Basen in deinem Heimnetz. Drücke auf **Tafflyns ansehen**, dann öffnet sich das Webinterface der Basis in einem eigenen Fenster: welche Tafflyns da sind, was sie gerade tun, denken und träumen ([Kapitel 18](#mitlesen-was-es-tut-denkt-und-träumt)). Beim ersten Mal fragt die Basis nach ihrem Passwort.
 
-![Zuhause in der Tafflyns-App](bilder/app/zuhause.png)
+![Andere Basen in der Tafflyns-App](bilder/app/zuhause.png)
 
 Findet die Suche deine Basis nicht, trage ihre Adresse ein, zum Beispiel `192.168.178.40`. Rechner und Basis müssen im selben Netz sein, von unterwegs geht es nicht.
 
@@ -512,7 +524,7 @@ derselben Seite unter **Name ändern**.
 
 Damit ein Tafflyn Updates von der Basis holen und ihre Einstellungen ändern darf, machen sich beide einmal bekannt. So kann kein fremdes Gerät dazwischenfunken.
 
-1. Die Basis per USB anstecken, in der App den Modus **Über die Basis** wählen (**Technik**, **App**) und auf der Seite **HomeStation** auf **Verbinden** klicken.
+1. Die Basis per USB anstecken, in der App unter **Technik** auf der Seite **HomeStation** auf **Verbinden** klicken.
 2. Am Tafflyn im Menü die Basis und dort „Bekannt machen“ wählen.
 3. Vergleiche die vierstellige Zahl auf beiden Seiten. Nur wenn sie gleich ist, **Ja, dieselbe Zahl** wählen.
 
@@ -1176,7 +1188,7 @@ Ein Modul, das beim Wechsel ausgeschaltet war, fragt später selbst nach. Findet
 
 ### Einrichten am PC
 
-Geht genauso über USB: In der Tafflyns-App im Modus **Über die Basis** auf der Seite **HomeStation** auf **Verbinden** klicken und die Karte **WLAN und Webinterface** ausfüllen.
+Geht genauso über USB: In der Tafflyns-App unter **Technik** auf der Seite **HomeStation** auf **Verbinden** klicken und die Karte **WLAN und Webinterface** ausfüllen.
 
 ![Einrichten in der Tafflyns-App](bilder/webinterface/einrichten.png)
 
@@ -1879,13 +1891,12 @@ Sonst sieht alles aus wie in der Tafflyns-App am PC. Unten wechselst du den Bere
 
 | Bereich | Was dort ist |
 |---|---|
-| **Zuhause** | Nachsehen, was die Tafflyns an der Basis tun |
 | **Pflege** | Zustand und Pflege-Knöpfe, Charakter |
 | **Lernen** | Lernkurve, Köpfchen, Künste, Wörter und Sätze üben, Tagebuch |
 | **Freizeit** | Spielen, Stil, Hobbys |
 | **Welt** | Menschen, Freunde, Familie, Entdeckungen, Lebensraum |
 | **Gerät** | Nachtruhe und Bedürfnis-Tempo, Protokoll |
-| **Handy** | Umziehen, neues Ei, Dateien, Uhr, App (Updates, hell oder dunkel, Ton, ohne oder über die Basis) |
+| **Handy** | Umziehen, neues Ei, Dateien, Uhr, App (Updates, hell oder dunkel, Ton, andere Basen) |
 
 ![Charakter, Üben, Menschen und Umziehen](bilder/handy/seiten.png)
 
@@ -1928,22 +1939,18 @@ Wohnt es schon hier oder ist es von diesem Handy auf ein Gerät gezogen, gibt es
 
 <br clear="right">
 
-### Ohne oder über die Basis
+### App-Modus und Basis-Modus
 
-Beim ersten Start fragt die App, wie du deine Tafflyns pflegen möchtest. Ändern kannst du das jederzeit unter **Handy → App**.
+Oben auf jeder Seite wechselst du zwischen beiden:
 
-- **Ohne Basis:** Die Tafflyns leben hier auf dem Handy.
-- **Über die Basis:** Ein Raspberry Pi mit TafflynOS ist ihr Zuhause. Unter **Meine Basis** siehst du, wer da ist. Kacheln öffnen die Seiten der Basis, [mehr dazu](#zu-besuch-auf-der-basis). **Pflegen** füttert, wäscht, lobt oder spielt über den Funk der Basis und zeigt danach, wie es dem Tafflyn geht. Wer auf dem Handy wohnt, ruht so lange und wird nicht hungrig.
+- **App-Modus:** die Tafflyns, die hier auf dem Handy leben.
+- **Basis-Modus:** die Seiten deiner Basis mit TafflynOS, bildfüllend und mit allen Funktionen, siehe [Der Basis-Modus](#der-basis-modus). Deine Tafflyns vom Handy leben dabei weiter und sind dort zu Besuch.
 
-Den Knopf **Pflegen** gibt es auch in der App am PC.
-
-![Die Wahl, Meine Basis und Pflegen](bilder/handy/meine-basis.png)
-
-> **Ehrlicher Stand:** Mit einem echten Raspberry Pi und einem echten Handy ist das noch nicht erprobt.
+![Basis-Modus auf dem Handy: Übersicht und Tafflyns Welt](bilder/handy/basis-modus.png)
 
 ### Zu Hause nachsehen
 
-Ist das Handy im selben WLAN wie deine Basis, zeigt dir **Zuhause → Basis öffnen**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Die App sucht die Basis selbst und öffnet ihr Webinterface ([Kapitel 18](#18-webinterface-der-basis)), beim ersten Mal mit dem Passwort der Basis. Gibt es mehrere, suchst du dir eine aus. Lange drücken nimmt eine Basis aus der Liste.
+Ist das Handy im selben WLAN wie deine Basis, zeigt dir bei einer Basis mit ESP32 die Karte **Andere Basen** unter **Handy → App**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Die App sucht die Basis selbst und öffnet ihr Webinterface ([Kapitel 18](#18-webinterface-der-basis)), beim ersten Mal mit dem Passwort der Basis. Gibt es mehrere, suchst du dir eine aus. Lange drücken nimmt eine Basis aus der Liste.
 
 <img src="bilder/handy/basis.png" width="260">
 
@@ -2123,6 +2130,26 @@ Eine vollwertige Basis mit 3,5-Zoll-Bildschirm zum Antippen, Lichtleiste und Akk
 - **Fällt der Strom aus,** ruhen nach einer Minute WLAN und Leiste, der Funk zu den Tafflyns läuft weiter. Der Bildschirm geht nach einer Berührung für 20 Sekunden an.
 - **Ist der Akku fast leer,** sichert die Basis alles und schaltet sich aus.
 - **Kartenleser:** noch ohne Funktion.
+
+### Stammbaum auf dem Raspberry Pi
+
+Ab TafflynOS 0.5.12 zeigt die Seite **Stammbaum**, woher deine Tafflyns kommen. Die Familie auf den Bildern ist erfunden.
+
+![Familie von Nuri mit Großeltern, Eltern, Geschwistern und Kindern](bilder/stammbaum/familie.png)
+
+**Familie:** Wähle oben ein Tafflyn. Du siehst Großeltern, Eltern, Geschwister und Kinder, auch Eier. Tipp auf ein anderes Tafflyn, um dessen Familie zu sehen. Rechts, am Handy darunter, steht, welche Art es von wem geerbt hat. Wer ausgezogen ist, bleibt im Stammbaum. Von der Übersicht kommst du über das Menü eines Tafflyns mit **Stammbaum ansehen** hierher.
+
+![Glossar mit entdeckten und unentdeckten Arten](bilder/stammbaum/glossar.png)
+
+**Glossar:** Hier stehen alle Arten. Was deine Basis noch nie gesehen hat, bleibt ein Schatten mit einem kleinen Hinweis. Sobald ein Tafflyn mit dieser Art bei dir lebt oder zu Besuch ist, wird sie sichtbar. Ein Ei verrät noch nichts.
+
+**Was wäre, wenn …** Tipp zwei entdeckte Arten an und schau, was aus ihnen werden könnte. **Neu mischen** zeigt fünf andere. Es sind Beispiele, dein nächstes Ei fällt anders aus.
+
+<img src="bilder/stammbaum/handy.png" width="260" alt="Stammbaum am Handy">
+
+> **Eltern und Großeltern** erzählen die Tafflyns selbst. Das können sie erst mit der Version nach 1.5.0. Bis dahin zeigt die Seite dein Tafflyn allein und das Glossar. Geräte melden sich über die Funkbrücke, die Tafflyns der App bei jedem Besuch.
+>
+> Am PC und im Emulator geprüft, am echten Pi noch nicht.
 
 ### Funkland auf dem Raspberry Pi
 

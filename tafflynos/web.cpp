@@ -307,12 +307,12 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	if (!pM->Laeuft ()) return "Der Repeater startet noch.";
 	if (!strcmp (pPfad, "/mesh-dreh")) return Feld (pForm, "viertel", t, sizeof t) && t[0] >= '0' && t[0] <= '3' && !t[1] ? tafflynmesh::drehe (t[0] - '0'), "" : Nicht;
 	if (!strcmp (pPfad, "/mesh-suchen")) return tafflynmesh::suche () ? "" : "Das Funkmodem ist nicht verbunden, oder die letzte Suche läuft noch.";
-	if (!strcmp (pPfad, "/mesh-ping"))		// direkt oder über den gelernten Weg, mal = so oft
+	if (!strcmp (pPfad, "/mesh-ping"))		// weg 0 direkt, 1 gelernt, 2 berechnet, mal = so oft
 	{
 		char Id[13] = "", Mal[4] = "1";
 		if (!Feld (pForm, "id", Id, sizeof Id) || !Feld (pForm, "weg", t, sizeof t)) return Nicht;
 		Feld (pForm, "mal", Mal, sizeof Mal);
-		return tafflynmesh::ping (Id, t[0] == '1', atoi (Mal));
+		return tafflynmesh::ping (Id, t[0] == '1' ? 1 : t[0] == '2' ? 2 : 0, atoi (Mal));
 	}
 	if (!strcmp (pPfad, "/mesh-ping-ende")) return tafflynmesh::pingEnde (), "";
 	if (!strcmp (pPfad, "/mesh-aufraeumen"))	// Antwort: so viele Stationen sind weg

@@ -1,6 +1,6 @@
-Tafflyns Welt und die Figuren der Tafflyns (welt.html, figuren.wasm)
+Tafflyns Welt und die Figuren der Tafflyns (welt.html, figuren.wasm, kapsel.js)
 Copyright (c) 2026 Daniel (GitHub: dhartmann1979). Alle Rechte vorbehalten.
 
-Diese beiden Dateien sind ein eigenes Werk und stehen NICHT unter der GNU GPL wie der Quelltext von TafflynOS.
+Diese Dateien sind ein eigenes Werk und stehen NICHT unter der GNU GPL wie der Quelltext von TafflynOS.
 Du darfst sie unveraendert zusammen mit TafflynOS benutzen und weitergeben. Nicht erlaubt ist, die Figuren oder
 Zeichnungen herauszuloesen, zu veraendern oder fuer etwas anderes zu verwenden. TafflynOS laeuft auch ohne sie.

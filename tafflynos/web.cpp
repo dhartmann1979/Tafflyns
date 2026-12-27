@@ -236,6 +236,18 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		if (!Feld (pForm, "id", t, sizeof t) || !Feld (pForm, "zahl", Zahl, sizeof Zahl) || !Feld (pForm, "ja", Ja, sizeof Ja)) return Nicht;
 		return pB->Bekannt (strtoul (t, 0, 10), strtoul (Zahl, 0, 10), *Ja == '1'), "";
 	}
+	if (!strcmp (pPfad, "/fern"))		// Antwort: Nummer für /fern-stand
+	{
+		char Was[4];
+		static char Auftrag[601];
+		if (!Feld (pForm, "id", t, sizeof t) || !Feld (pForm, "was", Was, sizeof Was) || !Feld (pForm, "auftrag", Auftrag, sizeof Auftrag)) return Nicht;
+		if (!strcmp (Auftrag, "werkseinstellungen")) return Nicht;	// das geht nur am Tafflyn selbst
+		const unsigned nNr = pB->Fern (strtoul (t, 0, 10), atoi (Was), Auftrag);
+		CString N;
+		N.Format ("%u", nNr);
+		strcpy (pAntwort, N);
+		return nNr ? "" : "Die Funkbrücke ist gerade nicht verbunden.";
+	}
 	if (!strcmp (pPfad, "/trennen")) return pB->Trennen (), "";
 	if (!strcmp (pPfad, "/meldung")) return Feld (pForm, "text", t, sizeof t) && t[0] && pB->Meldung (t) ? "" : "Die Brücke ist nicht verbunden.";
 	CMeshDienst *pM = CMeshDienst::Get ();
@@ -415,7 +427,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/musik-stand") || !strcmp (pPfad, "/musik-liste");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/musik-stand") || !strcmp (pPfad, "/musik-liste") || !strcmp (pPfad, "/fern-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/geraete"))
 	{
@@ -513,6 +525,14 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
+	if (CBruecke::Get () && !strcmp (pPfad, "/fern-stand"))
+	{
+		char Nr[8] = "";
+		CString A;
+		Feld (pParams, "nr", Nr, sizeof Nr);
+		CBruecke::Get ()->FernJson (atoi (Nr), &A);
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
 	CMeshDienst *pM = CMeshDienst::Get ();
 	if (pM && !strcmp (pPfad, "/mesh"))
 	{
@@ -571,6 +591,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		if (n) return *pLaenge = n, *ppArt = "text/html; charset=utf-8", HTTPOK;
 	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt")) return Seite (kWeltseite, sizeof kWeltseite - 1, pZiel, pLaenge, ppArt);
+	if (!strcmp (pPfad, "/kapsel.js"))	// das Display der Tafflyns zum Bedienen, gehört zu Tafflyns Welt
+	{
+		if (!(*pLaenge = DateiLesen ("SD:/wesen/kapsel.js", pZiel, *pLaenge))) return HTTPNotFound;
+		*ppArt = "text/javascript; charset=utf-8";
+		return HTTPOK;
+	}
 	if (!strcmp (pPfad, "/wesen.js"))
 	{
 		if (!(*pLaenge = DateiLesen ("SD:/wesen/wesen.js", pZiel, *pLaenge))) return HTTPNotFound;

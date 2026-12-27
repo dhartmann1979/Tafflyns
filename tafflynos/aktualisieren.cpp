@@ -303,7 +303,7 @@ static boolean Gewollt (const char *pName)	// alle Firmware für Brücken und Mo
 {
 	if (strlen (pName) > 100) return FALSE;
 	for (const char *p = pName; *p; p++) if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '-' || *p == '_' || *p == '.')) return FALSE;
-	return ((!strncmp (pName, "tafflyns-", 9) || !strncmp (pName, "tafflynmesh-", 12)) && (Endet (pName, ".bin") || Endet (pName, ".uf2") || Endet (pName, ".hex"))) || Endet (pName, "-welt.html") || Endet (pName, "-figuren.wasm");
+	return ((!strncmp (pName, "tafflyns-", 9) || !strncmp (pName, "tafflynmesh-", 12)) && (Endet (pName, ".bin") || Endet (pName, ".uf2") || Endet (pName, ".hex"))) || Endet (pName, "-welt.html") || Endet (pName, "-figuren.wasm") || Endet (pName, "-kapsel.js");
 }
 boolean CAktualisierung::VorratHolen (void)
 {
@@ -340,8 +340,13 @@ boolean CAktualisierung::VorratHolen (void)
 			bGut = Holen (Url, 900000) == 200;
 			if (bGut) Summe (m_p, m_n, s), bGut = !memcmp (s, Soll, 32) && DateiSchreiben (Pfad, m_p, m_n);
 		}
-		if (bGut && Endet (z + 66, "-welt.html")) f_mkdir (SD "/wesen"), bGut = DateiSchreiben (SD "/wesen/welt.html", m_p, m_n);
-		if (bGut && Endet (z + 66, "-figuren.wasm")) f_mkdir (SD "/wesen"), bGut = DateiSchreiben (SD "/wesen/figuren.wasm", m_p, m_n);
+		static const char *const Welt[] = {"welt.html", "figuren.wasm", "kapsel.js"};
+		for (const char *w : Welt)
+		{
+			CString Ende ("-"), Ziel (SD "/wesen/");
+			Ende.Append (w), Ziel.Append (w);
+			if (bGut && Endet (z + 66, Ende)) f_mkdir (SD "/wesen"), bGut = DateiSchreiben (Ziel, m_p, m_n);
+		}
 		if (bGut) nDa++;
 	}
 	CLogger::Get ()->Write (Von, bGut ? LogNotice : LogWarning, bGut ? "Vorrat zu dieser Fassung: %u Dateien" : "Vorrat noch nicht vollstaendig, %u Dateien da", nDa);

@@ -46,7 +46,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE)
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_nFern (0)
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -193,6 +193,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		}
 	}
 	else if (i == d::Inhalt::Bewohner && n >= 14) Bewohner (p, n);
+	else if (i == d::Inhalt::Fern && n >= 12) FernDaten (p, n);
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
@@ -416,6 +417,59 @@ void CBruecke::Bekannt (u32 nTafflyn, unsigned nZahl, boolean bJa)
 	const u8 w[7] = {(u8) nTafflyn, (u8) (nTafflyn >> 8), (u8) (nTafflyn >> 16), (u8) (nTafflyn >> 24), (u8) nZahl, (u8) (nZahl >> 8), (u8) (bJa ? 1 : 0)};
 	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Anfragen, w, sizeof w), m_IP);
 	for (unsigned i = 0; i < m_nAnfragen;) if (m_Anfrage[i].nID == nTafflyn) m_Anfrage[i] = m_Anfrage[--m_nAnfragen]; else i++;
+}
+
+// ---------------------------------------------------------------- Fernwartung
+unsigned CBruecke::Fern (u32 nTafflyn, u8 nWas, const char *pAngaben)
+{
+	const unsigned l = strlen (pAngaben), t = CTimer::Get ()->GetUptime ();
+	if (!m_Sitzung.offen () || l > 600) return 0;
+	TFern *F = &m_Fern[0];					// der älteste Platz, laufende nur, wenn sonst nichts geht
+	for (TFern &f : m_Fern) if (!f.nNr || (f.nNr < F->nNr && F->nNr)) { F = &f; if (!f.nNr) break; }
+	delete [] F->p;
+	m_nFern = m_nFern % 60000 + 1;
+	*F = {nTafflyn, m_nFern, t, 0, nWas, 0, FALSE, 0};
+	u8 w[7 + 600], z[d::kPaketMax];
+	w[0] = nTafflyn, w[1] = nTafflyn >> 8, w[2] = nTafflyn >> 16, w[3] = nTafflyn >> 24, w[4] = m_nFern, w[5] = m_nFern >> 8, w[6] = nWas;
+	memcpy (w + 7, pAngaben, l);
+	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Fern, w, 7 + l), m_IP);
+	return m_nFern;
+}
+void CBruecke::FernDaten (const u8 *p, unsigned n)
+{
+	const u32 nID = (u32) p[0] | (u32) p[1] << 8 | (u32) p[2] << 16 | (u32) p[3] << 24, nAb = (u32) p[7] | (u32) p[8] << 8 | (u32) p[9] << 16 | (u32) p[10] << 24;
+	const unsigned nNr = p[4] | p[5] << 8;
+	for (TFern &F : m_Fern)
+	{
+		if (F.nNr != nNr || F.nID != nID || F.bFertig) continue;
+		F.nSeit = CTimer::Get ()->GetUptime ();
+		if (p[6] == 0) return;
+		if (p[6] > 2) { F.nLage = p[6], F.bFertig = TRUE; return; }
+		p += 12, n -= 12;
+		if (!F.p) F.p = new char[FernMax + 1];
+		if (nAb != F.n || F.n + n > FernMax) { F.nLage = 4, F.bFertig = TRUE; return; }	// ein Stück fehlt
+		memcpy (F.p + F.n, p, n);
+		F.p[F.n += n] = 0;
+		if (p[-1]) F.nLage = p[-6], F.bFertig = TRUE;
+		return;
+	}
+}
+void CBruecke::FernJson (unsigned nNr, CString *pZiel)
+{
+	for (TFern &F : m_Fern)
+	{
+		if (!nNr || F.nNr != nNr) continue;
+		const unsigned nHer = CTimer::Get ()->GetUptime () - F.nSeit;
+		if (!F.bFertig && nHer > 200) F.nLage = 3, F.bFertig = TRUE;	// die Brücke gibt vorher auf, hier ist sie wohl weg
+		CString T;
+		T.Format ("{\"lage\":%u,\"fertig\":%s,\"da\":%u,\"antwort\":", F.nLage, F.bFertig ? "true" : "false", F.n);
+		pZiel->Append (T);
+		if (F.bFertig && F.nLage == 1 && F.nWas != 2 && F.nWas != 6 && F.n && *F.p == '{') pZiel->Append (F.p);	// schon JSON
+		else JsonText (pZiel, F.bFertig && F.p ? F.p : "");
+		pZiel->Append ("}");
+		return;
+	}
+	pZiel->Append ("{\"lage\":6,\"fertig\":true,\"da\":0,\"antwort\":\"\"}");
 }
 
 void CBruecke::Nachsehen (void)

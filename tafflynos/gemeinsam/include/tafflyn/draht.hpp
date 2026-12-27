@@ -41,6 +41,9 @@ enum class Inhalt : uint8_t {
   Bewohner = 10,  // Brücke -> Basis, nach Leben: dessen Platz (u8), Kennung (u32), 1 = bekannt und 2 = Aussehen da (u8), Lebensstufe (u8, 0 = Ei … 5 = Senior),
                   // Gestalt (u8), Farbton, Sättigung und Helligkeit (je u8), Anhang (u8, 255 = keiner), Beruf (u8, 0 = keiner), 1 = Lehrling (u8),
                   // Länge und Bytes des Aussehens für den Zeichner im Browser, höchstens 64
+  Fern = 11,      // Basis -> Brücke: Kennung eines bekannten Tafflyns (u32), Nummer der Basis (u16), was (u8, NestFern), Angaben
+                  // Brücke -> Basis: Kennung (u32), Nummer (u16), Lage (u8: 0 unterwegs, 1 Stück einer Antwort, 2 Stück einer Absage, 3 nicht erreicht,
+                  // 4 abgerissen, 5 vielleicht ausgeführt, 6 geht nicht), Stelle in Byte (u32), 1 = letztes Stück (u8), Daten
 };
 
 struct Paket {

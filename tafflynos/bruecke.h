@@ -28,6 +28,9 @@ public:
 	boolean Bestaetigen (void);			// der Mensch sagt: beide Zahlen sind gleich
 	void Trennen (void);				// bricht auch ein laufendes Koppeln ab
 	void Bekannt (u32 nTafflyn, unsigned nZahl, boolean bJa);	// Antwort für ein Tafflyn, das sich bekannt machen möchte
+	// Fernwartung (NestFern in nest.hpp): Nummer des Auftrags, 0 = geht gerade nicht. FernJson: Lage und Antwort dazu
+	unsigned Fern (u32 nTafflyn, u8 nWas, const char *pAngaben);
+	void FernJson (unsigned nNr, CString *pZiel);
 	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
 	boolean Meldung (const char *pText);
 	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk
@@ -82,6 +85,10 @@ private:
 	TBewohner m_Bewohner[40];	// alle Tafflyns, die diese Basis kennt, auch wenn sie gerade unterwegs sind
 	unsigned m_nBewohner, m_nBuchAlt;
 	boolean m_bBuchGelesen;
+	enum { FernMax = 40000, Auftraege = 6 };
+	struct TFern { u32 nID; unsigned nNr, nSeit, n; u8 nWas, nLage; boolean bFertig; char *p; } m_Fern[Auftraege];	// Lage wie in draht.hpp
+	unsigned m_nFern;
+	void FernDaten (const u8 *p, unsigned n);
 	void Buch (void);
 	void Bewohner (const u8 *p, unsigned n);
 };

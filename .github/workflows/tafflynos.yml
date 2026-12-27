@@ -1,0 +1,115 @@
+# Baut TafflynOS für alle Raspberry Pi samt Firmware der Funkbrücke und veröffentlicht beides. Danach trägt der Ablauf die Nummer in
+# tafflynos-kanal.txt ein: Jede Basis und jede Funkbrücke liest sie zu jeder vollen Stunde und aktualisiert sich selbst.
+#
+# Startet, wenn jemand mit Schreibrecht in tafflynos.txt eine Zeile „<Nummer> <ganzer Commit>“ einträgt, zum Beispiel „0.2.1 2ba207e…“.
+# Der Quelltext von TafflynOS (GPLv3) liegt in tafflynos/ und muss vorher zu diesem Stand passen, der Ablauf vergleicht das.
+name: TafflynOS
+
+on:
+  push:
+    branches: [main]
+    paths: [tafflynos.txt]
+
+permissions: {}
+
+concurrency:
+  group: tafflynos
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  bauen:
+    name: TafflynOS und Funkbrücke
+    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LEISE: bash .github/skripte/leise.sh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Auftrag lesen
+        id: a
+        run: |
+          read -r version stand < tafflynos.txt || true
+          [[ "$version" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || { echo "::error::Nummer ist ungültig"; exit 1; }
+          [[ "$stand" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Commit ist ungültig"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/tafflynos-v$version" >/dev/null 2>&1; then echo "::error::$version ist schon veröffentlicht"; exit 1; fi
+          printf '%s\n' "version=$version" "stand=$stand" >> "$GITHUB_OUTPUT"
+      - name: Quellcode holen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          STAND: ${{ steps.a.outputs.stand }}
+        run: bash .github/skripte/quellcode.sh
+      - name: Nummer und öffentlichen Quelltext vergleichen
+        env:
+          VERSION: ${{ steps.a.outputs.version }}
+        run: |
+          grep -qF "#define TAFFLYN_VERSION \"$VERSION\"" quelle/pi/kernel.h || { echo "::error::Nummer passt nicht zum Quellcode"; exit 1; }
+          mkdir -p quelle/build-pi/circle vergleich && cp tafflynos/LICENSE quelle/build-pi/circle/
+          python3 quelle/tools/oeffentlich/tafflynos.py vergleich >/dev/null
+          rm -r quelle/build-pi
+          diff -rq tafflynos vergleich/tafflynos >/dev/null || { echo "::error::tafflynos/ passt nicht zu diesem Stand"; exit 1; }
+      - name: TafflynOS bauen
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq g++-aarch64-linux-gnu gcc-arm-none-eabi libstdc++-arm-none-eabi-newlib mtools >/dev/null
+          $LEISE "TafflynOS bauen" python3 quelle/pi/bauen.py --ohne-wesen
+      - name: Funkbrücke bauen
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+        run: |
+          for i in 1 2 3 4 5; do docker pull -q espressif/idf:v5.5.1 && break; sleep $((i * 20)); done
+          # Beide prüfen Updates mit diesem Schlüssel. Passt er nicht zu dem im Quelltext, fände die nächste Fassung nie zu den Geräten
+          oeffentlich=$(python3 quelle/tools/update_signatur.py oeffentlich)
+          grep -qxF "$oeffentlich" quelle/firmware/components/tafflyn_release/update_schluessel.txt && grep -qF "$oeffentlich" quelle/pi/aktualisieren.cpp \
+            || { echo "::error::Der Schlüssel für die Unterschrift passt nicht zum Quelltext"; exit 1; }
+          $LEISE "Funkbrücke bauen" python3 quelle/firmware/tools/bauen.py funkbruecke --paket build-firmware/paket
+      - name: Zusammenlegen, prüfen und unterschreiben
+        env:
+          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+          VERSION: ${{ steps.a.outputs.version }}
+        run: |
+          mkdir release
+          cp "quelle/build-pi/TafflynOS-v$VERSION.img.xz" release/
+          for k in kernel kernel8 kernel8-rpi4 kernel_2712; do cp "quelle/build-pi/$k.img" "release/TafflynOS-v$VERSION-$k.img"; done
+          cp quelle/build-firmware/paket/tafflyns-funkbruecke-*.bin release/
+          python3 -I .github/skripte/pruefen.py release
+          (cd release && sha256sum -- * > SHA256SUMS.txt)
+          python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
+          test -s release/SHA256SUMS.sig
+          ls -l release
+      # Vorabversion, damit „releases/latest“ bei der Firmware der Tafflyns bleibt
+      - name: Veröffentlichen
+        env:
+          VERSION: ${{ steps.a.outputs.version }}
+        run: |
+          printf '%s\n' "**TafflynOS $VERSION** für Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5, dazu die Firmware der Funkbrücke." "" \
+            "Läuft TafflynOS ab 0.2.0 schon bei dir, musst du nichts tun: Basis und Brücke holen sich die neue Fassung zur nächsten vollen Stunde selbst." "" \
+            "- \`TafflynOS-v$VERSION.img.xz\`: ganze SD-Karte, für den ersten Start. Mit dem Raspberry Pi Imager aufspielen („Eigenes Image“)." \
+            "- \`tafflyns-funkbruecke-…-v$VERSION.bin\`: Funkbrücke für leere ESP32, ab Adresse 0x0." \
+            "- \`…-update.bin\` und \`…-kernel….img\`: holen sich die Geräte selbst." \
+            "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." "" \
+            "Quelltext von TafflynOS: [tafflynos/](https://github.com/$GITHUB_REPOSITORY/tree/tafflynos-v$VERSION/tafflynos), GNU GPL 3 oder später." > text.md
+          gh release create "tafflynos-v$VERSION" release/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "TafflynOS $VERSION" --notes-file text.md
+          gh release edit "tafflynos-v$VERSION" -R "$GITHUB_REPOSITORY" --draft=false --prerelease
+      # Erst jetzt, wenn alle Dateien liegen, erfahren die Geräte davon
+      - name: Kanal umstellen
+        env:
+          VERSION: ${{ steps.a.outputs.version }}
+        run: |
+          for i in 1 2 3; do
+            git fetch -q origin main && git checkout -q -B main FETCH_HEAD
+            echo "$VERSION" > tafflynos-kanal.txt
+            git add tafflynos-kanal.txt
+            if git diff --cached --quiet; then exit 0; fi
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "TafflynOS $VERSION"
+            if git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::tafflynos-kanal.txt ließ sich nicht ändern"; exit 1

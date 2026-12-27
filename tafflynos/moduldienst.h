@@ -9,6 +9,8 @@ typedef boolean TFeld (const char *pForm, const char *pName, char *pZiel, unsign
 
 namespace sicherung
 {
+const char *Verschliessen (const char *pPasswort, u8 *pZiel, unsigned *pLaenge);	// alle Einstellungen, mit Passwort. Leer = hat geklappt
+const char *Annehmen (const char *pPasswort, u8 *pDaten, unsigned n);			// danach startet die Basis neu. pDaten wird dabei überschrieben
 void Vollenden (void);		// beim Start, bevor jemand Einstellungen liest: eine angenommene Sicherung einspielen
 }
 
@@ -22,9 +24,6 @@ public:
 	const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// was hinter „/modul-“ steht. Leer = hat geklappt
 	const Radio &DasRadio (void) const { return m_Radio; }
 	unsigned Json (char *pZiel, unsigned nMax);				// 0 = passt nicht
-	// Verschlüsselte Sicherung nach pZiel. Leer = hat geklappt
-	const char *Sichern (const char *pPasswort, u8 *pZiel, unsigned *pLaenge);
-	const char *Einspielen (const char *pPasswort, const u8 *pDaten, unsigned n);	// danach startet die Basis neu
 
 private:
 	friend class CRadioDienst;
@@ -32,8 +31,6 @@ private:
 	void Laden (void);
 	boolean SenderSichern (void);
 	void Radiolauf (void);			// eigene Aufgabe, damit Tasten nicht auf das Internet warten
-	void Nachts (void);
-	void Liste (void);
 	static CModulDienst *s_pIch;
 	CModemLeitung m_Netz, m_Heim;
 	Http m_HttpNetz, m_HttpHeim;
@@ -52,7 +49,4 @@ private:
 	volatile int m_nLaut;			// gewünschte Lautstärke, -1 = keine
 	int m_nTaste;
 	unsigned m_nGesehen;			// zuletzt fragte jemand nach dem Stand
-	char m_Kopie[7][11];			// „2026-12-26“, neueste zuerst
-	unsigned m_nKopien;
-	boolean m_bKopieFehler, m_bPackt;
 };

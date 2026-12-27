@@ -50,11 +50,8 @@ CBruecke::CBruecke (CNetSubSystem *pNetz)
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
-	FIL f;
-	UINT n = 0;
 	TGemerkt g;
-	if (f_open (&f, KOPPLUNG, FA_READ) != FR_OK) return;
-	if (f_read (&f, &g, sizeof g, &n) == FR_OK && n == sizeof g && !memcmp (g.Art, "TDB1", 4))
+	if (DateiLesen (KOPPLUNG, &g, sizeof g) == sizeof g && !memcmp (g.Art, "TDB1", 4))
 	{
 		m_bGekoppelt = TRUE;
 		memcpy (m_Partner, g.Partner, 6);
@@ -62,7 +59,6 @@ CBruecke::CBruecke (CNetSubSystem *pNetz)
 		memcpy (m_Schluessel.k, g.Schluessel, 32);
 		m_Sitzung.setze (m_Schluessel, true);
 	}
-	f_close (&f);
 }
 
 void CBruecke::Senden (const u8 *p, unsigned n, const CIPAddress &rAn) { if (n) m_pSocket->SendTo (p, n, MSG_DONTWAIT, rAn, d::kPort); }
@@ -304,7 +300,6 @@ void CBruecke::Bewohner (const u8 *p, unsigned n)
 		BildText (&T, b.Bild, b.nBild);
 		T.Append (" "), T.Append (b.Name[0] ? b.Name : "Tafflyn"), T.Append ("\n");
 	}
-	f_mkdir (SD "/wesen");
 	DateiSchreiben (BUCH, (const char *) T, T.GetLength ());
 }
 void CBruecke::BewohnerJson (CString *pZiel)
@@ -372,10 +367,7 @@ void CBruecke::PruefeFertig (void)
 	memcpy (g.Partner, m_NeuID, 6);
 	for (unsigned i = 0; i < m_nFunde; i++) if (!memcmp (m_Fund[i].ID, m_NeuID, 6)) strncpy (g.Name, m_Fund[i].Hier.name, sizeof g.Name - 1);
 	memcpy (g.Schluessel, m_Neu.k, 32);
-	FIL f;
-	UINT n = 0;
-	boolean bGut = f_open (&f, KOPPLUNG, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK;
-	if (bGut) { bGut = f_write (&f, &g, sizeof g, &n) == FR_OK && n == sizeof g; bGut = f_close (&f) == FR_OK && bGut; }
+	const boolean bGut = DateiSchreiben (KOPPLUNG, &g, sizeof g);
 	m_Kopplung = Ruhe;
 	if (!bGut) { m_pHinweis = "Die SD-Karte nimmt nichts an."; return; }
 	m_bGekoppelt = TRUE;
@@ -400,7 +392,7 @@ void CBruecke::Trennen (void)
 	m_bGekoppelt = FALSE;
 	m_nNachbarn = 0;
 	m_IP = CIPAddress ();
-	f_unlink (KOPPLUNG);
+	DateiWeg (KOPPLUNG);
 }
 
 boolean CBruecke::Funk (const u8 *p, unsigned n)

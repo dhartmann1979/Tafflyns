@@ -30,10 +30,10 @@ static const char *Pfad (const char *p)
 	return z;
 }
 namespace ablage {
-bool da (const char *p) { return f_stat (Pfad (p), 0) == FR_OK; }
+bool da (const char *p) { return DateiDa (Pfad (p)); }
 size_t lies (const char *p, uint8_t *z, size_t n) { return DateiLesen (Pfad (p), z, n); }
 bool schreibe (const char *p, const uint8_t *d, size_t n) { return DateiSchreiben (Pfad (p), d, n); }
-bool loesche (const char *p) { return f_unlink (Pfad (p)) == FR_OK; }
+bool loesche (const char *p) { return DateiWeg (Pfad (p)); }
 }
 unsigned long micros (void) { return CTimer::GetClockTicks64 (); }
 unsigned long millis (void) { return CTimer::GetClockTicks64 () / 1000; }
@@ -208,7 +208,7 @@ boolean CMeshDienst::Modem (const char *pIP, unsigned nPort, const char *pToken)
 		Text.Format ("%s\n%u\n%s\n", pIP, nPort, pToken);
 		if (!DateiSchreiben (MODEM, (const char *) Text, Text.GetLength ())) return FALSE;
 	}
-	else f_unlink (MODEM);
+	else DateiWeg (MODEM);
 	strcpy (m_IP, pIP);
 	strcpy (m_Token, *pIP ? pToken : "");
 	m_nPort = nPort;
@@ -254,7 +254,6 @@ void CMeshDienst::Suchen (void)
 
 void CMeshDienst::Run (void)
 {
-	f_mkdir (ORDNER);
 	Laden ();
 	MqttLaden ();
 	m_bModulNeu = TRUE;

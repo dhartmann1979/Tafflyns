@@ -502,8 +502,6 @@ void CSprachDienst::Suchen (void)
 
 void CSprachDienst::Run (void)
 {
-	f_mkdir (ORDNER);
-	f_mkdir (ORDNER "/stimme");
 	m_bNeu = TRUE;			// beim Laden nichts zurückschreiben
 	Laden ();
 	m_bNeu = FALSE;

@@ -43,7 +43,7 @@ static void Vorgabe (boolean *pAn)
 	for (const char *z = t; z && *z; z = strchr (z, '\n') ? strchr (z, '\n') + 1 : 0) pAn[*z == 'M' ? Luecke : Observer] = TRUE;
 	pAn[Mesh] = pAn[Observer] || pAn[Luecke] || DateiLesen ("SD:/mesh/modem.txt", t, 100) > 2;
 }
-// „name=1“ je Zeile, die letzte heißt „ende“. Bricht der Strom beim Schreiben ab, liegt der neue Stand schon ganz in .neu
+// „name=1“ je Zeile, die letzte heißt „ende“.
 static boolean Lies (const char *pPfad)
 {
 	char t[400];
@@ -63,7 +63,6 @@ static boolean Sichern (const boolean *pAn)
 	CString T, Z;
 	for (unsigned i = 0; i < Zahl; i++) Z.Format ("%s=%u\n", L[i].pName, pAn[i] ? 1 : 0), T.Append (Z);
 	T.Append ("ende\n");
-	f_mkdir ("SD:/module");
 	return DateiSchreiben (DATEI, (const char *) T, T.GetLength ());
 }
 static void Laden (void)
@@ -72,7 +71,6 @@ static void Laden (void)
 	s_bGeladen = TRUE;
 	Vorgabe (s_bAn);	// gilt auch für Module, die es beim letzten Schalten noch nicht gab
 	if (Lies (DATEI)) return;
-	if (Lies (DATEI ".neu")) CLogger::Get ()->Write (Von, LogNotice, "Auswahl nach Stromausfall wiederhergestellt");
 	Sichern (s_bAn);	// sonst schaltete sich nach dem nächsten Start von selbst ein, was dazwischen eingetragen wird
 }
 

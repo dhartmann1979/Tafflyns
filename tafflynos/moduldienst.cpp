@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "musikdienst.h"
 #include "moduldienst.h"
+#include "datenbank.h"
 #include "kernel.h"
 #include "modulschalter.h"
 #include "sprachdienst.h"
@@ -11,199 +12,79 @@
 #include <circle/util.h>
 
 #define ORDNER SD "/module"
-#define LAGER SD "/sicherung"
-#define EINGANG LAGER "/einspielen.tfp"	// geprüft und angenommen, wird beim nächsten Start eingespielt
+#define EINGANG "sicherung/einspielen.tfp"	// geprüft und angenommen, wird beim nächsten Start eingespielt
 #define PUFFER 0x20000
 static const char Von[] = "module";
 CModulDienst *CModulDienst::s_pIch = 0;
 
-// ---------------------------------------------------------------- Sicherungen
-// Diese Ordner und in tresor::erlaubt() auch einzelne Dateien der obersten Ebene. Unterordner (stimme) bleiben draußen
-static const char *const Ordner[] = {"mesh", "sprache", "module"};
-static const char *const Einzeln[] = {"wlan.conf", "netz.txt", "bruecke.bin", "anmeldung.bin"};
-
-static boolean Packe (tresor::Packer *p, const char *pName, u8 *pDatei)
-{
-	FILINFO I;
-	CString Pfad (SD "/");
-	Pfad.Append (pName);
-	if (f_stat (Pfad, &I) != FR_OK) return TRUE;		// gibt es nicht
-	const unsigned n = I.fsize ? DateiLesen (Pfad, pDatei, tresor::kMax) : 0;
-	if (n != I.fsize) return FALSE;				// lieber keine Sicherung als eine mit Lücken
-	p->datei (pName, pDatei, n);
-	return p->gut;
-}
-static unsigned Paket (u8 *pZiel, unsigned nMax)
-{
-	tresor::Packer P = {pZiel, nMax};
-	P.anfang ();
-	u8 *pDatei = new u8[tresor::kMax];
-	boolean bGut = TRUE;
-	for (const char *e : Einzeln) bGut = bGut && Packe (&P, e, pDatei);
-	for (const char *o : Ordner)
-	{
-		DIR D;
-		FILINFO I;
-		CString Pfad (SD "/");
-		Pfad.Append (o);
-		if (f_opendir (&D, Pfad) != FR_OK) continue;
-		FRESULT r;
-		while (bGut && (r = f_readdir (&D, &I)) == FR_OK && I.fname[0])
-		{
-			CString Name (o);
-			Name.Append ("/");
-			Name.Append (I.fname);
-			if (!(I.fattrib & AM_DIR) && tresor::erlaubt (Name)) bGut = Packe (&P, Name, pDatei);
-		}
-		bGut = bGut && r == FR_OK;
-		f_closedir (&D);
-	}
-	delete [] pDatei;
-	return bGut ? P.ende () : 0;
-}
-
+// ---------------------------------------------------------------- Sicherung mit Passwort zum Herunterladen
+// Alle Einträge, die tresor::erlaubt() kennt. Die nächtlichen Sicherungen macht datenbank.cpp
 namespace sicherung
 {
-// Bricht der Strom dabei ab, liegt der Eingang noch da und der nächste Start fängt von vorn an
+static boolean s_bPackt;
+struct TPack { tresor::Packer P; u8 *pDatei; boolean bGut; };
+static unsigned Paket (u8 *pZiel, unsigned nMax)
+{
+	TPack T = {{pZiel, nMax}, new u8[tresor::kMax], TRUE};
+	T.P.anfang ();
+	datenbank::Liste ("", [] (const char *pName, unsigned n, void *p)
+	{
+		TPack &T = *(TPack *) p;
+		if (!T.bGut || !tresor::erlaubt (pName)) return;
+		if (n && datenbank::Lesen (pName, T.pDatei, tresor::kMax) != n) { T.bGut = FALSE; return; }	// lieber keine Sicherung als eine mit Lücken
+		T.P.datei (pName, T.pDatei, n);
+		T.bGut = T.P.gut;
+	}, &T);
+	delete [] T.pDatei;
+	return T.bGut ? T.P.ende () : 0;
+}
+// Alles oder nichts: Bricht der Strom dabei ab, fängt der nächste Start von vorn an
 void Vollenden (void)
 {
-	FILINFO I;
-	if (f_stat (EINGANG, &I) != FR_OK) return;
+	if (!DateiDa (EINGANG)) return;
 	u8 *p = new u8[tresor::kMax];
 	const unsigned n = DateiLesen (EINGANG, p, tresor::kMax);
 	boolean bGut = TRUE;
+	datenbank::Sammeln (TRUE);
 	if (tresor::pruefe (p, n) == tresor::Was::Gut)
 	{
-		for (const char *o : Ordner)
-		{
-			CString Pfad (SD "/");
-			Pfad.Append (o);
-			f_mkdir (Pfad);
-		}
-		for (tresor::Leser L = {p}; L.naechste ();)
-		{
-			CString Pfad (SD "/");
-			Pfad.Append (L.name);
-			bGut = DateiSchreiben (Pfad, L.d, L.l) && bGut;
-		}
-		// Was es damals noch nicht gab, kommt weg. WLAN und Passwort nie: Sonst käme man nicht mehr hinein
-		for (const char *o : Ordner)
-		{
-			DIR D;
-			CString Pfad (SD "/");
-			Pfad.Append (o);
-			if (!bGut || f_opendir (&D, Pfad) != FR_OK) continue;
-			while (f_readdir (&D, &I) == FR_OK && I.fname[0])
-			{
-				CString Name (o);
-				Name.Append ("/");
-				Name.Append (I.fname);
-				boolean bDrin = (I.fattrib & AM_DIR) || !tresor::erlaubt (Name);
-				for (tresor::Leser L = {p}; !bDrin && L.naechste ();) bDrin = !strcmp (L.name, Name);
-				CString Weg (SD "/");
-				Weg.Append (Name);
-				if (!bDrin) f_unlink (Weg);
-			}
-			f_closedir (&D);
-		}
+		static const char *const Alles[] = {"mesh/*", "sprache/*", "module/*"};
+		for (const char *o : Alles) datenbank::Loeschen (o);	// WLAN und Passwort nie: Sonst käme man nicht mehr hinein
+		for (tresor::Leser L = {p}; L.naechste ();) bGut = datenbank::Schreiben (L.name, L.d, L.l) && bGut;
 	}
+	datenbank::Loeschen (EINGANG);
+	datenbank::Sammeln (FALSE);
 	delete [] p;
-	if (bGut) f_unlink (EINGANG);
-	CLogger::Get ()->Write (Von, bGut ? LogNotice : LogError, bGut ? "Sicherung eingespielt" : "Sicherung nicht ganz eingespielt, naechster Versuch beim Neustart");
+	CLogger::Get ()->Write (Von, bGut ? LogNotice : LogError, bGut ? "Sicherung eingespielt" : "Sicherung nicht ganz eingespielt");
 }
-}
-
-static const char *Annehmen (const u8 *p, unsigned n)	// geprüftes Paket
-{
-	FATFS *pFS;
-	DWORD nFrei;
-	// Platz für den Eingang und alle Dateien daneben, sonst bliebe es auf halbem Weg stehen
-	if (f_getfree (SD, &nFrei, &pFS) != FR_OK || (u64) nFrei * pFS->csize * 512 < 3 * (u64) n + 0x100000) return "Auf der SD-Karte ist zu wenig Platz. Es wurde nichts geändert.";
-	if (!DateiSchreiben (EINGANG, p, n)) return "Die SD-Karte nimmt nichts an. Es wurde nichts geändert.";
-	g_Zustand.bNeustart = TRUE;
-	return "";
-}
-
-const char *CModulDienst::Sichern (const char *pPasswort, u8 *pZiel, unsigned *pLaenge)
+const char *Verschliessen (const char *pPasswort, u8 *pZiel, unsigned *pLaenge)
 {
 	if (strlen (pPasswort) < 8) return "Nimm mindestens 8 Zeichen.";
-	if (m_bPackt) return "Einen Moment, die letzte Sicherung läuft noch.";
-	m_bPackt = TRUE;
+	if (s_bPackt) return "Einen Moment, die letzte Sicherung läuft noch.";
+	s_bPackt = TRUE;
 	unsigned n = Paket (pZiel, *pLaenge);
 	if (n) n = tresor::schliesse (pZiel, n, *pLaenge, pPasswort);
-	m_bPackt = FALSE;
+	s_bPackt = FALSE;
 	*pLaenge = n;
 	return n ? "" : "Die Einstellungen lassen sich gerade nicht lesen.";
 }
-const char *CModulDienst::Einspielen (const char *pPasswort, const u8 *pDaten, unsigned n)
+// Nimmt beides: eine gepackte Datenbank oder die Datei mit Passwort. Danach startet die Basis neu
+const char *Annehmen (const char *pPasswort, u8 *p, unsigned n)
 {
-	if (m_bPackt) return "Einen Moment, die letzte Sicherung läuft noch.";
-	if (!n) return "Wähle zuerst die Datei aus.";
-	m_bPackt = TRUE;
-	u8 *p = new u8[n];
-	memcpy (p, pDaten, n);
-	size_t nPaket = 0;
-	const tresor::Was w = tresor::oeffne (p, n, pPasswort, &nPaket);
-	const char *pFehler = w == tresor::Was::Gut ? Annehmen (p, nPaket) : tresor::wort (w);
-	delete [] p;
-	m_bPackt = FALSE;
+	if (s_bPackt) return "Einen Moment, die letzte Sicherung läuft noch.";
+	const char *pFehler;
+	s_bPackt = TRUE;
+	if (n > 2 && p[0] == 0x1F && p[1] == 0x8B) pFehler = datenbank::Annehmen (p, n);
+	else
+	{
+		size_t nPaket = 0;
+		const tresor::Was w = n && n <= 260000 ? tresor::oeffne (p, n, pPasswort, &nPaket) : tresor::pruefe (p, 0);
+		pFehler = w != tresor::Was::Gut ? tresor::wort (w) : DateiSchreiben (EINGANG, p, nPaket) ? "" : "Die SD-Karte nimmt nichts an. Es wurde nichts geändert.";
+	}
+	s_bPackt = FALSE;
+	if (!*pFehler) g_Zustand.bNeustart = TRUE;
 	return pFehler;
 }
-
-static boolean Tagname (const char *p)	// „2026-12-26.tfp“
-{
-	for (unsigned i = 0; i < 10; i++) if (i == 4 || i == 7 ? p[i] != '-' : p[i] < '0' || p[i] > '9') return FALSE;
-	return !strcmp (p + 10, ".tfp");
-}
-// Die sieben neuesten merken, ältere löschen
-void CModulDienst::Liste (void)
-{
-	DIR D;
-	FILINFO I;
-	m_nKopien = 0;
-	if (f_opendir (&D, LAGER) != FR_OK) return;
-	while (f_readdir (&D, &I) == FR_OK && I.fname[0])
-	{
-		if (!Tagname (I.fname)) continue;
-		I.fname[10] = 0;
-		unsigned i = 0;
-		while (i < m_nKopien && strcmp (m_Kopie[i], I.fname) > 0) i++;
-		char Weg[11] = "";
-		if (i == 7) strcpy (Weg, I.fname);
-		else
-		{
-			if (m_nKopien == 7) strcpy (Weg, m_Kopie[6]); else m_nKopien++;
-			memmove (m_Kopie[i + 1], m_Kopie[i], (m_nKopien - i - 1) * sizeof m_Kopie[0]);
-			strcpy (m_Kopie[i], I.fname);
-		}
-		if (!Weg[0]) continue;
-		CString Pfad;
-		Pfad.Format (LAGER "/%s.tfp", Weg);
-		f_unlink (Pfad);
-	}
-	f_closedir (&D);
-}
-// Eine Kopie je Tag, ab 2 Uhr Weltzeit (nachts um 3 oder 4). War die Basis da aus, holt sie es nach
-void CModulDienst::Nachts (void)
-{
-	const u32 t = plattform::uhrzeit ();
-	if (!t || t % 86400 < 7200 || m_bPackt) return;
-	unsigned nTag = t / 86400, nJahr = 1970, nMonat = 1;
-	while (nTag >= (CTimer::IsLeapYear (nJahr) ? 366u : 365u)) nTag -= CTimer::IsLeapYear (nJahr++) ? 366 : 365;
-	while (nTag >= CTimer::GetDaysOfMonth (nMonat - 1, nJahr)) nTag -= CTimer::GetDaysOfMonth (nMonat++ - 1, nJahr);
-	CString Name, Pfad;
-	Name.Format ("%04u-%02u-%02u", nJahr, nMonat, nTag + 1);
-	if (m_nKopien && strcmp (m_Kopie[0], Name) >= 0) return;
-	m_bPackt = TRUE;
-	u8 *p = new u8[tresor::kMax];
-	const unsigned n = Paket (p, tresor::kMax);
-	Pfad.Format (LAGER "/%s.tfp", (const char *) Name);
-	const boolean bGut = n && DateiSchreiben (Pfad, p, n);
-	delete [] p;
-	m_bPackt = FALSE;
-	if (!bGut && !m_bKopieFehler) CLogger::Get ()->Write (Von, LogWarning, "Kopie der Einstellungen misslungen");
-	m_bKopieFehler = !bGut;
-	if (bGut) Liste ();
 }
 
 // ---------------------------------------------------------------- Aufgaben
@@ -219,7 +100,7 @@ private:
 CModulDienst::CModulDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_Netz (pNetz), m_Heim (pNetz), m_HttpNetz (m_Netz), m_HttpHeim (m_Heim), m_pNetzPuffer (new char[PUFFER]), m_pHeimPuffer (new char[PUFFER]),
 	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
-	m_Taste (Keine), m_nLaut (-1), m_nTaste (0), m_nGesehen (0), m_nKopien (0), m_bKopieFehler (FALSE), m_bPackt (FALSE)
+	m_Taste (Keine), m_nLaut (-1), m_nTaste (0), m_nGesehen (0)
 {
 	SetName ("module");
 }
@@ -261,12 +142,9 @@ boolean CModulDienst::SenderSichern (void)
 
 void CModulDienst::Run (void)
 {
-	f_mkdir (ORDNER);
-	f_mkdir (LAGER);
 	Laden ();
-	Liste ();
 	new CRadioDienst (this);
-	unsigned nWetter = 0, nSuche = 0, nKopie = CTimer::Get ()->GetUptime () + 60;
+	unsigned nWetter = 0, nSuche = 0;
 	while (1)
 	{
 		const unsigned t = CTimer::Get ()->GetUptime ();
@@ -295,7 +173,6 @@ void CModulDienst::Run (void)
 			m_bWetterNeu = FALSE;
 			nWetter = t + (m_Wetter.hole (m_HttpNetz, m_pNetzPuffer, PUFFER, plattform::uhrzeit ()) || m_Wetter.ohneDaten () ? 1800 : 300);
 		}
-		if (t >= nKopie && !m_bPackt) nKopie = t + 600, Nachts ();
 		CScheduler::Get ()->MsSleep (50);
 	}
 }
@@ -415,21 +292,6 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		m_Taste = T;
 		return "";
 	}
-	if (!strcmp (pWas, "zurueckholen"))	// eine der nächtlichen Kopien
-	{
-		if (!pFeld (pForm, "tag", z, sizeof z)) return Nicht;
-		unsigned i = 0;
-		while (i < m_nKopien && strcmp (m_Kopie[i], z)) i++;
-		if (i == m_nKopien || m_bPackt) return Nicht;
-		CString Pfad;
-		Pfad.Format (LAGER "/%s.tfp", z);
-		u8 *p = new u8[tresor::kMax];
-		const unsigned n = DateiLesen (Pfad, p, tresor::kMax);
-		const tresor::Was w = tresor::pruefe (p, n);
-		const char *pFehler = w == tresor::Was::Gut ? Annehmen (p, n) : "Diese Kopie ist beschädigt. Es wurde nichts geändert.";
-		delete [] p;
-		return pFehler;
-	}
 	return Nicht;
 }
 
@@ -463,8 +325,6 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 		if (m_Suche == Orte) s.f (",\"breite\":\"%s\",\"laenge\":\"%s\"}", m_Ort[i].breite, m_Ort[i].laenge);
 		else s.f (",\"art\":"), s.text (m_Fund[i].art), s.f (",\"url\":"), s.text (m_Fund[i].s.url), s.f ("}");
 	}
-	s.f ("]},\"sicherung\":{\"fehler\":%s,\"nachts\":[", m_bKopieFehler ? "true" : "false");
-	for (unsigned i = 0; i < m_nKopien; i++) s.f ("%s\"%s\"", i ? "," : "", m_Kopie[i]);
 	s.f ("]}}");
 	return s.passt () ? s.n : 0;
 }

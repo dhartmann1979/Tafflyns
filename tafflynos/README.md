@@ -13,6 +13,7 @@ Firmware für den **Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5**, ohne Linux daru
 - **Musik ohne Cloud:** Lieder auf die SD-Karte laden, der Raspberry Pi spielt sie direkt auf Sonos-Lautsprechern, mit Räumen, Lautstärke und Reihenfolge
 - **Tafflyns Welt:** eine kleine 3D-Welt mit den eigenen Tafflyns, Wetter und Tageszeit wie draußen
 - **Systemmonitor und Hardware:** Last, Temperatur, Speicher, alle Geräte, Prozessortakt von–bis einstellbar
+- **Alles in einer Datenbank** (SQLite) auf der SD-Karte: übersteht Stromausfälle, pflegt sich jede Woche selbst und legt jede Nacht eine gepackte Sicherung an. Beim Einrichten lässt sie sich zurückholen
 - **TafflynMesh:** ein Repeater für [MeshCore](https://github.com/meshcore-dev/MeshCore). Der Funk kommt von einem Modem im Heimnetz mit dem Protokoll von [openHop Modem](https://github.com/openhop-dev/openhop_modem)
 
 ## Updates

@@ -35,7 +35,7 @@ dialog.mehr{border:0;border-radius:24px;padding:24px 26px;width:min(480px,calc(1
 </main>
 <script src="/anmelden.js"></script><script>
 const M='{MARKE}'||MARKE,$=i=>document.getElementById(i),e=t=>String(t).replace(/[&<>"]/g,z=>'&#'+z.charCodeAt()+';');let alt={},ruht=0,war=null;
-const GERAET={netz:'Tafflyns-Basis',hinweis:'<p class="leise" style="margin:14px 0 0;font-size:15px">Dieses Einrichtungs-WLAN ist offen, wer ganz in der Nähe mithört, könnte das Passwort lesen. Lieber nicht? Dann trag es am PC in <b>wlan.conf</b> auf der SD-Karte ein.</p>'},zeig=(i,an)=>$(i).hidden=!an,setz=(i,h)=>{if(alt[i]!==h){alt[i]=h;$(i).innerHTML=h}};
+const GERAET={netz:'Tafflyns-Basis',sicherung:{tag:t=>tu('/sicherung-holen',{tag:t}),datei:(d,p)=>sicherungHoch(d,p,M)},hinweis:'<p class="leise" style="margin:14px 0 0;font-size:15px">Dieses Einrichtungs-WLAN ist offen, wer ganz in der Nähe mithört, könnte das Passwort lesen. Lieber nicht? Dann trag es am PC in <b>wlan.conf</b> auf der SD-Karte ein.</p>'},zeig=(i,an)=>$(i).hidden=!an,setz=(i,h)=>{if(alt[i]!==h){alt[i]=h;$(i).innerHTML=h}};
 async function tu(p,f={}){try{const r=await fetch(p,{method:'POST',body:new URLSearchParams({...f,marke:M})});return (await r.json()).fehler}catch{return 'Die Basis antwortet nicht.'}}
 const dauer=s=>s<90?s+' s':s<5400?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' h':Math.round(s/86400)+' Tage';
 {{assistent.js}}

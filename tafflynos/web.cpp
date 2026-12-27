@@ -7,6 +7,7 @@
 #include "kernel.h"
 #include "funkland.h"
 #include "mesh/tafflynmesh.h"
+#include "datenbank.h"
 #include "einstellung.h"
 #include "meshdienst.h"
 #include "monitor.h"
@@ -61,15 +62,15 @@ static boolean Feld (const char *pForm, const char *pName, char *pZiel, unsigned
 	return FALSE;
 }
 
-static boolean MarkeStimmt (const char *pForm)
+static boolean Zugelassen (const char *m)
 {
-	char m[33];
-	if (!Feld (pForm, "marke", m, sizeof m) || strlen (m) != 32) return FALSE;
+	if (strlen (m) != 32) return FALSE;
 	if (!g_Zustand.bEinrichten) return anmeldung::Gilt (m);
 	u8 d = 0;
 	for (unsigned i = 0; i < 32; i++) d |= m[i] ^ g_Zustand.Marke[i];
 	return !d;
 }
+static boolean MarkeStimmt (const char *pForm) { char m[33]; return Feld (pForm, "marke", m, sizeof m) && Zugelassen (m); }
 
 // Seite mit der Marke darin: Jede Änderung muss sie nennen. Im Heimnetz bleibt sie leer, dort gilt der Zugang aus der Anmeldung
 static THTTPStatus Seite (const char *pSeite, unsigned n, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
@@ -148,6 +149,14 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	}
 	if (CMusikDienst::Get () && !strncmp (pPfad, "/musik-", 7)) return CMusikDienst::Get ()->Befehl (pPfad + 7, pForm, Feld);
 	if (CModulDienst::Get () && !strncmp (pPfad, "/modul-", 7)) return CModulDienst::Get ()->Befehl (pPfad + 7, pForm, Feld);
+	if (!strcmp (pPfad, "/sicherung-holen"))	// auch beim Einrichten
+	{
+		char Tag[12];
+		if (!Feld (pForm, "tag", Tag, sizeof Tag)) return Nicht;
+		const char *f = datenbank::Zurueckholen (Tag);
+		if (!*f) g_Zustand.bNeustart = TRUE;
+		return f;
+	}
 	if (!strcmp (pPfad, "/wlan"))
 	{
 		if (!g_Zustand.bEinrichten) return Nicht;	// im Heimnetz könnte sonst jeder die Basis umhängen
@@ -181,6 +190,13 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 			if (!Feld (pForm, "von", w[0], sizeof w[0]) || !Feld (pForm, "bis", w[1], sizeof w[1])) return Nicht;
 			return takt::Setzen (atoi (w[0]), atoi (w[1]));
 		}
+		if (!strcmp (a, "pflege"))
+		{
+			char An[2];
+			return Feld (pForm, "an", An, sizeof An) && Feld (pForm, "tag", w[0], sizeof w[0]) && Feld (pForm, "stunde", w[1], sizeof w[1]) ? datenbank::PflegeSetzen (*An == '1', atoi (w[0]), atoi (w[1])) : Nicht;
+		}
+		if (!strcmp (a, "pflege-jetzt")) return datenbank::PflegeJetzt (), "";
+		if (!strcmp (a, "sichern")) return datenbank::Sichern () ? "" : "Die Sicherung hat nicht geklappt. Ist die SD-Karte voll?";
 		if (!strcmp (a, "zeitserver"))
 		{
 			if (!Feld (pForm, "name", w[0], sizeof w[0])) return "Der Name ist zu lang.";
@@ -282,53 +298,59 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	return Nicht;
 }
 
-// Erst Marke und Passwort, zuletzt die Datei
-const char *CWeb::Einspielen (void)
+// Dateien kommen in Stücken: erst die Felder in dieser Reihenfolge, zuletzt die Daten. Leer = alles da
+const char *CWeb::Stueck (const char *const *pFelder, unsigned nFelder, char (*t)[140], const u8 **pp, unsigned *pn)
 {
-	char t[2][64] = {};
 	const char *pKopf;
+	for (unsigned i = 0; i <= nFelder; i++)
+	{
+		CString Such;
+		Such.Format ("name=\"%s\"", i < nFelder ? pFelder[i] : "datei");
+		if (!GetMultipartFormPart (&pKopf, pp, pn) || !strstr (pKopf, Such)) return "Die Datei ist nicht angekommen.";
+		if (i == nFelder) break;
+		if (*pn >= sizeof t[0]) return "Eine Angabe ist zu lang.";
+		memcpy (t[i], *pp, *pn);
+		t[i][*pn] = 0;
+		if (!i && !Zugelassen (t[0])) return g_Zustand.bEinrichten ? "Bitte die Seite neu laden." : "Melde dich zuerst an.";
+	}
+	return *pn ? "" : "Diese Datei ist leer.";
+}
+static unsigned Zahl (const char *q) { unsigned n = 0; while (*q >= '0' && *q <= '9' && n < 400000000) n = n * 10 + *q++ - '0'; return n; }
+
+const char *CWeb::Sicherungsteil (void)
+{
+	static const char *const F[] = {"marke", "passwort", "gesamt", "ab"};
+	char t[4][140];
 	const u8 *p;
 	unsigned n;
-	for (unsigned i = 0; i < 3 && GetMultipartFormPart (&pKopf, &p, &n); i++)
-	{
-		if (!strstr (pKopf, i == 0 ? "name=\"marke\"" : i == 1 ? "name=\"passwort\"" : "name=\"datei\"")) break;
-		if (i == 2) return CModulDienst::Get ()->Einspielen (t[1], p, n);
-		if (n >= sizeof t[0]) return "Das Passwort hat höchstens 63 Zeichen.";
-		memcpy (t[i], p, n);
-		if (i == 0 && !anmeldung::Gilt (t[0])) return "Melde dich zuerst an.";
-	}
-	return "Die Datei ist nicht angekommen. Es wurde nichts geändert.";
+	static u8 *s_p;
+	static unsigned s_nGesamt, s_nDa;
+	const char *pFehler = Stueck (F, 4, t, &p, &n);
+	if (*pFehler) return pFehler;
+	const unsigned nGesamt = Zahl (t[2]), nAb = Zahl (t[3]);
+	if (!nAb) { delete [] s_p; s_nDa = 0, s_nGesamt = nGesamt, s_p = nGesamt <= 32u << 20 ? new u8[nGesamt + 1] : 0; }
+	if (!s_p || nAb != s_nDa || nGesamt != s_nGesamt || n > nGesamt - nAb) return "Diese Datei passt nicht. Versuch es noch einmal.";
+	memcpy (s_p + nAb, p, n);
+	if ((s_nDa += n) < s_nGesamt) return "";
+	pFehler = sicherung::Annehmen (t[1], s_p, s_nGesamt);
+	delete [] s_p;
+	s_p = 0;
+	return pFehler;
 }
 
 // Tafflyns Welt: Figuren und Zeichnungen sind ein eigenes Werk und liegen nur auf der SD-Karte
 #define WELT "SD:/wesen/welt.html"
 #define WELT_SEIT "SD:/wesen/welt.txt"
-// Ein Stück eines Liedes: Zugang, Name, Stelle, ob es das letzte ist, dann die Daten
 const char *CWeb::MusikTeil (void)
 {
-	static const char *const F[] = {"marke", "name", "ab", "letztes", "datei"};
-	char t[4][140] = {};
-	const char *pKopf;
+	static const char *const F[] = {"marke", "name", "ab", "letztes"};
+	char t[4][140];
 	const u8 *p;
 	unsigned n;
 	CMusikDienst *pM = CMusikDienst::Get ();
 	if (!pM || !modul::An (modul::Musik) || g_Zustand.bEinrichten) return "Schalte das Modul zuerst ein.";
-	for (unsigned i = 0; i < 5; i++)
-	{
-		char Such[24];
-		if (!GetMultipartFormPart (&pKopf, &p, &n)) return "Die Datei ist nicht angekommen.";
-		strcpy (Such, "name=\"");
-		strcat (Such, F[i]);
-		strcat (Such, "\"");
-		if (!strstr (pKopf, Such)) return "Die Datei ist nicht angekommen.";
-		if (i == 4) break;
-		if (n >= sizeof t[0]) return "Der Name ist zu lang.";
-		memcpy (t[i], p, n);
-		if (!i && !anmeldung::Gilt (t[0])) return "Melde dich zuerst an.";
-	}
-	unsigned nAb = 0;
-	for (const char *q = t[2]; *q >= '0' && *q <= '9' && nAb < 400000000; q++) nAb = nAb * 10 + *q - '0';
-	return n ? pM->Teil (t[1], nAb, t[3][0] == '1', p, n) : "Diese Datei ist leer.";
+	const char *pFehler = Stueck (F, 4, t, &p, &n);
+	return *pFehler ? pFehler : pM->Teil (t[1], Zahl (t[2]), t[3][0] == '1', p, n);
 }
 // Seit wann es die Welt gibt. Danach richtet sich, wie weit sie ausgebaut ist, auf jedem Gerät gleich
 static unsigned WeltSeit (void)
@@ -350,17 +372,11 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 {
 	static const char Json[] = "application/json; charset=utf-8";
 	g_Zustand.nLetzterBesuch = CTimer::Get ()->GetUptime ();
-	if (CModulDienst::Get () && !strcmp (pPfad, "/modul-einspielen"))
+	const boolean bSicherung = !strcmp (pPfad, "/sicherung-teil");
+	if (bSicherung || !strcmp (pPfad, "/musik-teil"))
 	{
 		CString A ("{\"fehler\":");
-		JsonText (&A, Einspielen ());
-		A.Append ("}");
-		return Antwort (A, pZiel, pLaenge, ppArt, Json);
-	}
-	if (!strcmp (pPfad, "/musik-teil"))
-	{
-		CString A ("{\"fehler\":");
-		JsonText (&A, MusikTeil ());
+		JsonText (&A, bSicherung ? Sicherungsteil () : MusikTeil ());
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
@@ -368,7 +384,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	if (CModulDienst::Get () && pForm && !strcmp (pPfad, "/modul-sichern") && MarkeStimmt (pForm) && Feld (pForm, "passwort", Wort, sizeof Wort))
 	{
 		unsigned n = *pLaenge;
-		const char *pFehler = CModulDienst::Get ()->Sichern (Wort, pZiel, &n);
+		const char *pFehler = sicherung::Verschliessen (Wort, pZiel, &n);
 		if (!*pFehler) return *pLaenge = n, *ppArt = "application/octet-stream", HTTPOK;
 		CString A ("{\"fehler\":");
 		JsonText (&A, pFehler);
@@ -423,13 +439,8 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	{
 		char Davor[2] = "";
 		Feld (pParams, "davor", Davor, sizeof Davor);
-		FIL D;				// das Ende davon, so viel hineinpasst
-		UINT n = 0;
-		if (f_open (&D, *Davor == '1' ? "SD:/protokoll-davor.txt" : "SD:/protokoll.txt", FA_READ) != FR_OK) return HTTPNotFound;
-		if (f_size (&D) > *pLaenge) f_lseek (&D, f_size (&D) - *pLaenge);
-		f_read (&D, pZiel, *pLaenge, &n);
-		f_close (&D);
-		*pLaenge = n;
+		*pLaenge = datenbank::ProtokollLesen (*Davor == '1' ? 1 : 0, (char *) pZiel, *pLaenge);
+		if (!*pLaenge) return HTTPNotFound;
 		*ppArt = "text/plain; charset=utf-8";
 		return HTTPOK;
 	}
@@ -437,8 +448,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	{
 		CString A ("{"), T;
 		if (CSpeicher::Get ()) CSpeicher::Get ()->Json (&A);
-		FILINFO I;
-		const unsigned p1 = f_stat ("SD:/protokoll.txt", &I) == FR_OK ? I.fsize : 0, p2 = f_stat ("SD:/protokoll-davor.txt", &I) == FR_OK ? I.fsize : 0;
+		const unsigned p1 = datenbank::ProtokollLesen (0, 0, 0), p2 = datenbank::ProtokollLesen (1, 0, 0);
 		T.Format (",\"version\":\"" TAFFLYN_VERSION "\",\"auto\":%s,\"zeitserver\":\"%s\",\"zeit\":%u,\"ip\":\"%s\",\"kabel\":%s,\"protokoll\":[%u,%u],\"wlan\":", einstellung::Auto () ? "true" : "false",
 			  einstellung::Zeitserver (), CTimer::Get ()->GetUniversalTime (), g_Zustand.IP, g_Zustand.bKabel ? "true" : "false", p1, p2);
 		A.Append (T);
@@ -446,6 +456,8 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		if (CAktualisierung::Get ()) CAktualisierung::Get ()->Json (&A);
 		A.Append (",\"hardware\":");
 		takt::Json (&A);
+		A.Append (",\"datenbank\":");
+		datenbank::Json (&A);
 		A.Append (",\"vorrat\":");
 		CAktualisierung::VorratJson (&A);
 		A.Append (",\"geraete\":");
@@ -461,7 +473,10 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		{
 			char Ab[12] = "";
 			Feld (pParams, "ab", Ab, sizeof Ab);
-			if (!(*pLaenge = bTag ? pMo->Tag ((char *) pZiel, *pLaenge) : pMo->Stand ((char *) pZiel, *pLaenge, strtoul (Ab, 0, 10)))) return HTTPInternalServerError;
+			char Tage[5] = "1";
+			if (bTag) Feld (pParams, "tage", Tage, sizeof Tage);
+			const unsigned nTage = atoi (Tage);
+			if (!(*pLaenge = bTag ? pMo->Verlauf ((char *) pZiel, *pLaenge, nTage && nTage < 400 ? nTage : 1) : pMo->Stand ((char *) pZiel, *pLaenge, strtoul (Ab, 0, 10)))) return HTTPInternalServerError;
 			*ppArt = Json;
 			return HTTPOK;
 		}
@@ -487,6 +502,11 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 			JsonText (&A, g_Zustand.Zuletzt);
 			A.Append (",\"wlans\":");
 			wlansuche::Json (&A);
+			char Tage[8][11];
+			const unsigned nTage = datenbank::Sicherungen (Tage, 7);
+			A.Append (",\"sicherungen\":[");
+			for (unsigned i = 0; i < nTage; i++) T.Format ("%s\"%s\"", i ? "," : "", Tage[i]), A.Append (T);
+			A.Append ("]");
 		}
 		if (CAktualisierung::Get ()) CAktualisierung::Get ()->Json (&A);
 		if (CBruecke::Get ()) { A.Append (","); CBruecke::Get ()->Json (&A); }

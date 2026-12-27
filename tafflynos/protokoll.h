@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
-// Schreibt die Meldungen des Starts auf die SD-Karte (protokoll.txt), damit man ohne Kabel sieht, woran es hängt.
+// Schreibt die Meldungen des Starts in die Datenbank, damit man ohne Kabel sieht, woran es hängt.
 // Darin stehen Namen von WLANs und das Ende von Geräteadressen, nie Passwörter. Nach 15 Minuten ist Schluss, das schont die Karte.
 #pragma once
 #include <circle/logger.h>

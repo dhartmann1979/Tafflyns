@@ -2,6 +2,7 @@
 #include "monitor.h"
 #include "bruecke.h"
 #include "kernel.h"
+#include "zustand.h"
 #include "takt.h"
 #include <circle/bcmpropertytags.h>
 #include <circle/machineinfo.h>
@@ -89,7 +90,7 @@ static u32 MarkeKurz (u32 nTag)
 }
 
 CMonitor::CMonitor (CNetSubSystem *pNetz, boolean bWLAN)
-:	m_pNetz (pNetz), m_bWLAN (bWLAN), m_pWert (new TWert[Platz]), m_pMinute (new TMinute[Minuten]), m_nWerte (0), m_nMinuten (0), m_nAufgaben (0),
+:	m_pNetz (pNetz), m_bWLAN (bWLAN), m_pWert (new TWert[Platz]), m_nWerte (0), m_nMinuten (0), m_nWarte (0), m_nAufgaben (0),
 	m_nSumme (), m_nInMinute (0), m_nRein (0), m_nRaus (0), m_nPakete (0), m_nStrom (0), m_nKarte (0), m_nKarteFrei (0), m_nEmpfang (0)
 {
 	SetName ("monitor");
@@ -129,6 +130,7 @@ void CMonitor::Run (void)
 		}
 		nTakt++;
 		Messen ();
+		if (g_Zustand.bNeustart) Merken ();
 	}
 }
 
@@ -175,9 +177,14 @@ void CMonitor::Messen (void)
 	if (!m_nInMinute || W.nFrei < m_nSumme[3]) m_nSumme[3] = W.nFrei;
 	m_nSumme[4] += W.nRein / 60, m_nSumme[5] += W.nRaus / 60;
 	if (++m_nInMinute < 60000 / TaktMs) return;
-	TMinute &M = m_pMinute[m_nMinuten++ % Minuten];
-	M.nLast = m_nSumme[0] / m_nInMinute, M.nSpitze = m_nSumme[1], M.nGrad = m_nSumme[2], M.nFrei = m_nSumme[3];
-	M.nRein = m_nSumme[4] / (m_nInMinute / 60), M.nRaus = m_nSumme[5] / (m_nInMinute / 60);
+	m_nMinuten++;
+	if (const u32 nUhr = CTimer::Get ()->GetUniversalTime (); nUhr > 1780000000)	// ohne Uhrzeit lässt es sich nicht einordnen
+	{
+		if (m_nWarte == Buendel) Merken ();
+		datenbank::TMinute &M = m_Warte[m_nWarte++];
+		M.nZeit = nUhr / 60 * 60;
+		M.w[0] = m_nSumme[0] / m_nInMinute, M.w[1] = m_nSumme[1], M.w[2] = m_nSumme[2], M.w[3] = m_nSumme[3], M.w[4] = m_nSumme[4] / (m_nInMinute / 60), M.w[5] = m_nSumme[5] / (m_nInMinute / 60);
+	}
 	memset (m_nSumme, 0, sizeof m_nSumme);
 	m_nInMinute = 0;
 }
@@ -217,18 +224,20 @@ unsigned CMonitor::Stand (char *pZiel, unsigned nMax, unsigned nAb)
 	return Z.nMax ? Z.n : 0;
 }
 
-unsigned CMonitor::Tag (char *pZiel, unsigned nMax)
+void CMonitor::Merken (void)
 {
-	TText Z = {pZiel, nMax, 0};
-	CString T;
-	const unsigned nErste = m_nMinuten > Minuten ? m_nMinuten - Minuten : 0;
-	Z.An ("{\"minuten\":[");
-	for (unsigned i = nErste; i < m_nMinuten; i++)
-	{
-		const TMinute &M = m_pMinute[i % Minuten];
-		T.Format ("%s[%u,%u,%u,%u,%u,%u]", i > nErste ? "," : "", M.nLast, M.nSpitze, M.nGrad, M.nFrei, M.nRein, M.nRaus);
-		Z.An (T);
-	}
-	Z.An ("]}");
-	return Z.nMax ? Z.n : 0;
+	if (m_nWarte && datenbank::VerlaufSchreiben ("pi", m_Warte, m_nWarte)) m_nWarte = 0;
+	else if (m_nWarte == Buendel) memmove (m_Warte, m_Warte + 1, --m_nWarte * sizeof m_Warte[0]);
+}
+unsigned CMonitor::Verlauf (char *pZiel, unsigned nMax, unsigned nTage)
+{
+	Merken ();
+	const u32 nUhr = CTimer::Get ()->GetUniversalTime ();
+	CString A;
+	A.Format ("{\"uhr\":%u,\"minuten\":[", nUhr);
+	datenbank::VerlaufLesen ("pi", nUhr - nTage * 86400, nTage <= 1 ? 60 : nTage <= 7 ? 600 : nTage <= 31 ? 3600 : 43200, &A, 1500);
+	A.Append ("]}");
+	if (A.GetLength () > nMax) return 0;
+	memcpy (pZiel, (const char *) A, A.GetLength ());
+	return A.GetLength ();
 }

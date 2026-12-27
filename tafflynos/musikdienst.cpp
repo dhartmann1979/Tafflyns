@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "musikdienst.h"
 #include "kernel.h"
+#include "datenbank.h"
 #include "module/etikett.h"
 #include "sprachdienst.h"
 #include "zustand.h"
@@ -229,6 +230,13 @@ boolean CMusikDienst::Aufnehmen (const char *pPfad, u32 nGroesse)
 	strcpy (t.Pfad, pPfad);
 	t.nMarke = m;
 	t.nGroesse = nGroesse;
+	if (datenbank::LiedLesen (pPfad, nGroesse, &t, sizeof t) == sizeof t && t.nMarke == m && !strcmp (t.Pfad, pPfad))	// schon einmal gelesen
+	{
+		m_pTitel[i] = t;
+		if (i == (int) m_nTitel) m_nTitel++;
+		return TRUE;
+	}
+	memset (&t, 0, sizeof t), strcpy (t.Pfad, pPfad), t.nMarke = m, t.nGroesse = nGroesse;
 	char Ordner[140];
 	strcpy (Ordner, pPfad);
 	char *pName = (char *) Letztes (Ordner, '/');
@@ -250,6 +258,7 @@ boolean CMusikDienst::Aufnehmen (const char *pPfad, u32 nGroesse)
 	if (e.album[0]) strcpy (t.Album, e.album);
 	else if (pName != Ordner) { const char *q = Letztes (Ordner, '/'); Lesbar (q ? q + 1 : Ordner, t.Album, sizeof t.Album); }
 	t.nNr = e.nr, t.nDauer = e.dauer > 65535 ? 0 : e.dauer, t.nBildAb = e.bildAb, t.nBildLen = e.bildLen, t.bPng = e.png;
+	datenbank::LiedSchreiben (pPfad, nGroesse, &t, sizeof t);
 	m_pTitel[i] = t;
 	if (i == (int) m_nTitel) m_nTitel++;
 	return TRUE;

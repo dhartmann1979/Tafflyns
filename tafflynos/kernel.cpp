@@ -3,6 +3,7 @@
 #include "aktualisieren.h"
 #include "anmeldung.h"
 #include "bruecke.h"
+#include "datenbank.h"
 #include "einstellung.h"
 #include "meshdienst.h"
 #include "monitor.h"
@@ -32,6 +33,7 @@
 
 #define WLAN_DATEI SD "/wlan.conf"
 #define LAND "DE"			// steht als country= in wlan.conf, ohne diese Zeile tritt der Treiber von Circle keinem WLAN bei („Country code not set“)
+#define WLAN_KURZ SD "/wlan.tmp"	// nur für den Augenblick, in dem das WLAN startet. Die Angaben stehen in der Datenbank
 #define NETZ_DATEI SD "/netz.txt"	// feste Adresse. Fehlt sie, vergibt der Router eine
 #define MERKER SD "/einrichten.txt"	// liegt da, wenn das Heimnetz beim letzten Start nicht zu erreichen war
 #define KABEL_MERKER SD "/kabel.txt"	// liegt da, wenn das Netzwerkkabel beim letzten Start keine Adresse brachte
@@ -52,11 +54,13 @@ void ZufallsBytes (u8 *pZiel, unsigned n)
 	}
 }
 
-static boolean Da (const char *pPfad) { return f_stat (pPfad, 0) == FR_OK; }
+boolean DateiDa (const char *pPfad) { return datenbank::Gehoert (pPfad) ? datenbank::Groesse (pPfad) >= 0 : f_stat (pPfad, 0) == FR_OK; }
+boolean DateiWeg (const char *pPfad) { return datenbank::Gehoert (pPfad) ? datenbank::Loeschen (pPfad) : f_unlink (pPfad) == FR_OK || f_stat (pPfad, 0) != FR_OK; }
 
 // Erst daneben schreiben, dann umbenennen: Geht der Strom aus, bleibt eine ganze Datei übrig
 boolean DateiSchreiben (const char *pPfad, const void *pDaten, unsigned n)
 {
+	if (datenbank::Gehoert (pPfad)) return datenbank::Schreiben (pPfad, pDaten, n);
 	CString Neu (pPfad);
 	Neu.Append (".neu");
 	FIL Datei;
@@ -71,6 +75,7 @@ boolean DateiSchreiben (const char *pPfad, const void *pDaten, unsigned n)
 
 unsigned DateiLesen (const char *pPfad, void *pZiel, unsigned nMax)
 {
+	if (datenbank::Gehoert (pPfad)) return datenbank::Lesen (pPfad, pZiel, nMax);
 	FIL Datei;
 	UINT n = 0;
 	if (f_open (&Datei, pPfad, FA_READ) != FR_OK) return 0;
@@ -90,7 +95,7 @@ boolean WlanSpeichern (const char *pSSID, const char *pPasswort, const char *pLa
 	Text.Append ("\n\tpsk=\"");
 	Text.Append (pPasswort);
 	Text.Append ("\"\n\tproto=WPA2\n\tkey_mgmt=WPA-PSK\n\tscan_ssid=1\n}\n");
-	f_unlink (MERKER);
+	DateiWeg (MERKER);
 	return DateiSchreiben (WLAN_DATEI, (const char *) Text, Text.GetLength ());
 }
 
@@ -118,7 +123,7 @@ static void LandLesen (void)
 
 boolean NetzSpeichern (const tafflyn::Netzadresse &r)
 {
-	if (!r.fest) return f_unlink (NETZ_DATEI), !Da (NETZ_DATEI);
+	if (!r.fest) return DateiWeg (NETZ_DATEI);
 	CString T;
 	T.Format ("%u.%u.%u.%u\n%u.%u.%u.%u\n%u.%u.%u.%u\n%u.%u.%u.%u\nFeste Adresse: IP, Subnetzmaske, Router, DNS. Datei loeschen = Adresse vom Router\n", r.ip[0], r.ip[1], r.ip[2], r.ip[3], r.maske[0], r.maske[1], r.maske[2], r.maske[3],
 		  r.router[0], r.router[1], r.router[2], r.router[3], r.dns[0], r.dns[1], r.dns[2], r.dns[3]);
@@ -169,7 +174,7 @@ static void Merken (TGrund Grund)
 
 void NochmalEinrichten (void)
 {
-	if (Da (WLAN_DATEI)) Merken (GrundGewollt);
+	if (DateiDa (WLAN_DATEI)) Merken (GrundGewollt);
 	g_Zustand.bNeustart = TRUE;
 }
 
@@ -179,7 +184,7 @@ CKernel::CKernel (void)
 	m_Takt (CPUSpeedMaximum),
 #ifndef TAFFLYN_EMULATOR
 	m_WLAN (SD "/firmware/"),
-	m_WPA (WLAN_DATEI),
+	m_WPA (WLAN_KURZ),
 #endif
 	m_EMMC (&m_Interrupt, &m_Timer, &m_LED),
 	m_pNetz (0), m_pBuchse (0), m_bKabel (FALSE), m_bOhneKabel (FALSE), m_bEinrichten (FALSE), m_bGescheitert (FALSE)
@@ -195,22 +200,23 @@ boolean CKernel::Initialize (void)
 		m_Logger.Write (Von, LogError, "SD-Karte nicht lesbar");
 		while (1) m_LED.Blink (2, 100, 300), m_Timer.SimpleMsDelay (1000);
 	}
-	new CProtokoll;
 	m_Logger.Write (Von, LogNotice, "TafflynOS " TAFFLYN_VERSION " auf %s, gebaut " __DATE__ " " __TIME__, CMachineInfo::Get ()->GetMachineName ());
-	CAktualisierung::Anfang ();
+	CAktualisierung::Anfang ();		// zuerst: Ab hier passt der Wächter auf, falls eine neue Fassung hängen bleibt
+	if (!datenbank::Oeffnen ()) m_Logger.Write (Von, LogError, "Ohne Datenbank: Diese Karte laesst sich nicht beschreiben");
+	new CProtokoll;
 	einstellung::Laden ();
 	sicherung::Vollenden ();
-	m_bOhneKabel = Da (KABEL_MERKER);
-	if (m_bOhneKabel) f_unlink (KABEL_MERKER);
+	m_bOhneKabel = DateiDa (KABEL_MERKER);
+	if (m_bOhneKabel) DateiWeg (KABEL_MERKER);
 	m_bKabel = KabelSteckt () && !m_bOhneKabel;
 #ifdef TAFFLYN_EMULATOR
-	if (!Da (WLAN_DATEI)) m_bKabel = FALSE, m_bOhneKabel = TRUE;	// so lässt sich dort auch das Einrichten prüfen
+	if (!DateiDa (WLAN_DATEI)) m_bKabel = FALSE, m_bOhneKabel = TRUE;	// so lässt sich dort auch das Einrichten prüfen
 #endif
-	m_bGescheitert = Da (MERKER) && !m_bKabel;
+	m_bGescheitert = DateiDa (MERKER) && !m_bKabel;
 	char Grund = 0;
 	if (m_bGescheitert && DateiLesen (MERKER, &Grund, 1)) g_Zustand.nGrund = Grund >= '1' && Grund <= '3' ? Grund - '0' : GrundKeinWlan;
-	m_bEinrichten = !m_bKabel && (!Da (WLAN_DATEI) || m_bGescheitert);
-	f_unlink (MERKER);			// der nächste Start versucht es wieder
+	m_bEinrichten = !m_bKabel && (!DateiDa (WLAN_DATEI) || m_bGescheitert);
+	DateiWeg (MERKER);			// der nächste Start versucht es wieder
 	g_Zustand.bEinrichten = m_bEinrichten;
 	g_Zustand.bGescheitert = m_bGescheitert;
 	NameLesen (g_Zustand.Zuletzt);
@@ -291,7 +297,9 @@ boolean CKernel::NetzStarten (void)
 		return m_pNetz->Initialize ();
 	}
 	m_pNetz = new CNetSubSystem (pIP, pMaske, pRouter, pDNS, "tafflyns-pi", NetDeviceTypeWLAN);
-	return m_pNetz->Initialize (FALSE) && m_WPA.Initialize ();
+	static char t[4096];
+	const unsigned n = DateiLesen (WLAN_DATEI, t, sizeof t);
+	return DateiSchreiben (WLAN_KURZ, t, n) && m_pNetz->Initialize (FALSE) && m_WPA.Initialize ();
 #endif
 }
 
@@ -326,6 +334,7 @@ void CKernel::Heimnetz (void)
 {
 	for (unsigned s = 0; !m_pNetz->IsRunning (); s++)
 	{
+		if (s == 5) DateiWeg (WLAN_KURZ);	// längst gelesen
 		if (s >= (m_bKabel ? 45 : 90))
 		{
 			m_Logger.Write (Von, LogWarning, m_bKabel ? "Am Netzwerkkabel gibt es keine Adresse, versuche das WLAN" : "WLAN nicht erreichbar, oeffne das Einrichtungs-WLAN");
@@ -348,6 +357,8 @@ void CKernel::Heimnetz (void)
 	CBruecke::Starten (m_pNetz);
 	CSpeicher::Starten ();
 	takt::Starten ();
+	DateiWeg (WLAN_KURZ);
+	datenbank::Starten ();
 	CMonitor::Starten (m_pNetz, !m_bKabel);
 	anmeldung::Laden ();
 	CMeshDienst::Starten (m_pNetz);

@@ -115,10 +115,8 @@ void CSpeicher::Messen (const char *pPfad, int nArt)
 	if (f_opendir (&D, P) != FR_OK) return;
 	while (f_readdir (&D, &I) == FR_OK && I.fname[0])
 	{
-		const boolean bDaten = !strcmp (I.fname, "mesh") || !strcmp (I.fname, "sprache") || !strcmp (I.fname, "module") || !strcmp (I.fname, "sicherung");
-		const char *pEnde = strchr (I.fname, '.');
-		const boolean bEigen = pEnde && (!strcmp (pEnde, ".conf") || !strcmp (I.fname, "bruecke.bin") || !strcmp (I.fname, "anmeldung.bin") || (!strcmp (pEnde, ".txt") && strcmp (I.fname, "config.txt")));
-		const int a = nArt >= 0 ? nArt : bDaten ? 1 : !strcmp (I.fname, "wesen") ? 2 : !strncmp (I.fname, "protokoll", 9) ? 3 : bEigen ? 1 : 0;
+		// TafflynOS mit Firmware-Vorrat, Datenbank mit Sicherungen, Tafflyns Welt, Musik
+		const int a = nArt >= 0 ? nArt : !strncmp (I.fname, "tafflynos", 9) || !strcmp (I.fname, "sicherung") ? 1 : !strcmp (I.fname, "wesen") ? 2 : !strcmp (I.fname, "musik") ? 3 : 0;
 		if (I.fattrib & AM_DIR)
 		{
 			CString U (pPfad);

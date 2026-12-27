@@ -25,6 +25,9 @@ extern TZustand g_Zustand;
 boolean WlanSpeichern (const char *pSSID, const char *pPasswort, const char *pLand);	// SD:/wlan.conf
 boolean NetzSpeichern (const tafflyn::Netzadresse &rNetz);			// SD:/netz.txt
 void NochmalEinrichten (void);					// Neustart in das Einrichtungs-WLAN
+// Was dem System gehört (datenbank::Gehoert), geht in die Datenbank, der Rest auf die SD-Karte
+boolean DateiDa (const char *pPfad);
+boolean DateiWeg (const char *pPfad);			// TRUE = danach ist sie weg
 boolean DateiSchreiben (const char *pPfad, const void *pDaten, unsigned n);	// ganz oder gar nicht
 unsigned DateiLesen (const char *pPfad, void *pZiel, unsigned nMax);	// 0 = fehlt, leer oder zu groß
 void ZufallsBytes (u8 *pZiel, unsigned n);

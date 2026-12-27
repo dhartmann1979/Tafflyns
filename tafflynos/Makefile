@@ -3,12 +3,13 @@ include mesh/quellen.mk
 MESHCORE ?= ../build-pi/MeshCore
 CRYPTO ?= ../build-pi/arduinolibs/libraries/Crypto
 BEARSSL ?= ../build-pi/bearssl
+SQLITE ?= ../build-pi/sqlite
 MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o radio.o boxen.o etikett.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o modulschalter.o monitor.o takt.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o $(MESH)
-EXTRAINCLUDE += -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o $(MESH)
+EXTRAINCLUDE += -I $(SQLITE) -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
 ifeq ($(EMULATOR),1)
@@ -17,7 +18,7 @@ else
 LIBS := $(CIRCLEHOME)/addon/wlan/hostap/wpa_supplicant/libwpa_supplicant.a $(CIRCLEHOME)/addon/wlan/libwlan.a $(LIBS)
 endif
 OPTIMIZE = -O2
-EXTRACLEAN += mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
+EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
 include $(CIRCLEHOME)/Rules.mk
 web.o: musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h
 musikseite.h: musik.html
@@ -58,6 +59,11 @@ vpath %.c $(BEARSSL)/src $(wildcard $(BEARSSL)/src/*/)
 mesh/o/bear/%.o: %.c
 	@mkdir -p mesh/o/bear
 	@$(CC) $(ARCH) -O2 -ffreestanding -ffunction-sections -fdata-sections -fno-stack-protector -U_FORTIFY_SOURCE -DBR_USE_URANDOM=0 -DBR_USE_GETENTROPY=0 -DBR_USE_UNIX_TIME=0 -w -I $(BEARSSL)/inc -I $(BEARSSL)/src -c -o $@ $<
+# SQLite (gemeinfrei). Klein übersetzt: schnell genug und spart 200 KB
+daten/o/sqlite3.o: $(SQLITE)/sqlite3.c daten/sqlite.h
+	@mkdir -p daten/o
+	@echo "  CC    $@"
+	@$(CC) $(ARCH) -Os -ffreestanding -ffunction-sections -fdata-sections -fno-stack-protector -U_FORTIFY_SOURCE -w -include daten/sqlite.h -include string.h -include stdlib.h -c -o $@ $<
 mesh/o/libbear.a: $(BEAR)
 	@$(AR) rcs $@ $^
 -include $(wildcard mesh/o/*.d)

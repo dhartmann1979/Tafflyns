@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "einstellung.h"
+#include "datenbank.h"
 #include "kernel.h"
 #include <circle/logger.h>
 #include <circle/util.h>
@@ -33,13 +34,15 @@ static void Leeren (const char *pOrdner)
 
 void Laden (void)
 {
-	if (f_stat (VORMERK, 0) == FR_OK)
+	if (DateiDa (VORMERK))
 	{
+		// Einträge und, falls noch da, die Dateien älterer Fassungen
 		static const char *const Weg[] = {"wlan.conf", "netz.txt", "bruecke.bin", "anmeldung.bin", "system.txt", "einrichten.txt", "kabel.txt"};
-		static const char *const Ordner[] = {"mesh", "sprache", "module", "sicherung"};
-		for (const char *o : Ordner) { CString P (SD "/"); P.Append (o); Leeren (P); }
-		for (const char *w : Weg) { CString P (SD "/"); P.Append (w); f_unlink (P); }
-		f_unlink (VORMERK);			// zuletzt: Nach einem Stromausfall geht es weiter
+		static const char *const Ordner[] = {"mesh", "sprache", "module"};
+		for (const char *o : Ordner) { CString P (SD "/"), N (o); P.Append (o); Leeren (P); N.Append ("/*"); datenbank::Loeschen (N); }
+		for (const char *w : Weg) { CString P (SD "/"); P.Append (w); f_unlink (P); datenbank::Loeschen (w); }
+		Leeren (SD "/sicherung");
+		DateiWeg (VORMERK), f_unlink (VORMERK);			// zuletzt: Nach einem Stromausfall geht es weiter
 		CLogger::Get ()->Write ("einstellung", LogNotice, "Alles zurueckgesetzt");
 	}
 	char t[160];

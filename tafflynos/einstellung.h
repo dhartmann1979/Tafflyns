@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
-// Einstellungen der Basis selbst, in SD:/system.txt. Datei löschen = Vorgaben
+// Einstellungen der Basis selbst, in der Datenbank unter „system.txt“
 #pragma once
 #include <circle/types.h>
 

@@ -4,7 +4,7 @@
   python3 pi/bauen.py                 -> build-pi/TafflynOS-v<Version>.img.xz
   python3 pi/bauen.py --ohne-wesen    ohne die Figuren, zum Veröffentlichen
 Braucht git, make, patch, Compiler für AArch64 (g++-aarch64-linux-gnu) und für den Zero W (gcc-arm-none-eabi, libstdc++-arm-none-eabi-newlib), mtools und Netz zu GitHub. Siehe LIESMICH.md."""
-import hashlib, lzma, os, pathlib, re, shutil, struct, subprocess, sys, urllib.request
+import hashlib, io, lzma, os, pathlib, re, shutil, struct, subprocess, sys, tarfile, urllib.request
 HIER = pathlib.Path(__file__).resolve().parent
 BAU = HIER.parent / "build-pi"
 # Circle und unser Programm werden je Modell eigens übersetzt. Der Pi sucht sich in config.txt den passenden Kernel aus
@@ -65,6 +65,21 @@ def quelltexte():
             los("git", "checkout", "-q", "FETCH_HEAD", cwd=z)
 
 
+def sqlite():
+    """SQLite als eine Datei. sqlite.org liefert sie nur gezippt und nicht für immer unter derselben Adresse, npm schon"""
+    z = BAU / "sqlite"
+    if (z / "sqlite3.c").exists():
+        return
+    with urllib.request.urlopen("https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-13.2.0.tgz", timeout=120) as r:
+        paket = tarfile.open(fileobj=io.BytesIO(r.read()))
+    texte = {n: paket.extractfile(f"package/deps/sqlite3/{n}").read() for n in ("sqlite3.h", "sqlite3.c")}
+    for n, soll in (("sqlite3.h", "d6c84557261893439b341d2e6c35187ae3ea24fbfd843ad94616f72d89242b8c"), ("sqlite3.c", "75a4760a7b9727a4c4c877aec92eacf39e52a8f2921ce00bd33be6d3a8e8e254")):
+        if hashlib.sha256(texte[n]).hexdigest() != soll:
+            raise SystemExit(f"{n}: Prüfsumme stimmt nicht")
+        z.mkdir(exist_ok=True)
+        (z / n).write_bytes(texte[n])
+
+
 SUMMEN = dict(reversed(z.split()) for z in (HIER / "karte" / "pruefsummen.txt").read_text().splitlines() if not z.startswith("#"))
 
 
@@ -97,6 +112,7 @@ def main():
     version = re.search(r'TAFFLYN_VERSION "([^"]+)"', (HIER / "kernel.h").read_text()).group(1)
     BAU.mkdir(exist_ok=True)
     quelltexte()
+    sqlite()
     for m in MODELLE:
         circle(m)
         kernel(m)

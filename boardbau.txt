@@ -1,1 +1,1 @@
-025d8466f761b9e67cd49b81aef8e8b5f967c820 nm-tv-154 post-e290 t-deck cyd-28 esp32-devkit esp32-ohne-display
+41ccc718d15876d2f700c90be1c44fc02193110e waveshare-amoled-175 t-embed-cc1101 cyd-28 esp32-ohne-display nm-tv-154 t-deck

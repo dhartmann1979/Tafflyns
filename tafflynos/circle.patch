@@ -187,3 +187,15 @@ index 700105b..52eea7d 100644
  	if (m_pCurrent == pNext)
  	{
  		return;
+diff --git a/include/circle/sysconfig.h b/include/circle/sysconfig.h
+--- a/include/circle/sysconfig.h
++++ b/include/circle/sysconfig.h
+@@ -273,7 +273,7 @@
+ // MAX_TASKS is the maximum number of tasks in the system.
+ 
+ #ifndef MAX_TASKS
+-#define MAX_TASKS		20
++#define MAX_TASKS		64	// TafflynOS: jeder Seitenabruf ist eine eigene Aufgabe, bei 20 stand das System still
+ #endif
+ 
+ // TASK_STACK_SIZE is the stack size for each task.

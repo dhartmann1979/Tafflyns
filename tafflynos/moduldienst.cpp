@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+#include "musikdienst.h"
 #include "moduldienst.h"
 #include "kernel.h"
 #include "modulschalter.h"
@@ -350,6 +351,7 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		const char *pFehler = modul::Setzen (a, *z == '1');
 		if (*pFehler) return pFehler;
 		CMeshDienst::Nachstarten ();
+		CMusikDienst::Nachstarten ();
 		if (*z == '1' && !strcmp (a, "wetter")) m_bWetterNeu = TRUE;
 		return "";
 	}
@@ -439,6 +441,7 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 	modul::Json (&An, [] (modul::TModul m) -> boolean
 	{
 		if (m == modul::Wetter) return s_pIch->m_Wetter.ort.da ();
+		if (m == modul::Musik) return CMusikDienst::Get () && CMusikDienst::Get ()->Fertig ();
 		if (m >= modul::Mesh) return CMeshDienst::Get () && CMeshDienst::Get ()->Fertig (m);
 		return CSprachDienst::Get () && CSprachDienst::Get ()->Fertig (m);
 	});

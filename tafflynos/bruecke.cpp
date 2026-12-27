@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bruecke.h"
+#include "kernel.h"
 #include "tafflynruf.h"
 #include "zustand.h"
 #include "tafflyn/crypto.hpp"
@@ -45,7 +46,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0)
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE)
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -195,6 +196,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 			memcpy (N.Gedanke, p + 6 + a, b), N.Gedanke[b] = 0;
 		}
 	}
+	else if (i == d::Inhalt::Bewohner && n >= 14) Bewohner (p, n);
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
@@ -219,10 +221,115 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 			N.rssi = (s8) p[k]; N.nHer = p[k+1];
 			memcpy (N.Name, p + k + 3, l);
 			N.Name[l] = 0;
-			N.nAkku = 255, N.nMerkmal = N.nArt = 0, N.Tut[0] = N.Gedanke[0] = 0;
+			N.nAkku = 255, N.nMerkmal = N.nArt = 0, N.Tut[0] = N.Gedanke[0] = 0, N.nID = 0, N.nBild = 0;
 			k += 3 + l;
 		}
 	}
+}
+
+// ---------------------------------------------------------------- Wer in Tafflyns Welt wohnt: nur echte, bekannte Tafflyns
+#define BUCH SD "/wesen/bewohner.txt"
+void CBruecke::Buch (void)	// Kennung, Zeiten, Werte, zuletzt der Name. Je Zeile einer
+{
+	m_bBuchGelesen = TRUE;
+	static char t[40 * 250 + 1];
+	t[DateiLesen (BUCH, t, sizeof t - 1)] = 0;
+	for (char *z = t, *pNaechste; *z && m_nBewohner < sizeof m_Bewohner / sizeof m_Bewohner[0]; z = pNaechste)
+	{
+		pNaechste = strchr (z, '\n');
+		if (!pNaechste) break;
+		*pNaechste++ = 0;
+		u32 w[13] = {};
+		unsigned k = 0;
+		for (; k < 13 && *z >= '0' && *z <= '9'; k++) { while (*z >= '0' && *z <= '9') w[k] = w[k] * 10 + *z++ - '0'; if (*z == ' ') z++; }
+		if (k < 13 || !w[0] || !*z) continue;
+		u8 Bild[64];
+		unsigned nBild = 0;
+		if (*z == '-') z++;
+		else for (; nBild < 64; nBild++, z += 2)
+		{
+			const auto h = [] (char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; };
+			if (h (z[0]) < 0 || h (z[1]) < 0) break;
+			Bild[nBild] = h (z[0]) << 4 | h (z[1]);
+		}
+		if (*z++ != ' ' || !*z || strlen (z) > 24) continue;
+		TBewohner &B = m_Bewohner[m_nBewohner++];
+		B.nID = w[0], B.nSeit = w[1], B.nErwachsen = w[2], B.nZuletzt = w[3], B.nStufe = w[4], B.nForm = w[5], B.nTon = w[6], B.nSatt = w[7], B.nHell = w[8], B.nAnhang = w[9], B.nBeruf = w[10], B.nLehrling = w[11], B.bAussehen = w[12], B.nBild = nBild;
+		memcpy (B.Bild, Bild, nBild);
+		strcpy (B.Name, z);
+	}
+}
+static void BildText (CString *pZiel, const u8 *p, unsigned n)
+{
+	char h[129] = "-";
+	for (unsigned i = 0; i < n; i++) h[2 * i] = "0123456789abcdef"[p[i] >> 4], h[2 * i + 1] = "0123456789abcdef"[p[i] & 15], h[2 * i + 2] = 0;
+	pZiel->Append (h);
+}
+void CBruecke::Bewohner (const u8 *p, unsigned n)
+{
+	if (p[0] >= m_nNachbarn) return;
+	TNachbar &Nb = m_Nachbar[p[0]];
+	Nb.nID = (u32) p[1] | (u32) p[2] << 8 | (u32) p[3] << 16 | (u32) p[4] << 24;
+	if (n > 15 && p[14] <= sizeof Nb.Bild && n >= 15u + p[14]) memcpy (Nb.Bild, p + 15, Nb.nBild = p[14]);
+	if (!(p[5] & 1) || p[6] > 5) return;	// nur bekannte wohnen in der Welt
+	const unsigned nUhr = plattform::uhrzeit ();
+	if (!nUhr) return;
+	if (!m_bBuchGelesen) Buch ();
+	const u32 nID = (u32) p[1] | (u32) p[2] << 8 | (u32) p[3] << 16 | (u32) p[4] << 24;
+	unsigned i = 0;
+	while (i < m_nBewohner && m_Bewohner[i].nID != nID) i++;
+	if (i == sizeof m_Bewohner / sizeof m_Bewohner[0]) return;
+	const boolean bNeu = i == m_nBewohner;
+	if (bNeu) memset (&m_Bewohner[i], 0, sizeof m_Bewohner[i]), m_Bewohner[i].nID = nID, m_Bewohner[i].nSeit = nUhr, m_nBewohner++;
+	TBewohner &B = m_Bewohner[i], Alt = B;
+	if (m_Nachbar[p[0]].Name[0]) strcpy (B.Name, m_Nachbar[p[0]].Name);
+	for (char *q = B.Name; *q; q++) if ((u8) *q < ' ') *q = ' ';
+	B.nStufe = p[6], B.nForm = p[7];
+	if (p[5] & 2 || !B.bAussehen) B.nTon = p[8], B.nSatt = p[9], B.nHell = p[10], B.nAnhang = p[11], B.nBeruf = p[12], B.nLehrling = p[13], B.bAussehen = p[5] >> 1 & 1;
+	if (n > 15 && p[14] && p[14] <= sizeof B.Bild && n >= 15u + p[14]) memset (B.Bild, 0, sizeof B.Bild), memcpy (B.Bild, p + 15, B.nBild = p[14]);
+	if (B.nStufe >= 4 && !B.nErwachsen) B.nErwachsen = nUhr;
+	if (B.nStufe < 4) B.nErwachsen = 0;		// auf dem Gerät ist ein neues Leben
+	B.nZuletzt = nUhr;
+	// Sichern bei jeder Änderung, sonst einmal am Tag
+	Alt.nZuletzt = B.nZuletzt;
+	if (!bNeu && !memcmp (&Alt, &B, sizeof B) && nUhr - m_nBuchAlt < 86400) return;
+	m_nBuchAlt = nUhr;
+	CString T, Z;
+	for (unsigned k = 0; k < m_nBewohner; k++)
+	{
+		const TBewohner &b = m_Bewohner[k];
+		if (nUhr - b.nZuletzt > 400 * 86400u) continue;
+		Z.Format ("%u %u %u %u %u %u %u %u %u %u %u %u %u ", b.nID, b.nSeit, b.nErwachsen, b.nZuletzt, b.nStufe, b.nForm, b.nTon, b.nSatt, b.nHell, b.nAnhang, b.nBeruf, b.nLehrling, b.bAussehen);
+		T.Append (Z);
+		BildText (&T, b.Bild, b.nBild);
+		T.Append (" "), T.Append (b.Name[0] ? b.Name : "Tafflyn"), T.Append ("\n");
+	}
+	f_mkdir (SD "/wesen");
+	DateiSchreiben (BUCH, (const char *) T, T.GetLength ());
+}
+void CBruecke::BewohnerJson (CString *pZiel)
+{
+	if (!m_bBuchGelesen) Buch ();
+	const unsigned nUhr = plattform::uhrzeit ();
+	pZiel->Append ("[");
+	for (unsigned i = 0; i < m_nBewohner; i++)
+	{
+		const TBewohner &b = m_Bewohner[i];
+		CString T;
+		T.Format ("%s{\"id\":%u,\"seit\":%u,\"erwachsen\":%u,\"her\":%d,\"stufe\":%u,\"form\":%u,\"ton\":%u,\"satt\":%u,\"hell\":%u,\"anhang\":%u,\"beruf\":%u,\"lehrling\":%u,\"farbe\":%s,\"bild\":\"",
+			  i ? "," : "", b.nID, b.nSeit, b.nErwachsen, nUhr >= b.nZuletzt ? (int) (nUhr - b.nZuletzt) : -1, b.nStufe, b.nForm, b.nTon, b.nSatt, b.nHell, b.nAnhang, b.nBeruf, b.nLehrling, b.bAussehen ? "true" : "false");
+		pZiel->Append (T);
+		if (b.nBild) BildText (pZiel, b.Bild, b.nBild);
+		pZiel->Append ("\",\"name\":");
+		JsonText (pZiel, b.Name[0] ? b.Name : "Tafflyn");
+		int nN = -1;
+		for (unsigned k = 0; k < m_nNachbarn && m_Sitzung.offen (); k++) if (m_Nachbar[k].nID == b.nID) nN = k;
+		T.Format (",\"da\":%s,\"schlaeft\":%s,\"tut\":", nN >= 0 ? "true" : "false", nN >= 0 && m_Nachbar[nN].nMerkmal & 1 ? "true" : "false");
+		pZiel->Append (T);
+		JsonText (pZiel, nN >= 0 ? m_Nachbar[nN].Tut : "");
+		pZiel->Append ("}");
+	}
+	pZiel->Append ("]");
 }
 
 boolean CBruecke::Koppeln (const char *pKennung)
@@ -388,7 +495,10 @@ void CBruecke::Json (CString *pZiel)
 		JsonText (pZiel, m_Nachbar[i].Tut);
 		pZiel->Append (",\"gedanke\":");
 		JsonText (pZiel, m_Nachbar[i].Gedanke);
-		pZiel->Append ("}");
+		T.Format (",\"id\":%u,\"bild\":\"", m_Nachbar[i].nID);
+		pZiel->Append (T);
+		if (m_Nachbar[i].nBild) BildText (pZiel, m_Nachbar[i].Bild, m_Nachbar[i].nBild);
+		pZiel->Append ("\"}");
 	}
 	pZiel->Append ("]");
 }

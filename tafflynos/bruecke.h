@@ -23,6 +23,7 @@ public:
 	void Run (void) override;
 
 	void Json (CString *pZiel);
+	void BewohnerJson (CString *pZiel);	// für Tafflyns Welt
 	boolean Koppeln (const char *pKennung);		// 12 Hexziffern aus Json()
 	boolean Bestaetigen (void);			// der Mensch sagt: beide Zahlen sind gleich
 	void Trennen (void);				// bricht auch ein laufendes Koppeln ab
@@ -35,7 +36,8 @@ public:
 private:
 	enum TKopplung { Ruhe, WartetPubB, Vergleich };
 	struct TFund { u8 ID[6]; CIPAddress IP; unsigned nGesehen; tafflyn::draht::Hier Hier; };
-	struct TNachbar { s8 rssi; u8 nHer; char Name[25]; u8 nAkku, nMerkmal, nArt; char Tut[61], Gedanke[161]; };
+	struct TBewohner { u32 nID, nSeit, nErwachsen, nZuletzt; char Name[25]; u8 nStufe, nForm, nTon, nSatt, nHell, nAnhang, nBeruf, nLehrling, bAussehen, nBild, Bild[64]; };	// Zeiten in Unix-Sekunden, 0 = noch nicht
+	struct TNachbar { s8 rssi; u8 nHer; char Name[25]; u8 nAkku, nMerkmal, nArt; char Tut[61], Gedanke[161]; u32 nID; u8 nBild, Bild[64]; };
 
 	CBruecke (CNetSubSystem *pNetz);
 	void Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon);
@@ -77,6 +79,11 @@ private:
 	unsigned m_nNachbarn;
 	struct TAnfrage { u32 nID; unsigned nZahl; char Name[25]; } m_Anfrage[8];
 	unsigned m_nAnfragen;
+	TBewohner m_Bewohner[40];	// alle Tafflyns, die diese Basis kennt, auch wenn sie gerade unterwegs sind
+	unsigned m_nBewohner, m_nBuchAlt;
+	boolean m_bBuchGelesen;
+	void Buch (void);
+	void Bewohner (const u8 *p, unsigned n);
 };
 
 // Text für JSON: Anführungszeichen, Schrägstriche und Steuerzeichen entschärft

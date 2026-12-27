@@ -6,7 +6,9 @@
 #include "einstellung.h"
 #include "meshdienst.h"
 #include "monitor.h"
+#include "takt.h"
 #include "moduldienst.h"
+#include "musikdienst.h"
 #include "netzdienste.h"
 #include "speicher.h"
 #include "sprachdienst.h"
@@ -345,13 +347,15 @@ void CKernel::Heimnetz (void)
 	CmDNSDaemon::Get ();
 	CBruecke::Starten (m_pNetz);
 	CSpeicher::Starten ();
+	takt::Starten ();
 	CMonitor::Starten (m_pNetz, !m_bKabel);
 	anmeldung::Laden ();
 	CMeshDienst::Starten (m_pNetz);
 	CSprachDienst::Starten (m_pNetz, &m_Interrupt);
 	CModulDienst::Starten (m_pNetz);
+	CMusikDienst::Starten (m_pNetz);
 	new CWeb (m_pNetz);
-	while (!g_Zustand.bNeustart) m_Scheduler.Sleep (1), m_Takt.Update (), CAktualisierung::Lebt ();
+	while (!g_Zustand.bNeustart) m_Scheduler.Sleep (1), CAktualisierung::Lebt ();
 }
 
 void CKernel::Run (void)

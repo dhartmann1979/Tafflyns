@@ -20,6 +20,7 @@ public:
 	void Run (void) override;
 
 	const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// was hinter „/modul-“ steht. Leer = hat geklappt
+	const Radio &DasRadio (void) const { return m_Radio; }
 	unsigned Json (char *pZiel, unsigned nMax);				// 0 = passt nicht
 	// Verschlüsselte Sicherung nach pZiel. Leer = hat geklappt
 	const char *Sichern (const char *pPasswort, u8 *pZiel, unsigned *pLaenge);

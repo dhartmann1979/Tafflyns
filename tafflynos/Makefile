@@ -3,11 +3,11 @@ include mesh/quellen.mk
 MESHCORE ?= ../build-pi/MeshCore
 CRYPTO ?= ../build-pi/arduinolibs/libraries/Crypto
 BEARSSL ?= ../build-pi/bearssl
-MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o radio.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
+MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o radio.o boxen.o etikett.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o modulschalter.o monitor.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o $(MESH)
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o modulschalter.o monitor.o takt.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o $(MESH)
 EXTRAINCLUDE += -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
@@ -19,7 +19,9 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
 include $(CIRCLEHOME)/Rules.mk
-web.o: weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h
+web.o: musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h
+musikseite.h: musik.html
+	@printf 'static const char kMusikseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 weltseite.h: welt.html
 	@printf 'static const char kWeltseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 systemseite.h: einstellungen.html

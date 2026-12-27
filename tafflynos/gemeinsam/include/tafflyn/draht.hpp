@@ -38,6 +38,9 @@ enum class Inhalt : uint8_t {
                   // Länge und Text, was es tut, Länge und Text des Gedankens
   Anfragen = 9,   // Brücke -> Basis: Tafflyns, die sich bekannt machen möchten, je Kennung (u32), Zahl (u16), Länge und Name
                   // Basis -> Brücke: Kennung (u32), Zahl (u16), 1 = ja, 0 = nein (u8)
+  Bewohner = 10,  // Brücke -> Basis, nach Leben: dessen Platz (u8), Kennung (u32), 1 = bekannt und 2 = Aussehen da (u8), Lebensstufe (u8, 0 = Ei … 5 = Senior),
+                  // Gestalt (u8), Farbton, Sättigung und Helligkeit (je u8), Anhang (u8, 255 = keiner), Beruf (u8, 0 = keiner), 1 = Lehrling (u8),
+                  // Länge und Bytes des Aussehens für den Zeichner im Browser, höchstens 64
 };
 
 struct Paket {

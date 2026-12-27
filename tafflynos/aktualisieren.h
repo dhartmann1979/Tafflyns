@@ -24,6 +24,7 @@ public:
 	boolean Beschaeftigt (void) const { return m_Lage == Laedt || m_Lage == Neustart; }
 	const char *Trotzdem (void);			// der Mensch will die neue Fassung auch ohne Probe
 	void Json (CString *pZiel);
+	static void VorratJson (CString *pZiel);	// was auf der SD-Karte liegt, neueste Fassung zuerst
 
 private:
 	CAktualisierung (CNetSubSystem *pNetz);
@@ -31,14 +32,18 @@ private:
 	boolean Pruefen (void);				// FALSE = GitHub nicht erreichbar
 	int Holen (const char *pUrl, unsigned nFrist);	// folgt Weiterleitungen
 	boolean Einspielen (const char *pNeu, unsigned nVersion);
+	boolean Summen (const char *pOrt);		// SHA256SUMS.txt nach m_p, geprüft. FALSE: nicht da oder unecht
+	boolean VorratHolen (void);			// Firmware und Welt zu dieser Fassung auf die SD-Karte
+	void Aufraeumen (unsigned nBleibt);				// einmal im Monat, die letzten drei Fassungen bleiben
 
 	CModemLeitung m_Leitung;
 	Http m_Http;
-	char *m_p;					// Puffer
+	char *m_p;					// Puffer, m_nMax Bytes
 	size_t m_n;
 	volatile boolean m_bSofort;
 	TLage m_Lage;
-	unsigned m_nGeprueft, m_nNeueste;
+	unsigned m_nGeprueft, m_nNeueste, m_nMax;
+	enum TVorrat { Fehlt, Holt, Da } m_Vorrat;
 	static CAktualisierung *s_pIch;
 };
 

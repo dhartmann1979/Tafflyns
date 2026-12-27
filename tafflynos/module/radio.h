@@ -13,7 +13,7 @@ class Radio {
   Radio(Http& h, char* p, size_t max) : http_(h), p_(p), max_(max) {}
   Sender sender[kSender];
   int n = 0;
-  char sonos[16] = "";
+  char sonos[24] = "";  // auch mit Port
   static bool taugt(const char* name, const char* url);
 
   // Alle warten auf das Netz
@@ -33,10 +33,11 @@ class Radio {
   bool feld(const char* name, char* z, size_t max) const;  // aus der letzten Antwort, entschärft
   bool scheitere(int status);
   int lage(char* z, size_t max);
+  char senden_[5000], lesen_[5000];
   Http& http_;
   char* p_;
   size_t max_;
   Lage lage_ = Lage::Unbekannt;
   int nr_ = -1, laut_ = -1;
-  char titel_[160] = "", name_[40] = "", nameVon_[16] = "", fehler_[160] = "";
+  char titel_[160] = "", name_[40] = "", nameVon_[24] = "", fehler_[160] = "";
 };

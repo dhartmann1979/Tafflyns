@@ -10,5 +10,8 @@ boolean Auto (void);			// Updates von selbst
 const char *Zeitserver (void);
 const char *SetzeAuto (boolean bAn);	// leer = hat geklappt
 const char *SetzeZeitserver (const char *pName);
+unsigned TaktVon (void);			// MHz, 0 = so weit der Pi kann
+unsigned TaktBis (void);
+const char *SetzeTakt (unsigned nVon, unsigned nBis);
 boolean Zuruecksetzen (void);		// merkt es für den nächsten Start vor
 }

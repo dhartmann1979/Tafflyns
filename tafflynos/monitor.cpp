@@ -2,6 +2,7 @@
 #include "monitor.h"
 #include "bruecke.h"
 #include "kernel.h"
+#include "takt.h"
 #include <circle/bcmpropertytags.h>
 #include <circle/machineinfo.h>
 #include <circle/memory.h>
@@ -24,13 +25,27 @@ struct TAnteil { CTask *p; u64 nZeit; char Name[20]; };
 static TAnteil s_Anteil[64];
 static u64 s_nSeit, s_nPause;
 static unsigned s_nBytes;
+static boolean s_bAndere;	// seit dem letzten Mal „net“ war noch jemand dran
 
 #if AARCH == 64
 static inline u64 Uhr (void) { u64 t; asm volatile ("mrs %0, cntpct_el0" : "=r" (t)); return t; }
 static u64 Frequenz (void) { u64 f; asm volatile ("mrs %0, cntfrq_el0" : "=r" (f)); return f; }
+// Die Uhr des Prozessors weckt ihn regelmäßig (Event Stream): jedes Mal, wenn Bit n seines Zählers auf 1 springt
+static void Weckruf (void)
+{
+	unsigned n = 0;
+	while (Frequenz () >> (n + 1) > 14000) n++;		// alle 70 bis 140 Mikrosekunden
+	u64 c;
+	asm volatile ("mrs %0, cntkctl_el1" : "=r" (c));
+	c = (c & ~(u64) 0xFC) | n << 4 | 1 << 2;
+	asm volatile ("msr cntkctl_el1, %0\n isb" : : "r" (c));
+}
+static inline void Doesen (void) { asm volatile ("wfe"); }
 #else
 static inline u64 Uhr (void) { return CTimer::GetClockTicks64 (); }
 static u64 Frequenz (void) { return CLOCKHZ; }
+static void Weckruf (void) {}
+static inline void Doesen (void) {}
 #endif
 
 static void Takt (CTask *pTask, boolean bBeginnt)
@@ -48,8 +63,13 @@ static void Takt (CTask *pTask, boolean bBeginnt)
 		strncpy (a->Name, pTask->GetName (), sizeof a->Name - 1);
 	}
 	// Das Netz fragt ohne Pause nach neuen Paketen. War keins da, ist das Warten und keine Arbeit
-	if (nBytes == s_nBytes && a->Name[0] == 'n' && !strcmp (a->Name, "net")) s_nPause += d;
+	const boolean bNetz = a->Name[0] == 'n' && !strcmp (a->Name, "net");
+	if (nBytes == s_nBytes && bNetz) s_nPause += d;
 	else a->nZeit += d;
+	if (!bNetz) { s_bAndere = TRUE; return; }
+	// Niemand hat etwas zu tun: Der Kern schläft bis zum nächsten Weckruf, höchstens etwa eine Zehntel Millisekunde
+	if (nBytes == s_nBytes && !s_bAndere) Doesen ();
+	s_bAndere = FALSE;
 }
 
 // ---------------------------------------------------------------- Messen
@@ -80,6 +100,7 @@ void CMonitor::Starten (CNetSubSystem *pNetz, boolean bWLAN)
 	if (s_pIch) return;
 	s_nSeit = Uhr ();
 	s_pIch = new CMonitor (pNetz, bWLAN);
+	Weckruf ();
 	g_pTafflynTakt = Takt;
 }
 
@@ -137,6 +158,7 @@ void CMonitor::Messen (void)
 	W.nGrad = Marke (PROPTAG_GET_TEMPERATURE, 0) / 100;
 	const u32 nHz = Marke (PROPTAG_GET_CLOCK_RATE_MEASURED, CLOCK_ID_ARM);
 	W.nMHz = (nHz ? nHz : Marke (PROPTAG_GET_CLOCK_RATE, CLOCK_ID_ARM)) / 1000000;
+	takt::Regeln (W.nLast, W.nGrad);
 	W.nEmpfang = m_nEmpfang;
 	W.nFrei = CMemorySystem::Get ()->GetHeapFreeSpace (HEAP_ANY) / 1024;
 	const u32 nRein = g_nTafflynRein, nRaus = g_nTafflynRaus;

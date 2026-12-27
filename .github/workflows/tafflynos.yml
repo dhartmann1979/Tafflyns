@@ -70,6 +70,10 @@ jobs:
           grep -qxF "$oeffentlich" quelle/firmware/components/tafflyn_release/update_schluessel.txt && grep -qF "$oeffentlich" quelle/pi/aktualisieren.cpp \
             || { echo "::error::Der Schlüssel für die Unterschrift passt nicht zum Quelltext"; exit 1; }
           $LEISE "Funkbrücke bauen" python3 quelle/firmware/tools/bauen.py funkbruecke --paket build-firmware/paket
+      - name: Funkmodems bauen
+        run: |
+          pip install -q platformio==6.1.18
+          $LEISE "Funkmodems bauen" python3 quelle/pi/modem/bauen.py heltec_e290 heltec_t190 heltec_v3 heltec_v4 heltec_v2 heltec_ct62
       - name: Zusammenlegen, prüfen und unterschreiben
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
@@ -79,6 +83,8 @@ jobs:
           cp "quelle/build-pi/TafflynOS-v$VERSION.img.xz" release/
           for k in kernel kernel8 kernel8-rpi4 kernel_2712; do cp "quelle/build-pi/$k.img" "release/TafflynOS-v$VERSION-$k.img"; done
           cp quelle/build-firmware/paket/tafflyns-funkbruecke-*.bin release/
+          cp quelle/build-modem/paket/tafflynmesh-modem-* release/
+          for f in welt.html figuren.wasm; do cp "quelle/pi/karte/welt/$f" "release/TafflynOS-v$VERSION-$f"; done
           python3 -I .github/skripte/pruefen.py release
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
@@ -93,6 +99,8 @@ jobs:
             "Läuft TafflynOS ab 0.2.0 schon bei dir, musst du nichts tun: Basis und Brücke holen sich die neue Fassung zur nächsten vollen Stunde selbst." "" \
             "- \`TafflynOS-v$VERSION.img.xz\`: ganze SD-Karte, für den ersten Start. Mit dem Raspberry Pi Imager aufspielen („Eigenes Image“)." \
             "- \`tafflyns-funkbruecke-…-v$VERSION.bin\`: Funkbrücke für leere ESP32, ab Adresse 0x0." \
+            "- \`tafflynmesh-modem-….bin\`: Firmware für Funkmodems, ab Adresse 0x0. Baut auf [MeshCore](https://github.com/meshcore-dev/MeshCore) auf (MIT-Lizenz)." \
+            "- \`…-welt.html\` und \`…-figuren.wasm\`: Tafflyns Welt, eigenes Werk, alle Rechte vorbehalten. Holt sich TafflynOS selbst." \
             "- \`…-update.bin\` und \`…-kernel….img\`: holen sich die Geräte selbst." \
             "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." "" \
             "Quelltext von TafflynOS: [tafflynos/](https://github.com/$GITHUB_REPOSITORY/tree/tafflynos-v$VERSION/tafflynos), GNU GPL 3 oder später." > text.md

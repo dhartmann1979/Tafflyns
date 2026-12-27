@@ -1,42 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "radio.h"
+#include "xmltext.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static size_t xml(char* z, size_t max, const char* t) {  // 0 = passt nicht
-  size_t n = 0;
-  for (; *t; ++t) {
-    const char* e = *t == '&' ? "&amp;" : *t == '<' ? "&lt;" : *t == '>' ? "&gt;" : *t == '"' ? "&quot;" : *t == '\'' ? "&apos;" : nullptr;
-    const size_t l = e ? strlen(e) : 1;
-    if (n + l >= max) return 0;
-    memcpy(z + n, e ? e : t, l);
-    n += l;
-  }
-  z[n] = 0;
-  return n;
-}
-static void entxml(char* z) {
-  static const struct { const char* a; char b; } k[] = {{"&amp;", '&'}, {"&lt;", '<'}, {"&gt;", '>'}, {"&quot;", '"'}, {"&apos;", '\''}, {"&#39;", '\''}};
-  char* n = z;
-  for (const char* p = z; *p;) {
-    bool da = false;
-    if (*p == '&') for (const auto& e : k) if (!strncmp(p, e.a, strlen(e.a))) { *n++ = e.b, p += strlen(e.a), da = true; break; }
-    if (!da) *n++ = *p++;
-  }
-  *n = 0;
-}
-static bool zwischen(const char* t, const char* a, const char* b, char* z, size_t max) {
-  *z = 0;
-  const char* p = strstr(t, a);
-  const char* e = p ? strstr(p += strlen(a), b) : nullptr;
-  if (!e) return false;
-  size_t n = static_cast<size_t>(e - p);
-  if (n >= max) { n = max - 1; while (n && (p[n] & 0xC0) == 0x80) --n; }
-  memcpy(z, p, n), z[n] = 0;
-  return true;
-}
 static const char* ohneArt(const char* u) { const char* p = strstr(u, "://"); return p ? p + 3 : u; }
 
 bool Radio::taugt(const char* name, const char* url) {
@@ -48,12 +17,12 @@ bool Radio::taugt(const char* name, const char* url) {
 }
 
 int Radio::seife(const char* dienst, const char* aktion, const char* innen) {
-  static char b[5000];
+  char* const b = senden_;
   char url[100], k[240];
-  snprintf(url, sizeof url, "http://%s:1400/MediaRenderer/%s/Control", sonos, dienst);
+  snprintf(url, sizeof url, "http://%s%s/MediaRenderer/%s/Control", sonos, strchr(sonos, ':') ? "" : ":1400", dienst);
   snprintf(k, sizeof k, "Content-Type: text/xml; charset=\"utf-8\"\r\nSOAPACTION: \"urn:schemas-upnp-org:service:%s:1#%s\"\r\n", dienst, aktion);
-  const int l = snprintf(b, sizeof b, "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:%s xmlns:u=\"urn:schemas-upnp-org:service:%s:1\"><InstanceID>0</InstanceID>%s</u:%s></s:Body></s:Envelope>", aktion, dienst, innen, aktion);
-  if (l < 0 || l >= static_cast<int>(sizeof b)) return 1;
+  const int l = snprintf(b, sizeof senden_, "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:%s xmlns:u=\"urn:schemas-upnp-org:service:%s:1\"><InstanceID>0</InstanceID>%s</u:%s></s:Body></s:Envelope>", aktion, dienst, innen, aktion);
+  if (l < 0 || l >= static_cast<int>(sizeof senden_)) return 1;
   const Http::Teil t{b, static_cast<size_t>(l)};
   size_t m;
   return http_.ruf("POST", url, k, &t, 1, p_, max_, &m, 5000);
@@ -140,7 +109,7 @@ bool Radio::schaue() {
   if (strcmp(nameVon_, sonos)) {
     char url[80];
     size_t m;
-    snprintf(url, sizeof url, "http://%s:1400/xml/device_description.xml", sonos);
+    snprintf(url, sizeof url, "http://%s%s/xml/device_description.xml", sonos, strchr(sonos, ':') ? "" : ":1400");
     if (http_.hole(url, "", p_, max_, &m, 5000) == 200 && feld("roomName", name_, sizeof name_)) strcpy(nameVon_, sonos);
   }
   if (seife("AVTransport", "GetMediaInfo", "") == 200) {
@@ -149,8 +118,8 @@ bool Radio::schaue() {
     for (int i = 0; i < n && nr_ < 0; ++i) if (u[0] && !strcmp(ohneArt(u), ohneArt(sender[i].url))) nr_ = i;
   }
   titel_[0] = 0;
-  static char m[5000];
-  if ((lage_ == Lage::Spielt || lage_ == Lage::Pause) && seife("AVTransport", "GetPositionInfo", "") == 200 && feld("TrackMetaData", m, sizeof m)) {
+  char* const m = lesen_;
+  if ((lage_ == Lage::Spielt || lage_ == Lage::Pause) && seife("AVTransport", "GetPositionInfo", "") == 200 && feld("TrackMetaData", m, sizeof lesen_)) {
     char a[200], k[200];
     if (zwischen(m, "<r:streamContent>", "</r:streamContent>", a, sizeof a) && a[0]) {
       entxml(a);
@@ -160,13 +129,13 @@ bool Radio::schaue() {
         zwischen(a, "|ARTIST ", "|", k, sizeof k);
         t += 7;
         if (char* e = strchr(t, '|')) *e = 0;
-        if (k[0] && t[0]) snprintf(m, sizeof m, "%s - %s", k, t); else snprintf(m, sizeof m, "%s", t);
+        if (k[0] && t[0]) snprintf(m, sizeof lesen_, "%s - %s", k, t); else snprintf(m, sizeof lesen_, "%s", t);
         kopiere(titel_, sizeof titel_, m);
       } else kopiere(titel_, sizeof titel_, a);
     } else if (nr_ < 0) {                       // keine Sendung von uns, sondern Musik
       zwischen(m, "<dc:creator>", "</dc:creator>", k, sizeof k), zwischen(m, "<dc:title>", "</dc:title>", a, sizeof a);
       entxml(k), entxml(a);
-      snprintf(m, sizeof m, "%s%s%s", k, k[0] && a[0] ? " - " : "", a);
+      snprintf(m, sizeof lesen_, "%s%s%s", k, k[0] && a[0] ? " - " : "", a);
       kopiere(titel_, sizeof titel_, m);
     }
   }

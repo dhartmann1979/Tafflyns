@@ -9,7 +9,7 @@
 #define VORGABE "time.cloudflare.com"
 namespace einstellung
 {
-static struct { boolean bAuto; char Zeit[64]; } E = {TRUE, VORGABE};
+static struct { boolean bAuto; char Zeit[64]; unsigned nVon, nBis; } E = {TRUE, VORGABE, 0, 0};
 
 static void Leeren (const char *pOrdner)
 {
@@ -52,11 +52,18 @@ void Laden (void)
 		E.Zeit[n] = 0;
 		if (!n) strcpy (E.Zeit, VORGABE);
 	}
+	if (const char *p = strstr (t, "takt="))
+	{
+		unsigned n[2] = {};
+		p += 5;
+		for (unsigned &x : n) { while (*p >= '0' && *p <= '9' && x < 10000) x = x * 10 + *p++ - '0'; if (*p == '-') p++; }
+		E.nVon = n[0], E.nBis = n[1];
+	}
 }
 static const char *Sichern (void)
 {
 	CString T;
-	T.Format ("auto=%u\nzeit=%s\n", E.bAuto ? 1 : 0, E.Zeit);
+	T.Format ("auto=%u\nzeit=%s\ntakt=%u-%u\n", E.bAuto ? 1 : 0, E.Zeit, E.nVon, E.nBis);
 	return DateiSchreiben (DATEI, (const char *) T, T.GetLength ()) ? "" : "Die SD-Karte nimmt nichts an.";
 }
 boolean Auto (void) { return E.bAuto; }
@@ -70,5 +77,8 @@ const char *SetzeZeitserver (const char *pName)
 	strcpy (E.Zeit, pName);
 	return Sichern ();
 }
+unsigned TaktVon (void) { return E.nVon; }
+unsigned TaktBis (void) { return E.nBis; }
+const char *SetzeTakt (unsigned nVon, unsigned nBis) { E.nVon = nVon, E.nBis = nBis; return Sichern (); }
 boolean Zuruecksetzen (void) { return DateiSchreiben (VORMERK, "1", 1); }
 }

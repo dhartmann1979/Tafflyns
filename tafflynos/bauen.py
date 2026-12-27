@@ -41,7 +41,7 @@ def circle(modell):
 def kernel(modell):
     c = f"CIRCLEHOME={CIRCLE[modell]}"
     los("make", "-s", "clean", c, cwd=HIER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite anmelden".split():
+    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite anmelden".split():
         (HIER / f"{f}.h").unlink(missing_ok=True)
     los("make", "-s", c, cwd=HIER, stdout=subprocess.DEVNULL)
     # Circle hält für das Programm 2 MB frei und merkt nicht, wenn es größer wird
@@ -131,6 +131,11 @@ def main():
     shutil.copy(HIER / "karte" / "LIESMICH.txt", karte)
     if (HIER / "karte" / "wesen").is_dir() and "--ohne-wesen" not in sys.argv:  # die Figuren: eigenes Werk, nicht Teil des Programms, fehlen im öffentlichen Quelltext
         shutil.copytree(HIER / "karte" / "wesen", karte / "wesen")
+    if (HIER / "karte" / "welt" / "welt.html").exists():  # Tafflyns Welt, eigenes Recht (LIZENZ.txt daneben)
+        (karte / "wesen").mkdir(exist_ok=True)
+        for n in ("welt.html", "figuren.wasm"):
+            shutil.copy(HIER / "karte" / "welt" / n, karte / "wesen")
+        shutil.copy(HIER / "karte" / "welt" / "LIZENZ.txt", karte / "wesen")
     (karte / "Lizenzen.txt").write_bytes((HIER / "karte" / "Lizenzen.txt").read_bytes())
     shutil.copy(CIRCLE["3"] / "LICENSE", karte / "GPL-3.0.txt")
     bild, teil = BAU / f"TafflynOS-v{version}.img", BAU / "teil.img"

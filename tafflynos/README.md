@@ -9,12 +9,17 @@ Firmware für den **Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5**, ohne Linux daru
 - **Einrichten ohne Bildschirm:** TafflynOS öffnet ein eigenes WLAN, ein Assistent fragt nach Land, Heimnetz und Adresse (automatisch oder fest)
 - **Webinterface** unter `http://tafflyns-pi.local`, mit Passwort
 - **Funkbrücke** (ESP32, mit oder ohne Display) finden und koppeln
-- **Module zum An- und Ausschalten:** Wetter, Radio, Sprache, Home Assistant, Google Home, Ansagen auf Sonos, TafflynMesh und mehr. Ab Werk ist alles aus
+- **Module zum An- und Ausschalten:** Wetter, Musik, Radio, Sprache, Home Assistant, Google Home, Ansagen auf Sonos, TafflynMesh und mehr. Ab Werk ist alles aus
+- **Musik ohne Cloud:** Lieder auf die SD-Karte laden, der Raspberry Pi spielt sie direkt auf Sonos-Lautsprechern, mit Räumen, Lautstärke und Reihenfolge
+- **Tafflyns Welt:** eine kleine 3D-Welt mit den eigenen Tafflyns, Wetter und Tageszeit wie draußen
+- **Systemmonitor und Hardware:** Last, Temperatur, Speicher, alle Geräte, Prozessortakt von–bis einstellbar
 - **TafflynMesh:** ein Repeater für [MeshCore](https://github.com/meshcore-dev/MeshCore). Der Funk kommt von einem Modem im Heimnetz mit dem Protokoll von [openHop Modem](https://github.com/openhop-dev/openhop_modem)
 
 ## Updates
 
 TafflynOS und die Funkbrücke sehen zu jeder vollen Stunde hier nach, ob es etwas Neues gibt, und spielen es selbst ein. Sie nehmen nur, was richtig unterschrieben ist. Eine neue Fassung läuft erst zur Probe: Kommt sie drei Minuten lang nicht ins Heimnetz oder bleibt sie hängen, startet wieder die alte.
+
+Die Firmware für alle Geräte (Funkbrücken, Funkmodems) legt TafflynOS nach jedem Update auf seiner SD-Karte bereit und behält die letzten drei Fassungen.
 
 ## Bauen
 
@@ -30,4 +35,4 @@ Ergebnis: `build-pi/TafflynOS-v….img.xz`, aufspielen mit dem Raspberry Pi Imag
 
 Der Quelltext in diesem Ordner steht unter der **GNU GPL, Version 3 oder später** ([LICENSE](LICENSE)). Er baut auf [Circle](https://github.com/rsta2/circle) von R. Stange auf.
 
-**Nicht dabei und nicht frei:** die Tafflyns selbst, also ihre Figuren, Zeichnungen, Animationen und ihr Verhalten. Sie sind eigene Werke, alle Rechte vorbehalten. Ohne sie zeigt TafflynOS ein Funksymbol.
+**Nicht frei:** die Tafflyns selbst, also ihre Figuren, Zeichnungen, Animationen und ihr Verhalten. `karte/welt/` enthält Tafflyns Welt mit den Figuren als eigenes Werk, **alle Rechte vorbehalten**, siehe [LIZENZ.txt](karte/welt/LIZENZ.txt). Du darfst sie unverändert zusammen mit TafflynOS benutzen und weitergeben. TafflynOS läuft auch ohne sie.

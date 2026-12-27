@@ -30,7 +30,7 @@ enum class Inhalt : uint8_t {
                   // Basis -> Brücke: leer, als Lebenszeichen
   Meldung = 4,    // Basis -> Brücke: Text fürs Display (UTF-8)
   Nachbarn = 5,   // Brücke -> Basis: je Tafflyn Empfang (int8), Sekunden seit dem letzten Ruf (u8), Länge und Name
-  Sprache = 6,    // Basis -> Brücke: 1 = nimmt Sprachbefehle an, 0 = nicht (u8). Kommt alle paar Sekunden
+  Sprache = 6,    // Basis -> Brücke: was Tafflyns hier bekommen, u8: Bit 0 Sprachbefehle, Bit 1 Radio. Kommt alle paar Sekunden
                   // Basis -> Brücke: Kennung eines Tafflyns (u32), Bitte um seinen Schlüssel
                   // Brücke -> Basis: Tafflyn (u32), Brücke (u32), verhüllter Schlüssel (32), Länge und Name
   Nachsehen = 7,  // Basis -> Brücke: jetzt nach einer neuen Fassung sehen
@@ -47,6 +47,9 @@ enum class Inhalt : uint8_t {
   Regung = 12,    // Brücke -> Basis, nach Leben und sofort, wenn sich etwas ändert: Kennung (u32), so lange tut es das schon in Sekunden (u32),
                   // Nummer der letzten kurzen Reaktion (u16, 0 = keine), wie lange her in Zehntelsekunden (u16), Name. Damit läuft das Bild im Browser mit
   Neustart = 13,  // Basis -> Brücke: 1 = neu starten, 2 = auf Werkseinstellungen (u8), danach dreimal 0xA5 gegen Versehen
+  Geraet = 14,    // Brücke -> Basis, für jedes bekannte Tafflyn: Kennung, Version und angebotene Version (je u32, 0 = keine), Lage (u8: 0 fertig,
+                  // 1 Update liegt bereit, 2 lädt, 3 wartet), Prozent (u8), Board. Kennung 0: neueste Version im Netz, Sekunden seit dem Nachsehen
+  Gruppe = 15,    // Brücke -> Basis: Passwort der Tafflyn-Gruppe. Damit unterschreibt die Basis, was sie selbst funkt (Radio)
 };
 
 struct Paket {

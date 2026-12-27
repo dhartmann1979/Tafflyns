@@ -8,6 +8,7 @@
 #include "meshdienst.h"
 #include "monitor.h"
 #include "takt.h"
+#include "funkradio.h"
 #include "moduldienst.h"
 #include "musikdienst.h"
 #include "netzdienste.h"
@@ -396,6 +397,7 @@ void CKernel::Heimnetz (void)
 	CMeshDienst::Starten (m_pNetz);
 	CSprachDienst::Starten (m_pNetz, &m_Interrupt);
 	CModulDienst::Starten (m_pNetz);
+	CFunkRadio::Starten (m_pNetz);
 	CMusikDienst::Starten (m_pNetz);
 	new CWeb (m_pNetz);
 	while (!g_Zustand.bNeustart) m_Scheduler.Sleep (1), CAktualisierung::Lebt ();

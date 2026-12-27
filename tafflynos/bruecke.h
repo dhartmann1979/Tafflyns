@@ -34,6 +34,8 @@ public:
 	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
 	boolean Neustart (boolean bWerk);	// bWerk: auf Werkseinstellungen, danach muss sie neu gekoppelt werden
 	boolean Meldung (const char *pText);
+	const char *Gruppe (void) const { return m_Gruppe; }	// Passwort der Tafflyn-Gruppe, von der Brücke
+	const char *NameVon (u32 nTafflyn) const;
 	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk
 	void SchluesselBitte (u32 nTafflyn);		// Antwort kommt an CTafflynRuf::Schluessel()
 
@@ -83,6 +85,10 @@ private:
 	TNachbar m_Nachbar[24];
 	TRegung m_Regung[24];
 	unsigned m_nNachbarn;
+	struct TGeraet { u32 nID, nVersion, nNeu; u8 nLage, nProzent; char Board[25]; unsigned nGesehen; } m_Geraet[24];	// Firmware je Tafflyn, siehe draht.hpp
+	unsigned m_nGeraete;
+	u32 m_nNeueste, m_nGeprueftVor;		// neueste Firmware der Tafflyns im Netz, 0 = noch nichts gefunden
+	char m_Gruppe[65];
 	struct TAnfrage { u32 nID; unsigned nZahl; char Name[25]; } m_Anfrage[8];
 	unsigned m_nAnfragen;
 	TBewohner m_Bewohner[40];	// alle Tafflyns, die diese Basis kennt, auch wenn sie gerade unterwegs sind

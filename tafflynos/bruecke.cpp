@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bruecke.h"
 #include "kernel.h"
+#include "funkradio.h"
 #include "tafflynruf.h"
 #include "zustand.h"
 #include "tafflyn/crypto.hpp"
@@ -46,7 +47,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nFern (0)
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0)
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -87,7 +88,11 @@ void CBruecke::Takt (unsigned t)
 	if (m_Sitzung.offen () && t - m_nGehoert > 20) { m_Sitzung.schliesse (); m_nNachbarn = 0; CLogger::Get ()->Write (Von, LogNotice, "Bruecke antwortet nicht mehr"); }
 	// Lebenszeichen: Daran merkt die Brücke, dass wir noch da sind
 	if (m_Sitzung.offen () && t % 5 == 0) { u8 r[d::kPaketMax]; Senden (r, m_Sitzung.sende (r, m_ID, d::Inhalt::Stand, "", 0), m_IP); }
-	if (m_Sitzung.offen () && t % 5 == 1 && CSprachDienst::Get ()) { const u8 a = CSprachDienst::Get ()->NimmtBefehle (); Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Sprache, &a, 1), m_IP); }
+	if (m_Sitzung.offen () && t % 5 == 1)	// was Tafflyns hier bekommen
+	{
+		const u8 a = (CSprachDienst::Get () && CSprachDienst::Get ()->NimmtBefehle () ? 1 : 0) | (CFunkRadio::Get () && CFunkRadio::Get ()->Bietet () ? 2 : 0);
+		Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Sprache, &a, 1), m_IP);
+	}
 	// Solange etwas fehlt, alle 5 s rufen, sonst jede Minute, damit die Liste stimmt
 	if (!m_nLetzteSuche || t - m_nLetzteSuche >= (m_Sitzung.offen () ? 60u : 5u))
 	{
@@ -213,9 +218,24 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		}
 	}
 	else if (i == d::Inhalt::Fern && n >= 12) FernDaten (p, n);
+	else if (i == d::Inhalt::Gruppe && n < sizeof m_Gruppe) memcpy (m_Gruppe, p, n), m_Gruppe[n] = 0;
+	else if (i == d::Inhalt::Geraet && n >= 12)
+	{
+		const u32 nID = zahl (p);
+		if (!nID) { m_nNeueste = zahl (p + 4), m_nGeprueftVor = zahl (p + 8); return; }
+		if (n < 14 || n - 14 >= sizeof m_Geraet[0].Board) return;
+		unsigned k = 0;
+		while (k < m_nGeraete && m_Geraet[k].nID != nID) k++;
+		if (k == sizeof m_Geraet / sizeof m_Geraet[0]) return;
+		if (k == m_nGeraete) m_nGeraete++;
+		TGeraet &G = m_Geraet[k];
+		G.nID = nID, G.nVersion = zahl (p + 4), G.nNeu = zahl (p + 8), G.nLage = p[12], G.nProzent = p[13], G.nGesehen = CTimer::Get ()->GetUptime ();
+		memcpy (G.Board, p + 14, n - 14), G.Board[n - 14] = 0;
+	}
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
+		if (n > 7 && CFunkRadio::Get () && CFunkRadio::Get ()->Funk (p + 7, n - 7)) return;
 		if (n > 7 && CTafflynRuf::Get ()) CTafflynRuf::Get ()->Funk (p + 7, n - 7);
 	}
 	else if (i == d::Inhalt::Sprache && n >= 42 && CTafflynRuf::Get ())
@@ -321,6 +341,12 @@ void CBruecke::Bewohner (const u8 *p, unsigned n)
 		T.Append (" "), T.Append (b.Name[0] ? b.Name : "Tafflyn"), T.Append ("\n");
 	}
 	DateiSchreiben (BUCH, (const char *) T, T.GetLength ());
+}
+const char *CBruecke::NameVon (u32 nTafflyn) const
+{
+	for (unsigned i = 0; i < m_nNachbarn; i++) if (m_Nachbar[i].nID == nTafflyn && m_Nachbar[i].Name[0]) return m_Nachbar[i].Name;
+	for (unsigned i = 0; i < m_nBewohner; i++) if (m_Bewohner[i].nID == nTafflyn && m_Bewohner[i].Name[0]) return m_Bewohner[i].Name;
+	return "Ein Tafflyn";
 }
 void CBruecke::BewohnerJson (CString *pZiel)
 {
@@ -591,6 +617,18 @@ void CBruecke::Json (CString *pZiel)
 			pZiel->Append (T);
 			JsonText (pZiel, r.Was);
 		}
+		pZiel->Append ("}");
+	}
+	T.Format ("],\"tafflynneu\":%u,\"tafflyngeprueft\":%d,\"geraete\":[", (unsigned) m_nNeueste, m_nGeprueftVor == 0xFFFFFFFF ? -1 : (int) m_nGeprueftVor);
+	pZiel->Append (T);
+	for (unsigned i = 0; m_Sitzung.offen () && i < m_nGeraete; i++)
+	{
+		const TGeraet &G = m_Geraet[i];
+		T.Format ("%s{\"id\":%u,\"version\":%u,\"neu\":%u,\"lage\":%u,\"prozent\":%u,\"name\":", i ? "," : "", G.nID, G.nVersion, G.nNeu, (unsigned) G.nLage, (unsigned) G.nProzent);
+		pZiel->Append (T);
+		JsonText (pZiel, NameVon (G.nID));
+		pZiel->Append (",\"board\":");
+		JsonText (pZiel, G.Board);
 		pZiel->Append ("}");
 	}
 	pZiel->Append ("]");

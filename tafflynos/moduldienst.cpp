@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "musikdienst.h"
 #include "moduldienst.h"
+#include "funkradio.h"
 #include "datenbank.h"
 #include "kernel.h"
 #include "modulschalter.h"
@@ -325,6 +326,11 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 			if (!strcmp (m_Radio.sender[i].url, a)) return strcpy (m_Radio.sender[i].kam, k), m_Radio.sender[i].stand = k[0] ? 3 : 0, SenderSichern () ? "" : Voll;
 		return Nicht;
 	}
+	if (!strcmp (pWas, "funk"))		// Radio auf den Tafflyns
+	{
+		if (!CFunkRadio::Get () || !pFeld (pForm, "an", z, sizeof z)) return Nicht;
+		return CFunkRadio::Get ()->Setzen (*z == '1', pFeld (pForm, "nr", a, 8) && a[0] ? Zahl (a, m_Radio.n - 1) : -1);
+	}
 	if (!strcmp (pWas, "sender-weg"))	// mit Adresse: Die Liste kann sich inzwischen verschoben haben
 	{
 		if (!pFeld (pForm, "url", a, sizeof a)) return Nicht;
@@ -365,6 +371,7 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 	m_Wetter.json (s);
 	s.f (",\"radio\":");
 	m_Radio.json (s);
+	if (CFunkRadio::Get ()) s.f (",\"funk\":"), CFunkRadio::Get ()->Json (s);
 	s.f (",\"suche\":{\"art\":\"%s\",\"laeuft\":%s,\"text\":", m_Suche == Orte ? "ort" : m_Suche == Sender ? "sender" : "", m_bSucht ? "true" : "false");
 	s.text (m_SuchText);
 	s.f (",\"fehler\":");

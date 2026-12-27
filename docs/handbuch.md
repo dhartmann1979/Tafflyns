@@ -166,6 +166,24 @@ Hier siehst du Name und Stufe, darunter den **Artnamen** (z. B. „Blau-Ritter m
 
 <img src="bilder/firmware/vielfalt.png" width="100%">
 
+### Drachen, Dinos und andere Verwandte
+
+Seit Version 1.5.0 steckt in vielen Eiern noch jemand anderes: Feuer-, Eis-, Wasser-, Luft-, Erd- und Magiedrachen, Dinos, Vögel, Bären, Frettchen, Wasserschweine, Schnabeltiere und Insekten.
+
+<img src="bilder/genpool/arten.png" width="100%">
+
+- **Alles mischt sich.** Ein Drache und ein Bär haben zusammen ein Kind mit Flügeln und Fell. Dazu kommen Oberflächen wie Schuppen, Moos oder Perlmutt, Muster, Schattierungen und Farben. Gleiche gibt es praktisch nie.
+- **Das Ei verrät es ein bisschen:** Es heißt dann zum Beispiel Drachenei, Urzeit-Ei oder Pelzei.
+- **Manches überspringt eine Generation.** Hat dein Tafflyn einen Drachen als Großvater, kann erst das Enkelkind Flügel haben.
+- **Kleidung, Uniformen und Gefühle** passen allen.
+- **Dein jetziges Tafflyn bleibt, wie es ist.** Neue Arten kommen nur aus neuen Eiern.
+
+*60 zufällig ausgewürfelte Tafflyns:*
+
+<img src="bilder/genpool/wuerfel.png" width="100%">
+
+> **Ehrlicher Stand:** am PC geprüft, auf echten Geräten noch nicht. Ein Gerät mit älterer Version zeigt solche Besucher als gewöhnliches Tafflyn.
+
 ### So sieht dein Tafflyn aus
 
 <img src="bilder/firmware/aussehen_animation.gif" width="220" align="right">
@@ -2105,3 +2123,33 @@ Eine vollwertige Basis mit 3,5-Zoll-Bildschirm zum Antippen, Lichtleiste und Akk
 - **Fällt der Strom aus,** ruhen nach einer Minute WLAN und Leiste, der Funk zu den Tafflyns läuft weiter. Der Bildschirm geht nach einer Berührung für 20 Sekunden an.
 - **Ist der Akku fast leer,** sichert die Basis alles und schaltet sich aus.
 - **Kartenleser:** noch ohne Funktion.
+
+### Funkland auf dem Raspberry Pi
+
+Mit TafflynOS und einem LoRa-Modem zeigt die Seite **Funkland**, welche MeshCore-Stationen deine Basis hört. Die Bilder zeigen erfundene Stationen im Harz.
+
+![Karte mit Stationen, Strecken und Reichweite](bilder/funkland/karte.png)
+
+**Karte:** Wähle **Ansicht**, dann **Karte**.
+
+1. Drück **Meinen Ort setzen** und tipp auf die Karte, wo deine Station steht. Das bleibt auf deiner Basis.
+2. Erlaube die Landkarte, wenn du sie sehen willst. Dein Browser lädt sie dann von OpenFreeMap, der Dienst sieht dabei den Kartenausschnitt und deine Internetadresse. Ohne Landkarte stehen die Stationen trotzdem am richtigen Ort.
+3. Tipp auf eine Station oder Strecke für Einzelheiten. **Alle Strecken** ordnet nach Entfernung.
+
+Grün ist gut, orange brauchbar, rot knapp. Gestrichelte Strecken wurden bisher nur in eine Richtung gehört. Der Kreis zeigt deine weiteste direkte Verbindung, keine garantierte Reichweite. Auf der Karte stehen nur Stationen, die ihren Ort selbst nennen.
+
+![Wege mit Engstellen](bilder/funkland/wege.png)
+
+**Wege** zeigt zu jeder Station die Route, ihren schwächsten Sprung und die **Engstellen**: Stationen, ohne die du andere nicht mehr erreichst. Geht ein Ping verloren, meidet die Basis diese Strecken einige Stunden lang.
+
+![APRS mit Messwerten](bilder/funkland/aprs.png)
+
+**APRS** ist das weltweite Positionsnetz der Funkamateure. Ab Werk ist es aus.
+
+1. Schalte unter **System**, **Module** das Modul **APRS** ein.
+2. Trag im Funkland unter **APRS** dein Rufzeichen und den Passcode ein. Ohne Passcode hörst du nur zu.
+3. Wähl aus, was gemeldet wird. **APRS ist öffentlich:** Name, Ort und Empfang kann weltweit jeder sehen. Deine eigene Station steht dort auf etwa einen Kilometer genau. Teilnehmer meldet die Basis nur, wenn du es einschaltest.
+
+Danach siehst du Stationen in deiner Umgebung mit allem, was sie melden: Akku, Temperatur, Wind, Luftfeuchte und mehr.
+
+> Am PC und mit einem nachgebauten APRS-Server geprüft, am echten Pi und am echten Server noch nicht.

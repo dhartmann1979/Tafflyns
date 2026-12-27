@@ -19,7 +19,9 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
 include $(CIRCLEHOME)/Rules.mk
-web.o: seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h
+web.o: weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h
+weltseite.h: welt.html
+	@printf 'static const char kWeltseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 systemseite.h: einstellungen.html
 	@printf 'static const char kSystemseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 monitorseite.h: monitor.html

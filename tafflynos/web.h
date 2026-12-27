@@ -9,5 +9,6 @@ public:
 	CHTTPDaemon *CreateWorker (CNetSubSystem *pNetz, CSocket *pSocket) override { return new CWeb (pNetz, pSocket); }
 	THTTPStatus GetContent (const char *pPfad, const char *pParams, const char *pForm, u8 *pZiel, unsigned *pLaenge, const char **ppArt) override;
 	const char *Einspielen (void);		// Sicherung aus einem Formular mit Datei
+	const char *WeltEinspielen (void);
 	void WriteAccessLog (const CIPAddress &, THTTPRequestMethod, const char *, THTTPStatus, unsigned) override {}	// Pfade gehen niemanden etwas an
 };

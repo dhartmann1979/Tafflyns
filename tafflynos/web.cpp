@@ -11,6 +11,7 @@
 #include "meshdienst.h"
 #include "monitor.h"
 #include "monitorseite.h"
+#include "weltseite.h"
 #include "speicher.h"
 #include "systemseite.h"
 #include "moduldienst.h"
@@ -290,6 +291,41 @@ const char *CWeb::Einspielen (void)
 	return "Die Datei ist nicht angekommen. Es wurde nichts geändert.";
 }
 
+// Tafflyns Welt: Figuren und Zeichnungen sind ein eigenes Werk und liegen nur auf der SD-Karte
+#define WELT "SD:/wesen/welt.html"
+#define WELT_SEIT "SD:/wesen/welt.txt"
+const char *CWeb::WeltEinspielen (void)
+{
+	const char *pKopf;
+	const u8 *p;
+	unsigned n;
+	char t[64] = {};
+	if (!GetMultipartFormPart (&pKopf, &p, &n) || !strstr (pKopf, "name=\"marke\"") || n >= sizeof t) return "Melde dich zuerst an.";
+	memcpy (t, p, n);
+	if (g_Zustand.bEinrichten || !anmeldung::Gilt (t)) return "Melde dich zuerst an.";
+	if (!GetMultipartFormPart (&pKopf, &p, &n) || !strstr (pKopf, "name=\"datei\"")) return "Die Datei ist nicht angekommen. Es wurde nichts geändert.";
+	static const char Anfang[] = "<!doctype html><!--tafflyns-welt-->", Ende[] = "</html>";
+	while (n && (p[n-1] == '\n' || p[n-1] == '\r')) n--;
+	if (n < 1000 || memcmp (p, Anfang, sizeof Anfang - 1) || memcmp (p + n - (sizeof Ende - 1), Ende, sizeof Ende - 1)) return "Das ist nicht die Datei für Tafflyns Welt, oder sie kam nicht ganz an.";
+	f_mkdir ("SD:/wesen");
+	return DateiSchreiben (WELT, p, n) ? "" : "Die SD-Karte nimmt nichts an.";
+}
+// Seit wann es die Welt gibt. Danach richtet sich, wie weit sie ausgebaut ist, auf jedem Gerät gleich
+static unsigned WeltSeit (void)
+{
+	static unsigned nSeit = 0;
+	const unsigned nJetzt = CTimer::Get ()->GetUniversalTime ();
+	if (nSeit || nJetzt < 1780000000) return nSeit;
+	char t[16];
+	t[DateiLesen (WELT_SEIT, t, sizeof t - 1)] = 0;
+	unsigned v = 0;
+	for (const char *p = t; *p >= '0' && *p <= '9'; p++) v = v * 10 + *p - '0';
+	if (v >= 1780000000 && v <= nJetzt) return nSeit = v;
+	CString T;
+	T.Format ("%u\n", nJetzt);
+	return DateiSchreiben (WELT_SEIT, (const char *) T, T.GetLength ()) ? nSeit = nJetzt : 0;
+}
+
 THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char *pForm, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
 {
 	static const char Json[] = "application/json; charset=utf-8";
@@ -298,6 +334,13 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	{
 		CString A ("{\"fehler\":");
 		JsonText (&A, Einspielen ());
+		A.Append ("}");
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+	if (!strcmp (pPfad, "/welt-einspielen"))
+	{
+		CString A ("{\"fehler\":");
+		JsonText (&A, WeltEinspielen ());
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
@@ -336,7 +379,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/geraete"))
 	{
@@ -455,6 +498,20 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		return HTTPOK;
 	}
 	if (pM && !strcmp (pPfad, "/funkland")) return Seite (kFunkland, sizeof kFunkland - 1, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt-stand"))
+	{
+		FILINFO I;
+		const boolean bDa = f_stat (WELT, &I) == FR_OK;
+		CString A;
+		A.Format ("{\"da\":%s,\"seit\":%u,\"uhr\":%u}", bDa ? "true" : "false", bDa ? WeltSeit () : 0, CTimer::Get ()->GetUniversalTime ());
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt"))
+	{
+		const unsigned n = DateiLesen (WELT, pZiel, *pLaenge);
+		if (n) return *pLaenge = n, *ppArt = "text/html; charset=utf-8", HTTPOK;
+	}
+	if (!g_Zustand.bEinrichten && (!strcmp (pPfad, "/welt") || !strcmp (pPfad, "/welt-neu"))) return Seite (kWeltseite, sizeof kWeltseite - 1, pZiel, pLaenge, ppArt);
 	if (!strcmp (pPfad, "/wesen.js"))
 	{
 		if (!(*pLaenge = DateiLesen ("SD:/wesen/wesen.js", pZiel, *pLaenge))) return HTTPNotFound;

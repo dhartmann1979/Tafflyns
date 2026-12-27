@@ -10,6 +10,7 @@ namespace anmeldung
 void Laden (void);
 boolean Gesetzt (void);					// gibt es schon ein Passwort?
 const char *Setzen (const char *pPasswort);		// nur solange es keins gibt. Leer = hat geklappt
+const char *Aendern (const char *pAlt, const char *pNeu, const char *pZugang);	// meldet alle anderen Geräte ab
 // Zugang (32 Hexziffern) nach pZugang. Leer = hat geklappt, sonst der Grund
 const char *Anmelden (const char *pPasswort, const char *pGeraet, char *pZugang);
 boolean Gilt (const char *pZugang);

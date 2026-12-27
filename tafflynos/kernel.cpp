@@ -3,10 +3,12 @@
 #include "aktualisieren.h"
 #include "anmeldung.h"
 #include "bruecke.h"
+#include "einstellung.h"
 #include "meshdienst.h"
 #include "monitor.h"
 #include "moduldienst.h"
 #include "netzdienste.h"
+#include "speicher.h"
 #include "sprachdienst.h"
 #include "web.h"
 #include "protokoll.h"
@@ -194,6 +196,7 @@ boolean CKernel::Initialize (void)
 	new CProtokoll;
 	m_Logger.Write (Von, LogNotice, "TafflynOS " TAFFLYN_VERSION " auf %s, gebaut " __DATE__ " " __TIME__, CMachineInfo::Get ()->GetMachineName ());
 	CAktualisierung::Anfang ();
+	einstellung::Laden ();
 	sicherung::Vollenden ();
 	m_bOhneKabel = Da (KABEL_MERKER);
 	if (m_bOhneKabel) f_unlink (KABEL_MERKER);
@@ -208,7 +211,7 @@ boolean CKernel::Initialize (void)
 	f_unlink (MERKER);			// der nächste Start versucht es wieder
 	g_Zustand.bEinrichten = m_bEinrichten;
 	g_Zustand.bGescheitert = m_bGescheitert;
-	if (m_bEinrichten) NameLesen (g_Zustand.Zuletzt);
+	NameLesen (g_Zustand.Zuletzt);
 	u8 Marke[16];
 	ZufallsBytes (Marke, sizeof Marke);
 	for (unsigned i = 0; i < sizeof Marke; i++)
@@ -341,6 +344,7 @@ void CKernel::Heimnetz (void)
 	CAktualisierung::Starten (m_pNetz);
 	CmDNSDaemon::Get ();
 	CBruecke::Starten (m_pNetz);
+	CSpeicher::Starten ();
 	CMonitor::Starten (m_pNetz, !m_bKabel);
 	anmeldung::Laden ();
 	CMeshDienst::Starten (m_pNetz);

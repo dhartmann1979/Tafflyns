@@ -85,6 +85,24 @@ const char *Anmelden (const char *pPasswort, const char *pGeraet, char *pZugang)
 	return Sichern () ? "" : "Die SD-Karte nimmt nichts an.";
 }
 
+const char *Aendern (const char *pAlt, const char *pNeu, const char *pZugang)
+{
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	if (strlen (pNeu) < 8) return "Nimm mindestens 8 Zeichen.";
+	if (t < s_nGesperrtBis) return "Zu viele Versuche. Warte eine Minute.";
+	if (++s_nFalsch >= 5) s_nFalsch = 0, s_nGesperrtBis = t + 60;
+	u8 p[32], Salz[16];
+	Ableiten (pAlt, D.Salz, p);
+	if (!Gleich (p, D.Pruef)) return "Das bisherige Passwort stimmt nicht.";
+	s_nFalsch = 0, s_nGesperrtBis = 0;
+	ZufallsBytes (Salz, sizeof Salz);
+	Ableiten (pNeu, Salz, p);
+	memcpy (D.Salz, Salz, sizeof Salz), memcpy (D.Pruef, p, 32);
+	Pruefsumme (pZugang, p);
+	for (unsigned i = D.nGeraete; i--;) if (!Gleich (p, D.G[i].Pruef)) Entfernen (i);
+	return Sichern () ? "" : "Die SD-Karte nimmt nichts an.";
+}
+
 boolean Gilt (const char *pZugang)
 {
 	if (strlen (pZugang) != 32) return FALSE;

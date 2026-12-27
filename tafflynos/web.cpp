@@ -7,9 +7,12 @@
 #include "kernel.h"
 #include "funkland.h"
 #include "mesh/tafflynmesh.h"
+#include "einstellung.h"
 #include "meshdienst.h"
 #include "monitor.h"
 #include "monitorseite.h"
+#include "speicher.h"
+#include "systemseite.h"
 #include "moduldienst.h"
 #include "modulschalter.h"
 #include "modulseite.h"
@@ -162,6 +165,35 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		g_Zustand.bNeustart = TRUE;
 		return "";
 	}
+	if (!g_Zustand.bEinrichten && !strncmp (pPfad, "/system-", 8))
+	{
+		const char *a = pPfad + 8;
+		static char w[2][64];
+		if (!strcmp (a, "erweitern")) return CSpeicher::Get () ? CSpeicher::Get ()->Erweitern () : Nicht;
+		if (!strcmp (a, "auto")) return Feld (pForm, "an", w[0], sizeof w[0]) ? einstellung::SetzeAuto (*w[0] == '1') : Nicht;
+		if (!strcmp (a, "zeitserver"))
+		{
+			if (!Feld (pForm, "name", w[0], sizeof w[0])) return "Der Name ist zu lang.";
+			const char *f = einstellung::SetzeZeitserver (w[0]);
+			if (!*f) CZeitDienst::Sofort ();
+			return f;
+		}
+		if (!strcmp (a, "uhr")) return CZeitDienst::Sofort (), "";
+		if (!strcmp (a, "passwort"))
+		{
+			char m[33];
+			if (!Feld (pForm, "alt", w[0], sizeof w[0]) || !Feld (pForm, "neu", w[1], sizeof w[1]) || !Feld (pForm, "marke", m, sizeof m)) return "Das Passwort hat höchstens 63 Zeichen.";
+			return anmeldung::Aendern (w[0], w[1], m);
+		}
+		if (!strcmp (a, "aus")) return g_Zustand.bAus = TRUE, g_Zustand.bNeustart = TRUE, "";
+		if (!strcmp (a, "zuruecksetzen"))
+		{
+			if (!Feld (pForm, "sicher", w[0], sizeof w[0]) || strcmp (w[0], "ja")) return Nicht;
+			if (!einstellung::Zuruecksetzen ()) return "Die SD-Karte nimmt nichts an.";
+			return g_Zustand.bNeustart = TRUE, "";
+		}
+		return Nicht;
+	}
 	if (CAktualisierung *pA = CAktualisierung::Get ())
 	{
 		if (!strcmp (pPfad, "/nachsehen")) { pA->Nachsehen (); if (CBruecke::Get ()) CBruecke::Get ()->Nachsehen (); return ""; }
@@ -304,7 +336,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9);
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/geraete"))
 	{
@@ -322,6 +354,37 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 			return Antwort (A, pZiel, pLaenge, ppArt, Json);
 		}
 		if (!strcmp (pPfad, "/sprache") && modul::An (modul::Sprache)) return Seite (kSprachseite, sizeof kSprachseite - 1, pZiel, pLaenge, ppArt);
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/einstellungen")) return Seite (kSystemseite, sizeof kSystemseite - 1, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/protokoll"))
+	{
+		char Davor[2] = "";
+		Feld (pParams, "davor", Davor, sizeof Davor);
+		FIL D;				// das Ende davon, so viel hineinpasst
+		UINT n = 0;
+		if (f_open (&D, *Davor == '1' ? "SD:/protokoll-davor.txt" : "SD:/protokoll.txt", FA_READ) != FR_OK) return HTTPNotFound;
+		if (f_size (&D) > *pLaenge) f_lseek (&D, f_size (&D) - *pLaenge);
+		f_read (&D, pZiel, *pLaenge, &n);
+		f_close (&D);
+		*pLaenge = n;
+		*ppArt = "text/plain; charset=utf-8";
+		return HTTPOK;
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/system-stand"))
+	{
+		CString A ("{"), T;
+		if (CSpeicher::Get ()) CSpeicher::Get ()->Json (&A);
+		FILINFO I;
+		const unsigned p1 = f_stat ("SD:/protokoll.txt", &I) == FR_OK ? I.fsize : 0, p2 = f_stat ("SD:/protokoll-davor.txt", &I) == FR_OK ? I.fsize : 0;
+		T.Format (",\"version\":\"" TAFFLYN_VERSION "\",\"auto\":%s,\"zeitserver\":\"%s\",\"zeit\":%u,\"ip\":\"%s\",\"kabel\":%s,\"protokoll\":[%u,%u],\"wlan\":", einstellung::Auto () ? "true" : "false",
+			  einstellung::Zeitserver (), CTimer::Get ()->GetUniversalTime (), g_Zustand.IP, g_Zustand.bKabel ? "true" : "false", p1, p2);
+		A.Append (T);
+		JsonText (&A, g_Zustand.Zuletzt);
+		if (CAktualisierung::Get ()) CAktualisierung::Get ()->Json (&A);
+		A.Append (",\"geraete\":");
+		anmeldung::Json (&A, Zugang);
+		A.Append ("}");
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
 	if (CMonitor *pMo = CMonitor::Get ())
 	{

@@ -13,6 +13,7 @@ struct TZustand
 	char Zuletzt[33];		// Name des WLANs in wlan.conf
 	boolean bKabel;			// im Heimnetz über das Netzwerkkabel
 	boolean bNeustart;		// jemand hat WLAN-Daten gespeichert
+	boolean bAus;			// dabei nicht wieder starten: Der Stecker soll gezogen werden
 	unsigned nLetzterBesuch;	// Laufzeit in s, für den neuen Versuch mit dem Heimnetz
 	char Land[3];			// für den Funk, aus wlan.conf
 	char Marke[33];			// steht in der Seite, jede Änderung muss sie nennen: So kann keine fremde Webseite etwas auslösen

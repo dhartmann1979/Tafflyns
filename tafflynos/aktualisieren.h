@@ -21,6 +21,7 @@ public:
 
 	void Run (void) override;
 	void Nachsehen (void) { m_bSofort = TRUE; }
+	boolean Beschaeftigt (void) const { return m_Lage == Laedt || m_Lage == Neustart; }
 	const char *Trotzdem (void);			// der Mensch will die neue Fassung auch ohne Probe
 	void Json (CString *pZiel);
 
@@ -47,8 +48,10 @@ class CZeitDienst : public CTask
 public:
 	CZeitDienst (CNetSubSystem *pNetz) : m_pNetz (pNetz) { SetName ("uhr"); }
 	void Run (void) override;
+	static void Sofort (void) { s_bSofort = TRUE; }
 	static unsigned Gestellt (void) { return s_nGestellt; }	// Laufzeit in s beim letzten Mal, 0 = noch nie
 private:
 	CNetSubSystem *m_pNetz;
 	static unsigned s_nGestellt;
+	static volatile boolean s_bSofort;
 };

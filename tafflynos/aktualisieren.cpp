@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "aktualisieren.h"
 #include "bruecke.h"
+#include "einstellung.h"
 #include "kernel.h"
 #include "protokoll.h"
 #include "zustand.h"
@@ -182,6 +183,7 @@ void CAktualisierung::Run (void)
 		if (!nUhr || g_Zustand.bNeustart || s_bProbe) continue;	// ohne Uhrzeit lässt sich kein Zertifikat prüfen
 		const unsigned nJetzt = (nUhr - nVersatz) / 3600;
 		if (!m_bSofort && (nLetzt ? nJetzt == nStunde && !(nFehl == 1 && nHer >= 300) && !(nFehl == 2 && nHer >= 900) : nUp < UPDATE_NACH_START)) continue;
+		if (!m_bSofort && !einstellung::Auto ()) continue;
 		m_bSofort = FALSE;
 		nLetzt = nUp;
 		nStunde = nJetzt;
@@ -357,19 +359,20 @@ void CAktualisierung::Json (CString *pZiel)
 
 // ---------------------------------------------------------------- Uhr
 unsigned CZeitDienst::s_nGestellt = 0;
+volatile boolean CZeitDienst::s_bSofort = FALSE;
 void CZeitDienst::Run (void)
 {
 	unsigned nFehl = 0;
 	while (1)
 	{
-		static const char Server[] = "time.cloudflare.com";
 		CIPAddress IP;
 		CDNSClient D (m_pNetz);
 		CNTPClient N (m_pNetz);
-		const unsigned nZeit = D.Resolve (Server, &IP) ? N.GetTime (IP) : 0;
+		const unsigned nZeit = D.Resolve (einstellung::Zeitserver (), &IP) ? N.GetTime (IP) : 0;
 		const boolean bGut = nZeit && CTimer::Get ()->SetTime (nZeit, FALSE);
 		if (bGut) s_nGestellt = CTimer::Get ()->GetUptime (), nFehl = 0; else nFehl++;
 		CLogger::Get ()->Write ("uhr", bGut ? LogNotice : LogWarning, bGut ? "Uhr gestellt, wieder in zwoelf Stunden" : "Der Zeitserver antwortet nicht");
-		CScheduler::Get ()->Sleep (bGut ? 12 * 3600 : nFehl < 5 ? 60 : 300);
+		s_bSofort = FALSE;
+		for (unsigned i = bGut ? 12 * 3600 : nFehl < 5 ? 60 : 300; i && !s_bSofort; i--) CScheduler::Get ()->Sleep (1);
 	}
 }

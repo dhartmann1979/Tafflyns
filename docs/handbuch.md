@@ -1,6 +1,6 @@
 # Tafflyns · Handbuch
 
-> Stand: **1.1.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen im PC-Simulator (derselbe Code wie auf dem Gerät, 30 simulierte Tage). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis und die Büro-Basis. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **1.1.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis und die Büro-Basis. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -41,7 +41,7 @@ Dein Tafflyn ist ein kleines Wesen, das in deiner Hand lebt. Es schlüpft aus ei
 
 <img src="bilder/firmware/name_1.png" width="200"> <img src="bilder/firmware/name_2.png" width="200"> <img src="bilder/firmware/name_3.png" width="200">
 
-*So sehen gewürfelte Eier in der Firmware aus (16 zufällige Eier, echte Screenshots aus dem Simulator):*
+*So sehen gewürfelte Eier in der Firmware aus (16 zufällige Eier, echte Screenshots):*
 
 <img src="bilder/firmware/eier.png" width="100%">
 
@@ -154,13 +154,13 @@ Trag dein Tafflyn ruhig herum! Es erkennt Räume an den Funksignalen in der Umge
 
 Hier siehst du Name und Stufe, darunter den **Artnamen** (z. B. „Blau-Ritter mit Hörnern“: Farbe oder Muster, Familie, Anhang), die Charakterzüge und ganz unten den **Aufsatz-Code**. Wie du dich kümmerst, bestimmt, wie es sich weiterentwickelt.
 
-**Schon erwachsen, aber 0 Tage alt?** Bis Version 0.9.0 ließ sich die Entwicklung auch am Gerät zum Testen beschleunigen. Das gibt es nur noch im Simulator der PC-App. Echte Tafflyns sind nach 25 Tagen erwachsen, das Alter zählt immer echte Zeit.
+**Schon erwachsen, aber 0 Tage alt?** Bis Version 0.9.0 ließ sich die Entwicklung auch am Gerät zum Testen beschleunigen. Das gibt es nur noch in der PC-App. Auf Geräten sind Tafflyns nach 25 Tagen erwachsen, dort läuft die Zeit immer normal.
 
 **Jedes Wesen sieht anders aus.** Form, Farbe, Muster und Anhänge kommen aus seinen Genen und zeigen sich mit jeder Stufe deutlicher. Es gibt keine zwei gleichen.
 
 <img src="bilder/wachstum.png" width="100%">
 
-*16 zufällig gewürfelte Eier, als Erwachsene gezeichnet – echte Firmware-Grafik aus dem Simulator:*
+*16 zufällig gewürfelte Eier, als Erwachsene gezeichnet – echte Firmware-Grafik:*
 
 <img src="bilder/firmware/vielfalt.png" width="100%">
 
@@ -216,6 +216,23 @@ Trifft dein Tafflyn einen Bekannten wieder, erzählen sich beide, **was seit dem
 - Für jede neue Kreatur gibt es eine **Sammelkarte** (mit Seltenheit ★–★★★★★). Die Karte wächst mit, wenn sich der Freund weiterentwickelt.
 - Im **Album** siehst du alle Karten, fehlende sind mit „?“ markiert. Karten bekommt man nur durch echte Begegnungen.
 - Die **Statistik** zeigt Begegnungen pro Tag, Freunde, getauschte Wörter und den engsten Freund.
+
+### Nachwuchs und Familie
+
+Zwei erwachsene Tafflyns, die sich sehr mögen und oft beieinander sind, legen irgendwann zusammen ein **Ei**. Das passiert selten und ganz von selbst, danach ist mindestens drei Wochen Pause. Das Kind hat Anlagen von beiden: Farbe, Muster, Hörner und Charakter.
+
+- **Ein drittes Tafflyn passt auf das Ei auf.** Ist keins in der Nähe, tragen die Eltern es so lange bei sich.
+- **Am Gerät** liegt es dort in der Ei-Auswahl, sobald du auf diesem Gerät ein **neues Ei** beginnst. Das Tafflyn, das dort wohnt, gibst du damit auf. Hol es vorher aufs Handy oder in die App.
+- **In der Tafflyns-App am PC** geht es ohne Abschied: Unter **Welt**, **Familie** das Ei antippen und **Hier ausbrüten** wählen, oder oben **Ei legen**. Dort steht es an erster Stelle.
+- Eltern erkennen ihr Kind, wenn sie es treffen, und merken sich seinen Namen.
+
+![Stammbaum mit drei Generationen](bilder/familie/hell.png)
+
+Der **Stammbaum** steht in der App am PC und auf dem Handy unter **Welt**, **Familie**. Ziehen verschiebt, zwei Finger oder das Mausrad vergrößern. Tippst du auf ein Tafflyn, siehst du, wo es wohnt und wer zu ihm gehört. Das Haus heißt: wohnt hier. Der Koffer: ausgezogen. Die Funkwellen: wohnt woanders, war aber schon zu Besuch. Das Fragezeichen: Hier hat es noch niemand getroffen.
+
+Tafflyns aus der Ei-Auswahl beim ersten Start haben keine Eltern. Auch Eier, die vor dieser Version gelegt wurden, gibt es nicht: Der Stammbaum beginnt erst jetzt. Auf dem Handy treffen sich Tafflyns nicht, dort siehst du die Familie nur an.
+
+> **Ehrlicher Stand:** am PC geprüft, auch mit gestörtem Funk und alten Spielständen. Zwischen echten Geräten ist noch kein Ei gelegt worden. Alle beteiligten Geräte brauchen diese Version.
 
 ## 10. Aufladen & Pflege des Geräts
 
@@ -324,7 +341,7 @@ Lassen sich beide Kopien nicht lesen, legt das Gerät kein neues Ei hin. Es meld
 
 Bis Version 0.11.0 hieß sie Companion-App.
 
-In der Tafflyns-App läuft die **echte Firmware** auf dem PC. Du kannst also alles testen, bevor ein Gerät gebaut ist. Download: im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases). Am PC gibt es sie für Linux, Windows und macOS. Die Fassungen für Windows und macOS sind noch auf keinem echten Rechner erprobt. Beide Systeme warnen beim ersten Start, weil die App kein gekauftes Zertifikat hat: unter Windows auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken, am Mac unter „Systemeinstellungen → Datenschutz & Sicherheit“ auf „Dennoch öffnen“. Die Tafflyns-App fürs **Android-Handy** hat keinen Simulator, dort wohnen echte Tafflyns: [Kapitel 20](#20-umziehen-mit-dem-handy).
+In der Tafflyns-App leben Tafflyns auf deinem PC, mit **derselben Firmware** wie auf den Geräten. Du brauchst also kein Gerät, um anzufangen. Download: im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases). Am PC gibt es sie für Linux, Windows und macOS. Die Fassungen für Windows und macOS sind noch auf keinem echten Rechner erprobt. Beide Systeme warnen beim ersten Start, weil die App kein gekauftes Zertifikat hat: unter Windows auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken, am Mac unter „Systemeinstellungen → Datenschutz & Sicherheit“ auf „Dennoch öffnen“. Die Tafflyns-App fürs **Android-Handy** nimmt Tafflyns auf, die bei dir einziehen: [Kapitel 20](#20-umziehen-mit-dem-handy).
 
 Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe des Tafflyns, das du gerade ausgewählt hast. Oben zeigt ein kleines Gesicht, wer schläft, wem es gut geht und wem etwas fehlt. Am Handy ist **Ei legen** der Knopf mit dem Ei.
 
@@ -333,9 +350,9 @@ Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe 
 **So geht's:**
 
 1. App starten. Ein neues Tafflyn beginnt mit der **Ei-Auswahl** auf dem runden Display: links oder rechts tippen zum Blättern, das Ei in der Mitte **lange drücken** (Maus gedrückt halten).
-2. Bedienen wie am Gerät: Maus oder Finger auf dem Display, **PWR** am Rand (kurz = Bildschirm an/aus, lang = speichern und Power-Menü; „Ausschalten“ macht im Simulator nur den Bildschirm dunkel).
+2. Bedienen wie am Gerät: Maus oder Finger auf dem Display, **PWR** am Rand (kurz = Bildschirm an/aus, lang = speichern und Power-Menü; „Ausschalten“ macht in der App nur den Bildschirm dunkel).
 3. Unter dem Gerät: **Ladekabel** anstecken, **bewegen** (Schütteln, Hochheben, Herumtragen …) und **sprechen** (Knopf halten, oder ein Wort „Vorsprechen“ lassen).
-4. Oben: Tafflyn auswählen, **Zeitraffer** bis 1 Stunde pro Sekunde, **Vorspulen** um 1 h, 1 Tag oder 1 Woche. Das Menü mit den drei Punkten überträgt Tafflyns auf ein echtes Gerät, speichert, lädt und entfernt sie.
+4. Oben: Tafflyn auswählen, **Zeitraffer** bis 1 Stunde pro Sekunde, **Vorspulen** um 1 h, 1 Tag oder 1 Woche. Das Menü mit den drei Punkten überträgt Tafflyns auf ein Gerät, speichert, lädt und entfernt sie.
 5. **Ei legen** bringt weitere Tafflyns dazu. In derselben Wohnung treffen sie sich per Funk, tauschen Erlebnisse und Wörter und bekommen Sammelkarten.
 
 | | |
@@ -344,7 +361,12 @@ Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe 
 
 ### Die Seiten
 
-Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Zuhause** · **Pflege** (Zustand) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Lebensraum) · **Gerät** (Einstellungen, Protokoll, Umziehen) · **Technik** (HomeStation, Flashen, App). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst.
+Beim ersten Start fragt die App, wie du deine Tafflyns pflegen möchtest. Wechseln kannst du jederzeit unter **Technik**, **App**, verloren geht dabei nichts:
+
+- **Ohne Basis:** Dein Tafflyn lebt in der App oder auf einem Gerät am USB-Kabel. Zu sehen ist alles außer **Zuhause** und **HomeStation**.
+- **Über die Basis:** Ein Raspberry Pi mit TafflynOS ist ihr Zuhause. **Zuhause** zeigt, wer da ist, und öffnet die Seite deiner Basis. Tafflyns in der App ruhen so lange. Füttern, Einstellungen und Sicherungen gehen über TafflynOS noch nicht. Für die bisherige Basis mit ESP32 gibt es weiter **Andere Basen** und **HomeStation**.
+
+Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Zuhause** · **Pflege** (Zustand) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Familie, Entdeckungen, Lebensraum) · **Gerät** (Einstellungen, Protokoll, Umziehen) · **Technik** (HomeStation, Flashen, App). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst.
 
 | | |
 |---|---|
@@ -354,12 +376,12 @@ Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eine
 | ![Spielen](bilder/app/spielen.png) **Spielen:** Partien gegen dein Tafflyn ([Kapitel 16](#spiel-gegen-dein-tafflyn)). | ![Vier in Reihe](bilder/app/spielen-vier.png) **Vier in Reihe:** eins von vier Spielen. Mit jeder Partie wird es besser. |
 | ![Stil](bilder/app/stil.png) **Stil:** Haare, Kleidung, Schmuck und Make-up vorschlagen ([Kapitel 16](#stylen-haare-kleidung-und-make-up)). | ![Hobbys](bilder/app/hobbys.png) **Hobbys:** Können, Werke, Schätze und Wissen ([Kapitel 16](#hobbys-schätze-und-wissen)). |
 | ![Einstellungen](bilder/app/einstellungen.png) **Einstellungen:** genau die der Firmware, wirken sofort. Geänderte Werte sind markiert und einzeln zurücksetzbar. | ![Protokoll](bilder/app/protokoll.png) **Protokoll:** alles, was passiert, mit Suche und Filter, als Textdatei speicherbar. |
-| ![Tagebuch](bilder/app/tagebuch.png) **Tagebuch:** jeder Tag als Forschungsprotokoll, siehe [Das Tagebuch lesen](#das-tagebuch-lesen). | ![HomeStation](bilder/app/station.png) **HomeStation:** simuliert oder am USB-Kabel. Einstellungen lesen und senden, sichern, Firmware schicken. |
-| ![App](bilder/app/system.png) **App:** Aussehen (hell, dunkel, wie das System), Updates, Berechtigungen. | |
+| ![Tagebuch](bilder/app/tagebuch.png) **Tagebuch:** jeder Tag als Forschungsprotokoll, siehe [Das Tagebuch lesen](#das-tagebuch-lesen). | ![HomeStation](bilder/app/station.png) **HomeStation:** in der App oder am USB-Kabel. Einstellungen lesen und senden, sichern, Firmware schicken. |
+| ![App](bilder/app/system.png) **App:** Aussehen (hell, dunkel, wie das System), Updates, Berechtigungen. | ![Familie](bilder/familie/dunkel.png) **Familie:** der Stammbaum mit Eltern, Geschwistern und Kindern ([Kapitel 9](#nachwuchs-und-familie)). |
 
 <img src="bilder/app/zustand-handy.png" width="240"> <img src="bilder/app/station-handy.png" width="240"> <img src="bilder/app/spielen-tictactoe-handy.png" width="240">
 
-**Einstellungen:** Zeitzone, Nachtruhe, Helligkeit, Bildschirm-aus-Zeit, Ton, Lautstärke, Mikrofontest, Funk an/aus, Gruppen-Passwort (nur Tafflyns mit gleichem Passwort verstehen sich), Funkkanal, Funkfenster und nur im Simulator das Entwicklungstempo (24 = ein Tag dauert eine Stunde). Echte Geräte wachsen immer in Echtzeit. **einstellungen.bin** ist genau die Datei, die das Gerät beim Start liest.
+**Einstellungen:** Zeitzone, Nachtruhe, Helligkeit, Bildschirm-aus-Zeit, Ton, Lautstärke, Mikrofontest, Funk an/aus, Gruppen-Passwort (nur Tafflyns mit gleichem Passwort verstehen sich), Funkkanal, Funkfenster und nur in der PC-App das Entwicklungstempo (24 = ein Tag dauert eine Stunde). Auf Geräten wachsen Tafflyns immer in Echtzeit. **einstellungen.bin** ist genau die Datei, die das Gerät beim Start liest.
 
 **Ton testen** und **Mikrofon testen** prüfen hier Lautsprecher und Mikrofon deines Computers.
 
@@ -371,14 +393,14 @@ Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eine
 
 **Gespeichert wird von selbst,** alle 20 Sekunden und beim Schließen. Wann zuletzt, steht unten im Menü mit den drei Punkten. Im Browser liegt der Spielstand nur in diesem Browser und unter genau dieser Adresse: Öffnest du die Seite über einen anderen Namen oder die IP-Adresse, beginnt dort ein neues Ei. Sind zwei Fenster offen, speichert nur das zuletzt geöffnete.
 
-**Akku:** Die Anzeige unter dem Display ist simuliert (2000 mAh): ruhend etwa 1,5 % pro Stunde, mit
+**Akku:** Die Anzeige unter dem Display ist geschätzt, wie bei einem Gerät mit 2000 mAh: ruhend etwa 1,5 % pro Stunde, mit
 eingeschaltetem Bildschirm zusätzlich etwa 8,5 % pro *echter* Stunde. Ein Tag Zeitraffer kostet also gut ein
 Drittel. Mit **Ladekabel** lädt er wieder (50 % pro Stunde). Unter 5 % kommt das Kabel
 von selbst dran und bei vollem Akku wieder ab.
 
-### Vom Simulator auf ein echtes Gerät
+### Vom PC auf ein Gerät
 
-Ein Tafflyn aus dem Simulator zieht per **USB-Kabel** auf ein Mainmodul um und lebt dort weiter: mit Aussehen, Namen, Erinnerungen, Wörtern, Künsten und Freunden. Zurück geht es genauso. Es wird nicht kopiert, danach wohnt es nur noch auf dem Gerät. Du brauchst die Desktop-App, WLAN und Basis sind nicht nötig.
+Ein Tafflyn aus der PC-App zieht per **USB-Kabel** auf ein Mainmodul um und lebt dort weiter: mit Aussehen, Namen, Erinnerungen, Wörtern, Künsten und Freunden. Zurück geht es genauso. Es wird nicht kopiert, danach wohnt es nur noch auf dem Gerät. Du brauchst die Desktop-App, WLAN und Basis sind nicht nötig.
 
 1. Stecke das Gerät mit dem USB-Kabel an den PC.
 2. Wähle oben in der App das Tafflyn aus und im Menü mit den drei Punkten **… auf ein Gerät übertragen**. Das öffnet die Seite **Umziehen**.
@@ -390,18 +412,18 @@ Ein Tafflyn aus dem Simulator zieht per **USB-Kabel** auf ein Mainmodul um und l
 ![Angekommen](bilder/umzug/angekommen.png)
 ![Ein Tafflyn auf dem Gerät ersetzen](bilder/umzug/ersetzen.png)
 
-- In ein Gerät passt nur ein Tafflyn. Wohnt dort schon eins, drücke **… durch … ersetzen**. Nach einer Rückfrage zieht das bisherige in den Simulator, wird zusätzlich als Datei in deinem Ordner **Downloads** gesichert, und das neue zieht in derselben Verbindung ein. Gelöscht wird keins.
-- Lebt dein Tafflyn im **Simulator im Browser**, geht der Umzug über eine Datei: Im Menü mit den drei Punkten **… auf ein Gerät übertragen** speichert es, in der PC-App lädst du es auf der Seite **Umziehen** mit **Tafflyn aus Datei laden**.
-- Die erfundenen Räume des Simulators bleiben zurück. Dein echtes Zuhause lernt es neu kennen.
-- Auf dem Gerät vergeht die Zeit immer normal, auch wenn im Simulator ein schnelleres Entwicklungstempo eingestellt war.
+- In ein Gerät passt nur ein Tafflyn. Wohnt dort schon eins, drücke **… durch … ersetzen**. Nach einer Rückfrage zieht das bisherige in die App, wird zusätzlich als Datei in deinem Ordner **Downloads** gesichert, und das neue zieht in derselben Verbindung ein. Gelöscht wird keins.
+- Lebt dein Tafflyn **im Browser**, geht der Umzug über eine Datei: Im Menü mit den drei Punkten **… auf ein Gerät übertragen** speichert es, in der PC-App lädst du es auf der Seite **Umziehen** mit **Tafflyn aus Datei laden**.
+- Die Räume aus der App bleiben zurück. Dein Zuhause lernt es neu kennen.
+- Auf dem Gerät vergeht die Zeit immer normal, auch wenn in der App ein schnelleres Entwicklungstempo eingestellt war.
 - Reißt die Verbindung ab, verbinde dieselben beiden noch einmal. Es geht nichts verloren und nichts doppelt.
-- Gerät und App brauchen beide **mindestens 0.10.0**. Ersetzen in einem Schritt geht erst mit einer neueren Version. Bricht es mit 0.10.0 am Gerät ab, wohnen beide im Simulator: Öffne am Gerät **Einziehen lassen** und übertrage das neue Tafflyn dann einzeln.
+- Gerät und App brauchen beide **mindestens 0.10.0**. Ersetzen in einem Schritt geht erst mit einer neueren Version. Bricht es mit 0.10.0 am Gerät ab, wohnen beide in der App: Öffne am Gerät **Einziehen lassen** und übertrage das neue Tafflyn dann einzeln.
 
 > **Ehrlicher Stand:** am PC mit der echten Umzugs-Software geprüft, auch mit gestörtem Kabel. Mit einem echten Gerät ist es noch nicht gelaufen. Sichere vorher den Spielstand des Geräts (Seite **Flashen**).
 
-### Deine echten Tafflyns ansehen
+### Tafflyns auf deinen Geräten ansehen
 
-Die Seite **Zuhause** sucht die Basen in deinem Heimnetz. Drücke auf **Tafflyns ansehen**, dann öffnet sich das Webinterface der Basis in einem eigenen Fenster: welche Tafflyns da sind, was sie gerade tun, denken und träumen ([Kapitel 18](#mitlesen-was-es-tut-denkt-und-träumt)). Beim ersten Mal fragt die Basis nach ihrem Passwort.
+Die Seite **Andere Basen** (Bereich **Zuhause**, nur im Modus **Über die Basis**) sucht die bisherigen Basen in deinem Heimnetz. Drücke auf **Tafflyns ansehen**, dann öffnet sich das Webinterface der Basis in einem eigenen Fenster: welche Tafflyns da sind, was sie gerade tun, denken und träumen ([Kapitel 18](#mitlesen-was-es-tut-denkt-und-träumt)). Beim ersten Mal fragt die Basis nach ihrem Passwort.
 
 ![Zuhause in der Tafflyns-App](bilder/app/zuhause.png)
 
@@ -420,7 +442,7 @@ derselben Seite unter **Name ändern**.
 Damit ein Tafflyn Updates von der Basis holen und ihre Einstellungen ändern darf, machen sich beide einmal bekannt. So kann kein fremdes Gerät dazwischenfunken.
 
 1. In der App auf der Seite **HomeStation** verbinden.
-2. Am Tafflyn im Menü die Basis und dort „Bekannt machen“ wählen. Mit der simulierten HomeStation stattdessen auf **… fragt an** klicken.
+2. Am Tafflyn im Menü die Basis und dort „Bekannt machen“ wählen. Mit der HomeStation in der App stattdessen auf **… fragt an** klicken.
 3. Vergleiche die vierstellige Zahl auf beiden Seiten. Nur wenn sie gleich ist, **Ja, dieselbe Zahl** wählen.
 
 ![Anfrage mit vierstelliger Zahl](bilder/app/bekannt.png)
@@ -449,7 +471,7 @@ eingetragen, löscht die App ihn. Du kannst ihn auch [bei GitHub entfernen](http
 
 <img src="bilder/firmware/fahren.png" width="240" align="right"> <img src="bilder/firmware/karte_fahren.png" width="240" align="right">
 
-Mit dem **Fahrmodul** kann dein Tafflyn durch die Wohnung fahren. Schritt für Schritt bauen: [Bauanleitung](bauanleitung.md#fahrmodul). Die Bilder rechts sind echte Firmware-Screenshots aus dem Simulator (mit simuliertem Fahrgestell).
+Mit dem **Fahrmodul** kann dein Tafflyn durch die Wohnung fahren. Schritt für Schritt bauen: [Bauanleitung](bauanleitung.md#fahrmodul). Die Bilder rechts sind echte Firmware-Screenshots vom PC, das Fahrgestell ist dabei nur nachgebildet.
 
 - **Einsetzen:** Das Tafflyn von oben in den Sattel drücken, bis es klickt. Display schaut nach vorn.
 - **Koppeln (einmal):** Fahrmodul einschalten, dann innerhalb von 2 Minuten **zweimal kurz oben auf das Tafflyn klopfen**. Beide spüren dasselbe Klopfen und tauschen einen geheimen Schlüssel. Ab jetzt hört das Fahrmodul nur auf dieses Tafflyn. Unter **Karte → „Fahren & Wache“** (unten antippen) steht dann „verbunden“ mit der Akkuspannung. Entkoppeln: 10 Sekunden lang klopfen. Diese Kopplung mit dem Tafflyn und die Anmeldung an der Basis sind unabhängig voneinander.
@@ -464,7 +486,7 @@ Mit dem **Fahrmodul** kann dein Tafflyn durch die Wohnung fahren. Schritt für S
 - **Anhalten:** Das Tafflyn herausnehmen oder das Fahrmodul hochheben, die Motoren gehen aus. Ohne Funk vom Tafflyn hält das Fahrmodul nach 0,3 s von selbst an. „Anhalten“ im Webinterface der Basis stoppt ebenfalls und beendet die geplante Fahrt.
 - **Fahrmodul und Tafflyn finden sich:** Steht das Fahrmodul wegen deines Routers auf einem anderen Funkkanal, sucht dein Tafflyn es von selbst. Das kann ein paar Sekunden dauern.
 
-**Ehrlich:** Fahrmodul- und Tafflyn-Firmware sind fertig und mit einem Fahrphysik-Simulator getestet (Abgrund, hochgehoben, Kippen, Hindernis, Blockade, Funk weg, Akku leer, fremde und wiederholte Funkbefehle). Auf echter Hardware ist nichts gelaufen. Die Wache hört jetzt auch mit dem Mikrofon, wenn **Zuhören** an ist. Wie empfindlich sie dabei ist, ist noch nicht ausprobiert, rechne am Anfang mit Fehlalarmen.
+**Ehrlich:** Fahrmodul- und Tafflyn-Firmware sind fertig und am PC mit nachgebildeter Fahrphysik getestet (Abgrund, hochgehoben, Kippen, Hindernis, Blockade, Funk weg, Akku leer, fremde und wiederholte Funkbefehle). Auf echter Hardware ist nichts gelaufen. Die Wache hört jetzt auch mit dem Mikrofon, wenn **Zuhören** an ist. Wie empfindlich sie dabei ist, ist noch nicht ausprobiert, rechne am Anfang mit Fehlalarmen.
 
 <br clear="right">
 
@@ -763,7 +785,7 @@ Auch wie sich das Gerät bewegt, erfindet dein Tafflyn. Lobst du es beim Forsche
 
 ![Entdeckungen im Webinterface, Beispieldaten](bilder/webinterface/tafflyn-entdeckungen.png)
 
-Mit echten fremden Geräten ist das noch nicht erprobt. Im Simulator der Tafflyns-App gibt es vier erfundene Geräte zum Entdecken.
+Mit echten fremden Geräten ist das noch nicht erprobt. In der Tafflyns-App gibt es vier erfundene Geräte zum Entdecken.
 
 ### Spiel gegen dein Tafflyn
 
@@ -796,7 +818,7 @@ Was es einmal kann, verlernt es nicht. Bis 20 % reicht gute Pflege. Für den Gli
 - Was dich tröstet, merkt es sich und macht es beim nächsten Mal öfter.
 - Neue Stimmen sind erst „Mensch 2“, „Mensch 3“ … Bei Fremden ist es erst vorsichtig, bei bekannten Menschen, die länger weg waren, freut es sich riesig.
 
-Im Simulator lag das Tafflyn ab der zweiten Woche an 78 % der Tage richtig. Ganz ehrlich: Das ist das Bauchgefühl eines kleinen Wesens, kein Messgerät.
+In einem Testlauf am PC lag das Tafflyn ab der zweiten Woche an 78 % der Tage richtig. Ganz ehrlich: Das ist das Bauchgefühl eines kleinen Wesens, kein Messgerät.
 
 <br clear="right">
 
@@ -840,7 +862,7 @@ Menü → **Gedächtnis** → **Köpfchen**. Vom **Träumerchen** geht es über 
 - **Wissen:** kommt aus der Zeitung und von [Hobbys](#hobbys-schätze-und-wissen). Es kommt oben drauf, ohne Hobbys wird kein Tafflyn dümmer.
 - **Vorhaben:** Jeden Tag nimmt es sich etwas vor, zum Beispiel eine Kunst zeigen oder einen Freund treffen. Unten auf dem Bildschirm steht, was heute dran ist. Hilf ihm dabei, dann freut es sich besonders.
 
-Im Simulator war das Tafflyn nach einem Monat Grübelmeister (65 %). Am meisten bringt es, ihm neue Wörter beizubringen und neue Orte zu zeigen.
+In einem Testlauf am PC war das Tafflyn nach einem Monat Grübelmeister (65 %). Am meisten bringt es, ihm neue Wörter beizubringen und neue Orte zu zeigen.
 
 <br clear="right">
 
@@ -856,7 +878,7 @@ Im Simulator war das Tafflyn nach einem Monat Grübelmeister (65 %). Am meisten 
 
 - **Geräusche und Melodien:** was es wiedererkennt, wie oft und zu welcher Tageszeit. Hier gibst du ihnen Namen oder lässt sie vergessen ([Geräusche und Melodien](#geräusche-und-melodien)).
 
-![Köpfchen im Zeitraffer: 30 Tage im Simulator](bilder/firmware/geist_verlauf.png)
+![Köpfchen im Zeitraffer: 30 Tage am PC](bilder/firmware/geist_verlauf.png)
 
 ## 17. Probelauf mit fertigen Boards
 
@@ -1028,7 +1050,7 @@ Es leuchtet immer das Wichtigste. Jedes Zeichen hat einen eigenen Rhythmus, du m
 
 ## 18. Webinterface der Basis
 
-Die Basis bringt ihre eigene Oberfläche mit. Du öffnest sie im Browser am PC, Tablet oder Handy, ohne etwas zu installieren. Sie ist aufgebaut wie die Tafflyns-App: dasselbe Menü, oben die Auswahl der Tafflyns, links das ausgewählte Tafflyn. Nur steht links hier kein simuliertes Gerät, sondern dein echtes: was es gerade tut und denkt, sein Akku und sein Empfang.
+Die Basis bringt ihre eigene Oberfläche mit. Du öffnest sie im Browser am PC, Tablet oder Handy, ohne etwas zu installieren. Sie ist aufgebaut wie die Tafflyns-App: dasselbe Menü, oben die Auswahl der Tafflyns, links das ausgewählte Tafflyn. Nur steht links hier dein Tafflyn auf seinem Gerät: was es gerade tut und denkt, sein Akku und sein Empfang.
 
 ![Ein Tafflyn im Webinterface](bilder/webinterface/tafflyn-zustand.png)
 
@@ -1081,7 +1103,7 @@ Ein Modul, das beim Wechsel ausgeschaltet war, fragt später selbst nach. Findet
 
 ### Einrichten am PC
 
-Geht genauso über USB: In der Tafflyns-App auf der Seite **HomeStation** die **Echte Station am USB-Kabel** verbinden und die Karte **WLAN und Webinterface** ausfüllen.
+Geht genauso über USB: In der Tafflyns-App auf der Seite **HomeStation** die **Station am USB-Kabel** verbinden und die Karte **WLAN und Webinterface** ausfüllen.
 
 ![Einrichten in der Tafflyns-App](bilder/webinterface/einrichten.png)
 
@@ -1126,7 +1148,7 @@ Links steht das Menü mit sieben Bereichen, auf dem Handy unten. Die Seiten eine
 | | **Module** | Fahrmodul und Add-ons hinzufügen, Messwerte und Karten ansehen, Einstellungen ändern |
 | | **Webinterface** | hell oder dunkel, Passwort ändern, abmelden, Version der Basis |
 
-Zeitraffer, Eier legen und das simulierte Gerät zum Schütteln gibt es nur in der Tafflyns-App: Hier leben echte Tafflyns.
+Zeitraffer, Eier legen und das Gerät zum Schütteln am Bildschirm gibt es nur in der Tafflyns-App: Hier siehst du die Tafflyns auf deinen Geräten.
 
 Ein graues Tafflyn heißt: Die Basis kennt erst seine Gestalt, noch nicht seine Farben. Tafflyns ab Firmware 1.0.0 (und die Testfassungen ab 0.1.0) stellen sich der Basis kurz nach der Ankunft von selbst vor. Bleibt es grau, aktualisiere das Tafflyn.
 
@@ -1194,7 +1216,7 @@ Unter **Zuhause** steht bei jedem Tafflyn, was es gerade macht, und als Sprechbl
 - **Gedanken und Träume** kommen verschlüsselt und nur von Tafflyns, die mit der Basis [bekannt](#tafflyns-mit-der-basis-bekannt-machen) sind. Bei allen anderen siehst du, was sie tun und wie die Stimmung ist.
 - Die Basis merkt sich je Tafflyn die letzten zehn Momente, bis sie neu startet.
 
-Basis und Tafflyn brauchen dafür beide eine Version nach 0.9.0. Denselben Blick gibt es in der [Tafflyns-App](#deine-echten-tafflyns-ansehen) und auf dem [Handy](#zu-hause-nachsehen).
+Basis und Tafflyn brauchen dafür beide eine Version nach 0.9.0. Denselben Blick gibt es in der [Tafflyns-App](#tafflyns-auf-deinen-geräten-ansehen) und auf dem [Handy](#zu-hause-nachsehen).
 
 > Am PC mit gestörtem Funk und im Emulator geprüft, zwischen echten Geräten noch nicht.
 
@@ -1229,9 +1251,10 @@ Jedes Tafflyn führt Protokoll wie in einem Experiment: ein Blatt je Tag. Legt e
 - **Blättern:** mit den Pfeilen oder der Auswahl oben. Wie es über die Tage klüger wird, zeigt die [Lernkurve](#die-lernkurve).
 - **Blätter holen und speichern** klappt die Knöpfe dafür auf. **Neueste Blätter holen** fragt das Tafflyn sofort. **Alle Tage im Tafflyn** zeigt auch ältere Tage und den laufenden: Das Tafflyn bewahrt ein Jahr auf (CYD: 90 Tage), die Basis je nach Platz einen bis 30 Tage. Ältere kommen per Funk, das dauert etwas.
 - **Tag als Bericht** speichert das Blatt als Text, **Alle Tage als Daten** alle Tage, die auf der Basis liegen oder die du schon geöffnet hast, als JSON-Datei für eigene Auswertungen.
+- **Am Handy** gibt es Tagebuch und Lernkurve auch, in der Tafflyns-App unter **Lernen**. Solange die App zu ist, schreibt dein Tafflyn dort nichts auf.
 - Beim Umzug in ein anderes Gerät oder aufs Handy reisen nur der laufende Tag und die Köpfchen-Kurve mit. Speichere vorher, was du behalten möchtest.
 
-In der Tafflyns-App gibt es dieselbe Seite für die Tafflyns im Simulator. Basis und Tafflyn brauchen dafür beide diese Version.
+In der Tafflyns-App gibt es dieselbe Seite für die Tafflyns, die am PC wohnen. Basis und Tafflyn brauchen dafür beide diese Version.
 
 > Am PC mit gestörtem Funk und im Emulator geprüft, zwischen echten Geräten noch nicht.
 
@@ -1283,7 +1306,7 @@ Unter **Üben** hast du nach der Antwort etwa neun Sekunden Zeit zum Belohnen. S
 - **Neu starten:** speichert vorher den Spielstand.
 - **Ausschalten:** speichert vorher den Spielstand. Klappt das nicht, bleibt es an. Wieder einschalten geht nur am Gerät.
 - **Werkseinstellungen:** löscht das Tafflyn mit allem, was es gelernt hat, und alle Einstellungen des Geräts. Vorher lädt die Seite auf Wunsch eine Sicherung herunter. Gelingt sie nicht, wird nichts gelöscht.
-- **Spielstand sichern:** lädt eine `.tafflyn`-Datei herunter, auch über das Menü oben rechts. Die Tafflyns-App kann sie in den Simulator laden. Das Gruppen-Passwort ist nicht darin.
+- **Spielstand sichern:** lädt eine `.tafflyn`-Datei herunter, auch über das Menü oben rechts. In der Tafflyns-App am PC kannst du sie wieder öffnen. Das Gruppen-Passwort ist nicht darin.
 - **Hardware, letzte 24 Stunden:** siehe [Hardware-Statistik](#hardware-statistik).
 
 Steht dort **Erst aktualisieren**, ist die Firmware des Tafflyns älter als die Fernwartung. Starte das Update dann einmal am Tafflyn selbst oder spiele es per USB auf.
@@ -1696,7 +1719,7 @@ Mit der **Tafflyns-App für Android** nimmst du dein Tafflyn mit: Es zieht vom G
 - Es zieht um und wird **nicht kopiert**. Ein Tafflyn wohnt immer nur an einem Ort.
 - Reißt die Verbindung mittendrin ab, geht es nicht verloren.
 - Das geht mit jedem Mainmodul mit Display (Waveshare, T-Embed, T-Deck, CYD), **ohne Basis und ohne Internet**.
-- Vom **Simulator der PC-App** geht es per USB-Kabel, siehe [Kapitel 14](#vom-simulator-auf-ein-echtes-gerät).
+- Von der **PC-App** geht es per USB-Kabel, siehe [Kapitel 14](#vom-pc-auf-ein-gerät).
 - Aufs Handy passen bis zu zwölf Tafflyns, in ein Gerät immer eins.
 
 > **Ehrlicher Stand:** Umzug und App sind am PC gegen dieselbe Umzugs-Software geprüft, die in den Geräten steckt. Zwischen einem echten Handy und einem echten Gerät ist noch kein Tafflyn umgezogen. Mach vorher eine Sicherung des Spielstands (Tafflyns-App → Flashen).
@@ -1705,7 +1728,7 @@ Mit der **Tafflyns-App für Android** nimmst du dein Tafflyn mit: Es zieht vom G
 
 **Hattest du „Tafflyn unterwegs“?** Die Tafflyns-App ersetzt sie und kommt als ganz normales Update. Deine Tafflyns, die Einstellungen und die Uhr bleiben, wie sie sind. **Lösche die alte App nicht**, sonst sind ihre Bewohner weg. Auf dem Handy heißt die App jetzt **Tafflyns**, die Datei im Release behält ihren Namen.
 
-Beim ersten Start legt sie von jedem Bewohner eine Sicherung in **Downloads/Tafflyns** ab, einmalig und nur auf dem Handy. Brauchst du sie je, öffne die Datei in der Tafflyns-App am PC und [übertrage das Tafflyn per USB-Kabel](#vom-simulator-auf-ein-echtes-gerät) auf ein Gerät. Mach das nur, wenn es auf dem Handy wirklich weg ist, sonst gibt es es doppelt. Die Dateien enthalten alles, was dein Tafflyn weiß, auch Merkmale eurer Stimmen. Du kannst sie löschen, wenn alles läuft.
+Beim ersten Start legt sie von jedem Bewohner eine Sicherung in **Downloads/Tafflyns** ab, einmalig und nur auf dem Handy. Brauchst du sie je, öffne die Datei in der Tafflyns-App am PC und [übertrage das Tafflyn per USB-Kabel](#vom-pc-auf-ein-gerät) auf ein Gerät. Mach das nur, wenn es auf dem Handy wirklich weg ist, sonst gibt es es doppelt. Die Dateien enthalten alles, was dein Tafflyn weiß, auch Merkmale eurer Stimmen. Du kannst sie löschen, wenn alles läuft.
 
 ### App installieren
 

@@ -135,7 +135,7 @@ Basis mit großem Touch-Display, Lichtleiste und Notstrom-Akku. Stecken und klem
 | D5 | **USB-C-Netzteil 5 V, 3 A** | [Berrybase](https://www.berrybase.de/usb-c-netzteil-5v-3-0a-schwarz) | 11,90 € | Kunststoff am Stecker höchstens 15 × 10 mm |
 | D6 | 3 × **WAGO 221-412** | [Berrybase](https://www.berrybase.de/wago-221-415-verbindungsklemme-5-fach/inhalt-einzeln) (Variante „2-fach“) | 1,20 € | verbinden Streifen und Platine |
 | D7 | 3 × **Dupont-Kabel mit Stecker (male)**, 10 cm | [Berrybase, Stecker–Buchse](https://www.berrybase.de/40pin-jumper-dupont-kabel-male-female-trennbar/laenge-0-10-m) | 1,60 € | am besten AWG 22 bis 26 |
-| D8 | 4 × Klebefuß Ø 10 mm | Baumarkt | ~2 € | |
+| D8 | entfällt, die Füße sind gedruckt und werden gesteckt | – | – | |
 | D9 | **microSD-Karte, mindestens 16 GB, empfohlen 32 GB (microSDHC)** | [Berrybase, Verbatim 32 GB](https://www.berrybase.de/en/verbatim-microsdhc-class-10-speicherkarte-32gb) · [Verbatim 16 GB](https://www.berrybase.de/en/verbatim-microsdhc-class-10-speicherkarte-16gb) (8,90 €) | 9,90 € | **Noch nicht nötig,** die Firmware nutzt den Kartenleser noch nicht. Das Archiv übernimmt die [Speicherbasis](#speicherbasis). Karten bis 32 GB sind ab Werk in FAT32. Auf Wunsch dauerfest: [SanDisk High Endurance 32 GB](https://www.berrybase.de/en/sandisk-high-endurance-microsdhc-uhs-i-u3-memory-card-adapter-32gb), 26,90 € |
 
 **Summe:** rund 98 € plus Versand, mit Speicherkarte rund 108 €.
@@ -159,7 +159,7 @@ Modul für die Basis mit E-Ink-Display und LoRa, für Post zwischen befreundeten
 | E2b | statt E2: **LiPo 103450, 2.000 mAh** | Nr. 3 beim [runden Gerät](#rundes-gerät-mit-gehäuse) | – | passt direkt in die Buchse, läuft kürzer. Fach mit Schaumstoff auffüllen |
 | E3 | **Adapterkabel PH2.0 auf 1,25 mm**, nur für E2 mit 2,0-mm-Stecker | wie D3 bei der [Display-Basis](#display-basis-35-zoll) | 0,99 € | Polarität messen |
 | E4 | **USB-C-Netzteil 5 V, mindestens 1 A** | vorhandenes oder wie D5 dort | bis 11,90 € | Kunststoff am Stecker höchstens 12 × 8 mm |
-| E5 | 4 × Klebefuß Ø 10 mm | Baumarkt | ~2 € | |
+| E5 | entfällt, die Füße sind gedruckt und werden gesteckt | – | – | |
 | E6 | für mehr Reichweite: **Antenne 868 MHz, SMA-Stecker, mit Kippgelenk** | [Berrybase](https://www.berrybase.de/fr/lora-868-mhz-antenne-sma-stecker-3-dbi-omnidirektional-mit-kippgelenk-schwarz) | 19,90 € | SMA, **nicht RP-SMA** |
 | E7 | zu E6: **Kabel U.FL/IPEX auf SMA-Einbaubuchse, 10 cm** | [Alternate, DeLOCK](https://www.alternate.de/DeLOCK/Antennenkabel-SMA-Buchse-zum-Einbau-MHF-Stecker-/html/product/1454909) | 4,79 € | IPEX der ersten Bauart (MHF I), nicht MHF 4 |
 
@@ -169,7 +169,7 @@ Modul für die Basis mit E-Ink-Display und LoRa, für Post zwischen befreundeten
 
 ### Andere Platine statt des E290
 
-Dasselbe Gehäuse passt auch für Heltec V3, V4 und T190. **Akku, Adapterkabel, Netzteil, Klebefüße und Antenne (E2 bis E7) bleiben gleich**, nur E1 wird ersetzt. Alle in der Ausführung für **868 MHz** (bei Heltec „HF“ oder „863–928 MHz“).
+Dasselbe Gehäuse passt auch für Heltec V3, V4 und T190. **Akku, Adapterkabel, Netzteil und Antenne (E2 bis E7) bleiben gleich**, nur E1 wird ersetzt. Alle in der Ausführung für **868 MHz** (bei Heltec „HF“ oder „863–928 MHz“).
 
 | # | Teil statt E1 | Wo bestellen | Preis (ca.) | Worauf achten |
 |---|---|---|---|---|

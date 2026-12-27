@@ -376,7 +376,7 @@ Pakete ohne eigenen Lizenztext nennen nur den Namen ihrer Lizenz: alloc-stdlib 0
   @tauri-apps/api 2.13.0  (Apache-2.0 OR MIT)  git+https://github.com/tauri-apps/tauri.git
   @tauri-apps/plugin-opener 2.7.3  (MIT OR Apache-2.0)  https://github.com/tauri-apps/plugins-workspace
   lucide 1.95.0  (ISC)  https://github.com/lucide-icons/lucide.git
-  Emscripten (Laufzeit im Simulator)  (MIT / NCSA)  https://github.com/emscripten-core/emscripten
+  Emscripten (Laufzeit im Tafflyns-Kern)  (MIT / NCSA)  https://github.com/emscripten-core/emscripten
   musl  (MIT)  https://musl.libc.org
   LLVM libc++ und libc++abi  (Apache-2.0 WITH LLVM-exception)  https://libcxx.llvm.org
 
@@ -13582,7 +13582,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-Gilt für: Emscripten (Laufzeit im Simulator)
+Gilt für: Emscripten (Laufzeit im Tafflyns-Kern)
 
 Emscripten is available under 2 licenses, the MIT license and the
 University of Illinois/NCSA Open Source License.

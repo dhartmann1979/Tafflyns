@@ -16,6 +16,7 @@ Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firm
 | [Einfache Basis](#einfache-basis) | Basis | nur Firmware | **läuft auf echter Hardware** |
 | [TV-Basis](#tv-basis) | Basis mit Bildschirm | Firmware, Umbau freiwillig | **läuft auf echter Hardware**, Klang nicht bestätigt |
 | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | vier Kabel | **läuft auf echter Hardware**, Sensor nicht bestätigt |
+| [TafflynOS-Haus](#tafflynos-haus-raspberry-pi) | Zentrale auf dem Raspberry Pi | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
 | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | drucken, stecken, klemmen | ungetestet, Gehäuse noch nie gedruckt |
 | [Poststelle (Modul)](#poststelle-heltec-e290) | Briefe über LoRa | drucken, stecken | Gehäuse noch nie gedruckt, noch kein Brief über echtes LoRa |
 | [Postkasten](#postkasten) | leuchtet bei Post | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
@@ -34,7 +35,31 @@ Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firm
 - für alles mit Akku oder losen Kabeln: ein Multimeter
 - für die Gehäuse: ein 3D-Drucker, 0,4-mm-Düse, PETG
 
-Alle Gehäuse sind zum Stecken und Klipsen gemacht, ohne Schrauben und ohne Löten.
+Alle Gehäuse sind zum Stecken und Klipsen gemacht, ohne Schrauben, ohne Kleber und ohne Löten. Wieder auf gehen sie mit **einem gedruckten Öffner, der für alle passt**.
+
+### Zuerst das Klips-Teststück
+
+**Noch keines dieser Gehäuse wurde gedruckt.** Alles ist nur am PC gerechnet. Drucke darum als Allererstes diese drei kleinen Teile, zusammen rund 14 g:
+
+- [`klipstest_unten.stl`](../druck/gemeinsam/klipstest_unten.stl), [`klipstest_oben.stl`](../druck/gemeinsam/klipstest_oben.stl) und [`oeffner.stl`](../druck/gemeinsam/oeffner.stl)
+
+| Teststück | Öffner |
+|---|---|
+| ![Teststück](bilder/gemeinsam/klipstest_auf.png) | ![Öffner](bilder/gemeinsam/oeffner.png) |
+
+1. Den Rahmen an der Seite mit der festen Nase einhängen, gegenüber zudrücken. Es muss **klicken**.
+2. Daran ziehen: Er darf nicht abgehen.
+3. Einen breiten Zapfen des Öffners in den Schlitz drücken und den Rahmen dort anheben. Er muss aufgehen, ohne dass etwas bricht.
+4. Fünfmal wiederholen und ein USB-C-Kabel durch die Öffnung stecken. Es soll ohne Kraft hindurchgehen.
+
+| Was du siehst | Was hilft |
+|---|---|
+| Klickt nicht oder hält nicht | Melden, dann wird die Nase des Hakens größer |
+| Geht nur mit Gewalt zu | „Elefantenfuß“ am Druckbett ausgleichen, sonst melden |
+| Haken bricht | PETG nehmen, Düse 5 bis 10 Grad heißer, Lüfter schwächer |
+| Kabel passt nicht | Stecker messen (Breite und Höhe des Kunststoffs) und melden, dann wird die Öffnung angepasst |
+
+Erst wenn das Teststück gut ist, lohnen sich die großen Teile.
 
 ### Drucken
 
@@ -157,7 +182,7 @@ Das Tafflyn für die Hand: Waveshare ESP32-S3-Touch-AMOLED-1.75 im gedruckten Ge
 | `front.stl` | PETG, Farbe 1 | Display-Seite aufs Bett (so exportiert) | nein | 1,5 h |
 | `rueck.stl` | PETG, Farbe 2 | Öffnung nach oben (so exportiert) | **ja: Baumstützen nur vom Bett**, Brim | 3 h |
 | `taster.stl` | PETG | stehend, Bund unten | nein | 5 min |
-| `werkzeug.stl` | PETG/PLA | flach | nein | 15 min |
+| `oeffner.stl` aus dem Ordner „gemeinsam“ | PETG | flach | nein | 20 min |
 | `aufsatz_*.stl` | PLA, Akzentfarbe | Zapfen nach unten | Horn: evtl. | je 5 min |
 | `aufsaetze/aufsatz_CODE.stl` | PLA/PETG, Akzentfarbe, 0,12–0,16 mm Schicht | Zapfen nach unten (so exportiert) | nein (Spirale: evtl. Stütze in der Schnecke) | 10–20 min |
 
@@ -177,7 +202,7 @@ Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, U
 
 1. Board von hinten (Display voran) in den Ring drücken → die 3 Rastnasen müssen hörbar hinter das Glas schnappen.
 2. Prüfen: Sitzt das Board ohne Wackeln? Ist die **USB-C-Buchse mittig** in der Öffnung? Liegt die **PWR-Taste** hinter dem Loch oben rechts?
-3. Board mit der Spatel-Seite des Werkzeugs wieder lösen (Rastnasen nach außen drücken).
+3. Board mit dem Spatel des Öffners wieder lösen (Rastnasen nach außen drücken).
 
 ### 3. Zusammenbau
 
@@ -196,12 +221,12 @@ Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, U
 ### 4. Öffnen
 
 1. Kreatur auf den Rücken legen, Standfläche zeigt zu dir.
-2. **Gabel des Werkzeugs** mit beiden Stiften in die 2 Schlitze der Standfläche drücken.
+2. Die **zwei schmalen Zapfen** am Griff des Öffners in die 2 Schlitze der Standfläche drücken.
 3. Gedrückt halten und die Rückschale **unten** vorsichtig abziehen.
 4. Rückschale nach unten wegschwenken, oben aushängen.
-5. Board lösen: mit der **Spatel-Seite** nacheinander die 3 Rastnasen im Ring nach außen drücken.
+5. Board lösen: mit dem **Spatel** nacheinander die 3 Rastnasen im Ring nach außen drücken.
 
-![Werkzeug](bilder/gehaeuse/werkzeug.png)
+![Öffnen](bilder/gehaeuse/oeffnen.png)
 
 ### Bekannte offene Punkte
 
@@ -309,7 +334,7 @@ Es gilt der Aufdruck auf dem Streifen, nicht die Kabelfarbe. Außen ist die Reih
 1. Front mit dem Gesicht nach unten auf ein weiches Tuch legen.
 2. Beide Tasten von innen in die Löcher oben stecken.
 3. Lichtscheibe einlegen, darauf den Lichtträger mit den LEDs nach unten.
-4. Platine einlegen, Tasten der Platine zu den gedruckten Tasten, USB-C zur großen Öffnung.
+4. Platine einlegen, Tasten der Platine zu den gedruckten Tasten, USB-C zur länglichen Öffnung.
 5. Die drei Dupont-Stecker nach der Tabelle einstecken.
 
 ### 5. Akku prüfen und einlegen
@@ -325,7 +350,7 @@ Es gilt der Aufdruck auf dem Streifen, nicht die Kabelfarbe. Außen ist die Reih
 1. Zwischenwand mit den Säulen nach unten in die Front legen. Vier Säulen stehen auf den Messinghülsen der Platine, zwei auf dem Lichtträger. Das Akkukabel geht durch die Aussparung an der Seite.
 2. Akku in **BAT** einstecken. Kein Kabel darf auf einer Säule oder am Rand liegen.
 3. Rückschale oben mit den zwei Zungen schräg einhängen, dann unten zudrücken, bis es zweimal klickt. Geht es schwer, wieder öffnen und nach einem eingeklemmten Kabel suchen, nicht pressen.
-4. Klebefüße in die Mulden unter dem Fuß kleben, Gehäuse in den Fuß stellen.
+4. Vier Steckfüße (`fuss.stl` aus dem Ordner „gemeinsam“) unten in den Fuß drücken, Gehäuse in den Fuß stellen.
 5. Netzteil rechts einstecken. Ohne Netzteil schaltet die Taste **PWR** (die rechte) ein.
 6. Mit dem Handy [einrichten](handbuch.md#einrichten-mit-dem-handy).
 
@@ -333,7 +358,9 @@ Es gilt der Aufdruck auf dem Streifen, nicht die Kabelfarbe. Außen ist die Reih
 
 ### 7. Öffnen
 
-Netzteil abziehen, Gehäuse aus dem Fuß heben. Die zwei Zapfen des Werkzeugs in die Fenster an der Unterseite drücken und dabei die Rückschale unten abziehen. Dann **zuerst den Akku ausstecken**.
+Netzteil abziehen, Gehäuse aus dem Fuß heben. Die zwei breiten Zapfen des Öffners in die Fenster an der Unterseite drücken und dabei die Rückschale unten abziehen. Dann **zuerst den Akku ausstecken**.
+
+![Öffnen](bilder/displaybasis/oeffnen.png)
 
 ### microSD-Karte (freiwillig)
 
@@ -343,6 +370,58 @@ Die Firmware nutzt den Kartenleser **noch nicht**. Heute bewahrt die [Speicherba
 2. Beim Anprobieren mit `testrahmen.stl` die Karte schon einstecken. Zwischen Platinenrand und Glaskante sind rechnerisch rund 4 mm Platz.
 3. Neue Karten bis 32 GB sind fertig eingerichtet. Größere vorher am PC mit FAT32 formatieren.
 4. Karte nie im Betrieb herausziehen. Nach dem Einbau kommst du nur über das geöffnete Gehäuse heran.
+
+## TafflynOS-Haus (Raspberry Pi)
+
+Das Haus für die Zentrale. Es passt für Zero W, Zero 2 W, 3A+, 3B, 3B+, 4B und 5.
+
+> **Ungetestet.** Das Gehäuse wurde noch nie gedruckt, und TafflynOS lief noch auf keinem echten Pi.
+
+![Alle Teile](bilder/tafflynos-haus/4b_explosion.png)
+
+### 1. Drucken
+
+ PETG, 0,2 mm, 4 Wände, 15 % Füllung, ohne Stützen, so wie die Dateien liegen. Bei den Hörnern einen Rand (Brim) einschalten.
+
+1. **Zuerst das [Klips-Teststück](#zuerst-das-klips-teststück)**, falls noch nicht geschehen.
+2. **Dann die Blenden** deines Pi, zum Beispiel `blende_hinten_4b.stl` und `blende_links_4b.stl`. Sie sind in wenigen Minuten fertig. Steck sie von außen auf die Buchsen: Jede Buchse muss durch ihre Öffnung passen.
+3. **Dann das Probeteil**, zum Beispiel `probe_4b.stl`, und eine `klemmhuelse.stl`. Die Platine muss ohne Druck auf die vier Zapfen gleiten, die Hülse muss auf dem Zapfen klemmen.
+4. Passt alles: `unterteil_….stl` in Creme, `dach_….stl` in Lila, beide Hörner und die Tür in Gold. Das sind die Farben aus dem Logo, jede andere geht auch.
+5. 4 × `klemmhuelse.stl`, 2 × `hornstift.stl` und aus dem Ordner „gemeinsam“ 4 × `fuss.stl` und den Öffner.
+
+Zapfen zu dick: leicht abschleifen. Hülse sitzt locker: im Druckprogramm auf 98 % verkleinern.
+
+### 2. Zusammenstecken
+
+![Offen](bilder/tafflynos-haus/4b_offen.png)
+
+1. Netzteil abziehen. Die SD-Karte bleibt noch draußen.
+2. Die vier Füße von unten in die Löcher am Boden drücken. Ohne Füße bekommt der Pi keine Luft von unten.
+3. Die Tür in die Vertiefung vorn drücken, bis sie anliegt.
+4. Die Blenden auf die Buchsen des Pi stecken, die angeschrägten Kanten zeigen nach außen.
+5. Den Pi **mit den Blenden** gerade von oben einsetzen. Strom und Bild zeigen nach hinten, USB und Netzwerk nach links, von vorn gesehen. Beim Zero liegen alle Buchsen hinten.
+6. Auf jeden Zapfen eine Klemmhülse drücken, bis sie auf der Platine aufliegt. Nur auf die Hülse drücken, nie auf Bauteile.
+7. Je einen Stift ins Dach drücken und das Horn darauf. Die Spitzen zeigen nach außen und oben.
+8. Dach **hinten einhängen**, dort sind die Lüftungsschlitze. Dann **vorn zudrücken**, bis es zweimal klickt.
+9. SD-Karte rechts einschieben, die Kontakte zeigen zur Platine. In der runden Mulde lässt sie sich mit den Fingernägeln wieder greifen.
+
+Am Pi 5 ist rechts neben der Karte eine federnde Taste zum Ein- und Ausschalten. Drücke oben auf den kleinen Punkt.
+
+### Öffnen
+
+![Öffnen](bilder/tafflynos-haus/4b_oeffnen.png)
+
+1. Alle Kabel und die SD-Karte abziehen.
+2. Die zwei breiten Zapfen des Öffners vorn unter dem Dach in die zwei Schlitze drücken.
+3. Gedrückt halten und das Dach vorn anheben, dann hinten aushängen.
+
+### 3. Wärme
+
+Luft kommt unten hinein und hinten unter dem First heraus. Stell das Haus nicht in ein geschlossenes Fach. **Der Pi 5 braucht einen Kühlkörper.** Ein aufgesetzter Lüfter bis 12 mm über der Platine ist eingeplant, wie warm es wird, ist noch nicht gemessen.
+
+### 4. Hörner fürs TafflynModem
+
+Das Modem steckt im [Gehäuse der Poststelle](#poststelle-heltec-e290). Dazu `modemhorn_links.stl`, `modemhorn_rechts.stl`, 2 × `hornklammer.stl` und 2 × `hornstift.stl` drucken. Horn mit dem Stift auf die Klammer stecken und die Klammer oben über die Kante des Gehäuses schieben. Halte Abstand zur Antenne und schiebe die Klammer nicht über die Tasten.
 
 ---
 
@@ -386,7 +465,7 @@ Mit angesteckter Antenne, noch ohne Akku: [Firmware aufspielen](#firmware-aufspi
 2. Akku- und Antennenkabel durch die Öffnung der Zwischenwand führen. Zwischenwand mit den vier Säulen auf die Ecken der Platine setzen.
 3. Antenne und Akku einstecken. Kein Kabel darf unter einer Säule oder am Rand liegen.
 4. Rückschale an der Seite mit den Tasten schräg einhängen, gegenüber zudrücken, bis es zweimal klickt. Nicht pressen.
-5. Klebefüße unter `fuss_hochkant` kleben. Gehäuse **hochkant** hineinstellen: USB-C nach oben, Tasten rechts.
+5. Vier Steckfüße (`fuss.stl` aus dem Ordner „gemeinsam“) unten in `fuss_hochkant` drücken. Gehäuse **hochkant** hineinstellen: USB-C nach oben, Tasten rechts.
 6. USB-C von oben einstecken, das Kabel locker nach hinten führen. Antenne nach oben klappen.
 
 Rechts liegt oben BOOT, darunter USER, darunter RST hinter dem Nadelloch (Büroklammer). **Nichts darüber abstellen, was tropfen kann:** USB-Buchse und Lüftung zeigen nach oben.
@@ -399,13 +478,15 @@ Rechts liegt oben BOOT, darunter USER, darunter RST hinter dem Nadelloch (Bürok
 
 ### 7. Öffnen
 
-USB-C abziehen, Gehäuse aus dem Fuß heben. Beide Zapfen des Werkzeugs in die zwei Fenster gegenüber den Tasten drücken und dabei die Rückschale dort abziehen. **Zuerst den Akku ausstecken**, dann erst die Antenne.
+USB-C abziehen, Gehäuse aus dem Fuß heben. Die zwei breiten Zapfen des Öffners in die zwei Fenster gegenüber den Tasten drücken und dabei die Rückschale dort abziehen. **Zuerst den Akku ausstecken**, dann erst die Antenne.
+
+![Öffnen](bilder/poststelle/oeffnen.png)
 
 ### 8. Mit Heltec V3, V4 oder T190
 
 ![V3 und T190](bilder/poststelle/varianten.png)
 
-Rückschale, Werkzeug und Akkufach sind dieselben. Diese Platinen stehen **quer** in `fuss.stl` statt hochkant in `fuss_hochkant.stl`, USB-C links, Tasten oben, Rasthaken unten. Statt `front.stl`, `zwischenwand.stl` und `taste.stl` druckst du:
+Rückschale, Öffner und Akkufach sind dieselben. Diese Platinen stehen **quer** in `fuss.stl` statt hochkant in `fuss_hochkant.stl`, USB-C links, Tasten oben, Rasthaken unten. Statt `front.stl`, `zwischenwand.stl` und `taste.stl` druckst du:
 
 | Platine | Front | Zwischenwand | Taste |
 |---|---|---|---|
@@ -466,7 +547,7 @@ Drucke Front und Einsatz zuerst und probiere die Elektronik an.
 
 ### 4. Öffnen
 
-Netzteil abziehen, Kasten aus dem Sockel heben. Mit einem Holz- oder Kunststoffstab durch die Fenster links und rechts die Haken leicht nach innen drücken und die Front an der Kerbe unten abziehen. Kein Metall benutzen, innen liegt der Akku. **Zuerst den Akku ausstecken.**
+Netzteil abziehen, Kasten aus dem Sockel heben. Einen breiten Zapfen des Öffners in das Fenster links drücken und die Front dort ein Stück herausziehen, dann rechts genauso. Klemmt sie, hilft der Spatel in der Kerbe unten. Kein Metall benutzen, innen liegt der Akku. **Zuerst den Akku ausstecken.**
 
 ## Postamt
 
@@ -556,13 +637,13 @@ Kabel nach oben in den freien Raum legen, nichts einklemmen. Front gerade ansetz
 
 ### 7. Karte wechseln
 
-Netzteil und Netzwerkkabel abziehen. Haken durch die Fenster oben und unten leicht nach innen drücken, Front an der Kerbe oben abziehen. Die Karte steckt links am Ende der Platine und lässt sich dort zur Seite herausziehen. **Nie im Betrieb herausziehen.**
+Netzteil und Netzwerkkabel abziehen. Kiste von der Palette nehmen. Die zwei breiten Zapfen des Öffners oben in die Fenster drücken und die Front dort ein Stück herausziehen, dann unten genauso. Die Karte steckt links am Ende der Platine und lässt sich dort zur Seite herausziehen. **Nie im Betrieb herausziehen.**
 
 ## Fahrmodul
 
 Das Fahrgestell „Wanderkiesel“ für das [runde Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse). Teile: [Bestellliste](bestellliste.md#fahrmodul-ausbaustufe).
 
-> **Ungetestet.** Noch nie gedruckt und nie auf echter Hardware gefahren, nur mit einem Fahr-Simulator am PC geprüft. Lass es am Anfang nie unbeaufsichtigt und nicht in der Nähe einer Treppe fahren.
+> **Ungetestet.** Noch nie gedruckt und nie auf echter Hardware gefahren, nur am PC mit nachgebildeter Fahrphysik geprüft. Lass es am Anfang nie unbeaufsichtigt und nicht in der Nähe einer Treppe fahren.
 
 | Fertig mit Tafflyn | Innen |
 |---|---|
@@ -609,10 +690,10 @@ Mit dem Testteil prüfen: Der Motor klickt mit leichtem Druck in den Kanal, das 
 
 1. **Kugeln:** Je eine Kugel von oben in einen Kugelhalter legen. Halter von unten in die runden Löcher vorn und hinten drücken, bis die drei Finger einrasten.
 2. **Abgrund-Sensoren:** TCRT5000 mit den Bauteilen nach unten in den Sensorhalter legen, Halter vorn links und rechts ins Bodenfenster stecken.
-3. **Hindernis-Sensoren:** FC-51 von innen hinter die zwei Fenster vorn legen, LEDs nach außen. Einen eigenen Halter gibt es noch nicht, ein Streifen Klebeband hilft.
+3. **Hindernis-Sensoren:** FC-51 von innen hinter die zwei Fenster vorn legen, LEDs nach außen. Einen eigenen Halter gibt es noch nicht, Deckel und Kabel halten sie.
 4. **Motoren:** Kabel anstecken, dann von oben in die Kanäle drücken. Das Getriebe zeigt zum Radkasten, die Welle liegt im Schlitz.
 5. **Akku:** Polarität am Aufdruck der Platine prüfen. Von vorn unter die Brücke schieben, bis die Nase einrastet. **Stecker noch nicht einstecken.**
-6. **Platine:** Kabel nach der Tabelle anschließen, Platine auf die vier Stifte drücken. USB-C zeigt nach hinten zur Öffnung.
+6. **Platine:** Kabel nach der Tabelle anschließen, Platine auf die vier Stifte drücken. USB-C zeigt nach hinten. Das Kabel zum Laden und Aufspielen wird durch die längliche Öffnung hinten geschoben und innen eingesteckt.
 7. **Räder:** O-Ring in die Nut spannen, Rad auf die Welle drücken, flache Seite der Bohrung auf die Abflachung.
 8. **Akku einstecken**, Deckel auflegen und rundum eindrücken, bis die vier Zungen klicken.
 
@@ -627,7 +708,7 @@ Mit dem Testteil prüfen: Der Motor klickt mit leichtem Druck in den Kanal, das 
 
 ### 6. Öffnen
 
-Akku-Schalter aus. Spatel des Öffnungswerkzeugs in eine Kerbe am Deckelrand stecken, die Zunge nach außen drücken und den Deckel dort anheben. Reihum wiederholen.
+Akku-Schalter aus. Spatel des Öffners in eine Kerbe am Deckelrand stecken, die Zunge nach außen drücken und den Deckel dort anheben. Reihum wiederholen.
 
 ### Bekannte offene Punkte
 

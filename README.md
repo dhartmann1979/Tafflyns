@@ -1,5 +1,7 @@
 # Tafflyns
 
+![Tafflyns: kleine Wesen mit eigenem Kopf](docs/bilder/marke/tafflyns.png)
+
 **Tafflyns** sind kleine, lernende Taschen-Wesen auf ESP32-Basis. Sie schlüpfen aus einem Ei, wollen gepflegt und bespielt werden, lernen Wörter, Orte und Menschen kennen und treffen Artgenossen in der Nähe per Funk, ganz ohne Internet.
 
 ![Jedes Tafflyn sieht anders aus](docs/bilder/firmware/vielfalt.png)
@@ -20,17 +22,21 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 | Was | Für |
 |---|---|
 | **Tafflyns-App** | Für Linux, Windows und macOS: Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
-| **Tafflyns-App für Android** | Ab Android 10: dein Tafflyn zieht aufs Handy und wieder zurück. Sie ersetzt „Tafflyn unterwegs“ als normales Update. Dateiname: `Tafflyn-unterwegs-v….apk` |
+| **Tafflyns-App für Android** | Ab Android 10: dein Tafflyn zieht aufs Handy und wieder zurück. Dateiname: `Tafflyns.apk`. Hast du schon eine ältere Version, installiere sie einmal von Hand darüber, ohne die alte zu löschen |
 | **Tafflyn auf der Uhr** | Redmi Watch 6: `Tafflyn-Uhr-v….rpk`, [so geht es](docs/handbuch.md#auf-der-uhr) |
 | **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Die Tafflyns-App lädt die richtige von selbst |
 | **Druckdateien** | `Tafflyns-Druckdateien-v….zip`: alle Gehäuse als STL |
 | **[TafflynOS](https://github.com/dhartmann1979/Tafflyns/tree/main/tafflynos)** | Vorschau, nur Quelltext: die künftige Basis auf dem Raspberry Pi Zero 2 W, freie Software |
-
 | **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns über LoRa zu Freunden, mit einer Basis ab 1.1.0. Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |
 
 Die Apps für PC und Android finden neue Versionen selbst und prüfen jede Datei vor dem Installieren. Zum Ausprobieren brauchst du kein Gerät, in der Tafflyns-App läuft die echte Firmware.
 
 ## Geräte
+
+| <img src="docs/bilder/geraete/t-embed.png" width="72" alt=""><br>T-Embed | <img src="docs/bilder/geraete/t-deck.png" width="72" alt=""><br>T-Deck | <img src="docs/bilder/geraete/rundes-geraet.png" width="72" alt=""><br>Rundes Gerät | <img src="docs/bilder/geraete/cyd.png" width="72" alt=""><br>CYD | <img src="docs/bilder/geraete/ohne-display.png" width="72" alt=""><br>Ohne Display |
+|:-:|:-:|:-:|:-:|:-:|
+| <img src="docs/bilder/geraete/basis.png" width="72" alt=""><br>Einfache Basis | <img src="docs/bilder/geraete/tv-basis.png" width="72" alt=""><br>TV-Basis | <img src="docs/bilder/geraete/buero-basis.png" width="72" alt=""><br>Büro-Basis | <img src="docs/bilder/geraete/display-basis.png" width="72" alt=""><br>Display-Basis | |
+| <img src="docs/bilder/geraete/poststelle.png" width="72" alt=""><br>Poststelle | <img src="docs/bilder/geraete/postkasten.png" width="72" alt=""><br>Postkasten | <img src="docs/bilder/geraete/postamt.png" width="72" alt=""><br>Postamt | <img src="docs/bilder/geraete/speicherbasis.png" width="72" alt=""><br>Speicherbasis | <img src="docs/bilder/geraete/fahrmodul.png" width="72" alt=""><br>Fahrmodul |
 
 | | Geräte |
 |---|---|

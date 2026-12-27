@@ -6,24 +6,24 @@ Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firm
 
 **Am einfachsten fängst du so an:** ein fertiges [T-Embed](#t-embed-cc1101) als Tafflyn und ein [ESP32-S3-Entwicklerboard](#einfache-basis) als Basis. Beides läuft auf echter Hardware, und du brauchst weder Lötkolben noch 3D-Drucker.
 
-| Gerät | Aufgabe | Arbeit | Stand |
-|---|---|---|---|
-| [T-Embed CC1101](#t-embed-cc1101) | Tafflyn | nur Firmware | **läuft auf echter Hardware** |
-| [T-Deck, T-Deck Plus](#t-deck-und-t-deck-plus) | Tafflyn | nur Firmware | **läuft auf echter Hardware** (T-Deck Plus) |
-| [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
-| [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | nur Firmware | ungetestet |
-| [Board ohne Display](#tafflyn-ohne-display) | Tafflyn | nur Firmware | ungetestet |
-| [Einfache Basis](#einfache-basis) | Basis | nur Firmware | **läuft auf echter Hardware** |
-| [TV-Basis](#tv-basis) | Basis mit Bildschirm | Firmware, Umbau freiwillig | **läuft auf echter Hardware**, Klang nicht bestätigt |
-| [Büro-Basis](#büro-basis) | Basis mit Luftsensor | vier Kabel | **läuft auf echter Hardware**, Sensor nicht bestätigt |
-| [TafflynOS-Haus](#tafflynos-haus-raspberry-pi) | Zentrale auf dem Raspberry Pi | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
-| [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | drucken, stecken, klemmen | ungetestet, Gehäuse noch nie gedruckt |
-| [Poststelle (Modul)](#poststelle-heltec-e290) | Briefe über LoRa | drucken, stecken | Gehäuse noch nie gedruckt, noch kein Brief über echtes LoRa |
-| [Postkasten](#postkasten) | leuchtet bei Post | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
-| [Postamt](#postamt) | Postfächer und Archiv | acht Kabel | ungetestet, noch ohne Gehäuse |
-| [Speicherbasis (Modul)](#speicherbasis) | Lager auf microSD | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
-| [Fahrmodul](#fahrmodul) | fährt dein Tafflyn | drucken, stecken, verkabeln | ungetestet, Gehäuse noch nie gedruckt |
-| [Nest-Sockel](#nest-sockel) | hält zwei runde Geräte | drucken | noch nie gedruckt |
+| | Gerät | Aufgabe | Arbeit | Stand |
+|---|---|---|---|---|
+| <img src="bilder/geraete/t-embed.png" width="40" alt=""> | [T-Embed CC1101](#t-embed-cc1101) | Tafflyn | nur Firmware | **läuft auf echter Hardware** |
+| <img src="bilder/geraete/t-deck.png" width="40" alt=""> | [T-Deck, T-Deck Plus](#t-deck-und-t-deck-plus) | Tafflyn | nur Firmware | **läuft auf echter Hardware** (T-Deck Plus) |
+| <img src="bilder/geraete/rundes-geraet.png" width="40" alt=""> | [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
+| <img src="bilder/geraete/cyd.png" width="40" alt=""> | [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | nur Firmware | ungetestet |
+| <img src="bilder/geraete/ohne-display.png" width="40" alt=""> | [Board ohne Display](#tafflyn-ohne-display) | Tafflyn | nur Firmware | ungetestet |
+| <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | nur Firmware | **läuft auf echter Hardware** |
+| <img src="bilder/geraete/tv-basis.png" width="40" alt=""> | [TV-Basis](#tv-basis) | Basis mit Bildschirm | Firmware, Umbau freiwillig | **läuft auf echter Hardware**, Klang nicht bestätigt |
+| <img src="bilder/geraete/buero-basis.png" width="40" alt=""> | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | vier Kabel | **läuft auf echter Hardware**, Sensor nicht bestätigt |
+| <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS-Haus](#tafflynos-haus-raspberry-pi) | Zentrale auf dem Raspberry Pi | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
+| <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | drucken, stecken, klemmen | ungetestet, Gehäuse noch nie gedruckt |
+| <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle (Modul)](#poststelle-heltec-e290) | Briefe über LoRa | drucken, stecken | Gehäuse noch nie gedruckt, noch kein Brief über echtes LoRa |
+| <img src="bilder/geraete/postkasten.png" width="40" alt=""> | [Postkasten](#postkasten) | leuchtet bei Post | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
+| <img src="bilder/geraete/postamt.png" width="40" alt=""> | [Postamt](#postamt) | Postfächer und Archiv | acht Kabel | ungetestet, noch ohne Gehäuse |
+| <img src="bilder/geraete/speicherbasis.png" width="40" alt=""> | [Speicherbasis (Modul)](#speicherbasis) | Lager auf microSD | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
+| <img src="bilder/geraete/fahrmodul.png" width="40" alt=""> | [Fahrmodul](#fahrmodul) | fährt dein Tafflyn | drucken, stecken, verkabeln | ungetestet, Gehäuse noch nie gedruckt |
+|  | [Nest-Sockel](#nest-sockel) | hält zwei runde Geräte | drucken | noch nie gedruckt |
 
 **Ungetestet** heißt: am PC und zum Teil im Emulator geprüft, aber noch nie auf diesem Gerät gelaufen. **Noch nie gedruckt** heißt: am PC konstruiert und auf Überschneidungen geprüft. Rechne dort mit Nacharbeit, drucke zuerst das genannte Probeteil und bestelle nicht gleich mehrere Sätze.
 
@@ -113,7 +113,7 @@ Danach kommen neue Versionen von selbst, siehe [Updates](handbuch.md#firmware-f�
 Gilt für jedes Gerät mit LiPo-Akku. Falsch behandelt kann er brennen.
 
 - Nur Akkus **mit Schutzschaltung** nehmen. Einen verbeulten, aufgeblähten oder riechenden Akku nicht einbauen, sondern zur Sammelstelle bringen.
-- **Polarität messen**, bevor du ihn zum ersten Mal einsteckst: Plus muss auf der Seite „+“ der Buchse liegen. Die Kabelfarbe allein sagt es nicht. Wie das geht, steht in der [Bestellliste](bestellliste.md#️-akku-polarität-prüfen-wichtig).
+- **Polarität messen**, bevor du ihn zum ersten Mal einsteckst: Plus muss auf der Seite „+“ der Buchse liegen. Die Kabelfarbe allein sagt es nicht. Wie das geht, steht in der [Bestellliste](bestellliste.md#akku-polarität-prüfen-wichtig).
 - Nicht knicken, nicht bohren, nichts Spitzes in seine Nähe. Er muss **ohne Druck** ins Fach passen.
 - Rot und Schwarz dürfen sich nie berühren.
 - Das erste Laden beaufsichtigen, auf fester, nicht brennbarer Unterlage. Wird er mehr als handwarm: Netzteil ziehen, Akku abstecken, nach draußen bringen.
@@ -126,6 +126,8 @@ Gilt für jedes Gerät mit LiPo-Akku. Falsch behandelt kann er brennen.
 
 ## T-Embed CC1101
 
+<img src="bilder/geraete/t-embed.png" width="88" align="right" alt="">
+
 Fertiges Gerät im Gehäuse mit Drehrad. **Läuft auf echter Hardware.**
 
 1. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **LilyGO T-Embed CC1101**. War vorher eine andere Firmware darauf, lass die Sicherung an, sonst bekommst du sie nicht zurück.
@@ -135,6 +137,8 @@ Fertiges Gerät im Gehäuse mit Drehrad. **Läuft auf echter Hardware.**
 **Es läuft, wenn** das Ei auf dem Bildschirm steht und der Ring auf Drehen reagiert. [Bedienung am T-Embed](handbuch.md#bedienung-am-t-embed)
 
 ## T-Deck und T-Deck Plus
+
+<img src="bilder/geraete/t-deck.png" width="88" align="right" alt="">
 
 Fertiges Gerät mit Tastatur, eine Firmware für beide. Auf dem T-Deck Plus läuft sie auf echter Hardware mit 51 bis 62 Bildern je Sekunde.
 
@@ -146,6 +150,8 @@ LoRa, GPS und Speicherkarte nutzt dein Tafflyn noch nicht. [Bedienung am T-Deck]
 
 ## CYD 2,8 Zoll
 
+<img src="bilder/geraete/cyd.png" width="88" align="right" alt="">
+
 Günstiges Board mit Touch-Bildschirm (ESP32-2432S028R). **Ungetestet**, rechne mit Kleinigkeiten wie einem verschobenen Bild.
 
 1. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **CYD 2.8 Zoll**.
@@ -154,6 +160,8 @@ Günstiges Board mit Touch-Bildschirm (ESP32-2432S028R). **Ungetestet**, rechne 
 Das CYD hat wenig Speicher: Updates gehen nur per USB, und der gemeinsame Radioempfang fehlt. [Bedienung am CYD](handbuch.md#bedienung-am-cyd)
 
 ## Tafflyn ohne Display
+
+<img src="bilder/geraete/ohne-display.png" width="88" align="right" alt="">
 
 Ein nacktes Entwicklerboard als vollwertiges Tafflyn, bedient über eine Basis. **Ungetestet.**
 
@@ -164,6 +172,8 @@ Ein nacktes Entwicklerboard als vollwertiges Tafflyn, bedient über eine Basis. 
 **Es läuft, wenn** die LED blau an- und abschwillt. Bleibt sie dunkel, sitzt sie an einem anderen Pin als GPIO 48, alles andere geht trotzdem. [Mehr dazu](handbuch.md#tafflyn-ohne-display)
 
 ## Rundes Gerät mit Gehäuse
+
+<img src="bilder/geraete/rundes-geraet.png" width="88" align="right" alt="">
 
 Das Tafflyn für die Hand: Waveshare ESP32-S3-Touch-AMOLED-1.75 im gedruckten Gehäuse „Kiesel“, rund 74 × 70 × 40 mm. Stecken und klipsen, geöffnet wird nur mit dem gedruckten Werkzeug.
 
@@ -240,6 +250,8 @@ Der Testring ist der vordere Teil der Frontschale mit Board-Halter, Rastnasen, U
 
 ## Einfache Basis
 
+<img src="bilder/geraete/basis.png" width="88" align="right" alt="">
+
 Ein ESP32-S3-Entwicklerboard N16R8 mit zwei USB-C-Buchsen und einer LED. **Läuft auf echter Hardware.** Mehr als Board, Kabel und Netzteil brauchst du nicht.
 
 1. [Firmware aufspielen](#firmware-aufspielen): Modul **Basis**, Board **ESP32-S3-Entwicklerboard N16R8**. Klappt es an einer USB-Buchse nicht, nimm die andere.
@@ -249,6 +261,8 @@ Ein ESP32-S3-Entwicklerboard N16R8 mit zwei USB-C-Buchsen und einer LED. **Läuf
 **Es läuft, wenn** <http://tafflyns.local> im Browser das Webinterface zeigt. Was die LED bedeutet, steht im [Handbuch](handbuch.md#die-led-der-basis).
 
 ## TV-Basis
+
+<img src="bilder/geraete/tv-basis.png" width="88" align="right" alt="">
 
 Der kleine Würfel „Nerdminer TV“ (NMMiner NM-TV-154) mit 1,54-Zoll-Bildschirm. **Läuft auf echter Hardware**, nur der Klang ist noch nicht bestätigt.
 
@@ -267,9 +281,13 @@ Der kleine Würfel „Nerdminer TV“ (NMMiner NM-TV-154) mit 1,54-Zoll-Bildschi
 
 ## Büro-Basis
 
+<img src="bilder/geraete/buero-basis.png" width="88" align="right" alt="">
+
 Basis fürs Büro mit dem Sensor BME680 für Temperatur, Luftfeuchte, Luftdruck und Luftqualität. Board, Funk und WLAN **laufen auf echter Hardware**. Der Sensor hat dort mit dieser Firmware noch nicht geantwortet, plan ihn als Versuch ein. Ein Gehäuse gibt es nicht.
 
 1. Ohne Strom vier Kabel stecken, **nach dem Aufdruck, nicht nach der Farbe**. Falsch gepolt kann der Sensor kaputtgehen.
+
+![Verdrahtung der Büro-Basis](bilder/verdrahtung/buero-basis.png)
 
 | Sensor BME680 | ESP32-Entwicklerboard | LILYGO T7 V1.5, weißer Stecker |
 |---|---|---|
@@ -284,6 +302,8 @@ Basis fürs Büro mit dem Sensor BME680 für Temperatur, Luftfeuchte, Luftdruck 
 **Es läuft, wenn** im Webinterface unter **Module**, **Büro** Messwerte stehen. Fehlen sie, zeigt dort die Karte **I²C-Suche**, was an den Kabeln los ist, siehe [Handbuch](handbuch.md#büro-basis-mit-ladeschale-und-luftsensor).
 
 ## Display-Basis (3,5 Zoll)
+
+<img src="bilder/geraete/display-basis.png" width="88" align="right" alt="">
 
 Teile: [Bestellliste](bestellliste.md#display-basis-35-zoll). Werkzeug: Schere, Abisolierzange, Multimeter.
 
@@ -429,6 +449,8 @@ Das Modem steckt im [Gehäuse der Poststelle](#poststelle-heltec-e290). Dazu `mo
 
 ## Poststelle (Heltec E290)
 
+<img src="bilder/geraete/poststelle.png" width="88" align="right" alt="">
+
 Ein **Modul** für die Basis, das Briefe der Tafflyns über LoRa zu Freunden bringt. Eine Basis brauchst du zusätzlich.
 
 ![Ansicht](bilder/poststelle/ansicht.png)
@@ -504,6 +526,8 @@ Alles andere geht wie oben, mit diesen Unterschieden:
 
 ## Postkasten
 
+<img src="bilder/geraete/postkasten.png" width="88" align="right" alt="">
+
 ![Postkasten](bilder/postkasten/leuchtbrief.png)
 
 > **Ungetestet.** Das Gehäuse wurde noch nie gedruckt, die Firmware lief noch auf keinem dieser Boards. Teile: [Bestellliste](bestellliste.md#postkasten).
@@ -551,6 +575,8 @@ Netzteil abziehen, Kasten aus dem Sockel heben. Einen breiten Zapfen des Öffner
 
 ## Postamt
 
+<img src="bilder/geraete/postamt.png" width="88" align="right" alt="">
+
 Der Postkasten mit 1,14-Zoll-Display: Postfächer mit Gesichtern, Karten, Archiv und eine eigene Webseite. Er hängt dauerhaft am USB-Netzteil und braucht eine Basis. Teile: [Bestellliste](bestellliste.md#postamt).
 
 > **Ungetestet.** Am PC und im Emulator geprüft, auf der echten Platine noch nicht. Ein Gehäuse gibt es noch nicht.
@@ -558,6 +584,8 @@ Der Postkasten mit 1,14-Zoll-Display: Postfächer mit Gesichtern, Karten, Archiv
 ![Die Seiten am Display](bilder/postamt/display.png)
 
 1. **Ohne Strom** nach dem Aufdruck verbinden:
+
+![Verdrahtung des Postamts](bilder/verdrahtung/postamt.png)
 
 | Display | MINI D1 ESP32 |
 |---|---|
@@ -577,6 +605,8 @@ Der Postkasten mit 1,14-Zoll-Display: Postfächer mit Gesichtern, Karten, Archiv
 **Es läuft, wenn** das Display die Postfächer zeigt und <http://postamt.local> im Browser aufgeht. Das Passwort ist das der Basis. [Bedienung](handbuch.md#postkasten-und-postamt)
 
 ## Speicherbasis
+
+<img src="bilder/geraete/speicherbasis.png" width="88" align="right" alt="">
 
 Kiste auf einer Palette mit Speicherkarte. Teile: [Bestellliste](bestellliste.md#speicherbasis).
 
@@ -641,6 +671,8 @@ Netzteil und Netzwerkkabel abziehen. Kiste von der Palette nehmen. Die zwei brei
 
 ## Fahrmodul
 
+<img src="bilder/geraete/fahrmodul.png" width="88" align="right" alt="">
+
 Das Fahrgestell „Wanderkiesel“ für das [runde Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse). Teile: [Bestellliste](bestellliste.md#fahrmodul-ausbaustufe).
 
 > **Ungetestet.** Noch nie gedruckt und nie auf echter Hardware gefahren, nur am PC mit nachgebildeter Fahrphysik geprüft. Lass es am Anfang nie unbeaufsichtigt und nicht in der Nähe einer Treppe fahren.
@@ -671,6 +703,8 @@ Mit dem Testteil prüfen: Der Motor klickt mit leichtem Druck in den Kanal, das 
 [Firmware aufspielen](#firmware-aufspielen): Modul **Fahrmodul**, Board **Waveshare General Driver for Robots**. Noch ohne Akku.
 
 ### 3. Verdrahtung
+
+![Verdrahtung des Fahrmoduls](bilder/verdrahtung/fahrmodul.png)
 
 | Teil | Anschluss |
 |---|---|

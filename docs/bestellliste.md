@@ -6,21 +6,21 @@
 
 ## Überblick
 
-| Gerät | Aufgabe | Ungefähr | Stand |
-|---|---|---|---|
-| [T-Embed CC1101](#t-embed-cc1101) | Tafflyn | 58 bis 72 € | **läuft** |
-| [T-Deck Plus](#t-deck-und-t-deck-plus) | Tafflyn mit Tastatur | 120 € | **läuft** |
-| [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | 50 bis 65 € | ungetestet |
-| [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | 13 € | ungetestet |
-| [Einfache Basis](#einfache-basis) | Basis | Board, Kabel und Netzteil | **läuft** |
-| [TV-Basis](#tv-basis) | Basis mit Bildschirm | wechselt | **läuft** |
-| [Büro-Basis](#büro-basis) | Basis mit Luftsensor | Board und 21 € für den Sensor | **läuft**, Sensor nicht bestätigt |
-| [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | 98 € | ungetestet |
-| [Poststelle](#poststelle-heltec-e290) | Modul: Briefe über LoRa | 45 bis 81 € | als Modul ungetestet |
-| [Postkasten](#postkasten) | Modul: leuchtet bei Post | 21 oder 59 € | ungetestet |
-| [Postamt](#postamt) | Modul: Postfächer und Archiv | wechselt | ungetestet |
-| [Speicherbasis](#speicherbasis) | Modul: Lager auf microSD | 39 € | ungetestet |
-| [Fahrmodul](#fahrmodul-ausbaustufe) | Modul: fährt | 70 bis 80 € | ungetestet |
+| | Gerät | Aufgabe | Ungefähr | Stand |
+|---|---|---|---|---|
+| <img src="bilder/geraete/t-embed.png" width="40" alt=""> | [T-Embed CC1101](#t-embed-cc1101) | Tafflyn | 58 bis 72 € | **läuft** |
+| <img src="bilder/geraete/t-deck.png" width="40" alt=""> | [T-Deck Plus](#t-deck-und-t-deck-plus) | Tafflyn mit Tastatur | 120 € | **läuft** |
+| <img src="bilder/geraete/rundes-geraet.png" width="40" alt=""> | [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | 50 bis 65 € | ungetestet |
+| <img src="bilder/geraete/cyd.png" width="40" alt=""> | [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | 13 € | ungetestet |
+| <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | Board, Kabel und Netzteil | **läuft** |
+| <img src="bilder/geraete/tv-basis.png" width="40" alt=""> | [TV-Basis](#tv-basis) | Basis mit Bildschirm | wechselt | **läuft** |
+| <img src="bilder/geraete/buero-basis.png" width="40" alt=""> | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | Board und 21 € für den Sensor | **läuft**, Sensor nicht bestätigt |
+| <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | 98 € | ungetestet |
+| <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle](#poststelle-heltec-e290) | Modul: Briefe über LoRa | 45 bis 81 € | als Modul ungetestet |
+| <img src="bilder/geraete/postkasten.png" width="40" alt=""> | [Postkasten](#postkasten) | Modul: leuchtet bei Post | 21 oder 59 € | ungetestet |
+| <img src="bilder/geraete/postamt.png" width="40" alt=""> | [Postamt](#postamt) | Modul: Postfächer und Archiv | wechselt | ungetestet |
+| <img src="bilder/geraete/speicherbasis.png" width="40" alt=""> | [Speicherbasis](#speicherbasis) | Modul: Lager auf microSD | 39 € | ungetestet |
+| <img src="bilder/geraete/fahrmodul.png" width="40" alt=""> | [Fahrmodul](#fahrmodul-ausbaustufe) | Modul: fährt | 70 bis 80 € | ungetestet |
 
 **Der einfachste Anfang:** ein T-Embed und eine einfache Basis. Zum Ausprobieren ohne alles reicht die [Tafflyns-App](handbuch.md#14-tafflyns-app-ausprobieren-ohne-hardware).
 
@@ -32,6 +32,8 @@
 
 ## T-Embed CC1101
 
+<img src="bilder/geraete/t-embed.png" width="88" align="right" alt="">
+
 > Preis vom 26.12.2026.
 
 | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
@@ -39,6 +41,8 @@
 | **LilyGO T-Embed CC1101** | [OpenELAB](https://openelab.io/de/products/lilygo-t-embed-cc1101) (zuletzt ausverkauft) | 57,96 €, sonst 72,45 € | Die Fassung **mit CC1101** und ESP32-S3. Gehäuse, Akku und Drehrad sind dran |
 
 ## T-Deck und T-Deck Plus
+
+<img src="bilder/geraete/t-deck.png" width="88" align="right" alt="">
 
 > Preise vom 26.12.2026.
 
@@ -48,6 +52,8 @@
 
 ## CYD 2,8 Zoll
 
+<img src="bilder/geraete/cyd.png" width="88" align="right" alt="">
+
 > Preis vom 26.12.2026.
 
 | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
@@ -56,9 +62,13 @@
 
 ## Tafflyn ohne Display
 
+<img src="bilder/geraete/ohne-display.png" width="88" align="right" alt="">
+
 Dasselbe Board wie bei der [einfachen Basis](#einfache-basis), N16R8 oder N8R8.
 
 ## Rundes Gerät mit Gehäuse
+
+<img src="bilder/geraete/rundes-geraet.png" width="88" align="right" alt="">
 
 > Preise vom 20.12.2026. Alles nur stecken, nichts löten, nichts schrauben.
 
@@ -76,7 +86,7 @@ Dasselbe Board wie bei der [einfachen Basis](#einfache-basis), N16R8 oder N8R8.
 
 Rund 35 g PETG für Front, Rückschale, Taster, Werkzeug und Aufsätze, auf Wunsch 5 g in einer zweiten Farbe. PLA geht auch, die Rasthaken brechen aber leichter. Dateien: [Ordner „gehaeuse“](../druck/gehaeuse).
 
-### ⚠️ Akku-Polarität prüfen (wichtig!)
+### Akku-Polarität prüfen (wichtig!)
 
 Bei 1,25-mm-Akkus gibt es beide Steckerbelegungen. Ein falsch herum gepolter Akku kann das Board zerstören.
 
@@ -95,6 +105,8 @@ Das gilt für jedes Gerät mit Akku, hier am Beispiel des runden Boards:
 
 ## Einfache Basis
 
+<img src="bilder/geraete/basis.png" width="88" align="right" alt="">
+
 | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
 |---|---|---|---|
 | **ESP32-S3-DevKitC-1 N16R8** oder ein baugleiches Board | [TinyTronics](https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/espressif-esp32-s3-devkitc-1-n16r8-16mb-flash-8mb-psram) | im Shop prüfen | **N16R8**: 16 MB Flash und 8 MB PSRAM. Kleinere Fassungen reichen nicht |
@@ -104,6 +116,8 @@ Kein Akku, kein Löten, kein Gehäuse nötig.
 
 ## TV-Basis
 
+<img src="bilder/geraete/tv-basis.png" width="88" align="right" alt="">
+
 | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
 |---|---|---|---|
 | **NMMiner NM-TV-154** („Nerdminer TV“) | Marktplätze wie eBay oder AliExpress | wechselt | Genau dieses Modell mit 1,54-Zoll-Bildschirm. Andere kleine „TV“-Würfel haben oft einen ESP8266 und passen nicht |
@@ -111,6 +125,8 @@ Kein Akku, kein Löten, kein Gehäuse nötig.
 | auf Wunsch: WS2812-LEDs, bis zu 8 Stück | Elektronikhandel | – | 5 V |
 
 ## Büro-Basis
+
+<img src="bilder/geraete/buero-basis.png" width="88" align="right" alt="">
 
 > Preis vom 26.12.2026.
 
@@ -121,6 +137,8 @@ Kein Akku, kein Löten, kein Gehäuse nötig.
 | 4 × **Dupont-Kabel Buchse auf Buchse** | Elektronikhandel | ~2 € | |
 
 ## Display-Basis (3,5 Zoll)
+
+<img src="bilder/geraete/display-basis.png" width="88" align="right" alt="">
 
 Basis mit großem Touch-Display, Lichtleiste und Notstrom-Akku. Stecken und klemmen, kein Löten. **Firmware und Gehäuse sind noch nicht am echten Gerät erprobt.**
 
@@ -147,6 +165,8 @@ Basis mit großem Touch-Display, Lichtleiste und Notstrom-Akku. Stecken und klem
 # Module
 
 ## Poststelle (Heltec E290)
+
+<img src="bilder/geraete/poststelle.png" width="88" align="right" alt="">
 
 Modul für die Basis mit E-Ink-Display und LoRa, für Post zwischen befreundeten Tafflyns über größere Entfernung. Stecken und klipsen, kein Löten. **Das Gehäuse wurde noch nie gedruckt, und über echtes LoRa ging noch kein Brief.**
 
@@ -183,6 +203,8 @@ Welche nehmen? Für ein Gerät im Regal das E290. Für den Postkasten das V3.
 
 ## Postkasten
 
+<img src="bilder/geraete/postkasten.png" width="88" align="right" alt="">
+
 Kleiner Briefkasten, der leuchtet, wenn ein Tafflyn oder ein Freund geschrieben hat. Stecken und klipsen, kein Löten. **Die Firmware ist gebaut, aber nicht am echten Gerät erprobt.**
 
 > Preise vom 24.12.2026, bitte beim Bestellen prüfen.
@@ -209,6 +231,8 @@ Kleiner Briefkasten, der leuchtet, wenn ein Tafflyn oder ein Freund geschrieben 
 
 ## Postamt
 
+<img src="bilder/geraete/postamt.png" width="88" align="right" alt="">
+
 Postkasten mit kleinem Farbdisplay, Archiv und eigener Webseite. Hängt dauerhaft am Netzteil. **Ungetestet, ein Gehäuse gibt es noch nicht.**
 
 | # | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
@@ -220,6 +244,8 @@ Postkasten mit kleinem Farbdisplay, Archiv und eigener Webseite. Hängt dauerhaf
 | A5 | **USB-Kabel und Netzteil 5 V, ab 1 A** | vorhanden? | – | |
 
 ## Speicherbasis
+
+<img src="bilder/geraete/speicherbasis.png" width="88" align="right" alt="">
 
 Kleine Kiste mit Speicherkarte, die Briefe, Tagebuch und ältere Sicherungen aufbewahrt. Stecken und klipsen, kein Löten. **Firmware und Gehäuse sind noch nicht am echten Gerät erprobt.**
 
@@ -238,6 +264,8 @@ Kleine Kiste mit Speicherkarte, die Briefe, Tagebuch und ältere Sicherungen auf
 **Zum Drucken:** rund 140 g PETG, ohne Stützen. Dateien: [Ordner „speicherbasis“](../druck/speicherbasis).
 
 ## Fahrmodul (Ausbaustufe)
+
+<img src="bilder/geraete/fahrmodul.png" width="88" align="right" alt="">
 
 Das Fahrgestell „Wanderkiesel“, in das dein Tafflyn eingeklipst wird. Alles steckbar, kein Löten.
 

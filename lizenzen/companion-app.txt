@@ -199,6 +199,7 @@ Pakete ohne eigenen Lizenztext nennen nur den Namen ihrer Lizenz: alloc-stdlib 0
   nix 0.26.4  (MIT)  https://github.com/nix-rust/nix
   nix 0.31.4  (MIT)  https://github.com/nix-rust/nix
   no_std_io2 0.8.1  (Apache-2.0 OR MIT)  https://github.com/wcampbell0x2a/no-std-io2
+  notify-rust 4.19.1  (MIT OR Apache-2.0)  https://github.com/hoodie/notify-rust
   num-conv 0.2.2  (MIT OR Apache-2.0)  https://github.com/jhpratt/num-conv
   num-traits 0.2.19  (MIT OR Apache-2.0)  https://github.com/rust-num/num-traits
   object 0.40.0  (Apache-2.0 OR MIT)  https://github.com/gimli-rs/object
@@ -302,7 +303,9 @@ Pakete ohne eigenen Lizenztext nennen nur den Namen ihrer Lizenz: alloc-stdlib 0
   tauri 2.13.1  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/tauri
   tauri-codegen 2.8.1  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/tauri
   tauri-macros 2.8.1  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/tauri
+  tauri-plugin-notification 2.8.1  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/plugins-workspace
   tauri-plugin-opener 2.7.3  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/plugins-workspace
+  tauri-plugin-single-instance 2.5.5  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/plugins-workspace
   tauri-runtime 2.13.1  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/tauri
   tauri-runtime-wry 2.14.0  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/tauri
   tauri-utils 2.11.1  (Apache-2.0 OR MIT)  https://github.com/tauri-apps/tauri
@@ -357,8 +360,11 @@ Pakete ohne eigenen Lizenztext nennen nur den Namen ihrer Lizenz: alloc-stdlib 0
   yoke 0.8.4  (Unicode-3.0)  https://github.com/unicode-org/icu4x
   yoke-derive 0.8.4  (Unicode-3.0)  https://github.com/unicode-org/icu4x
   zbus 5.19.0  (MIT)  https://github.com/z-galaxy/zbus/
+  zbus 6.9.0  (MIT)  https://github.com/z-galaxy/zbus/
   zbus_macros 5.19.0  (MIT)  https://github.com/z-galaxy/zbus/
+  zbus_macros 6.9.0  (MIT)  https://github.com/z-galaxy/zbus/
   zbus_names 4.3.5  (MIT)  https://github.com/z-galaxy/zbus/
+  zbus_utils 6.2.0  (MIT)  https://github.com/z-galaxy/zbus/
   zcheapstr 1.4.0  (MIT)  https://github.com/z-galaxy/zcheapstr/
   zerofrom 0.1.8  (Unicode-3.0)  https://github.com/unicode-org/icu4x
   zerofrom-derive 0.1.8  (Unicode-3.0)  https://github.com/unicode-org/icu4x
@@ -368,6 +374,8 @@ Pakete ohne eigenen Lizenztext nennen nur den Namen ihrer Lizenz: alloc-stdlib 0
   zerovec-derive 0.11.7  (Unicode-3.0)  https://github.com/unicode-org/icu4x
   zlib-rs 0.6.10  (Zlib)  https://github.com/trifectatechfoundation/zlib-rs
   zmij 1.0.23  (MIT)  https://github.com/dtolnay/zmij
+  zocket 0.2.2  (MIT)  https://github.com/z-galaxy/zocket
+  zruntime 0.2.5  (MIT)  https://github.com/z-galaxy/zruntime
   zvariant 5.15.1  (MIT)  https://github.com/z-galaxy/zbus/
   zvariant_derive 5.15.1  (MIT)  https://github.com/z-galaxy/zbus/
   zvariant_utils 4.2.0  (MIT)  https://github.com/z-galaxy/zbus/
@@ -705,7 +713,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-Gilt für: @tauri-apps/api 2.13.0, anyhow 1.0.105, async-trait 0.1.92, deku 0.18.1, dtoa 1.0.11, dyn-clone 1.0.20, erased-serde 0.4.12, fdeflate 0.3.7, field-offset 0.3.7, itoa 1.0.19, libc 0.2.192, miniz_oxide 0.8.9, miniz_oxide 0.9.1, num-conv 0.2.2, pin-project-lite 0.2.19, proc-macro2 1.0.107, quote 1.0.47, raw-window-handle 0.6.2, rustc-hash 2.1.5, rustversion 1.0.23, ryu 1.0.23, semver 1.0.28, serde 1.0.230, serde-untagged 0.1.9, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, serde_urlencoded 0.7.1, syn 2.0.119, syn 3.0.10, sync_wrapper 1.0.3, tauri 2.13.1, tauri-codegen 2.8.1, tauri-macros 2.8.1, tauri-plugin-opener 2.7.3, tauri-runtime 2.13.1, tauri-runtime-wry 2.14.0, tauri-utils 2.11.1, thiserror 2.0.21, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, typeid 1.0.3, unicode-ident 1.0.27
+Gilt für: @tauri-apps/api 2.13.0, anyhow 1.0.105, async-trait 0.1.92, deku 0.18.1, dtoa 1.0.11, dyn-clone 1.0.20, erased-serde 0.4.12, fdeflate 0.3.7, field-offset 0.3.7, itoa 1.0.19, libc 0.2.192, miniz_oxide 0.8.9, miniz_oxide 0.9.1, num-conv 0.2.2, pin-project-lite 0.2.19, proc-macro2 1.0.107, quote 1.0.47, raw-window-handle 0.6.2, rustc-hash 2.1.5, rustversion 1.0.23, ryu 1.0.23, semver 1.0.28, serde 1.0.230, serde-untagged 0.1.9, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, serde_urlencoded 0.7.1, syn 2.0.119, syn 3.0.10, sync_wrapper 1.0.3, tauri 2.13.1, tauri-codegen 2.8.1, tauri-macros 2.8.1, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-single-instance 2.5.5, tauri-runtime 2.13.1, tauri-runtime-wry 2.14.0, tauri-utils 2.11.1, thiserror 2.0.21, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, typeid 1.0.3, unicode-ident 1.0.27
 
 Apache License
                         Version 2.0, January 2004
@@ -2267,7 +2275,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Gilt für: crc32fast 1.5.6, ctor 1.0.15, dpi 0.1.2, hex 0.4.3, json-patch 5.0.0, no_std_io2 0.8.1, tao 0.38.0
+Gilt für: crc32fast 1.5.6, ctor 1.0.15, dpi 0.1.2, hex 0.4.3, json-patch 5.0.0, no_std_io2 0.8.1, notify-rust 4.19.1, tao 0.38.0
 
 Apache License
                            Version 2.0, January 2004
@@ -8213,6 +8221,31 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
+Gilt für: notify-rust 4.19.1
+
+MIT License
+
+Copyright (c) 2017 Hendrik Sollich
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
 Gilt für: num-conv 0.2.2
 
 Copyright (c) Jacob Pratt
@@ -11232,11 +11265,36 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-Gilt für: @tauri-apps/api 2.13.0, tauri 2.13.1, tauri-codegen 2.8.1, tauri-macros 2.8.1, tauri-plugin-opener 2.7.3, tauri-runtime 2.13.1, tauri-runtime-wry 2.14.0, tauri-utils 2.11.1
+Gilt für: @tauri-apps/api 2.13.0, tauri 2.13.1, tauri-codegen 2.8.1, tauri-macros 2.8.1, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-runtime 2.13.1, tauri-runtime-wry 2.14.0, tauri-utils 2.11.1
 
 MIT License
 
 Copyright (c) 2017 - Present Tauri Apps Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+Gilt für: tauri-plugin-single-instance 2.5.5
+
+MIT License
+
+Copyright (c) 2017 - Present The Tauri Programme in the Commons Conservancy
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -13231,7 +13289,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-Gilt für: zbus 5.19.0, zbus_macros 5.19.0, zbus_names 4.3.5, zvariant 5.15.1, zvariant_derive 5.15.1
+Gilt für: zbus 5.19.0, zbus 6.9.0, zbus_macros 5.19.0, zbus_macros 6.9.0, zbus_names 4.3.5, zbus_utils 6.2.0, zvariant 5.15.1, zvariant_derive 5.15.1
 
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 
@@ -13339,6 +13397,70 @@ freely, subject to the following restrictions:
    misrepresented as being the original software.
 
 3. This notice may not be removed or altered from any source distribution.
+
+==============================================================================
+Gilt für: zocket 0.2.2
+
+Copyright (c) 2026 Zeeshan Ali Khan & zocket contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+==============================================================================
+Gilt für: zruntime 0.2.5
+
+Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+The broadcast channel (`src/broadcast.rs`), its tests (`src/tests/broadcast.rs`) and its
+benchmark (`benches/broadcast.rs`) come from the async-broadcast crate
+(https://github.com/smol-rs/async-broadcast), under the license above and this notice:
+
+Copyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan
 
 ==============================================================================
 Gilt für: @fontsource-variable/figtree 5.3.1

@@ -5,6 +5,7 @@
 #include "funkradio.h"
 #include "meshdienst.h"
 #include "modulschalter.h"
+#include "stammbaum.h"
 #include "tafflynruf.h"
 #include "zustand.h"
 #include "tafflyn/crypto.hpp"
@@ -50,7 +51,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0)
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen ()
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -96,6 +97,7 @@ void CBruecke::Takt (unsigned t)
 		const u8 a = (CSprachDienst::Get () && CSprachDienst::Get ()->NimmtBefehle () ? 1 : 0) | (CFunkRadio::Get () && CFunkRadio::Get ()->Bietet () ? 2 : 0);
 		Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Sprache, &a, 1), m_IP);
 	}
+	if (m_Sitzung.offen () && t % 20 == 7) Ahnen (t);
 	// Solange etwas fehlt, alle 5 s rufen, sonst jede Minute, damit die Liste stimmt
 	if (!m_nLetzteSuche || t - m_nLetzteSuche >= (m_Sitzung.offen () ? 60u : 5u))
 	{
@@ -341,6 +343,7 @@ void CBruecke::Bewohner (const u8 *p, unsigned n)
 	B.nStufe = p[6], B.nForm = p[7];
 	if (p[5] & 2 || !B.bAussehen) B.nTon = p[8], B.nSatt = p[9], B.nHell = p[10], B.nAnhang = p[11], B.nBeruf = p[12], B.nLehrling = p[13], B.bAussehen = p[5] >> 1 & 1;
 	if (n > 15 && p[14] && p[14] <= sizeof B.Bild && n >= 15u + p[14]) memset (B.Bild, 0, sizeof B.Bild), memcpy (B.Bild, p + 15, B.nBild = p[14]);
+	stammbaum::Gesehen (B.Name, B.nStufe, B.Bild, B.nBild);
 	if (B.nStufe >= 4 && !B.nErwachsen) B.nErwachsen = nUhr;
 	if (B.nStufe < 4) B.nErwachsen = 0;		// auf dem Gerät ist ein neues Leben
 	B.nZuletzt = nUhr;
@@ -537,6 +540,37 @@ void CBruecke::FernDaten (const u8 *p, unsigned n)
 		memcpy (F.p + F.n, p, n);
 		F.p[F.n += n] = 0;
 		if (p[-1]) F.nLage = p[-6], F.bFertig = TRUE;
+		return;
+	}
+}
+// Fragt die Tafflyns der Reihe nach ihrer Familie, jedes alle sechs Stunden. Ältere Firmware kennt die Frage nicht und sagt nur Nein
+void CBruecke::Ahnen (unsigned t)
+{
+	if (m_nAhnenNr)
+	{
+		for (TFern &F : m_Fern)
+		{
+			if (F.nNr != m_nAhnenNr) continue;
+			if (!F.bFertig && t - F.nSeit <= 200) return;
+			if (F.bFertig && F.nLage == 1 && F.p) stammbaum::Merken (F.p, F.n);
+			else if (!F.bFertig || F.nLage != 2) for (TAhnen &a : m_Ahnen) if (a.nID == F.nID) a.nWieder = t + 600;	// nicht erreicht, bald noch einmal
+			delete [] F.p;
+			F = {};
+		}
+		m_nAhnenNr = 0;
+	}
+	for (const TFern &F : m_Fern) if (F.nNr && !F.bFertig && t - F.nSeit <= 200) return;	// der Mensch geht vor
+	for (unsigned i = 0; i < m_nNachbarn; i++)
+	{
+		const u32 nID = m_Nachbar[i].nID;
+		unsigned k = 0;
+		while (k < m_nBewohner && m_Bewohner[k].nID != nID) k++;
+		if (!nID || k == m_nBewohner) continue;
+		TAhnen *A = m_Ahnen;
+		for (TAhnen &a : m_Ahnen) { if (a.nID == nID) { A = &a; break; } if (a.nWieder < A->nWieder) A = &a; }
+		if (A->nID == nID && A->nWieder > t) continue;
+		*A = {nID, t + 6 * 3600};
+		m_nAhnenNr = Fern (nID, 18 /* NestFern::Ahnen in nest.hpp */, "");
 		return;
 	}
 }

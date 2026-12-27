@@ -12,7 +12,7 @@ constexpr size_t kPaketKopf = 25, kPaketMac = 8, kNetz = 6;  // wie mesh.cpp
 
 size_t kopf(uint8_t* z, Art a) { z[0] = 'T', z[1] = 'G', z[2] = kFassung, z[3] = static_cast<uint8_t>(a); return kKopf; }
 bool lies(const uint8_t* p, size_t n, Art& a) {
-  if (n < kKopf || p[0] != 'T' || p[1] != 'G' || p[2] != kFassung || p[3] < 1 || p[3] > 5) return false;
+  if (n < kKopf || p[0] != 'T' || p[1] != 'G' || p[2] != kFassung || p[3] < 1 || p[3] > 6) return false;
   a = static_cast<Art>(p[3]);
   return true;
 }
@@ -68,6 +68,16 @@ bool liesGast(const uint8_t* p, size_t n, Gast& g) {
     sauber(x.z, x.max, p + i + 1, p[i]), i += 1u + p[i];
   }
   return g.id != 0 && g.stufe <= 5 && i == n;
+}
+
+bool liesAhnen(const uint8_t* p, size_t n, AhnenTeil& t) {
+  Art a;
+  if (!lies(p, n, a) || a != Art::Ahnen || n <= kKopf + 8 || n > kKopf + 8 + kAhnenTeil) return false;
+  p += kKopf;
+  t.id = p[0] | p[1] << 8 | p[2] << 16 | static_cast<uint32_t>(p[3]) << 24;
+  t.ab = static_cast<size_t>(p[4] | p[5] << 8), t.gesamt = static_cast<size_t>(p[6] | p[7] << 8), t.n = n - kKopf - 8;
+  t.text = reinterpret_cast<const char*>(p + 8);
+  return t.id && t.gesamt <= kAhnenMax && t.ab + t.n <= t.gesamt;
 }
 
 bool darf(const uint8_t* p, size_t n) {

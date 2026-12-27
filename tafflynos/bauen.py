@@ -4,7 +4,7 @@
   python3 pi/bauen.py                 -> build-pi/TafflynOS-v<Version>.img.xz
   python3 pi/bauen.py --ohne-wesen    ohne die Figuren, zum Veröffentlichen
 Braucht git, make, patch, Compiler für AArch64 (g++-aarch64-linux-gnu) und für den Zero W (gcc-arm-none-eabi, libstdc++-arm-none-eabi-newlib), mtools und Netz zu GitHub. Siehe LIESMICH.md."""
-import hashlib, io, lzma, os, pathlib, re, shutil, struct, subprocess, sys, tarfile, urllib.request
+import hashlib, io, lzma, os, pathlib, re, shutil, struct, subprocess, sys, tarfile, time, urllib.request
 HIER = pathlib.Path(__file__).resolve().parent
 BAU = HIER.parent / "build-pi"
 # Circle und unser Programm werden je Modell eigens übersetzt. Der Pi sucht sich in config.txt den passenden Kernel aus
@@ -41,7 +41,7 @@ def circle(modell):
 def kernel(modell):
     c = f"CIRCLEHOME={CIRCLE[modell]}"
     los("make", "-s", "clean", c, cwd=HIER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite anmelden funkkarte".split():
+    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite stammbaumseite anmelden funkkarte".split():
         (HIER / f"{f}.h").unlink(missing_ok=True)
     los("make", "-s", c, cwd=HIER, stdout=subprocess.DEVNULL)
     # Circle hält für das Programm 8 MB frei (circle.patch) und merkt nicht, wenn es größer wird
@@ -86,8 +86,15 @@ SUMMEN = dict(reversed(z.split()) for z in (HIER / "karte" / "pruefsummen.txt").
 def hole(url, ziel):
     if not ziel.exists():
         ziel.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(url, timeout=60) as r:
-            ziel.write_bytes(r.read())
+        for pause in (5, 15, 45, 0):  # ein kurzer Aussetzer des Servers soll nicht den ganzen Bau kosten
+            try:
+                with urllib.request.urlopen(url, timeout=60) as r:
+                    ziel.write_bytes(r.read())
+                break
+            except OSError:
+                if not pause:
+                    raise
+                time.sleep(pause)
     if hashlib.sha256(ziel.read_bytes()).hexdigest() != SUMMEN[ziel.relative_to(BAU / "laden").as_posix()]:
         ziel.unlink()
         raise SystemExit(f"{ziel.name}: Prüfsumme stimmt nicht, gelöscht")

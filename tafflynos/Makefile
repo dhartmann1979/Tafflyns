@@ -8,7 +8,7 @@ MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o aprs.o faehrmann
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o besuch.o tafflynbesuch.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o modemupdate.o $(MESH)
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o besuch.o stammbaum.o tafflynbesuch.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o modemupdate.o $(MESH)
 EXTRAINCLUDE += -I $(SQLITE) -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
@@ -20,13 +20,15 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
 include $(CIRCLEHOME)/Rules.mk
-web.o: funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
+web.o: stammbaumseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
 musikseite.h: musik.html
 	@printf 'static const char kMusikseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 weltseite.h: welt.html
 	@printf 'static const char kWeltseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 systemseite.h: einstellungen.html
 	@printf 'static const char kSystemseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+stammbaumseite.h: stammbaum.html
+	@printf 'static const char kStammbaum[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 monitorseite.h: monitor.html
 	@printf 'static const char kMonitorseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 modulseite.h: module.html

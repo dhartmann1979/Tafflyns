@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "besuch.h"
 #include "bruecke.h"
+#include "stammbaum.h"
 #include <circle/logger.h>
 #include <circle/net/in.h>
 #include <circle/netdevice.h>
@@ -57,6 +58,7 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 			m_nGaeste++, m_Gast[i].nSekunde = m_Gast[i].nPakete = 0;
 		}
 		TGast &x = m_Gast[i];
+		stammbaum::Gesehen (G.name, G.stufe, G.bild, G.bildLen);
 		x.g = G, x.IP = rVon, x.nPort = nPort, x.nZuletzt = t, x.nAb = CTimer::GetClockTicks64 ();
 		return;
 	}
@@ -64,6 +66,22 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 	{
 		const u32 nID = p[4] | p[5] << 8 | p[6] << 16 | (u32) p[7] << 24;
 		for (unsigned i = 0; i < m_nGaeste; i++) if (m_Gast[i].g.id == nID && m_Gast[i].IP == rVon) { m_Gast[i] = m_Gast[--m_nGaeste]; break; }
+		return;
+	}
+	if (a == b::Art::Ahnen)
+	{
+		// Die Stücke kommen der Reihe nach. Fehlt eines, klappt es eine Minute später
+		static char Text[b::kAhnenMax + 1];
+		static u32 nVon;
+		static unsigned nDa;
+		b::AhnenTeil T;
+		if (!b::liesAhnen (p, n, T)) return;
+		boolean bGast = FALSE;
+		for (unsigned i = 0; i < m_nGaeste; i++) if (m_Gast[i].g.id == T.id && m_Gast[i].IP == rVon) bGast = TRUE;
+		if (!T.ab) nVon = T.id, nDa = 0;
+		if (!bGast || nVon != T.id || nDa != T.ab) return;
+		memcpy (Text + nDa, T.text, T.n), Text[nDa += T.n] = 0;
+		if (nDa == T.gesamt) stammbaum::Merken (Text, nDa), nVon = 0;
 		return;
 	}
 	if (a != b::Art::Funk || !b::darf (p + b::kKopf, n - b::kKopf)) return;

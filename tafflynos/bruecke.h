@@ -100,6 +100,9 @@ private:
 	struct TFern { u32 nID; unsigned nNr, nSeit, n; u8 nWas, nLage; boolean bFertig; char *p; } m_Fern[Auftraege];	// Lage wie in draht.hpp
 	unsigned m_nFern;
 	void FernDaten (const u8 *p, unsigned n);
+	unsigned m_nAhnenNr;		// laufende Frage nach der Familie (stammbaum.h), 0 = keine
+	struct TAhnen { u32 nID; unsigned nWieder; } m_Ahnen[40];	// wann wieder gefragt wird, Sekunden seit dem Start
+	void Ahnen (unsigned nJetzt);
 	void Buch (void);
 	void Bewohner (const u8 *p, unsigned n);
 };

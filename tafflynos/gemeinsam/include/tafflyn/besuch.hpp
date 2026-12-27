@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Besuch: Tafflyns aus der Tafflyns-App (Handy, PC) sind auf TafflynOS zu sehen und treffen über die Funkbrücke die Tafflyns auf den Geräten.
 // UDP im Heimnetz, ohne Anmeldung (docs/55-besuch.md). Ohne Standardbibliothek, wie draht.hpp
-//   App -> Rundruf: Suche. Basis -> App: Hier (Name). Danach App -> Basis: Gast alle zwei Sekunden, Funk in beide Richtungen, zum Schluss Weg
+//   App -> Rundruf: Suche. Basis -> App: Hier (Name). Danach App -> Basis: Gast alle zwei Sekunden, Funk in beide Richtungen, zum Schluss Weg.
+//   Jede Minute Ahnen: seine Familie für den Stammbaum, in Stücken. Ältere Basen überhören das
 #pragma once
 
 #include <stddef.h>
@@ -12,7 +13,7 @@ namespace tafflyn::besuch {
 constexpr uint16_t kPort = 4291;
 constexpr size_t kKopf = 4;           // 'T' 'G' Fassung Art
 constexpr size_t kMax = 600;
-enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg };
+enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen };
 
 // Was die Basis zeigt. Texte sind UTF-8, enden mit 0 und sind nach liesGast() sauber
 struct Gast {
@@ -34,5 +35,10 @@ bool darf(const uint8_t* paket, size_t n);
 inline uint32_t absender(const uint8_t* p) { return p[8] | p[9] << 8 | p[10] << 16 | static_cast<uint32_t>(p[11]) << 24; }
 // Unterschreibt ein Paket aus der Gruppe „von“ neu für die Gruppe „nach“ (Passwörter, leer = öffentliche Gruppe). false: gehört nicht dorthin
 bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach);
+
+// Ahnen: Kennung, Anfang dieses Stücks, Länge des Ganzen, dann ein Stück von ahnenJson()
+struct AhnenTeil { uint32_t id = 0; size_t ab = 0, gesamt = 0, n = 0; const char* text = nullptr; };
+constexpr size_t kAhnenMax = 6000, kAhnenTeil = 500;
+bool liesAhnen(const uint8_t* p, size_t n, AhnenTeil& t);          // mit Kopf
 
 }  // namespace tafflyn::besuch

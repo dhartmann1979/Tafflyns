@@ -171,7 +171,7 @@ boolean Gehoert (const char *pPfad)
 	const char *n = Name (pPfad);
 	static const char *const Einzeln[] = {"wlan.conf", "wlan-gut.txt", "netz.txt", "bruecke.bin", "anmeldung.bin", "system.txt", "einrichten.txt", "kabel.txt", "zuruecksetzen.txt", "wesen/bewohner.txt", "wesen/welt.txt", "vorrat/aufgeraeumt.txt", "sicherung/einspielen.tfp"};
 	for (const char *e : Einzeln) if (!strcmp (n, e)) return TRUE;
-	return !strncmp (n, "mesh/", 5) || !strncmp (n, "sprache/", 8) || !strncmp (n, "module/", 7);
+	return !strncmp (n, "mesh/", 5) || !strncmp (n, "sprache/", 8) || !strncmp (n, "module/", 7) || !strncmp (n, "stammbaum/", 10);
 }
 static boolean Ablegen (const char *n, const void *p, unsigned l)
 {

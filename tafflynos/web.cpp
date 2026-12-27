@@ -19,6 +19,8 @@
 #include "musikseite.h"
 #include "musikdienst.h"
 #include "speicher.h"
+#include "stammbaum.h"
+#include "stammbaumseite.h"
 #include "systemseite.h"
 #include "moduldienst.h"
 #include "modulschalter.h"
@@ -498,7 +500,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/musik-stand") || !strcmp (pPfad, "/musik-liste") || !strcmp (pPfad, "/fern-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/musik-stand") || !strcmp (pPfad, "/musik-liste") || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/geraete"))
 	{
@@ -676,6 +678,15 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		if (n) return *pLaenge = n, *ppArt = "text/html; charset=utf-8", HTTPOK;
 	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt")) return Seite (kWeltseite, sizeof kWeltseite - 1, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/stammbaum")) return Seite (kStammbaum, sizeof kStammbaum - 1, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/stammbaum-stand"))	// Zeilen, siehe stammbaum.h
+	{
+		char Ab[8] = "";
+		Feld (pParams, "ab", Ab, sizeof Ab);
+		if (!(*pLaenge = stammbaum::Lesen (strtoul (Ab, 0, 10), (char *) pZiel, *pLaenge))) return HTTPInternalServerError;
+		*ppArt = "text/plain; charset=utf-8";
+		return HTTPOK;
+	}
 	if (!strcmp (pPfad, "/kapsel.js"))	// das Display der Tafflyns zum Bedienen, gehört zu Tafflyns Welt
 	{
 		if (!(*pLaenge = DateiLesen ("SD:/wesen/kapsel.js", pZiel, *pLaenge))) return HTTPNotFound;

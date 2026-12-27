@@ -38,7 +38,7 @@ jobs:
         with: { node-version: 22, package-manager-cache: false }
       - name: Auftrag lesen
         run: |
-          read -r version stand < flasher.txt || true
+          read -r version stand < <(tr -d '\r' < flasher.txt) || true
           [[ "$version" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ && "$stand" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Auftrag ist ungültig"; exit 1; }
           printf '%s\n' "VERSION=$version" "STAND=$stand" >> "$GITHUB_ENV"
       - name: Rust und Bibliotheken
@@ -54,7 +54,8 @@ jobs:
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
         run: bash .github/skripte/quellcode.sh
-      - name: Prüfen
+      - name: Prüfen   # braucht mtools und dosfstools
+        if: runner.os == 'Linux'
         working-directory: quelle/tafflynos-flasher
         run: bash "$GITHUB_WORKSPACE/.github/skripte/leise.sh" "Tests" cargo test
       - name: Bauen

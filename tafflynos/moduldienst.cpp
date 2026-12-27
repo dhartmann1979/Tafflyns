@@ -15,7 +15,9 @@
 #define ORDNER SD "/module"
 #define EINGANG "sicherung/einspielen.tfp"	// geprüft und angenommen, wird beim nächsten Start eingespielt
 #define PUFFER 0x20000
-#define SEITE 0x180000				// so groß darf die Webseite eines Senders sein
+#define SEITE 0x180000				// so groß darf die Webseite eines Senders oder einer Zeitung sein
+#define SATELLITEN SD "/wesen/satelliten.csv"	// davor eine Zeile mit der Uhrzeit. Nicht bei den Einstellungen, damit sie in keine Sicherung kommen
+#define HEIMAT SD "/wesen/heimat.json"
 static const char Von[] = "module";
 CModulDienst *CModulDienst::s_pIch = 0;
 
@@ -101,7 +103,7 @@ private:
 
 CModulDienst::CModulDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_Netz (pNetz), m_Heim (pNetz), m_HttpNetz (m_Netz), m_HttpHeim (m_Heim), m_pNetzPuffer (new char[PUFFER]), m_pHeimPuffer (new char[PUFFER]),
-	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
+	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
 	m_Taste (Keine), m_nLaut (-1), m_nTaste (0), m_nGesehen (0)
 {
 	SetName ("module");
@@ -143,6 +145,81 @@ void CModulDienst::Laden (void)
 		s.stand = *g[5] >= '0' && *g[5] <= '3' ? *g[5] - '0' : 0;
 	}
 }
+// zeitung.txt: je Zeile eine Adresse
+boolean CModulDienst::ZeitungSichern (void)
+{
+	CString T;
+	for (int i = 0; i < m_Zeitung.n; i++) T.Append (m_Zeitung.quelle[i].url), T.Append ("\n");
+	return DateiSchreiben (ORDNER "/zeitung.txt", (const char *) T, T.GetLength ());
+}
+// Reihum eine Quelle nach der anderen, jede einmal in der Stunde
+void CModulDienst::Zeitungslauf (unsigned t)
+{
+	for (int i = 0; i < m_Zeitung.n; i++)
+	{
+		if (t < m_nZeitung[i]) continue;
+		m_nZeitung[i] = t + 900;
+		char *p = new char[SEITE];
+		if (!p) return;
+		char Url[Zeitung::kUrl];
+		strcpy (Url, m_Zeitung.quelle[i].url);
+		const boolean bGut = m_Zeitung.hole (m_HttpNetz, i, p, SEITE, plattform::uhrzeit ());
+		delete [] p;
+		if (bGut && i < m_Zeitung.n && !strcmp (Url, m_Zeitung.quelle[i].url)) m_nZeitung[i] = t + 3600;
+		return;
+	}
+}
+// Kp-Wert alle halbe Stunde. Bahnen alle sechs Stunden: CelesTrak sperrt aus, wer öfter als alle zwei Stunden fragt, darum gilt das auch nach einem Neustart
+void CModulDienst::Himmelslauf (unsigned t)
+{
+	size_t l;
+	const unsigned nJetzt = plattform::uhrzeit ();
+	if (t >= m_nKp)
+	{
+		const int s = m_HttpNetz.hole ("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json", "", m_pNetzPuffer, PUFFER, &l, 20000);
+		m_nKp = t + (s == 200 ? 1800 : 3600);
+		m_Kp[0] = 0;
+		::Json Letzter;
+		if (s == 200) for (::Json j = ::Json (m_pNetzPuffer)[0]; j; j = j.weiter ()) Letzter = j;
+		if (Letzter && (!Letzter["Kp"].roh (m_Kp, sizeof m_Kp) || !Letzter["time_tag"].text (m_KpZeit, sizeof m_KpZeit) || (*m_Kp < '0' || *m_Kp > '9'))) m_Kp[0] = 0;
+		return;
+	}
+	if (t < m_nSatPause) return;
+	if (!m_pSat && !m_nSat)			// vom letzten Mal
+	{
+		const unsigned n = DateiLesen (SATELLITEN, m_pNetzPuffer, PUFFER - 1);
+		m_pNetzPuffer[n] = 0;
+		m_nSat = strtoul (m_pNetzPuffer, 0, 10);
+		if (const char *p = strchr (m_pNetzPuffer, '\n')) m_pSat = new char[strlen (p)], strcpy (m_pSat, p + 1);
+		if (!m_nSat) m_nSat = 1;
+	}
+	if (m_nSat <= nJetzt && nJetzt - m_nSat < 6 * 3600) { m_nSatPause = t + 600; return; }
+	const int s = m_HttpNetz.hole ("https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=csv", "", m_pNetzPuffer + 16, PUFFER - 16, &l, 30000);
+	m_nSatPause = t + 7200;
+	if (s != 200 || strncmp (m_pNetzPuffer + 16, "OBJECT_NAME,", 12) || !strstr (m_pNetzPuffer + 16, "MEAN_MOTION")) return;
+	char *pNeu = new char[l + 1];
+	memcpy (pNeu, m_pNetzPuffer + 16, l + 1);
+	delete [] m_pSat;
+	m_pSat = pNeu, m_nSat = nJetzt;
+	CString Kopf;
+	Kopf.Format ("%u\n", nJetzt);
+	const unsigned k = Kopf.GetLength ();
+	memcpy (m_pNetzPuffer + 16 - k, (const char *) Kopf, k);
+	DateiSchreiben (SATELLITEN, m_pNetzPuffer + 16 - k, k + l);
+}
+unsigned CModulDienst::HimmelJson (char *pZiel, unsigned nMax) const
+{
+	Schreiber s = {pZiel, nMax};
+	const boolean bAn = modul::An (modul::Himmel);
+	s.f ("{\"kp\":");
+	s.text (bAn ? m_Kp : "");
+	s.f (",\"zeit\":");
+	s.text (bAn ? m_KpZeit : "");
+	s.f (",\"satelliten\":");
+	s.text (bAn && m_pSat ? m_pSat : "");
+	s.f ("}");
+	return s.passt () ? s.n : 0;
+}
 boolean CModulDienst::SenderSichern (void)
 {
 	CString T;
@@ -160,6 +237,12 @@ boolean CModulDienst::SenderSichern (void)
 void CModulDienst::Run (void)
 {
 	Laden ();
+	{
+		static char z[Zeitung::kQuellen * Zeitung::kUrl + 1];
+		char Url[Zeitung::kUrl];
+		z[DateiLesen (ORDNER "/zeitung.txt", z, sizeof z - 1)] = 0;
+		for (char *p = z, *e; (e = strchr (p, '\n')); p = e + 1) if (*e = 0, Zeitung::adresse (p, Url, sizeof Url)) m_Zeitung.neu (Url);
+	}
 	new CRadioDienst (this);
 	unsigned nWetter = 0, nSuche = 0, nBild = 0;
 	while (1)
@@ -218,6 +301,8 @@ void CModulDienst::Run (void)
 			m_bWetterNeu = FALSE;
 			nWetter = t + (m_Wetter.hole (m_HttpNetz, m_pNetzPuffer, PUFFER, plattform::uhrzeit ()) || m_Wetter.ohneDaten () ? 1800 : 300);
 		}
+		if (modul::An (modul::Zeitung) && plattform::uhrzeit ()) Zeitungslauf (t);
+		if (modul::An (modul::Himmel) && plattform::uhrzeit ()) Himmelslauf (t);
 		CScheduler::Get ()->MsSleep (50);
 	}
 }
@@ -299,11 +384,34 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		CString T;
 		if (o.name[0]) T.Append (o.name), T.Append ("\t"), T.Append (o.land), T.Append ("\t"), T.Append (o.breite), T.Append ("\t"), T.Append (o.laenge), T.Append ("\n");
 		if (!DateiSchreiben (ORDNER "/wetter.txt", (const char *) T, T.GetLength ())) return Voll;
+		if (strcmp (o.breite, m_Wetter.ort.breite) || strcmp (o.laenge, m_Wetter.ort.laenge)) DateiWeg (HEIMAT);	// die Landschaft in Tafflyns Welt gehört zum alten Ort
 		m_Wetter.vergiss ();
 		m_Wetter.ort = o;
 		m_bWetterNeu = TRUE;
 		m_Suche = Nichts;
 		m_bSucht = FALSE;
+		return "";
+	}
+	if (!strcmp (pWas, "zeitung-neu"))
+	{
+		char Url[Zeitung::kUrl];
+		if (!modul::An (modul::Zeitung)) return Aus;
+		if (!pFeld (pForm, "url", a, sizeof a) || !Zeitung::adresse (a, Url, sizeof Url)) return "Das ist keine Adresse im Internet. Sie sieht aus wie www.zeitung.de.";
+		const int i = m_Zeitung.neu (Url);
+		if (i < 0) return i == -2 ? "Diese Zeitung hast du schon." : "Es gehen höchstens drei Zeitungen. Entferne zuerst eine.";
+		m_nZeitung[i] = 0;
+		return ZeitungSichern () ? "" : (m_Zeitung.weg (i), Voll);
+	}
+	if (!strcmp (pWas, "zeitung-weg"))
+	{
+		if (!pFeld (pForm, "url", a, sizeof a)) return Nicht;
+		for (int i = 0; i < m_Zeitung.n; i++)
+		{
+			if (strcmp (m_Zeitung.quelle[i].url, a)) continue;
+			m_Zeitung.weg (i);
+			for (int k = i; k + 1 < Zeitung::kQuellen; k++) m_nZeitung[k] = m_nZeitung[k + 1];
+			return ZeitungSichern () ? "" : Voll;
+		}
 		return "";
 	}
 	if (!strcmp (pWas, "sender-neu"))
@@ -363,12 +471,15 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 	modul::Json (&An, [] (modul::TModul m) -> boolean
 	{
 		if (m == modul::Wetter) return s_pIch->m_Wetter.ort.da ();
+		if (m == modul::Himmel) return TRUE;
+		if (m == modul::Zeitung) return s_pIch->m_Zeitung.n > 0;
 		if (m == modul::Musik) return CMusikDienst::Get () && CMusikDienst::Get ()->Fertig ();
 		if (m >= modul::Mesh) return CMeshDienst::Get () && CMeshDienst::Get ()->Fertig (m);
 		return CSprachDienst::Get () && CSprachDienst::Get ()->Fertig (m);
 	});
 	s.f ("{\"uhr\":%u,\"module\":%s,\"wetter\":", (unsigned) plattform::uhrzeit (), (const char *) An);
 	m_Wetter.json (s);
+	if (modul::An (modul::Zeitung)) s.f (",\"zeitung\":"), m_Zeitung.json (s, plattform::uhrzeit ());
 	s.f (",\"radio\":");
 	m_Radio.json (s);
 	if (CFunkRadio::Get ()) s.f (",\"funk\":"), CFunkRadio::Get ()->Json (s);

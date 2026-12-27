@@ -299,7 +299,7 @@ static boolean Gewollt (const char *pName)	// alle Firmware für Brücken und Mo
 {
 	if (strlen (pName) > 100) return FALSE;
 	for (const char *p = pName; *p; p++) if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '-' || *p == '_' || *p == '.')) return FALSE;
-	return ((!strncmp (pName, "tafflyns-", 9) || !strncmp (pName, "tafflynmesh-", 12)) && (Endet (pName, ".bin") || Endet (pName, ".uf2") || Endet (pName, ".hex"))) || Endet (pName, "-welt.html") || Endet (pName, "-figuren.wasm") || Endet (pName, "-kapsel.js");
+	return ((!strncmp (pName, "tafflyns-", 9) || !strncmp (pName, "tafflynmesh-", 12)) && (Endet (pName, ".bin") || Endet (pName, ".uf2") || Endet (pName, ".hex"))) || Endet (pName, "-welt.html") || Endet (pName, "-figuren.wasm") || Endet (pName, "-kapsel.js") || Endet (pName, "-himmel.js");
 }
 boolean CAktualisierung::VorratHolen (void)
 {
@@ -343,7 +343,7 @@ boolean CAktualisierung::VorratHolen (void)
 			bGut = Holen (Url, 900000) == 200;
 			if (bGut) Summe (m_p, m_n, s), bGut = !memcmp (s, Soll, 32) && DateiSchreiben (Pfad, m_p, m_n);
 		}
-		static const char *const Welt[] = {"welt.html", "figuren.wasm", "kapsel.js"};
+		static const char *const Welt[] = {"welt.html", "himmel.js", "figuren.wasm", "kapsel.js"};
 		for (const char *w : Welt)
 		{
 			CString Ende ("-"), Ziel (SD "/wesen/");

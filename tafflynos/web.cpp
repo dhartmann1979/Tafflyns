@@ -414,6 +414,28 @@ const char *CWeb::Sicherungsteil (void)
 // Tafflyns Welt: Figuren und Zeichnungen sind ein eigenes Werk und liegen nur auf der SD-Karte
 #define WELT "SD:/wesen/welt.html"
 #define WELT_SEIT "SD:/wesen/welt.txt"
+#define HEIMAT "SD:/wesen/heimat.json"
+// Die Landschaft rund um die Basis holt der Browser einmal nach Zustimmung (umgebung.js der Welt), hier wird sie nur aufgehoben. Sie verrät den Ort
+const char *CWeb::Heimatteil (void)
+{
+	static const char *const F[] = {"marke", "gesamt", "ab"};
+	char t[3][140];
+	const u8 *p;
+	unsigned n;
+	static u8 *s_p;
+	static unsigned s_nGesamt, s_nDa;
+	const char *pFehler = Stueck (F, 3, t, &p, &n);
+	if (*pFehler) return pFehler;
+	const unsigned nGesamt = Zahl (t[1]), nAb = Zahl (t[2]);
+	if (!nAb) { delete [] s_p; s_nDa = 0, s_nGesamt = nGesamt, s_p = nGesamt && nGesamt <= 2u << 20 ? new u8[nGesamt] : 0; }
+	if (!s_p || nAb != s_nDa || nGesamt != s_nGesamt || n > nGesamt - nAb) return "Die Landschaft ist nicht ganz angekommen. Versuch es noch einmal.";
+	memcpy (s_p + nAb, p, n);
+	if ((s_nDa += n) < s_nGesamt) return "";
+	const boolean bGut = s_nGesamt > 6 && !memcmp (s_p, "{\"v\":1", 6) && s_p[s_nGesamt - 1] == '}' && DateiSchreiben (HEIMAT, s_p, s_nGesamt);
+	delete [] s_p;
+	s_p = 0;
+	return bGut ? "" : "Die SD-Karte nimmt nichts an.";
+}
 const char *CWeb::MusikTeil (void)
 {
 	static const char *const F[] = {"marke", "name", "ab", "letztes"};
@@ -441,15 +463,30 @@ static unsigned WeltSeit (void)
 	return DateiSchreiben (WELT_SEIT, (const char *) T, T.GetLength ()) ? nSeit = nJetzt : 0;
 }
 
+// Größer, als eine Antwort sein darf, darum in Stücken zu 200.000 Byte: ab=
+static THTTPStatus Dateistueck (const char *pDatei, const char *pParams, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
+{
+	char Ab[10] = "";
+	FIL D;
+	UINT n = 0;
+	const unsigned nAb = Feld (pParams, "ab", Ab, sizeof Ab) ? Zahl (Ab) : 0;
+	if (f_open (&D, pDatei, FA_READ) != FR_OK) return HTTPNotFound;
+	const boolean bGut = f_lseek (&D, nAb) == FR_OK && f_read (&D, pZiel, *pLaenge < 200000 ? *pLaenge : 200000, &n) == FR_OK;
+	f_close (&D);
+	if (!bGut) return HTTPInternalServerError;
+	*pLaenge = n;
+	*ppArt = "application/octet-stream";
+	return HTTPOK;
+}
 THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char *pForm, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
 {
 	static const char Json[] = "application/json; charset=utf-8";
 	g_Zustand.nLetzterBesuch = CTimer::Get ()->GetUptime ();
 	const boolean bSicherung = !strcmp (pPfad, "/sicherung-teil");
-	if (bSicherung || !strcmp (pPfad, "/musik-teil"))
+	if (bSicherung || !strcmp (pPfad, "/musik-teil") || !strcmp (pPfad, "/welt-heimat-teil"))
 	{
 		CString A ("{\"fehler\":");
-		JsonText (&A, bSicherung ? Sicherungsteil () : MusikTeil ());
+		JsonText (&A, bSicherung ? Sicherungsteil () : !strcmp (pPfad, "/musik-teil") ? MusikTeil () : Heimatteil ());
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
@@ -500,7 +537,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strncmp (pPfad, "/musik-", 7) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strncmp (pPfad, "/musik-", 7) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/geraete"))
 	{
@@ -670,8 +707,28 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		CString A;
 		A.Format ("{\"da\":%s,\"seit\":%u,\"uhr\":%u,\"bruecke\":%s,\"bewohner\":", bDa ? "true" : "false", bDa ? WeltSeit () : 0, CTimer::Get ()->GetUniversalTime (), CBruecke::Get () && CBruecke::Get ()->Offen () ? "true" : "false");
 		if (CBruecke::Get ()) CBruecke::Get ()->BewohnerJson (&A); else A.Append ("[]");
+		if (CModulDienst::Get () && CModulDienst::Get ()->DerOrt ().da ())	// auf 0,01 Grad gerundet, für Himmel und Landschaft
+		{
+			const Wetter::Ort &o = CModulDienst::Get ()->DerOrt ();
+			char b[16], l[16];
+			Wetter::grob (b, sizeof b, o.breite), Wetter::grob (l, sizeof l, o.laenge);
+			A.Append (",\"ort\":{\"breite\":"), A.Append (b), A.Append (",\"laenge\":"), A.Append (l), A.Append ("}");
+		}
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/himmel-stand") && CModulDienst::Get ())
+	{
+		if (!(*pLaenge = CModulDienst::Get ()->HimmelJson ((char *) pZiel, *pLaenge))) return HTTPInternalServerError;
+		*ppArt = Json;
+		return HTTPOK;
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt-heimat")) return Dateistueck (HEIMAT, pParams, pZiel, pLaenge, ppArt);
+	if (!strcmp (pPfad, "/himmel.js"))	// Sterne, Mond, Planeten und Satelliten, gehört zu Tafflyns Welt
+	{
+		if (!(*pLaenge = DateiLesen ("SD:/wesen/himmel.js", pZiel, *pLaenge))) return HTTPNotFound;
+		*ppArt = "text/javascript; charset=utf-8";
+		return HTTPOK;
 	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt"))
 	{
@@ -700,21 +757,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		*ppArt = "text/javascript; charset=utf-8";
 		return HTTPOK;
 	}
-	if (!strcmp (pPfad, "/figuren.wasm"))	// größer als eine Antwort sein darf, darum in Stücken: ab=
-	{
-		char Ab[10] = "";
-		unsigned nAb = 0;
-		if (Feld (pParams, "ab", Ab, sizeof Ab)) for (const char *p = Ab; *p >= '0' && *p <= '9'; p++) nAb = nAb * 10 + *p - '0';
-		FIL D;
-		UINT n = 0;
-		if (f_open (&D, "SD:/wesen/figuren.wasm", FA_READ) != FR_OK) return HTTPNotFound;
-		const boolean bGut = f_lseek (&D, nAb) == FR_OK && f_read (&D, pZiel, *pLaenge < 200000 ? *pLaenge : 200000, &n) == FR_OK;
-		f_close (&D);
-		if (!bGut) return HTTPInternalServerError;
-		*pLaenge = n;
-		*ppArt = "application/octet-stream";
-		return HTTPOK;
-	}
+	if (!strcmp (pPfad, "/figuren.wasm")) return Dateistueck ("SD:/wesen/figuren.wasm", pParams, pZiel, pLaenge, ppArt);
 	if (!strcmp (pPfad, "/wesen.svg"))
 	{
 		if (!(*pLaenge = DateiLesen ("SD:/wesen/basis.svg", pZiel, *pLaenge))) return HTTPNotFound;

@@ -11,5 +11,6 @@ public:
 	const char *Stueck (const char *const *pFelder, unsigned nFelder, char (*t)[140], const u8 **pp, unsigned *pn);
 	const char *Sicherungsteil (void);
 	const char *MusikTeil (void);
+	const char *Heimatteil (void);
 	void WriteAccessLog (const CIPAddress &, THTTPRequestMethod, const char *, THTTPStatus, unsigned) override {}	// Pfade gehen niemanden etwas an
 };

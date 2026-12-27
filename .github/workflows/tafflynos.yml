@@ -84,7 +84,7 @@ jobs:
           for k in kernel kernel8 kernel8-rpi4 kernel_2712; do cp "quelle/build-pi/$k.img" "release/TafflynOS-v$VERSION-$k.img"; done
           cp quelle/build-firmware/paket/tafflyns-funkbruecke-*.bin release/
           cp quelle/build-modem/paket/tafflynmesh-modem-* release/
-          for f in welt.html figuren.wasm kapsel.js; do cp "quelle/pi/karte/welt/$f" "release/TafflynOS-v$VERSION-$f"; done
+          for f in welt.html himmel.js figuren.wasm kapsel.js; do cp "quelle/pi/karte/welt/$f" "release/TafflynOS-v$VERSION-$f"; done
           python3 -I .github/skripte/pruefen.py release
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
@@ -100,7 +100,7 @@ jobs:
             "- \`TafflynOS-v$VERSION.img.xz\`: ganze SD-Karte, für den ersten Start. Mit dem Raspberry Pi Imager aufspielen („Eigenes Image“)." \
             "- \`tafflyns-funkbruecke-…-v$VERSION.bin\`: Funkbrücke für leere ESP32, ab Adresse 0x0." \
             "- \`tafflynmesh-modem-….bin\`: Firmware für Funkmodems, ab Adresse 0x0. Baut auf [MeshCore](https://github.com/meshcore-dev/MeshCore) auf (MIT-Lizenz)." \
-            "- \`…-welt.html\` , \`…-figuren.wasm\` und \`…-kapsel.js\`: Tafflyns Welt, eigenes Werk, alle Rechte vorbehalten. Holt sich TafflynOS selbst." \
+            "- \`…-welt.html\`, \`…-himmel.js\`, \`…-figuren.wasm\` und \`…-kapsel.js\`: Tafflyns Welt, eigenes Werk, alle Rechte vorbehalten. Holt sich TafflynOS selbst." \
             "- \`…-update.bin\` und \`…-kernel….img\`: holen sich die Geräte selbst." \
             "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." "" \
             "Quelltext von TafflynOS: [tafflynos/](https://github.com/$GITHUB_REPOSITORY/tree/tafflynos-v$VERSION/tafflynos), GNU GPL 3 oder später." > text.md

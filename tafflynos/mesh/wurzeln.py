@@ -9,7 +9,10 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 HIER = pathlib.Path(__file__).resolve().parent
 NAMEN = """ISRG_Root_X1 ISRG_Root_X2 GTS_Root_R1 GTS_Root_R4 Amazon_Root_CA_1 Amazon_Root_CA_3 DigiCert_Global_Root_G2 DigiCert_Global_Root_G3
 USERTrust_RSA_Certification_Authority USERTrust_ECC_Certification_Authority SSL.com_TLS_RSA_Root_CA_2022 SSL.com_TLS_ECC_Root_CA_2022
-Sectigo_Public_Server_Authentication_Root_E46 Sectigo_Public_Server_Authentication_Root_R46""".split()
+Sectigo_Public_Server_Authentication_Root_E46 Sectigo_Public_Server_Authentication_Root_R46
+GlobalSign_Root_CA_-_R3 GlobalSign_Root_CA_-_R6 GlobalSign_Root_R46 GlobalSign_Root_E46 DigiCert_TLS_RSA4096_Root_G5 DigiCert_TLS_ECC_P384_Root_G5
+T-TeleSec_GlobalRoot_Class_2 T-TeleSec_GlobalRoot_Class_3 D-TRUST_Root_Class_3_CA_2_2009 D-TRUST_BR_Root_CA_1_2020 D-TRUST_BR_Root_CA_2_2023
+Starfield_Services_Root_Certificate_Authority_-_G2 Go_Daddy_Root_Certificate_Authority_-_G2 Certum_Trusted_Network_CA HARICA_TLS_RSA_Root_CA_2021""".split()
 KURVE = {"secp256r1": "BR_EC_secp256r1", "secp384r1": "BR_EC_secp384r1"}
 
 

@@ -4,6 +4,7 @@
 #include "meshdienst.h"
 #include "module/radio.h"
 #include "module/tresor.h"
+#include "module/zeitung.h"
 
 typedef boolean TFeld (const char *pForm, const char *pName, char *pZiel, unsigned nMax);
 
@@ -24,12 +25,17 @@ public:
 	const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// was hinter „/modul-“ steht. Leer = hat geklappt
 	const Radio &DasRadio (void) const { return m_Radio; }
 	unsigned Json (char *pZiel, unsigned nMax);				// 0 = passt nicht
+	unsigned HimmelJson (char *pZiel, unsigned nMax) const;			// {"kp":"2.33","zeit":"2026-…","satelliten":"…"}, 0 = passt nicht
+	const Wetter::Ort &DerOrt (void) const { return m_Wetter.ort; }
 
 private:
 	friend class CRadioDienst;
 	CModulDienst (CNetSubSystem *pNetz);
 	void Laden (void);
 	boolean SenderSichern (void);
+	void Zeitungslauf (unsigned t);
+	void Himmelslauf (unsigned t);
+	boolean ZeitungSichern (void);
 	void Radiolauf (void);			// eigene Aufgabe, damit Tasten nicht auf das Internet warten
 	static CModulDienst *s_pIch;
 	CModemLeitung m_Netz, m_Heim;
@@ -38,6 +44,12 @@ private:
 	Wetter m_Wetter;
 	Radio m_Radio;
 	boolean m_bWetterNeu;
+	Zeitung m_Zeitung;
+	unsigned m_nZeitung[Zeitung::kQuellen];	// wann die Quelle wieder dran ist, Laufzeit in s
+	char *m_pSat;				// Satellitenbahnen von CelesTrak als CSV, 0 = keine
+	unsigned m_nSat, m_nKp;			// Sat: Uhrzeit des Abrufs. Kp: Laufzeit, wann er wieder dran ist
+	unsigned m_nSatPause;
+	char m_Kp[8], m_KpZeit[24];
 	enum TSuche { Nichts, Orte, Sender } m_Suche;	// was m_Funde enthält
 	boolean m_bSucht;
 	char m_SuchText[64], m_SuchFehler[120];

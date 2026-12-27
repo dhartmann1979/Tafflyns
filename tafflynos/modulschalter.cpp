@@ -11,7 +11,7 @@ namespace modul
 static const char Von[] = "schalter";
 static const struct { const char *pName; int nBraucht; } L[Zahl] = {
 	{"wetter", -1}, {"sprache", -1}, {"ki", Sprache}, {"google", Sprache}, {"haus", Sprache}, {"radio", -1}, {"ansage", Sprache}, {"mikro", Sprache}, {"ruf", Sprache},
-	{"mesh", -1}, {"observer", Mesh}, {"luecke", Mesh}, {"musik", -1}, {"aprs", Mesh}};
+	{"mesh", -1}, {"observer", Mesh}, {"luecke", Mesh}, {"musik", -1}, {"aprs", Mesh}, {"himmel", -1}, {"zeitung", -1}};
 static boolean s_bAn[Zahl], s_bGeladen;
 
 // Zweites Feld der Zeile, die mit pTeil beginnt, ist nicht leer. Felder mit Tabulator getrennt
@@ -46,7 +46,7 @@ static void Vorgabe (boolean *pAn)
 // „name=1“ je Zeile, die letzte heißt „ende“.
 static boolean Lies (const char *pPfad)
 {
-	char t[500];
+	char t[600];
 	t[DateiLesen (pPfad, t, sizeof t - 1)] = 0;
 	const unsigned n = strlen (t);
 	if (n < 5 || strcmp (t + n - 5, "ende\n")) return FALSE;

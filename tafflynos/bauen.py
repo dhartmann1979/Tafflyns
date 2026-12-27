@@ -158,7 +158,7 @@ def main():
         shutil.copytree(HIER / "karte" / "wesen", karte / "wesen")
     if (HIER / "karte" / "welt" / "welt.html").exists():  # Tafflyns Welt, eigenes Recht (LIZENZ.txt daneben)
         (karte / "wesen").mkdir(exist_ok=True)
-        for n in ("welt.html", "figuren.wasm", "kapsel.js"):
+        for n in ("welt.html", "himmel.js", "figuren.wasm", "kapsel.js"):
             shutil.copy(HIER / "karte" / "welt" / n, karte / "wesen")
         shutil.copy(HIER / "karte" / "welt" / "LIZENZ.txt", karte / "wesen")
     (karte / "Lizenzen.txt").write_bytes((HIER / "karte" / "Lizenzen.txt").read_bytes())

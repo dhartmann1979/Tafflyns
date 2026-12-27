@@ -14,6 +14,10 @@ boolean Oeffnen (void);			// gleich nach dem Einhängen der Karte. Übernimmt da
 void Starten (void);			// Aufgabe für Pflege, tägliche Kopie und das Aufräumen der übernommenen Dateien
 void Schliessen (void);			// vor einem Neustart
 
+// Für eine zweite Datenbank (das Verzeichnis der NAS): führt f auf dem Stapel von SQLite aus. Darin nie auf etwas warten
+void Auf (void (*f) (void *), void *p);
+template <class F> void Rufe (F f) { Auf ([] (void *q) { (*(F *) q) (); }, &f); }
+
 // Ablage: Name wie früher der Pfad, zum Beispiel „mesh/modem.txt“. Pfade mit „SD:/“ davor gehen auch
 boolean Gehoert (const char *pPfad);	// steht das in der Datenbank und nicht in einer Datei?
 unsigned Lesen (const char *pName, void *pZiel, unsigned nMax);	// 0 = fehlt, leer oder zu groß

@@ -16,3 +16,14 @@ struct Etikett {
   bool png = false;
 };
 void etikett(Quelle& q, Etikett* e);
+
+struct Mp3Bau {  // wie eine MP3 aufgebaut ist
+  uint32_t ab = 0, bytes = 0;  // erster Rahmen mit Ton, Länge des Tons
+  uint32_t rahmen = 0;         // Anzahl
+  int hz = 0, kanaele = 0, pro = 0;  // pro: Werte je Rahmen und Kanal
+  bool tabelle = false;
+  uint8_t stellen[100];        // wo im Ton jedes Hundertstel der Zeit liegt, in 1/256
+  int dauer() const { return hz ? static_cast<int>(static_cast<uint64_t>(rahmen) * static_cast<uint32_t>(pro) / static_cast<uint32_t>(hz)) : 0; }
+  uint32_t stelle(uint32_t nr) const;  // ungefähr das Byte, an dem Rahmen nr beginnt
+};
+bool mp3bau(Quelle& q, Mp3Bau* b);

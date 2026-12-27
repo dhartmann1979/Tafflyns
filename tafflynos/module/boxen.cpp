@@ -8,12 +8,23 @@
 
 int Boxen::finde(const char* id) const { for (int i = 0; i < n; ++i) if (!strcmp(b[i].id, id)) return i; return -1; }
 
+void lied(char* z, const char* u) {
+  *z = 0;
+  const char* p = strstr(u, ":8091/");
+  if (!p) return;
+  p += 6;
+  if (!strncmp(p, "e/", 2)) p += 2;  // durch den Equalizer
+  if ((*p != 'm' && *p != 'n') || p[1] != '/' || strspn(p + 2, "0123456789abcdef") != 8) return;
+  if (*p == 'n') *z++ = 'n';
+  memcpy(z, p + 2, 8);
+  z[8] = 0;
+}
 int Boxen::seife(const char* ip, const char* pfad, const char* dienst, const char* aktion, const char* innen) {
-  static char t[6000];
+  static char t[6400];
   char url[120], k[240];
   snprintf(url, sizeof url, "http://%s%s/Control", ip, pfad);
   snprintf(k, sizeof k, "Content-Type: text/xml; charset=\"utf-8\"\r\nSOAPACTION: \"urn:schemas-upnp-org:service:%s:1#%s\"\r\n", dienst, aktion);
-  const int l = snprintf(t, sizeof t, "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:%s xmlns:u=\"urn:schemas-upnp-org:service:%s:1\"><InstanceID>0</InstanceID>%s</u:%s></s:Body></s:Envelope>", aktion, dienst, innen, aktion);
+  const int l = snprintf(t, sizeof t, "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:%s xmlns:u=\"urn:schemas-upnp-org:service:%s:1\">%s%s</u:%s></s:Body></s:Envelope>", aktion, dienst, !strncmp(pfad, "/MediaRenderer/", 15) ? "<InstanceID>0</InstanceID>" : "", innen, aktion);
   if (l < 0 || l >= static_cast<int>(sizeof t)) return 1;
   const Http::Teil q{t, static_cast<size_t>(l)};
   size_t m;
@@ -178,6 +189,7 @@ bool Boxen::schaue(int c) {
     s.dauer = feld("TrackDuration", z, sizeof z) ? sekunden(z) : 0;
     s.stelle = feld("RelTime", z, sizeof z) ? sekunden(z) : 0;
     s.titel[0] = s.kuenstler[0] = s.album[0] = s.bild[0] = 0;
+    lied(s.lied, feld("TrackURI", a, sizeof a) ? a : "");
     if (feld("TrackMetaData", m, sizeof m)) {
       auto hole = [&](const char* von, const char* bis, char* ziel, size_t max) { if (zwischen(m, von, bis, a, sizeof a)) entxml(a), kopiere(ziel, max, a); };
       hole("<r:streamContent>", "</r:streamContent>", s.titel, sizeof s.titel);
@@ -233,6 +245,55 @@ bool Boxen::anhaengen(int c, const BoxTitel& t) {
   if (l < 0 || l >= static_cast<int>(sizeof didl) || !xml(dx, sizeof dx, didl) || !xml(u, sizeof u, t.url)) return gut(1);
   l = snprintf(innen, sizeof innen, "<EnqueuedURI>%s</EnqueuedURI><EnqueuedURIMetaData>%s</EnqueuedURIMetaData><DesiredFirstTrackNumberEnqueued>0</DesiredFirstTrackNumberEnqueued><EnqueueAsNext>0</EnqueueAsNext>", u, dx);
   return l < 0 || l >= static_cast<int>(sizeof innen) ? gut(1) : gut(spieler(c, "AddURIToQueue", innen));
+}
+// ---------------------------------------------------------------- Favoriten aus der Sonos-App
+static bool stueck(const char* von, const char* bis, const char* a, const char* e, char* z, size_t max) {  // nur innerhalb eines Eintrags
+  const char* p = strstr(von, a);
+  return p && p < bis ? zwischen(p, a, e, z, max) : (*z = 0, false);
+}
+int Boxen::favoriten(int i, Favorit* f, int max) {
+  if (!gut(seife(b[i].ip, "/MediaServer/ContentDirectory", "ContentDirectory", "Browse", "<ObjectID>FV:2</ObjectID><BrowseFlag>BrowseDirectChildren</BrowseFlag><Filter>*</Filter><StartingIndex>0</StartingIndex><RequestedCount>100</RequestedCount><SortCriteria></SortCriteria>"))) return -1;
+  char* r = strstr(p_, "<Result>");
+  if (!r) return 0;
+  entxml(r);
+  int n = 0;
+  for (char* p = r; n < max && (p = strstr(p, "<item ")); ++p) {
+    const char* e = strstr(p, "</item>");
+    char t[300];
+    Favorit& x = f[n];
+    if (!e) break;
+    if (!stueck(p, e, "id=\"", "\"", x.id, sizeof x.id) || strncmp(x.id, "FV:2/", 5) || !stueck(p, e, "<dc:title>", "</dc:title>", t, sizeof t)) continue;
+    entxml(t), kopiere(x.name, sizeof x.name, t);
+    stueck(p, e, "<r:description>", "</r:description>", t, sizeof t), entxml(t), kopiere(x.art, sizeof x.art, t);
+    stueck(p, e, "<upnp:albumArtURI>", "</upnp:albumArtURI>", t, sizeof t), entxml(t);
+    if (t[0] == '/') snprintf(x.bild, sizeof x.bild, "http://%s%.160s", b[i].ip, t); else kopiere(x.bild, sizeof x.bild, strlen(t) < sizeof x.bild ? t : "");
+    if (stueck(p, e, "<res ", "</res>", t, sizeof t) && strchr(t, '>') && strchr(t, '>')[1]) ++n;  // ohne Adresse ist es nur eine Verknüpfung in der App
+  }
+  return n;
+}
+bool Boxen::favorit(int c, const char* id) {
+  static char u[900], ux[1400], md[3400], innen[5400];
+  char t[400];
+  for (const char* p = id; *p; ++p) if ((*p < '0' || *p > '9') && !strchr("FV:/", *p)) return gut(1);
+  snprintf(t, sizeof t, "<ObjectID>%s</ObjectID><BrowseFlag>BrowseMetadata</BrowseFlag><Filter>*</Filter><StartingIndex>0</StartingIndex><RequestedCount>1</RequestedCount><SortCriteria></SortCriteria>", id);
+  if (!gut(seife(b[c].ip, "/MediaServer/ContentDirectory", "ContentDirectory", "Browse", t))) return false;
+  char* r = strstr(p_, "<Result>");
+  if (r) entxml(r);
+  char* a = r ? strstr(r, "<res ") : nullptr;
+  if (!a || !(a = strchr(a, '>')) || !zwischen(a, ">", "</res>", u, sizeof u)) return snprintf(fehler_, sizeof fehler_, "Diesen Favoriten gibt es nicht mehr."), false;
+  entxml(u);
+  zwischen(r, "<r:resMD>", "</r:resMD>", md, sizeof md);  // bleibt verschlüsselt, genau so will ihn der Lautsprecher zurück
+  if (!xml(ux, sizeof ux, u)) return gut(1);
+  // Sender laufen ohne Warteschlange, alles andere kommt hinein
+  static const char* const sender[] = {"x-sonosapi-stream:", "x-sonosapi-radio:", "x-sonosapi-hls:", "x-rincon-mp3radio:", "x-rincon-stream:", "hls-radio:", "aac:", "http:", "https:"};
+  bool direkt = false;
+  for (const char* s : sender) direkt |= !strncmp(u, s, strlen(s));
+  if (direkt) {
+    if (snprintf(innen, sizeof innen, "<CurrentURI>%s</CurrentURI><CurrentURIMetaData>%s</CurrentURIMetaData>", ux, md) >= static_cast<int>(sizeof innen)) return gut(1);
+    return gut(spieler(c, "SetAVTransportURI", innen)) && gut(spieler(c, "Play", "<Speed>1</Speed>"));
+  }
+  if (snprintf(innen, sizeof innen, "<EnqueuedURI>%s</EnqueuedURI><EnqueuedURIMetaData>%s</EnqueuedURIMetaData><DesiredFirstTrackNumberEnqueued>0</DesiredFirstTrackNumberEnqueued><EnqueueAsNext>0</EnqueueAsNext>", ux, md) >= static_cast<int>(sizeof innen)) return gut(1);
+  return leeren(c) && gut(spieler(c, "AddURIToQueue", innen)) && abspielen(c, 1);
 }
 bool Boxen::abspielen(int c, int nr) {
   char t[160];

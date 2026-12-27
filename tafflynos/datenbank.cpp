@@ -134,6 +134,8 @@ template <class F> static void Mach (F f)
 	s_pWer = 0;
 }
 
+void Auf (void (*f) (void *), void *p) { Mach ([&] { (*f) (p); }); }
+
 // ---------------------------------------------------------------- Kleine Helfer. Nur auf dem eigenen Stapel aufrufen
 static boolean Los (const char *pSql) { const int r = sqlite3_exec (s_p, pSql, 0, 0, 0); if (r != SQLITE_OK) CLogger::Get ()->Write (Von, LogWarning, "%s (%d)", sqlite3_errmsg (s_p), r); return r == SQLITE_OK; }
 struct Satz		// ein vorbereiteter Befehl. ? der Reihe nach füllen

@@ -164,14 +164,78 @@ void m4a(Quelle& q, Etikett* e, uint32_t o, uint32_t ende, int tiefe) {
     o += n;
   }
 }
+
+// Ein Rahmenkopf: 0 = keiner, sonst die Länge samt Kopf. Nur Layer 3, nur mit fester Rate
+uint32_t rahmenkopf(const uint8_t* p, int* hz, int* kanaele, int* pro, uint32_t* mal) {
+  static const uint16_t neu[15] = {0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320}, alt[15] = {0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160};
+  static const uint16_t takt[3] = {44100, 48000, 32000};
+  if (p[0] != 0xFF || (p[1] & 0xE6) != 0xE2) return 0;
+  const int v = p[1] >> 3 & 3, r = p[2] >> 4, s = p[2] >> 2 & 3;
+  if (v == 1 || !r || r == 15 || s == 3) return 0;
+  *hz = takt[s] >> (v == 3 ? 0 : v == 2 ? 1 : 2), *kanaele = p[3] >> 6 == 3 ? 1 : 2, *pro = v == 3 ? 1152 : 576;
+  *mal = static_cast<uint32_t>(v == 3 ? neu[r] : alt[r]) * 1000u * static_cast<uint32_t>(*pro / 8);  // geteilt durch hz: mittlere Länge
+  return *mal / static_cast<uint32_t>(*hz) + (p[2] >> 1 & 1);
+}
 }  // namespace
+
+bool mp3bau(Quelle& q, Mp3Bau* b) {
+  static uint8_t p[4096];  // liest am Stück, dazwischen wartet nur die Quelle
+  uint8_t k[200];
+  uint32_t o = 0, ende = q.groesse, mal = 0, l = 0;
+  *b = Mp3Bau();
+  for (int i = 0; i < 4 && q.lies(o, k, 10) == 10 && !memcmp(k, "ID3", 3); ++i) o += 10 + sieben(k + 6) + (k[5] & 0x10 ? 10 : 0);
+  if (ende > 128 && q.lies(ende - 128, k, 3) == 3 && !memcmp(k, "TAG", 3)) ende -= 128;
+  for (const uint32_t grenze = o + 65536; !l && o + 8 < ende && o < grenze;) {
+    const uint32_t n = static_cast<uint32_t>(q.lies(o, p, sizeof p));
+    if (n < 8) return false;
+    uint32_t i = 0;
+    for (; i + 4 <= n; ++i) {
+      int hz, ka, pro;
+      uint32_t m2;
+      const uint32_t w = rahmenkopf(p + i, &b->hz, &b->kanaele, &b->pro, &mal);
+      if (!w) continue;
+      uint8_t f[4];  // Erst wenn danach noch einer kommt, war es keiner aus Zufall. Eine andere Aufgabe kann p inzwischen neu gefüllt haben
+      memcpy(k, p + i, 4);
+      if (o + i + w + 4 > ende || q.lies(o + i + w, f, 4) != 4 || !rahmenkopf(f, &hz, &ka, &pro, &m2) || hz != b->hz) { if (q.lies(o, p, n) != n) return false; continue; }
+      l = w;
+      break;
+    }
+    o += i;
+  }
+  if (!l) return b->hz = 0, false;
+  b->ab = o, b->bytes = ende - o;
+  const uint32_t neben = 4 + (b->pro == 1152 ? b->kanaele == 2 ? 32u : 17u : b->kanaele == 2 ? 17u : 9u);
+  uint32_t n = static_cast<uint32_t>(q.lies(o, k, sizeof k));
+  if (n > neben + 8 && (!memcmp(k + neben, "Xing", 4) || !memcmp(k + neben, "Info", 4))) {
+    const uint32_t art = gross(k + neben + 4, 4);
+    uint32_t w = neben + 8;
+    if (art & 1 && w + 4 <= n) b->rahmen = gross(k + w, 4), w += 4;
+    if (art & 2) w += 4;
+    if (art & 4 && w + 100 <= n) memcpy(b->stellen, k + w, 100), b->tabelle = true;
+    b->ab += l, b->bytes -= l;
+  } else if (n > 54 && !memcmp(k + 36, "VBRI", 4)) b->rahmen = gross(k + 50, 4), b->ab += l, b->bytes -= l;
+  const uint32_t mittel = static_cast<uint32_t>(static_cast<uint64_t>(b->bytes) * static_cast<uint32_t>(b->hz) / mal);
+  if (!b->rahmen || b->rahmen > b->bytes / 24) b->rahmen = mittel;
+  return b->rahmen != 0;
+}
+uint32_t Mp3Bau::stelle(uint32_t nr) const {
+  if (nr >= rahmen) return ab + bytes;
+  if (!tabelle) return ab + static_cast<uint32_t>(static_cast<uint64_t>(bytes) * nr / rahmen);
+  const uint32_t h = static_cast<uint32_t>(static_cast<uint64_t>(nr) * 25600 / rahmen), i = h >> 8;  // Hundertstel mit 8 Stellen dahinter
+  const uint32_t a = stellen[i], e = i < 99 ? stellen[i + 1] : 256;
+  return ab + static_cast<uint32_t>(static_cast<uint64_t>(bytes) * (a * 256 + (e > a ? e - a : 0) * (h & 255)) >> 16);
+}
 
 void etikett(Quelle& q, Etikett* e) {
   uint8_t k[12];
   if (q.lies(0, k, 12) != 12) return;
   if (!memcmp(k, "fLaC", 4)) flac(q, e);
   else if (!memcmp(k + 4, "ftyp", 4)) m4a(q, e, 0, q.groesse, 0);
-  else mp3(q, e);
+  else {
+    mp3(q, e);
+    Mp3Bau b;
+    if (mp3bau(q, &b)) e->dauer = b.dauer();  // genauer als TLEN, das oft fehlt oder nicht stimmt
+  }
   if (e->nr < 0 || e->nr > 999) e->nr = 0;
   if (e->dauer < 0 || e->dauer > 86400) e->dauer = 0;
 }

@@ -158,7 +158,7 @@ bool Guss::schaue(const char* ip, Box& b, BoxStand& s) {
   using L = BoxStand::Lage;
   if (!verbinde(ip) || !empfaenger()) return s.lage = L::Unbekannt, false;
   b.laut = laut_, b.stumm = stumm_;
-  s.titel[0] = s.kuenstler[0] = s.album[0] = s.bild[0] = s.quelle[0] = 0;
+  s.titel[0] = s.kuenstler[0] = s.album[0] = s.bild[0] = s.quelle[0] = s.lied[0] = 0;
   s.dauer = s.stelle = s.nr = s.von = 0, s.schlange = s.zufall = s.wieder = false, s.lage = L::Aus;
   if (!medien() || !sitzung_) return true;
   const Json m = Json(t_)["status"][0], d = m["media"], w = d["metadata"];
@@ -167,6 +167,8 @@ bool Guss::schaue(const char* ip, Box& b, BoxStand& s) {
   s.lage = !strcmp(z, "PLAYING") ? L::Spielt : !strcmp(z, "BUFFERING") || !strcmp(z, "LOADING") ? L::Laedt : !strcmp(z, "PAUSED") ? L::Pause : L::Aus;
   s.stelle = tausendstel(m["currentTime"]) / 1000, s.dauer = tausendstel(d["duration"]) / 1000;
   w["title"].text(s.titel, sizeof s.titel), w["artist"].text(s.kuenstler, sizeof s.kuenstler), w["albumName"].text(s.album, sizeof s.album), w["images"][0]["url"].text(s.bild, sizeof s.bild);
+  char u[160] = "";
+  d["contentId"].text(u, sizeof u), lied(s.lied, u);
   char art[12] = "";
   d["streamType"].text(art, sizeof art);
   if (!strcmp(art, "LIVE")) strcpy(s.quelle, s.titel), s.titel[0] = 0, s.dauer = 0;

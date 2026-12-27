@@ -115,6 +115,48 @@ index 7a42469..0f7c360 100644
  void
  ether4330link(void)
  {
+diff --git a/include/circle/net/retranstimeoutcalc.h b/include/circle/net/retranstimeoutcalc.h
+index eb8417d..e47bfbe 100644
+--- a/include/circle/net/retranstimeoutcalc.h
++++ b/include/circle/net/retranstimeoutcalc.h
+@@ -37,6 +37,7 @@ public:
+ 	void SegmentSent (u32 nSequenceNumber, u32 nLength = 1);
+ 	void SegmentAcknowledged (u32 nAcknowledgmentNumber);
+ 
++	void Fortschritt (void);	// TafflynOS: Es kommt wieder etwas an, die verlängerte Wartezeit ist vorbei
+ 	void RetransmissionTimerExpired (u32 nSegmentNumberExpected);
+ 
+ private:
+@@ -63,6 +64,7 @@ private:
+ 	unsigned m_nMaxWindow;
+ 	unsigned m_nMinMSS;
+ 	unsigned m_nRTO;
++	unsigned m_nRTOVorher = 0;	// TafflynOS: Wartezeit, bevor sie verlängert wurde
+ 
+ 	boolean m_bFirstMeasurement;
+ 	unsigned m_nSRTT;
+diff --git a/include/circle/sysconfig.h b/include/circle/sysconfig.h
+index 566e6eb..10524a7 100644
+--- a/include/circle/sysconfig.h
++++ b/include/circle/sysconfig.h
+@@ -35,7 +35,7 @@
+ // increase this value. The value must be a multiple of 16 KByte.
+ 
+ #ifndef KERNEL_MAX_SIZE
+-#define KERNEL_MAX_SIZE		(2 * MEGABYTE)
++#define KERNEL_MAX_SIZE		(8 * MEGABYTE)	// TafflynOS mit Datenbank braucht mehr als 2 MB
+ #endif
+ 
+ // KERNEL_STACK_SIZE is the size of the stack set on startup for the
+@@ -273,7 +273,7 @@
+ // MAX_TASKS is the maximum number of tasks in the system.
+ 
+ #ifndef MAX_TASKS
+-#define MAX_TASKS		20
++#define MAX_TASKS		64	// TafflynOS: jeder Seitenabruf ist eine eigene Aufgabe, bei 20 stand das System still
+ #endif
+ 
+ // TASK_STACK_SIZE is the stack size for each task.
 diff --git a/lib/net/netdevlayer.cpp b/lib/net/netdevlayer.cpp
 index b706b83..8ab97f0 100644
 --- a/lib/net/netdevlayer.cpp
@@ -158,6 +200,108 @@ index b706b83..8ab97f0 100644
  		m_RxQueue.Enqueue (m_pRxBuffer);
  
  		m_pRxBuffer = new CNetBuffer (CNetBuffer::Receive, FRAME_BUFFER_SIZE);
+diff --git a/lib/net/retranstimeoutcalc.cpp b/lib/net/retranstimeoutcalc.cpp
+index b10e7be..75a1137 100644
+--- a/lib/net/retranstimeoutcalc.cpp
++++ b/lib/net/retranstimeoutcalc.cpp
+@@ -26,7 +26,7 @@
+ //#define RTO_DEBUG
+ 
+ #define INITIAL_RTO		(3 * HZ)	// cannot return to 3 secs on data phase, so start with it
+-#define MIN_RTO			(1 * HZ)
++#define MIN_RTO			(3 * HZ / 10)	// TafflynOS: im Heimnetz antwortet jeder in wenigen Millisekunden
+ #define MAX_RTO			(120 * HZ)
+ 
+ #define CLEAR_SRTT_AFTER	3		// retransmissions
+@@ -162,6 +162,7 @@ void CRetransmissionTimeoutCalculator::RetransmissionTimerExpired (u32 nSegmentN
+ 
+ 	m_SpinLock.Acquire ();
+ 
++	if (!m_nRTOVorher) m_nRTOVorher = m_nRTO;
+ 	m_nRTO *= 2;					// back off
+ 	if (m_nRTO > MAX_RTO)
+ 	{
+@@ -189,8 +190,18 @@ void CRetransmissionTimeoutCalculator::RetransmissionTimerExpired (u32 nSegmentN
+ 	m_SpinLock.Release ();
+ }
+ 
++void CRetransmissionTimeoutCalculator::Fortschritt (void)
++{
++	if (!m_nRTOVorher) return;
++	m_SpinLock.Acquire ();
++	m_nRTO = m_nRTOVorher;
++	m_nRTOVorher = 0;
++	m_SpinLock.Release ();
++}
++
+ void CRetransmissionTimeoutCalculator::Calculate (unsigned nRTT)
+ {
++	m_nRTOVorher = 0;
+ 	if (m_bFirstMeasurement)
+ 	{
+ 		m_bFirstMeasurement = FALSE;
+diff --git a/lib/net/tcpconnection.cpp b/lib/net/tcpconnection.cpp
+index aa934cb..490728d 100644
+--- a/lib/net/tcpconnection.cpp
++++ b/lib/net/tcpconnection.cpp
+@@ -55,10 +55,10 @@
+ #define TCP_MAX_WINDOW			((u16) -1)	// without Window extension option
+ #define TCP_QUIET_TIME			30	// seconds after crash before another connection starts
+ 
+-#define HZ_TIMEWAIT			(60 * HZ)
+-#define HZ_FIN_TIMEOUT			(60 * HZ)	// timeout in FIN-WAIT-2 state
++#define HZ_TIMEWAIT			(5 * HZ)	// TafflynOS: Jeder Abruf ist eine Verbindung. Mit 60 s lagen immer über hundert fertige herum
++#define HZ_FIN_TIMEOUT			(15 * HZ)	// timeout in FIN-WAIT-2 state
+ 
+-#define MAX_RETRANSMISSIONS		5
++#define MAX_RETRANSMISSIONS		7
+ 
+ struct TTCPHeader
+ {
+@@ -667,7 +667,10 @@ void CTCPConnection::Process (void)
+ 		// congestion control (RFC 5681 section 3.1. equation (4))
+ 		m_nSSThresh = max (FLIGHT_SIZE / 2, 2 * m_nSND_MSS);
+ 		m_nCWND = m_nSND_MSS;
+-		m_bFastRecovery = FALSE;
++		// TafflynOS: Fehlt ein ganzer Schwung, schickt jede Bestätigung gleich das nächste Stück nach. Vorher ging nur eines
++		// je Wartezeit, und die verdoppelte sich jedes Mal: Eine Seite hing dann eine halbe Minute
++		m_bFastRecovery = TRUE;
++		m_nRecover = m_nSND_NXT;
+ 		m_nDupAckCount = 0;
+ 
+ 		ResendSegment ();
+@@ -695,7 +698,10 @@ boolean CTCPConnection::SendNewSegment (u32 nAdditionalCWND)
+ 	{
+ 		int nWindowLeft = min (m_nCWND + nAdditionalCWND, m_nSND_WND) - FLIGHT_SIZE;
+ 		u32 nLength = pNetBuffer->GetLength ();
+-		if (nWindowLeft < (int) nLength)
++		// TafflynOS: Ging die Nachricht verloren, dass drüben wieder Platz ist, hülfe sonst nichts mehr: einmal je Sekunde anklopfen
++		if (   nWindowLeft < (int) nLength
++		    && !(   FLIGHT_SIZE == 0
++			 && m_pTimer->GetTicks () - m_nLastSendTicks > HZ))
+ 		{
+ 			return FALSE;
+ 		}
+@@ -1214,6 +1220,7 @@ int CTCPConnection::PacketReceived (CNetBuffer	*pPacket,
+ 
+ 				unsigned nBytesAck = nSEG_ACK-m_nSND_UNA;
+ 				m_nSND_UNA = nSEG_ACK;
++				m_RTOCalculator.Fortschritt ();
+ 
+ 				if (nSEG_ACK == m_nSND_NXT)	// all segments are acknowledged
+ 				{
+@@ -1260,8 +1267,9 @@ int CTCPConnection::PacketReceived (CNetBuffer	*pPacket,
+ 						// Partial ACK: still recovering
+ 						ResendSegment ();
+ 
+-						m_nCWND = max (m_nSSThresh + 3*m_nSND_MSS - nBytesAck,
+-							       m_nSND_MSS);
++						// TafflynOS: ohne Unterlauf, wenn mehr bestätigt wird als das Fenster groß ist
++						m_nCWND = m_nSSThresh + 2*m_nSND_MSS > nBytesAck
++							? m_nSSThresh + 3*m_nSND_MSS - nBytesAck : m_nSND_MSS;
+ 					}
+ 				}
+ 				else
 diff --git a/lib/sched/scheduler.cpp b/lib/sched/scheduler.cpp
 index 700105b..52eea7d 100644
 --- a/lib/sched/scheduler.cpp
@@ -187,24 +331,3 @@ index 700105b..52eea7d 100644
  	if (m_pCurrent == pNext)
  	{
  		return;
-diff --git a/include/circle/sysconfig.h b/include/circle/sysconfig.h
---- a/include/circle/sysconfig.h
-+++ b/include/circle/sysconfig.h
-@@ -35,7 +35,7 @@
- // increase this value. The value must be a multiple of 16 KByte.
- 
- #ifndef KERNEL_MAX_SIZE
--#define KERNEL_MAX_SIZE		(2 * MEGABYTE)
-+#define KERNEL_MAX_SIZE		(8 * MEGABYTE)	// TafflynOS mit Datenbank braucht mehr als 2 MB
- #endif
- 
- // KERNEL_STACK_SIZE is the size of the stack set on startup for the
-@@ -273,7 +273,7 @@
- // MAX_TASKS is the maximum number of tasks in the system.
- 
- #ifndef MAX_TASKS
--#define MAX_TASKS		20
-+#define MAX_TASKS		64	// TafflynOS: jeder Seitenabruf ist eine eigene Aufgabe, bei 20 stand das System still
- #endif
- 
- // TASK_STACK_SIZE is the stack size for each task.

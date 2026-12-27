@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "takt.h"
 #include "einstellung.h"
+#include "monitor.h"
 #include "zustand.h"
 #include <circle/bcmpropertytags.h>
 #include <circle/machineinfo.h>
 #include <circle/netdevice.h>
 #include <circle/logger.h>
+#include <circle/sched/scheduler.h>
 #include <circle/util.h>
 
 namespace takt
 {
-static unsigned s_nKleinster, s_nGroesster, s_nJetzt, s_nRuhig;	// MHz
+static unsigned s_nKleinster, s_nGroesster, s_nJetzt, s_nDeckel;	// MHz
 static boolean s_bHeiss;
 
 static unsigned Frage (u32 nMarke, u32 nUhr)
@@ -38,6 +40,7 @@ static void Grenzen (unsigned *pVon, unsigned *pBis)
 	if (*pBis < *pVon) *pBis = *pVon > s_nGroesster ? s_nGroesster : *pVon;
 	if (*pVon > *pBis) *pVon = *pBis;
 }
+static void Los (void);
 void Starten (void)
 {
 	s_nKleinster = Frage (PROPTAG_GET_MIN_CLOCK_RATE, CLOCK_ID_ARM) / 1000000;
@@ -47,28 +50,65 @@ void Starten (void)
 #endif
 	if (s_nGroesster < s_nKleinster) s_nGroesster = s_nKleinster;
 	CLogger::Get ()->Write ("takt", LogNotice, "Prozessor kann %u bis %u MHz", s_nKleinster, s_nGroesster);
+	if (s_nGroesster > s_nKleinster && s_nKleinster) Los ();
 }
-void Regeln (unsigned nLast, unsigned nGrad)
+// Wärme und Strom geben den Deckel vor. Er wandert in kleinen Schritten dorthin, wo der Pi gerade noch nicht zu warm wird:
+// So bleibt bei langer Arbeit so viel Leistung wie möglich, statt zwischen ganz schnell und ganz langsam zu springen.
+// Erst ab 80 Grad bremst die Firmware des Pi selbst, so weit kommt es nicht
+void Deckeln (unsigned nGrad, boolean bWenigStrom)
 {
 	if (s_nGroesster <= s_nKleinster || !s_nKleinster) return;
 	unsigned nVon, nBis;
 	Grenzen (&nVon, &nBis);
-	// Zu warm geht vor: herunter, bis fünf Grad fehlen. Erst ab 80 Grad bremst die Firmware des Pi selbst
-	if (nGrad >= 720) s_bHeiss = TRUE; else if (nGrad < 670) s_bHeiss = FALSE;
-	if (s_bHeiss) { Stelle (s_nKleinster); return; }
-	unsigned nZiel = s_nJetzt ? s_nJetzt : nBis;
-	if (nLast > 450) nZiel = nBis, s_nRuhig = 0;		// Arbeit: sofort ganz hinauf
-	else if (nLast < 200) { if (++s_nRuhig >= 6) nZiel = nZiel > nVon + 200 ? nZiel - 200 : nVon; }	// drei Sekunden Ruhe: stufenweise hinunter
-	else s_nRuhig = 0;
-	if (nZiel < nVon) nZiel = nVon;
-	if (nZiel > nBis) nZiel = nBis;
-	Stelle (nZiel);
+	unsigned d = s_nDeckel ? s_nDeckel : nBis;
+	const auto Runter = [&] (unsigned n) { d = d > s_nKleinster + n ? d - n : s_nKleinster; };
+	if (nGrad >= 790) Runter (300);
+	else if (nGrad >= 755) Runter (100);
+	else if (bWenigStrom) { if (d > 1000) Runter (100); }	// das Netzteil ist zu schwach: lieber langsamer als ein Absturz
+	else if (nGrad < 730) d += 100;
+	s_bHeiss = nGrad >= 730 && d < nBis;
+	s_nDeckel = d > nBis ? nBis : d;
 }
+
+// Alle 40 ms: Wie viel war zu tun, und welcher Takt reicht dafür? Hinauf geht es sofort, hinunter erst nach kurzer Ruhe
+class CTaktgeber : public CTask
+{
+public:
+	CTaktgeber (void) { SetName ("takt"); }
+	void Run (void) override
+	{
+		u64 nArbeit = 0, nZeit = 0;
+		CMonitor::Arbeit (&nArbeit, &nZeit);
+		unsigned nRuhig = 0, nHoechst = 0;
+		while (1)
+		{
+			CScheduler::Get ()->MsSleep (40);
+			u64 a, z;
+			CMonitor::Arbeit (&a, &z);
+			const unsigned nLast = z > nZeit ? (a - nArbeit) * 1000 / (z - nZeit) : 0;
+			nArbeit = a, nZeit = z;
+			unsigned nVon, nBis;
+			Grenzen (&nVon, &nBis);
+			if (s_nDeckel && nBis > s_nDeckel) nBis = s_nDeckel;
+			if (nVon > nBis) nVon = nBis;
+			if (!s_nJetzt) { Stelle (nBis); continue; }
+			// Ziel sind 60 % Auslastung, dann bleibt Luft für das Nächste. Ab 75 % weiß niemand, wie viel noch kommt: ganz hinauf
+			unsigned nZiel = nLast >= 750 ? nBis : (s_nJetzt * nLast / 600 + 99) / 100 * 100;
+			if (nZiel < nVon) nZiel = nVon;
+			if (nZiel > nBis) nZiel = nBis;
+			if (nZiel >= s_nJetzt || s_nJetzt > nBis) { Stelle (nZiel > nBis ? nBis : nZiel), nRuhig = nHoechst = 0; continue; }
+			// Weniger zu tun: 400 ms abwarten und dann auf das, was in dieser Zeit höchstens gebraucht wurde
+			if (nZiel > nHoechst) nHoechst = nZiel;
+			if (++nRuhig < 10) continue;
+			Stelle (nHoechst), nRuhig = nHoechst = 0;
+		}
+	}
+};
+static void Los (void) { new CTaktgeber; }
 const char *Setzen (unsigned nVon, unsigned nBis)
 {
 	if (s_nGroesster <= s_nKleinster) return "Dieser Raspberry Pi hat nur einen festen Takt.";
 	if (nVon > nBis || nVon < s_nKleinster || nBis > s_nGroesster) return "So weit geht dieser Raspberry Pi nicht.";
-	s_nRuhig = 0;
 	return einstellung::SetzeTakt (nVon == s_nKleinster ? 0 : nVon, nBis == s_nGroesster ? 0 : nBis);
 }
 void Json (CString *pZiel)
@@ -82,8 +122,8 @@ void Json (CString *pZiel)
 	TPropertyTagSimple F;
 	F.nValue = 0;
 	Tags.GetTag (PROPTAG_GET_FIRMWARE_REVISION, &F, sizeof F);
-	T.Format ("{\"modell\":\"%s\",\"chip\":\"%s\",\"bit\":%u,\"ram\":%u,\"platine\":\"%x\",\"mac\":\"%s\",\"firmware\":%u,\"kann\":[%u,%u],\"takt\":[%u,%u],\"jetzt\":%u,\"warm\":%s}",
-		  M->GetMachineName (), M->GetSoCName (), (unsigned) AARCH, M->GetRAMSize (), M->GetRevisionRaw (), (const char *) Mac, F.nValue, s_nKleinster, s_nGroesster, nVon, nBis, s_nJetzt, s_bHeiss ? "true" : "false");
+	T.Format ("{\"modell\":\"%s\",\"chip\":\"%s\",\"bit\":%u,\"ram\":%u,\"platine\":\"%x\",\"mac\":\"%s\",\"firmware\":%u,\"kann\":[%u,%u],\"takt\":[%u,%u],\"jetzt\":%u,\"deckel\":%u,\"warm\":%s}",
+		  M->GetMachineName (), M->GetSoCName (), (unsigned) AARCH, M->GetRAMSize (), M->GetRevisionRaw (), (const char *) Mac, F.nValue, s_nKleinster, s_nGroesster, nVon, nBis, s_nJetzt, s_nDeckel ? s_nDeckel : nBis, s_bHeiss ? "true" : "false");
 	pZiel->Append (T);
 }
 }

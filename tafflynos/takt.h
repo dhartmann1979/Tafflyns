@@ -7,7 +7,7 @@
 namespace takt
 {
 void Starten (void);				// liest, was dieser Pi kann. Vorher läuft er mit vollem Takt
-void Regeln (unsigned nLast, unsigned nGrad);	// zweimal je Sekunde: Last in Promille, Temperatur in Zehntel Grad
+void Deckeln (unsigned nGrad, boolean bWenigStrom);	// zweimal je Sekunde: Temperatur in Zehntel Grad. Den Rest regelt eine eigene Aufgabe
 const char *Setzen (unsigned nVon, unsigned nBis);	// MHz. leer = hat geklappt
 void Json (CString *pZiel);
 }

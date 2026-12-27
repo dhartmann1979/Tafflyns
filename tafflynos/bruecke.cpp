@@ -46,7 +46,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_nFern (0)
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nFern (0)
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -193,6 +193,25 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		}
 	}
 	else if (i == d::Inhalt::Bewohner && n >= 14) Bewohner (p, n);
+	else if (i == d::Inhalt::Regung && n >= 12)
+	{
+		const u32 nID = zahl (p);
+		const u64 t = CTimer::GetClockTicks64 ();
+		TRegung *r = 0;
+		for (TRegung &q : m_Regung) if (q.nID == nID) r = &q;
+		if (!r) { r = m_Regung; for (TRegung &q : m_Regung) if (q.nTutAb < r->nTutAb) r = &q; *r = {}; r->nID = nID; }
+		const u16 nNr = p[8] | p[9] << 8;
+		const u64 nTut = (u64) zahl (p + 4) * 1000000, nVor = (u64) (p[10] | p[11] << 8) * 100000;
+		// Die Brücke zählt in Sekunden. Kleine Sprünge übergehen, sonst zuckt das Bild
+		const u64 nTutAb = t > nTut ? t - nTut : 0;
+		if (nTutAb > r->nTutAb + 2500000 || nTutAb + 2500000 < r->nTutAb) r->nTutAb = nTutAb;
+		if (nNr != r->nNr)
+		{
+			r->nNr = nNr, r->nAb = t > nVor ? t - nVor : 0;
+			const unsigned l = n - 12 < sizeof r->Was ? n - 12 : sizeof r->Was - 1;
+			memcpy (r->Was, p + 12, l), r->Was[l] = 0;
+		}
+	}
 	else if (i == d::Inhalt::Fern && n >= 12) FernDaten (p, n);
 	else if (i == d::Inhalt::FunkRein)
 	{
@@ -478,6 +497,22 @@ void CBruecke::Nachsehen (void)
 	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Nachsehen, "", 0), m_IP);
 }
 
+boolean CBruecke::Neustart (boolean bWerk)
+{
+	if (!m_Sitzung.offen ()) return FALSE;
+	const u8 Was[4] = {(u8) (bWerk ? 2 : 1), 0xA5, 0xA5, 0xA5};
+	u8 z[d::kPaketMax];
+	for (unsigned i = 0; i < 3; i++)	// die Leitung quittiert nicht, ein Paket darf verlorengehen
+	{
+		const unsigned n = m_Sitzung.sende (z, m_ID, d::Inhalt::Neustart, Was, sizeof Was);
+		if (!n) return FALSE;
+		Senden (z, n, m_IP);
+	}
+	CLogger::Get ()->Write (Von, LogNotice, bWerk ? "Bruecke wird zurueckgesetzt" : "Bruecke startet neu");
+	if (bWerk) Trennen ();	// sie kennt uns danach nicht mehr
+	return TRUE;
+}
+
 boolean CBruecke::Meldung (const char *pText)
 {
 	u8 z[d::kPaketMax];
@@ -544,7 +579,19 @@ void CBruecke::Json (CString *pZiel)
 		T.Format (",\"id\":%u,\"bild\":\"", m_Nachbar[i].nID);
 		pZiel->Append (T);
 		if (m_Nachbar[i].nBild) BildText (pZiel, m_Nachbar[i].Bild, m_Nachbar[i].nBild);
-		pZiel->Append ("\"}");
+		pZiel->Append ("\"");
+		for (const TRegung &r : m_Regung)
+		{
+			if (!r.nID || r.nID != m_Nachbar[i].nID) continue;
+			const u64 t = CTimer::GetClockTicks64 ();
+			T.Format (",\"tutms\":%u", (unsigned) ((t - r.nTutAb) / 1000));
+			pZiel->Append (T);
+			if (!r.nNr || t - r.nAb > 30000000) continue;
+			T.Format (",\"regungnr\":%u,\"regungms\":%u,\"regung\":", (unsigned) r.nNr, (unsigned) ((t - r.nAb) / 1000));
+			pZiel->Append (T);
+			JsonText (pZiel, r.Was);
+		}
+		pZiel->Append ("}");
 	}
 	pZiel->Append ("]");
 }

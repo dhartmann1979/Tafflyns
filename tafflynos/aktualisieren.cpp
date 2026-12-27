@@ -104,12 +104,12 @@ static boolean Umschalten (const char *pDatei)
 	return f_close (&D) == FR_OK && bGut;
 }
 
-// Alle 5 s aus dem Zeitgeber. Bleibt die Hauptschleife eine Minute stehen oder das ganze Programm, startet der Wächter neu
+// Alle 5 s aus dem Zeitgeber, immer. Bleibt die Hauptschleife stehen oder das ganze Programm, startet der Wächter neu: Die Basis soll
+// von selbst wiederkommen, ohne dass jemand den Stecker zieht. In der Probe wartet er kürzer, sonst dürfen lange Arbeiten zu Ende gehen
 static void Waechter (TKernelTimerHandle, void *, void *)
 {
-	if (!s_bProbe) return;
 #ifndef TAFFLYN_EMULATOR	// QEMU startet beim Einschalten des Wächters sofort neu
-	if (CTimer::Get ()->GetUptime () - s_nLebt < 60)
+	if (CTimer::Get ()->GetUptime () - s_nLebt < (s_bProbe ? 60u : 240u))
 	{
 		CBcmWatchdog W;
 		W.Start ();
@@ -121,6 +121,8 @@ static void Waechter (TKernelTimerHandle, void *, void *)
 void CAktualisierung::Anfang (void)
 {
 	StandLesen ();
+	s_nLebt = CTimer::Get ()->GetUptime ();
+	Waechter (0, 0, 0);
 	if (s_Stand.v != Version (TAFFLYN_VERSION) || s_Stand.lief >= 2) return;
 	FILINFO I;
 	if (s_Stand.lief && f_stat (PROBE, &I) != FR_OK)
@@ -129,10 +131,8 @@ void CAktualisierung::Anfang (void)
 		if (Umschalten (CONFIG)) reboot ();
 	}
 	s_bProbe = TRUE;
-	s_nLebt = CTimer::Get ()->GetUptime ();
 	s_Stand.lief = 1;
 	StandSchreiben ();
-	Waechter (0, 0, 0);
 	CLogger::Get ()->Write (Von, LogNotice, "TafflynOS " TAFFLYN_VERSION " laeuft zur Probe");
 }
 boolean CAktualisierung::Probe (void) { return s_bProbe; }
@@ -164,10 +164,6 @@ void CAktualisierung::Run (void)
 			s_Stand.lief = 2;
 			StandSchreiben ();
 			s_bProbe = FALSE;
-#ifndef TAFFLYN_EMULATOR
-			CBcmWatchdog W;
-			W.Stop ();
-#endif
 		}
 		CLogger::Get ()->Write (Von, bGut ? LogNotice : LogError, bGut ? "Die neue Fassung bleibt" : "config.txt laesst sich nicht aendern");
 	}

@@ -44,6 +44,9 @@ enum class Inhalt : uint8_t {
   Fern = 11,      // Basis -> Brücke: Kennung eines bekannten Tafflyns (u32), Nummer der Basis (u16), was (u8, NestFern), Angaben
                   // Brücke -> Basis: Kennung (u32), Nummer (u16), Lage (u8: 0 unterwegs, 1 Stück einer Antwort, 2 Stück einer Absage, 3 nicht erreicht,
                   // 4 abgerissen, 5 vielleicht ausgeführt, 6 geht nicht), Stelle in Byte (u32), 1 = letztes Stück (u8), Daten
+  Regung = 12,    // Brücke -> Basis, nach Leben und sofort, wenn sich etwas ändert: Kennung (u32), so lange tut es das schon in Sekunden (u32),
+                  // Nummer der letzten kurzen Reaktion (u16, 0 = keine), wie lange her in Zehntelsekunden (u16), Name. Damit läuft das Bild im Browser mit
+  Neustart = 13,  // Basis -> Brücke: 1 = neu starten, 2 = auf Werkseinstellungen (u8), danach dreimal 0xA5 gegen Versehen
 };
 
 struct Paket {

@@ -17,6 +17,7 @@
 #include "protokoll.h"
 #include "wlansuche.h"
 #include "zustand.h"
+#include <circle/bcmpropertytags.h>
 #include <circle/machineinfo.h>
 #include <circle/memory.h>
 #include <circle/net/mdnsdaemon.h>
@@ -35,6 +36,7 @@
 #define LAND "DE"			// steht als country= in wlan.conf, ohne diese Zeile tritt der Treiber von Circle keinem WLAN bei („Country code not set“)
 #define WLAN_KURZ SD "/wlan.tmp"	// nur für den Augenblick, in dem das WLAN startet. Die Angaben stehen in der Datenbank
 #define NETZ_DATEI SD "/netz.txt"	// feste Adresse. Fehlt sie, vergibt der Router eine
+#define WLAN_GUT SD "/wlan-gut.txt"	// liegt da, wenn es mit diesem WLAN schon einmal ging. Darin: Fehlversuche seither, ab „1“
 #define MERKER SD "/einrichten.txt"	// liegt da, wenn das Heimnetz beim letzten Start nicht zu erreichen war
 #define KABEL_MERKER SD "/kabel.txt"	// liegt da, wenn das Netzwerkkabel beim letzten Start keine Adresse brachte
 #define AP_NAME "Tafflyns-Basis"
@@ -96,6 +98,7 @@ boolean WlanSpeichern (const char *pSSID, const char *pPasswort, const char *pLa
 	Text.Append (pPasswort);
 	Text.Append ("\"\n\tproto=WPA2\n\tkey_mgmt=WPA-PSK\n\tscan_ssid=1\n}\n");
 	DateiWeg (MERKER);
+	DateiWeg (WLAN_GUT);
 	return DateiSchreiben (WLAN_DATEI, (const char *) Text, Text.GetLength ());
 }
 
@@ -117,6 +120,7 @@ static void LandLesen (void)
 	}
 	CString Neu ("country=" LAND "\n");
 	Neu.Append (t);
+	DateiWeg (WLAN_GUT);
 	const boolean bGut = DateiSchreiben (WLAN_DATEI, (const char *) Neu, Neu.GetLength ());
 	CLogger::Get ()->Write (Von, bGut ? LogNotice : LogError, bGut ? "wlan.conf: Land ergaenzt" : "wlan.conf: Land fehlt und laesst sich nicht ergaenzen");
 }
@@ -272,6 +276,24 @@ boolean CKernel::Verbunden (void)
 	return m_pBuchse->IsLinkUp ();
 }
 
+// Bei einem Neustart behält der WLAN-Chip seinen Strom und damit seinen alten Zustand. Dann findet er manchmal sein Netz nicht mehr,
+// bis jemand den Stecker zieht. Darum einmal aus und wieder an, so wie Linux es auch macht. Die Leitung hängt hinter der Firmware
+#ifndef TAFFLYN_EMULATOR
+static void WlanAufwecken (void)
+{
+#if RASPPI == 3 || RASPPI == 4
+	CBcmPropertyTags Tags;
+	for (unsigned nAn = 0; nAn < 2; nAn++)
+	{
+		struct { TPropertyTag Tag; u32 nNr, nStand; } PACKED T;
+		T.nNr = 129, T.nStand = nAn;			// WL_ON an 3B, 3B+, 3A+ und 4
+		if (!Tags.GetTag (PROPTAG_SET_SET_GPIO_STATE, &T, sizeof T, 8)) CLogger::Get ()->Write (Von, LogWarning, "WLAN-Chip laesst sich nicht schalten");
+		CTimer::SimpleMsDelay (nAn ? 250 : 60);
+	}
+#endif
+}
+#endif
+
 boolean CKernel::NetzStarten (void)
 {
 	LandLesen ();
@@ -287,6 +309,7 @@ boolean CKernel::NetzStarten (void)
 	m_pNetz = new CNetSubSystem (kIP, kMaske, kIP, kIP, "tafflyns-pi", NetDeviceTypeEthernet);
 	return m_bEinrichten && m_pNetz->Initialize ();
 #else
+	WlanAufwecken ();
 	if (!m_WLAN.Initialize () || !m_WLAN.Control ("country %s", g_Zustand.Land)) return FALSE;
 	if (m_bEinrichten)
 	{
@@ -323,8 +346,8 @@ void CKernel::Einrichten (void)
 		Blinken (60, 940);
 		if (m_Timer.GetUptime () % 30 == 0) m_Logger.Write (Von, LogNotice, "laeuft, %u MB frei, %u Grad", (unsigned) (CMemorySystem::Get ()->GetHeapFreeSpace (HEAP_ANY) / 1048576), m_Takt.GetTemperature ());
 		m_Takt.Update ();
-		// Nur der Router war weg? Nach zehn Minuten ohne Besuch noch einmal versuchen
-		if ((m_bGescheitert || m_bOhneKabel) && m_Timer.GetUptime () - g_Zustand.nLetzterBesuch > 600) return;
+		// Nur der Router war weg? Nach vier Minuten, gewollt nach zehn, ohne Besuch noch einmal versuchen
+		if ((m_bGescheitert || m_bOhneKabel) && m_Timer.GetUptime () - g_Zustand.nLetzterBesuch > (g_Zustand.nGrund == GrundGewollt ? 600u : 240u)) return;
 		// Hat jemand statt des WLANs ein Netzwerkkabel genommen? Dann gibt es nichts mehr einzurichten
 		if (!m_bOhneKabel && Verbunden ()) return;
 	}
@@ -340,6 +363,14 @@ void CKernel::Heimnetz (void)
 			m_Logger.Write (Von, LogWarning, m_bKabel ? "Am Netzwerkkabel gibt es keine Adresse, versuche das WLAN" : "WLAN nicht erreichbar, oeffne das Einrichtungs-WLAN");
 			if (m_bKabel) DateiSchreiben (KABEL_MERKER, "1", 1);
 #ifndef TAFFLYN_EMULATOR
+			char v[2] = "";
+			if (m_bKabel) return;
+			if (DateiLesen (WLAN_GUT, v, 1) && *v < '3')	// hier ging es schon einmal: erst zweimal neu versuchen
+			{
+				v[0]++;
+				DateiSchreiben (WLAN_GUT, v, 1);
+				m_Logger.Write (Von, LogNotice, "Mit diesem WLAN ging es schon, neuer Versuch");
+			}
 			else Merken (m_WPA.IsConnected () ? GrundKeineAdresse : GrundKeinWlan);
 #endif
 			return;
@@ -356,10 +387,11 @@ void CKernel::Heimnetz (void)
 	CmDNSDaemon::Get ();
 	CBruecke::Starten (m_pNetz);
 	CSpeicher::Starten ();
-	takt::Starten ();
 	DateiWeg (WLAN_KURZ);
+	if (!m_bKabel) DateiSchreiben (WLAN_GUT, "1", 1);
 	datenbank::Starten ();
 	CMonitor::Starten (m_pNetz, !m_bKabel);
+	takt::Starten ();			// misst mit dem Monitor
 	anmeldung::Laden ();
 	CMeshDienst::Starten (m_pNetz);
 	CSprachDienst::Starten (m_pNetz, &m_Interrupt);

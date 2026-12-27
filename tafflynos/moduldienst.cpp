@@ -129,7 +129,7 @@ void CModulDienst::Laden (void)
 		pNaechste = strchr (z, '\n');
 		if (!pNaechste) break;
 		*pNaechste++ = 0;
-		char *g[6];
+		char *g[6] = {};
 		const unsigned nFelder = Felder (z, g, 6);	// ältere Listen haben nur Name und Adresse
 		f[0] = g[0], f[1] = g[1];
 		if (nFelder < 2 || !Radio::taugt (f[0], f[1])) continue;

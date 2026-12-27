@@ -32,6 +32,7 @@ public:
 	unsigned Fern (u32 nTafflyn, u8 nWas, const char *pAngaben);
 	void FernJson (unsigned nNr, CString *pZiel);
 	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
+	boolean Neustart (boolean bWerk);	// bWerk: auf Werkseinstellungen, danach muss sie neu gekoppelt werden
 	boolean Meldung (const char *pText);
 	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk
 	void SchluesselBitte (u32 nTafflyn);		// Antwort kommt an CTafflynRuf::Schluessel()
@@ -41,6 +42,7 @@ private:
 	struct TFund { u8 ID[6]; CIPAddress IP; unsigned nGesehen; tafflyn::draht::Hier Hier; };
 	struct TBewohner { u32 nID, nSeit, nErwachsen, nZuletzt; char Name[25]; u8 nStufe, nForm, nTon, nSatt, nHell, nAnhang, nBeruf, nLehrling, bAussehen, nBild, Bild[64]; };	// Zeiten in Unix-Sekunden, 0 = noch nicht
 	struct TNachbar { s8 rssi; u8 nHer; char Name[25]; u8 nAkku, nMerkmal, nArt; char Tut[61], Gedanke[161]; u32 nID; u8 nBild, Bild[64]; };
+	struct TRegung { u32 nID; char Was[24]; u16 nNr; u64 nAb, nTutAb; };	// Zeiten in µs seit dem Start
 
 	CBruecke (CNetSubSystem *pNetz);
 	void Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon);
@@ -79,6 +81,7 @@ private:
 	char m_Version[17];		// ihrer Firmware, erst ab 0.2.0
 	u8 m_nKanal;
 	TNachbar m_Nachbar[24];
+	TRegung m_Regung[24];
 	unsigned m_nNachbarn;
 	struct TAnfrage { u32 nID; unsigned nZahl; char Name[25]; } m_Anfrage[8];
 	unsigned m_nAnfragen;

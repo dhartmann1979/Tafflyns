@@ -249,6 +249,8 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		strcpy (pAntwort, N);
 		return nNr ? "" : "Die Funkbrücke ist gerade nicht verbunden.";
 	}
+	if (!strcmp (pPfad, "/bruecke-neustart")) return pB->Neustart (FALSE) ? "" : "Die Brücke ist nicht verbunden.";
+	if (!strcmp (pPfad, "/bruecke-werk")) return pB->Neustart (TRUE) ? "" : "Die Brücke ist nicht verbunden.";
 	if (!strcmp (pPfad, "/trennen")) return pB->Trennen (), "";
 	if (!strcmp (pPfad, "/meldung")) return Feld (pForm, "text", t, sizeof t) && t[0] && pB->Meldung (t) ? "" : "Die Brücke ist nicht verbunden.";
 	CMeshDienst *pM = CMeshDienst::Get ();

@@ -24,7 +24,7 @@ CMonitor *CMonitor::s_pIch = 0;
 // Alle Aufgaben teilen sich einen Kern und geben ihn freiwillig ab. Gemessen wird jedes Mal dazwischen, darum hier nur das Nötigste
 struct TAnteil { CTask *p; u64 nZeit; char Name[20]; };
 static TAnteil s_Anteil[64];
-static u64 s_nSeit, s_nPause;
+static u64 s_nSeit, s_nPause, s_nArbeit;
 static unsigned s_nBytes;
 static boolean s_bAndere;	// seit dem letzten Mal „net“ war noch jemand dran
 
@@ -66,7 +66,7 @@ static void Takt (CTask *pTask, boolean bBeginnt)
 	// Das Netz fragt ohne Pause nach neuen Paketen. War keins da, ist das Warten und keine Arbeit
 	const boolean bNetz = a->Name[0] == 'n' && !strcmp (a->Name, "net");
 	if (nBytes == s_nBytes && bNetz) s_nPause += d;
-	else a->nZeit += d;
+	else a->nZeit += d, s_nArbeit += d;
 	if (!bNetz) { s_bAndere = TRUE; return; }
 	// Niemand hat etwas zu tun: Der Kern schläft bis zum nächsten Weckruf, höchstens etwa eine Zehntel Millisekunde
 	if (nBytes == s_nBytes && !s_bAndere) Doesen ();
@@ -104,6 +104,8 @@ void CMonitor::Starten (CNetSubSystem *pNetz, boolean bWLAN)
 	Weckruf ();
 	g_pTafflynTakt = Takt;
 }
+
+void CMonitor::Arbeit (u64 *pArbeit, u64 *pJetzt) { *pArbeit = s_nArbeit, *pJetzt = Uhr (); }
 
 void CMonitor::Run (void)
 {
@@ -160,7 +162,7 @@ void CMonitor::Messen (void)
 	W.nGrad = Marke (PROPTAG_GET_TEMPERATURE, 0) / 100;
 	const u32 nHz = Marke (PROPTAG_GET_CLOCK_RATE_MEASURED, CLOCK_ID_ARM);
 	W.nMHz = (nHz ? nHz : Marke (PROPTAG_GET_CLOCK_RATE, CLOCK_ID_ARM)) / 1000000;
-	takt::Regeln (W.nLast, W.nGrad);
+	takt::Deckeln (W.nGrad, m_nStrom & 1);
 	W.nEmpfang = m_nEmpfang;
 	W.nFrei = CMemorySystem::Get ()->GetHeapFreeSpace (HEAP_ANY) / 1024;
 	const u32 nRein = g_nTafflynRein, nRaus = g_nTafflynRaus;

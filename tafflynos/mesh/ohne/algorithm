@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+// Ohne C++-Bibliothek: nur das Sortieren, das MeshCore braucht
+#pragma once
+namespace std {
+template <class T> constexpr const T& min(const T& a, const T& b) { return b < a ? b : a; }
+template <class T> constexpr const T& max(const T& a, const T& b) { return a < b ? b : a; }
+template <class I, class K> void sort(I von, I bis, K kleiner) {  // Einfügen, die Listen sind kurz
+  for (I i = von; i != bis; ++i)
+    for (I j = i; j != von && kleiner(*j, *(j - 1)); --j) { auto t = *j; *j = *(j - 1); *(j - 1) = t; }
+}
+}  // namespace std

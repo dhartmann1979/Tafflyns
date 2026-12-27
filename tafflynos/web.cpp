@@ -1,10 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "web.h"
+#include "aktualisieren.h"
+#include "anmeldung.h"
+#include "anmelden.h"
 #include "bruecke.h"
 #include "kernel.h"
+#include "funkland.h"
+#include "mesh/tafflynmesh.h"
+#include "meshdienst.h"
+#include "monitor.h"
+#include "monitorseite.h"
+#include "moduldienst.h"
+#include "modulschalter.h"
+#include "modulseite.h"
 #include "seite.h"
+#include "sprachdienst.h"
+#include "sprachseite.h"
+#include "wlansuche.h"
 #include "zustand.h"
 #include <circle/cputhrottle.h>
+#include <circle/machineinfo.h>
 #include <circle/memory.h>
 #include <circle/string.h>
 #include <circle/util.h>
@@ -43,9 +58,32 @@ static boolean MarkeStimmt (const char *pForm)
 {
 	char m[33];
 	if (!Feld (pForm, "marke", m, sizeof m) || strlen (m) != 32) return FALSE;
+	if (!g_Zustand.bEinrichten) return anmeldung::Gilt (m);
 	u8 d = 0;
 	for (unsigned i = 0; i < 32; i++) d |= m[i] ^ g_Zustand.Marke[i];
 	return !d;
+}
+
+// Seite mit der Marke darin: Jede Änderung muss sie nennen. Im Heimnetz bleibt sie leer, dort gilt der Zugang aus der Anmeldung
+static THTTPStatus Seite (const char *pSeite, unsigned n, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
+{
+	const char *pStelle = strstr (pSeite, "{MARKE}");
+	if (!pStelle)
+	{
+		if (n > *pLaenge) return HTTPInternalServerError;
+		memcpy (pZiel, pSeite, *pLaenge = n);
+		*ppArt = "text/html; charset=utf-8";
+		return HTTPOK;
+	}
+	const unsigned a = pStelle - pSeite;
+	const unsigned m = g_Zustand.bEinrichten ? 32 : 0;
+	if (n + m > *pLaenge) return HTTPInternalServerError;
+	memcpy (pZiel, pSeite, a);
+	memcpy (pZiel + a, g_Zustand.Marke, m);
+	memcpy (pZiel + a + m, pStelle + 7, n - a - 7);
+	*pLaenge = n - 7 + m;
+	*ppArt = "text/html; charset=utf-8";
+	return HTTPOK;
 }
 
 static THTTPStatus Antwort (const char *pText, u8 *pZiel, unsigned *pLaenge, const char **ppArt, const char *pArt)
@@ -59,52 +97,306 @@ static THTTPStatus Antwort (const char *pText, u8 *pZiel, unsigned *pLaenge, con
 }
 
 // Leerer Text heißt: hat geklappt
-static const char *Befehl (const char *pPfad, const char *pForm)
+static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 {
 	static const char Nicht[] = "Das geht gerade nicht.";
-	if (!MarkeStimmt (pForm)) return "Bitte die Seite neu laden.";
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/anmelden"))
+	{
+		char Wort[64], Name[25], Neu[2];
+		if (!Feld (pForm, "passwort", Wort, sizeof Wort)) return "Das Passwort hat höchstens 63 Zeichen.";
+		if (!Feld (pForm, "geraet", Name, sizeof Name)) strcpy (Name, "Gerät");
+		if (Feld (pForm, "neu", Neu, sizeof Neu))
+		{
+			const char *pFehler = anmeldung::Setzen (Wort);
+			if (*pFehler) return pFehler;
+		}
+		return anmeldung::Anmelden (Wort, Name, pAntwort);
+	}
+	if (!MarkeStimmt (pForm)) return g_Zustand.bEinrichten ? "Bitte die Seite neu laden." : "Melde dich zuerst an.";
+	if (!strcmp (pPfad, "/neustart") && !g_Zustand.bEinrichten) return g_Zustand.bNeustart = TRUE, "";
+	if (!strcmp (pPfad, "/neu-einrichten")) return NochmalEinrichten (), "";	// auch „Noch einmal suchen“ beim Einrichten
+	if (!strcmp (pPfad, "/abmelden"))
+	{
+		char n[4];
+		return Feld (pForm, "nr", n, sizeof n) && *n >= '0' && *n <= '9' && anmeldung::Entfernen (n[1] ? (*n - '0') * 10 + n[1] - '0' : *n - '0') ? "" : Nicht;
+	}
+	CSprachDienst *pS = CSprachDienst::Get ();
+	if (pS && !strncmp (pPfad, "/sprache-", 9))
+	{
+		const char *a = pPfad + 9;
+		static char x[4][400];
+		if (!strcmp (a, "frage")) return Feld (pForm, "text", x[0], sizeof x[0]) && x[0][0] ? pS->Fragen (x[0], Feld (pForm, "laut", x[1], sizeof x[1]) && *x[1] == '1') : "Die Frage fehlt oder ist zu lang.";
+		if (!strcmp (a, "zuhoeren")) return pS->Zuhoeren ();
+		if (!strcmp (a, "lernen")) return pS->Lernen ();
+		if (!strcmp (a, "stop")) return pS->Stop (), "";
+		if (!strcmp (a, "mikrofon")) return Feld (pForm, "an", x[0], sizeof x[0]) ? pS->Mikrofon (*x[0] == '1') : Nicht;
+		if (!strcmp (a, "google")) return Feld (pForm, "code", x[0], sizeof x[0]) ? pS->GoogleCode (x[0]) : Nicht;
+		if (!strcmp (a, "setzen"))
+		{
+			static const char *const F[] = {"teil", "url", "modell", "schluessel"};
+			for (unsigned i = 0; i < 4; i++) if (!Feld (pForm, F[i], x[i], sizeof x[i])) return "Angaben fehlen oder sind zu lang.";
+			return pS->Setzen (x[0], x[1], x[2], x[3]);
+		}
+		return Nicht;
+	}
+	if (CModulDienst::Get () && !strncmp (pPfad, "/modul-", 7)) return CModulDienst::Get ()->Befehl (pPfad + 7, pForm, Feld);
 	if (!strcmp (pPfad, "/wlan"))
 	{
 		if (!g_Zustand.bEinrichten) return Nicht;	// im Heimnetz könnte sonst jeder die Basis umhängen
-		char SSID[33], Wort[64], Land[3];
+		char SSID[33], Wort[64];
 		if (!Feld (pForm, "ssid", SSID, sizeof SSID) || !SSID[0]) return "Der Name des WLANs fehlt oder ist länger als 32 Zeichen.";
 		if (!Feld (pForm, "passwort", Wort, sizeof Wort) || strlen (Wort) < 8) return "Das Passwort hat 8 bis 63 Zeichen.";
 		for (const char *p = Wort; *p; p++) if ((u8) *p > 126) return "Umlaute im WLAN-Passwort gehen nicht.";
-		if (!Feld (pForm, "land", Land, sizeof Land) || strlen (Land) != 2 || Land[0] < 'A' || Land[0] > 'Z' || Land[1] < 'A' || Land[1] > 'Z') return "Bitte eine gültige Country-ID auswählen.";
-		if (!WlanSpeichern (SSID, Wort, Land)) return "Die SD-Karte nimmt nichts an.";
+		tafflyn::Netzadresse N;
+		char Land[3];
+		if (!Feld (pForm, "land", Land, sizeof Land) || !tafflyn::landGueltig (Land)) return "Wähle dein Land aus.";
+		char a[4][16] = {};
+		if (Feld (pForm, "fest", a[0], sizeof a[0]) && a[0][0] == '1')
+		{
+			static const char *const F[] = {"ip", "maske", "router", "dns"};
+			for (unsigned i = 0; i < 4; i++) if (!Feld (pForm, F[i], a[i], sizeof a[i])) return "Eine der Adressen ist zu lang.";
+			const char *pFehler = tafflyn::netzadressePruefen (N, a[0], a[1], a[2], a[3]);
+			if (*pFehler) return pFehler;
+		}
+		if (!NetzSpeichern (N) || !WlanSpeichern (SSID, Wort, Land)) return "Die SD-Karte nimmt nichts an.";
 		g_Zustand.bNeustart = TRUE;
 		return "";
+	}
+	if (CAktualisierung *pA = CAktualisierung::Get ())
+	{
+		if (!strcmp (pPfad, "/nachsehen")) { pA->Nachsehen (); if (CBruecke::Get ()) CBruecke::Get ()->Nachsehen (); return ""; }
+		if (!strcmp (pPfad, "/trotzdem")) return pA->Trotzdem ();
 	}
 	CBruecke *pB = CBruecke::Get ();
 	if (!pB) return Nicht;
 	char t[161];
 	if (!strcmp (pPfad, "/koppeln")) return Feld (pForm, "id", t, sizeof t) && pB->Koppeln (t) ? "" : "Diese Brücke antwortet nicht mehr.";
 	if (!strcmp (pPfad, "/gleich")) return pB->Bestaetigen () ? "" : Nicht;
+	if (!strcmp (pPfad, "/bekannt"))
+	{
+		char Zahl[6], Ja[2];
+		if (!Feld (pForm, "id", t, sizeof t) || !Feld (pForm, "zahl", Zahl, sizeof Zahl) || !Feld (pForm, "ja", Ja, sizeof Ja)) return Nicht;
+		return pB->Bekannt (strtoul (t, 0, 10), strtoul (Zahl, 0, 10), *Ja == '1'), "";
+	}
 	if (!strcmp (pPfad, "/trennen")) return pB->Trennen (), "";
 	if (!strcmp (pPfad, "/meldung")) return Feld (pForm, "text", t, sizeof t) && t[0] && pB->Meldung (t) ? "" : "Die Brücke ist nicht verbunden.";
+	CMeshDienst *pM = CMeshDienst::Get ();
+	if (!pM) return Nicht;
+	if (!strcmp (pPfad, "/mesh-modem"))
+	{
+		char Port[6], Token[33];
+		unsigned nPort = 0;
+		if (!Feld (pForm, "ip", t, sizeof t) || !Feld (pForm, "port", Port, sizeof Port) || !Feld (pForm, "token", Token, sizeof Token)) return "Angaben fehlen oder sind zu lang.";
+		for (const char *p = Port; *p >= '0' && *p <= '9'; p++) nPort = nPort * 10 + *p - '0';
+		return pM->Modem (t, nPort, Token) ? "" : "Adresse oder Port stimmt nicht.";
+	}
+	if (!strcmp (pPfad, "/mesh-observer") || !strcmp (pPfad, "/mesh-modul"))
+	{
+		Observer::Wahl w;
+		char Port[6];
+		if (!Feld (pForm, "host", w.ziel.host, sizeof w.ziel.host)) return "Der Server fehlt oder ist zu lang.";
+		for (const char *p = w.ziel.host; *p; p++) if (!strchr ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-", *p)) return "Der Server ist ein Name oder eine IP-Adresse, ohne Leerzeichen und ohne „https“.";
+		if (w.ziel.host[0])
+		{
+			if (!Feld (pForm, "port", Port, sizeof Port) || !Feld (pForm, "nutzer", w.ziel.nutzer, sizeof w.ziel.nutzer) || !Feld (pForm, "passwort", w.ziel.passwort, sizeof w.ziel.passwort)) return "Angaben fehlen oder sind zu lang.";
+			unsigned nPort = 0;
+			for (const char *p = Port; *p >= '0' && *p <= '9'; p++) nPort = nPort * 10 + *p - '0';
+			if (!nPort || nPort > 65535) return "Der Port stimmt nicht.";
+			w.ziel.port = nPort;
+			w.ziel.tls = Feld (pForm, "tls", t, sizeof t) && *t == '1';
+			w.ziel.ws = Feld (pForm, "ws", t, sizeof t) && *t == '1';
+			w.ziel.unterschrift = Feld (pForm, "schluessel", t, sizeof t) && *t == '1';
+			w.bleibt = Feld (pForm, "bleibt", t, sizeof t) && *t == '1';
+		}
+		if (pPfad[6] == 'm')
+		{
+			MqttModul::Wahl m;
+			m.ziel = w.ziel;
+			if (w.ziel.host[0])
+			{
+				if (!Feld (pForm, "bruecke", m.bruecke, sizeof m.bruecke) || !m.bruecke[0]) return "Der Name der Brücke fehlt oder ist länger als 24 Zeichen.";
+				for (const char *p = m.bruecke; *p; p++) if (strchr ("/+#", *p)) return "Im Namen der Brücke gehen /, + und # nicht.";
+				if (!Feld (pForm, "geheim", m.geheim, sizeof m.geheim) || strlen (m.geheim) < 8) return "Das Geheimwort hat 8 bis 32 Zeichen.";
+			}
+			return pM->ModulSetzen (m) ? "" : "Die SD-Karte nimmt nichts an.";
+		}
+		if (!pM->Laeuft ()) return "Der Repeater startet noch.";
+		if (!Feld (pForm, "nr", t, sizeof t) || *t < '0' || *t > '3' || t[1]) return Nicht;
+		if (w.ziel.host[0])
+		{
+			if (!Feld (pForm, "ort", w.ort, sizeof w.ort) || strlen (w.ort) != 3) return "Der Ort hat drei Buchstaben, zum Beispiel CGN für Köln.";
+			for (char *p = w.ort; *p; p++) { if (*p >= 'a' && *p <= 'z') *p -= 32; if (*p < 'A' || *p > 'Z') return "Der Ort hat drei Buchstaben, zum Beispiel CGN für Köln."; }
+		}
+		return pM->ObserverSetzen (*t - '0', w) ? "" : "Die SD-Karte nimmt nichts an.";
+	}
+	if (!pM->Laeuft ()) return "Der Repeater startet noch.";
+	if (!strcmp (pPfad, "/mesh-dreh")) return Feld (pForm, "viertel", t, sizeof t) && t[0] >= '0' && t[0] <= '3' && !t[1] ? tafflynmesh::drehe (t[0] - '0'), "" : Nicht;
+	if (!strcmp (pPfad, "/mesh-befehl"))
+	{
+		if (!Feld (pForm, "zeile", t, sizeof t) || !t[0]) return "Der Befehl fehlt oder ist zu lang.";
+		tafflynmesh::befehl (t, pAntwort);
+		return "";
+	}
 	return Nicht;
 }
 
-THTTPStatus CWeb::GetContent (const char *pPfad, const char *, const char *pForm, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
+// Erst Marke und Passwort, zuletzt die Datei
+const char *CWeb::Einspielen (void)
 {
-	static const char Json[] = "application/json; charset=utf-8", Html[] = "text/html; charset=utf-8";
+	char t[2][64] = {};
+	const char *pKopf;
+	const u8 *p;
+	unsigned n;
+	for (unsigned i = 0; i < 3 && GetMultipartFormPart (&pKopf, &p, &n); i++)
+	{
+		if (!strstr (pKopf, i == 0 ? "name=\"marke\"" : i == 1 ? "name=\"passwort\"" : "name=\"datei\"")) break;
+		if (i == 2) return CModulDienst::Get ()->Einspielen (t[1], p, n);
+		if (n >= sizeof t[0]) return "Das Passwort hat höchstens 63 Zeichen.";
+		memcpy (t[i], p, n);
+		if (i == 0 && !anmeldung::Gilt (t[0])) return "Melde dich zuerst an.";
+	}
+	return "Die Datei ist nicht angekommen. Es wurde nichts geändert.";
+}
+
+THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char *pForm, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
+{
+	static const char Json[] = "application/json; charset=utf-8";
 	g_Zustand.nLetzterBesuch = CTimer::Get ()->GetUptime ();
+	if (CModulDienst::Get () && !strcmp (pPfad, "/modul-einspielen"))
+	{
+		CString A ("{\"fehler\":");
+		JsonText (&A, Einspielen ());
+		A.Append ("}");
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+	char Wort[64];
+	if (CModulDienst::Get () && pForm && !strcmp (pPfad, "/modul-sichern") && MarkeStimmt (pForm) && Feld (pForm, "passwort", Wort, sizeof Wort))
+	{
+		unsigned n = *pLaenge;
+		const char *pFehler = CModulDienst::Get ()->Sichern (Wort, pZiel, &n);
+		if (!*pFehler) return *pLaenge = n, *ppArt = "application/octet-stream", HTTPOK;
+		CString A ("{\"fehler\":");
+		JsonText (&A, pFehler);
+		A.Append ("}");
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
 	if (pForm && *pForm)
 	{
 		CString A ("{\"fehler\":");
-		JsonText (&A, Befehl (pPfad, pForm));
+		static char Text[512];	// Antwort des Repeaters
+		Text[0] = 0;
+		JsonText (&A, Befehl (pPfad, pForm, Text));
+		A.Append (",\"antwort\":");
+		JsonText (&A, Text);
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+	if (!strcmp (pPfad, "/anmelden.js"))
+	{
+		CString K;
+		if (!g_Zustand.bEinrichten) modul::Kopf (&K); else K = "const MODUL={};\n";
+		const unsigned k = K.GetLength ();
+		memcpy (pZiel, (const char *) K, k);
+		memcpy (pZiel + k, kAnmelden, *pLaenge = sizeof kAnmelden - 1);
+		*pLaenge += k;
+		*ppArt = "text/javascript; charset=utf-8";
+		return HTTPOK;
+	}
+	char Zugang[33] = "";
+	Feld (pParams, "s", Zugang, sizeof Zugang);
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9);
+	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
+	if (!strcmp (pPfad, "/geraete"))
+	{
+		CString A;
+		anmeldung::Json (&A, Zugang);
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+	if (CSprachDienst::Get ())
+	{
+		if (!strcmp (pPfad, "/sprache-stand"))
+		{
+			CString A;
+			char Suche[2];
+			CSprachDienst::Get ()->Json (&A, Feld (pParams, "suche", Suche, sizeof Suche));
+			return Antwort (A, pZiel, pLaenge, ppArt, Json);
+		}
+		if (!strcmp (pPfad, "/sprache") && modul::An (modul::Sprache)) return Seite (kSprachseite, sizeof kSprachseite - 1, pZiel, pLaenge, ppArt);
+	}
+	if (CMonitor *pMo = CMonitor::Get ())
+	{
+		if (!strcmp (pPfad, "/monitor")) return Seite (kMonitorseite, sizeof kMonitorseite - 1, pZiel, pLaenge, ppArt);
+		const boolean bTag = !strcmp (pPfad, "/monitor-tag");
+		if (bTag || !strcmp (pPfad, "/monitor-stand"))
+		{
+			char Ab[12] = "";
+			Feld (pParams, "ab", Ab, sizeof Ab);
+			if (!(*pLaenge = bTag ? pMo->Tag ((char *) pZiel, *pLaenge) : pMo->Stand ((char *) pZiel, *pLaenge, strtoul (Ab, 0, 10)))) return HTTPInternalServerError;
+			*ppArt = Json;
+			return HTTPOK;
+		}
+	}
+	if (CModulDienst::Get () && !strcmp (pPfad, "/module")) return Seite (kModulseite, sizeof kModulseite - 1, pZiel, pLaenge, ppArt);
+	if (CModulDienst::Get () && !strcmp (pPfad, "/module-stand"))
+	{
+		if (!(*pLaenge = CModulDienst::Get ()->Json ((char *) pZiel, *pLaenge))) return HTTPInternalServerError;
+		*ppArt = Json;
+		return HTTPOK;
 	}
 	if (!strcmp (pPfad, "/stand"))
 	{
 		CString A;
-		A.Format ("{\"einrichten\":%s,\"gescheitert\":%s,\"version\":\"" TAFFLYN_VERSION "\",\"ip\":\"%s\",\"seit\":%u,\"warm\":%u,\"speicher\":%u",
-			  g_Zustand.bEinrichten ? "true" : "false", g_Zustand.bGescheitert ? "true" : "false", g_Zustand.IP, CTimer::Get ()->GetUptime (),
+		A.Format ("{\"einrichten\":%s,\"gescheitert\":%s,\"version\":\"" TAFFLYN_VERSION "\",\"modell\":\"%s\",\"kabel\":%s,\"ip\":\"%s\",\"seit\":%u,\"warm\":%u,\"speicher\":%u",
+			  g_Zustand.bEinrichten ? "true" : "false", g_Zustand.bGescheitert ? "true" : "false", CMachineInfo::Get ()->GetMachineName (), g_Zustand.bKabel ? "true" : "false", g_Zustand.IP, CTimer::Get ()->GetUptime (),
 			  CCPUThrottle::Get ()->GetTemperature (), (unsigned) (CMemorySystem::Get ()->GetHeapFreeSpace (HEAP_ANY) / 1048576));
+		if (g_Zustand.bEinrichten)
+		{
+			CString T;
+			T.Format (",\"land\":\"%s\",\"grund\":%u,\"nah\":%s,\"zuletzt\":", g_Zustand.Land, g_Zustand.nGrund, wlansuche::Dabei (g_Zustand.Zuletzt) ? "true" : "false");
+			A.Append (T);
+			JsonText (&A, g_Zustand.Zuletzt);
+			A.Append (",\"wlans\":");
+			wlansuche::Json (&A);
+		}
+		if (CAktualisierung::Get ()) CAktualisierung::Get ()->Json (&A);
 		if (CBruecke::Get ()) { A.Append (","); CBruecke::Get ()->Json (&A); }
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+	CMeshDienst *pM = CMeshDienst::Get ();
+	if (pM && !strcmp (pPfad, "/mesh"))
+	{
+		CString A ("{\"dienst\":");
+		pM->Json (&A);
+		A.Append (",\"mesh\":");
+		unsigned n = A.GetLength ();
+		if (n + 8 > *pLaenge) return HTTPInternalServerError;
+		memcpy (pZiel, (const char *) A, n);
+		const unsigned k = pM->Laeuft () ? tafflynmesh::json ((char *) pZiel + n, *pLaenge - n - 1) : 0;
+		if (k) n += k; else memcpy (pZiel + n, "null", 4), n += 4;
+		pZiel[n++] = '}';
+		*pLaenge = n;
+		*ppArt = Json;
+		return HTTPOK;
+	}
+	if (pM && !strcmp (pPfad, "/mesh-statistik"))
+	{
+		if (!pM->Laeuft () || !(*pLaenge = tafflynmesh::statistik ((char *) pZiel, *pLaenge))) return HTTPNotFound;
+		*ppArt = Json;
+		return HTTPOK;
+	}
+	if (pM && !strcmp (pPfad, "/mesh-schirm"))
+	{
+		if (!pM->Laeuft () || !(*pLaenge = tafflynmesh::schirm (pZiel, *pLaenge))) return HTTPNotFound;
+		*ppArt = "application/octet-stream";
+		return HTTPOK;
+	}
+	if (pM && !strcmp (pPfad, "/funkland")) return Seite (kFunkland, sizeof kFunkland - 1, pZiel, pLaenge, ppArt);
+	if (!strcmp (pPfad, "/wesen.js"))
+	{
+		if (!(*pLaenge = DateiLesen ("SD:/wesen/wesen.js", pZiel, *pLaenge))) return HTTPNotFound;
+		*ppArt = "text/javascript; charset=utf-8";
+		return HTTPOK;
 	}
 	if (!strcmp (pPfad, "/wesen.svg"))
 	{
@@ -112,15 +404,8 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *, const char *pForm
 		*ppArt = "image/svg+xml";
 		return HTTPOK;
 	}
+	if (g_Zustand.bEinrichten) CLogger::Get ()->Write ("web", LogNotice, "Seite %.60s", pPfad);
 	// Im Einrichtungs-WLAN jede Adresse beantworten: So merkt das Handy, dass es sich anmelden soll
 	if (!g_Zustand.bEinrichten && strcmp (pPfad, "/") && strcmp (pPfad, "/index.html")) return HTTPNotFound;
-	const char *pStelle = strstr (kSeite, "{MARKE}");
-	const unsigned n = sizeof kSeite - 1, a = pStelle - kSeite;
-	if (n + 32 > *pLaenge) return HTTPInternalServerError;
-	memcpy (pZiel, kSeite, a);
-	memcpy (pZiel + a, g_Zustand.Marke, 32);
-	memcpy (pZiel + a + 32, pStelle + 7, n - a - 7);
-	*pLaenge = n - 7 + 32;
-	*ppArt = Html;
-	return HTTPOK;
+	return Seite (kSeite, sizeof kSeite - 1, pZiel, pLaenge, ppArt);
 }

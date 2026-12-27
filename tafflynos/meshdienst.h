@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+// TafflynMesh als Aufgabe in TafflynOS: sucht das Funkmodem im Heimnetz, hält die Verbindung und lässt den Repeater laufen
+#pragma once
+#include "mesh/mqttnetz.h"
+#include "modulschalter.h"
+#include <circle/net/ipaddress.h>
+#include <circle/net/netsubsystem.h>
+#include <circle/net/socket.h>
+#include <circle/sched/task.h>
+#include <circle/string.h>
+
+boolean IPLesen (const char *p, u8 *pZiel);	// „192.168.178.1“ in vier Byte
+
+class CModemLeitung : public Netzleitung
+{
+public:
+	CModemLeitung (CNetSubSystem *pNetz) : m_pNetz (pNetz), m_pSocket (0), m_nDa (0), m_nAb (0) {}
+	~CModemLeitung (void) override { delete m_pSocket; }
+	boolean Verbinden (const CIPAddress &rIP, u16 nPort);	// wartet, andere Aufgaben laufen weiter
+	bool verbinde (const char *pHost, uint16_t nPort) override;	// ebenso, Name oder IP
+	bool verbunden () override { return m_pSocket != 0; }
+	int lies (uint8_t *pZiel, int nMax) override;
+	bool schreibe (const uint8_t *p, int n) override;
+	void trenne () override;
+private:
+	CNetSubSystem *m_pNetz;
+	CSocket *m_pSocket;
+	u8 m_Puffer[1700];
+	int m_nDa, m_nAb;
+};
+
+// Meldet gehörte Pakete an einen MQTT-Server. Eigene Aufgabe, damit der Repeater nie auf fremde Server wartet
+class CObserverDienst : public CTask
+{
+public:
+	CObserverDienst (CNetSubSystem *pNetz, const Observer::Wahl &rWahl);
+	~CObserverDienst (void) { delete m_pObserver; }
+	void Run (void) override;
+	void Beenden (void) { m_bEnde = TRUE; }		// danach nicht mehr anfassen
+	const Observer &Stand (void) const { return *m_pObserver; }
+private:
+	CModemLeitung m_Leitung;
+	Observer *m_pObserver;
+	volatile boolean m_bEnde;
+};
+
+class CMeshDienst : public CTask
+{
+public:
+	static void Starten (CNetSubSystem *pNetz) { s_pNetz = pNetz; Nachstarten (); }
+	static void Nachstarten (void) { if (!s_pIch && s_pNetz && modul::An (modul::Mesh)) s_pIch = new CMeshDienst (s_pNetz); }
+	static CMeshDienst *Get (void) { return modul::An (modul::Mesh) ? s_pIch : 0; }	// ausgeschaltet gibt es ihn für niemanden
+	void Run (void) override;
+
+	boolean Laeuft (void) const { return m_bLaeuft; }
+	boolean Modem (const char *pIP, unsigned nPort, const char *pToken);	// merken und verbinden. Leere IP: vergessen
+	boolean ModulSetzen (const MqttModul::Wahl &rWahl);		// MQTT-Modul. Leerer Host: aus
+	static const unsigned Observers = 4;
+	boolean ObserverSetzen (unsigned nNr, const Observer::Wahl &rWahl);	// Leerer Host: weg
+	boolean Fertig (modul::TModul m) const { boolean b = FALSE; for (const auto &w : m_Wahl) b |= w.ziel.host[0] != 0; return m == modul::Mesh ? m_IP[0] != 0 : m == modul::Luecke ? m_Modul.ziel.host[0] != 0 : b; }
+	void Json (CString *pZiel);	// Einstellungen und gefundene Modems
+
+private:
+	CMeshDienst (CNetSubSystem *pNetz);
+	void Suchen (void);
+	void Laden (void);
+	void MqttLaden (void);
+	boolean MqttSpeichern (void);
+	void Schalter (void);
+	static CMeshDienst *s_pIch;
+	static CNetSubSystem *s_pNetz;
+	CNetSubSystem *m_pNetz;
+	CModemLeitung m_Leitung;
+	CSocket *m_pSuche;
+	struct TFund { char IP[16], Name[33], Version[24]; u16 nPort; boolean bToken; unsigned nGesehen; } m_Fund[8];
+	unsigned m_nFunde;
+	Observer::Wahl m_Wahl[Observers];
+	CObserverDienst *m_pObserver[Observers];
+	MqttModul::Wahl m_Modul;
+	CModemLeitung m_ModulLeitung;
+	MqttModul *m_pModul;
+	boolean m_bModulNeu, m_bLuecke;
+	char m_IP[16], m_Token[33];
+	unsigned m_nPort;
+	boolean m_bLaeuft, m_bNeu;
+};

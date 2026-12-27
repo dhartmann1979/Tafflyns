@@ -12,6 +12,13 @@ class CBruecke : public CTask
 {
 public:
 	static void Starten (CNetSubSystem *pNetz) { s_pIch = new CBruecke (pNetz); }
+	// für den Monitor
+	boolean Offen (void) const { return m_Sitzung.offen (); }
+	u32 Frei (void) const { return m_nFrei; }
+	u32 Kleinster (void) const { return m_nKleinster; }
+	u32 Laufzeit (void) const { return m_nLaufzeit; }
+	u32 Pakete (void) const { return m_nPakete; }
+	unsigned Kanal (void) const { return m_nKanal; }
 	static CBruecke *Get (void) { return s_pIch; }	// 0 im Einrichtungs-WLAN
 	void Run (void) override;
 
@@ -19,12 +26,16 @@ public:
 	boolean Koppeln (const char *pKennung);		// 12 Hexziffern aus Json()
 	boolean Bestaetigen (void);			// der Mensch sagt: beide Zahlen sind gleich
 	void Trennen (void);				// bricht auch ein laufendes Koppeln ab
+	void Bekannt (u32 nTafflyn, unsigned nZahl, boolean bJa);	// Antwort für ein Tafflyn, das sich bekannt machen möchte
+	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
 	boolean Meldung (const char *pText);
+	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk
+	void SchluesselBitte (u32 nTafflyn);		// Antwort kommt an CTafflynRuf::Schluessel()
 
 private:
 	enum TKopplung { Ruhe, WartetPubB, Vergleich };
 	struct TFund { u8 ID[6]; CIPAddress IP; unsigned nGesehen; tafflyn::draht::Hier Hier; };
-	struct TNachbar { s8 rssi; u8 nHer; char Name[25]; };
+	struct TNachbar { s8 rssi; u8 nHer; char Name[25]; u8 nAkku, nMerkmal, nArt; char Tut[61], Gedanke[161]; };
 
 	CBruecke (CNetSubSystem *pNetz);
 	void Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon);
@@ -59,9 +70,13 @@ private:
 	CIPAddress m_IP;
 	unsigned m_nGehoert, m_nLetzteSuche, m_nLetzterGruss, m_nLetzterTakt;
 	u32 m_nFrei, m_nKleinster, m_nLaufzeit, m_nPakete;
+	boolean m_bOhneDisplay;	// die Brücke sagt es im Bericht
+	char m_Version[17];		// ihrer Firmware, erst ab 0.2.0
 	u8 m_nKanal;
 	TNachbar m_Nachbar[24];
 	unsigned m_nNachbarn;
+	struct TAnfrage { u32 nID; unsigned nZahl; char Name[25]; } m_Anfrage[8];
+	unsigned m_nAnfragen;
 };
 
 // Text für JSON: Anführungszeichen, Schrägstriche und Steuerzeichen entschärft

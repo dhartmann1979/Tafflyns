@@ -5,3 +5,9 @@
 *.lst
 *.map
 seite.h
+mesh/o/
+funkland.h
+sprachseite.h
+modulseite.h
+anmelden.h
+monitorseite.h

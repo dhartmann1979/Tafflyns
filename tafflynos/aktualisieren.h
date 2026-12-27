@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+// TafflynOS hält sich selbst aktuell und stellt die Uhr.
+//
+// Zu jeder vollen Stunde liest es bei GitHub tafflynos-kanal.txt. Steht dort eine neuere Nummer, holt es den Kernel für dieses Modell,
+// prüft Unterschrift und Prüfsumme und legt ihn neben den alten: kernel8.img und kernel8.neu wechseln sich ab. Dann startet es ihn zur Probe
+// („tryboot“: Der Pi liest einmal tryboot.txt statt config.txt). Erst nach drei Minuten im Heimnetz trägt sich die neue Fassung in config.txt ein.
+// Hängt sie vorher, startet der Wächter neu, und der Pi nimmt von selbst wieder die alte.
+#pragma once
+#include "meshdienst.h"
+#include "sprache/http.h"
+#include <circle/sched/task.h>
+
+class CAktualisierung : public CTask
+{
+public:
+	static void Anfang (void);			// ganz am Anfang des Starts, sobald die SD-Karte da ist
+	static boolean Probe (void);			// läuft diese Fassung zur Probe?
+	static void Lebt (void);			// aus den Hauptschleifen: Es geht voran
+	static void Starten (CNetSubSystem *pNetz);	// im Heimnetz
+	static CAktualisierung *Get (void) { return s_pIch; }
+
+	void Run (void) override;
+	void Nachsehen (void) { m_bSofort = TRUE; }
+	const char *Trotzdem (void);			// der Mensch will die neue Fassung auch ohne Probe
+	void Json (CString *pZiel);
+
+private:
+	CAktualisierung (CNetSubSystem *pNetz);
+	enum TLage { Wartet, Sucht, Laedt, Neustart, Fehler, Unecht, OhneProbe };
+	boolean Pruefen (void);				// FALSE = GitHub nicht erreichbar
+	int Holen (const char *pUrl, unsigned nFrist);	// folgt Weiterleitungen
+	boolean Einspielen (const char *pNeu, unsigned nVersion);
+
+	CModemLeitung m_Leitung;
+	Http m_Http;
+	char *m_p;					// Puffer
+	size_t m_n;
+	volatile boolean m_bSofort;
+	TLage m_Lage;
+	unsigned m_nGeprueft, m_nNeueste;
+	static CAktualisierung *s_pIch;
+};
+
+// Stellt die Uhr nach dem Start und dann alle zwölf Stunden. Geht es nicht, nach einer, dann alle fünf Minuten wieder
+class CZeitDienst : public CTask
+{
+public:
+	CZeitDienst (CNetSubSystem *pNetz) : m_pNetz (pNetz) { SetName ("uhr"); }
+	void Run (void) override;
+	static unsigned Gestellt (void) { return s_nGestellt; }	// Laufzeit in s beim letzten Mal, 0 = noch nie
+private:
+	CNetSubSystem *m_pNetz;
+	static unsigned s_nGestellt;
+};

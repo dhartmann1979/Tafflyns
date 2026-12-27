@@ -1,0 +1,375 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+#include "aktualisieren.h"
+#include "bruecke.h"
+#include "kernel.h"
+#include "protokoll.h"
+#include "zustand.h"
+#include <bearssl.h>
+#include <circle/bcmpropertytags.h>
+#include <circle/bcmwatchdog.h>
+#include <circle/logger.h>
+#include <circle/memory.h>
+#include <circle/net/dnsclient.h>
+#include <circle/net/ntpclient.h>
+#include <circle/startup.h>
+#include <circle/timer.h>
+#include <circle/util.h>
+
+#ifndef UPDATE_KANAL		// die Probe im Emulator nimmt einen eigenen Server und Schlüssel
+#define UPDATE_KANAL "https://raw.githubusercontent.com/dhartmann1979/Tafflyns/main/tafflynos-kanal.txt"
+#define UPDATE_ORT "https://github.com/dhartmann1979/Tafflyns/releases/download/tafflynos-v"
+// Öffentlicher Schlüssel für die Unterschrift, derselbe wie in firmware/components/tafflyn_release/update_schluessel.txt
+#define UPDATE_SCHLUESSEL "04e48579ab8abc3804ff1e1aca732c3547b56be40f2b5f2a149d94de112f190745f015d5b7f285879e50c2970269de670b4afd348054f197db933fb6c11b4b303d"
+#endif
+#ifndef UPDATE_PROBE
+#define UPDATE_PROBE 180	// s im Heimnetz, dann bleibt die neue Fassung
+#define UPDATE_NACH_START 120
+#endif
+
+#if RASPPI == 1
+#define KERNEL "kernel"
+#elif RASPPI <= 3
+#define KERNEL "kernel8"
+#elif RASPPI == 4
+#define KERNEL "kernel8-rpi4"
+#else
+#define KERNEL "kernel_2712"
+#endif
+#define CONFIG SD "/config.txt"
+#define PROBE SD "/tryboot.txt"
+#define STAND SD "/update.txt"		// „<Version> <Versuche> <lief>“: zuletzt eingespielte Fassung
+#define MAX (2u << 20)
+
+static const char Von[] = "update";
+CAktualisierung *CAktualisierung::s_pIch = 0;
+static boolean s_bProbe = FALSE;
+static volatile unsigned s_nLebt;
+static struct { unsigned v, mal, lief; } s_Stand;
+
+static unsigned Version (const char *p)		// „0.2.0“ -> 0x000200, 0 = keine
+{
+	unsigned v = 0;
+	for (unsigned i = 0; i < 3; i++)
+	{
+		unsigned z = 0, n = 0;
+		for (; *p >= '0' && *p <= '9' && n < 3; p++, n++) z = z * 10 + *p - '0';
+		if (!n || z > 255 || (i < 2 && *p++ != '.')) return 0;
+		v = v << 8 | z;
+	}
+	return *p ? 0 : v;
+}
+static void VersionText (CString *pZiel, unsigned v) { pZiel->Format ("%u.%u.%u", v >> 16, v >> 8 & 255, v & 255); }
+
+static void StandLesen (void)
+{
+	char t[64];
+	t[DateiLesen (STAND, t, sizeof t - 1)] = 0;
+	unsigned w[3] = {}, i = 0;
+	for (const char *p = t; *p && i < 3; p++) if (*p >= '0' && *p <= '9') w[i] = w[i] * 10 + *p - '0'; else i++;
+	s_Stand.v = w[0], s_Stand.mal = w[1], s_Stand.lief = w[2];
+}
+static void StandSchreiben (void)
+{
+	CString T;
+	T.Format ("%u %u %u\n", s_Stand.v, s_Stand.mal, s_Stand.lief);
+	DateiSchreiben (STAND, (const char *) T, T.GetLength ());
+}
+
+// config.txt passt in einen Block der SD-Karte und behält beim Umschalten ihre Länge. So ist sie auch nach einem Stromausfall alt oder neu, nie halb
+static unsigned ConfigLesen (char *p) { const unsigned n = DateiLesen (CONFIG, p, 512); return p[n] = 0, n; }
+static char *Zeile (char *p)			// zeigt auf „img“ oder „neu“
+{
+	static const char Such[] = "\nkernel=" KERNEL ".";
+	p = strstr (p, Such);
+	return p ? p + sizeof Such - 1 : 0;
+}
+static boolean NeuGilt (char *pConfig) { const char *z = Zeile (pConfig); return z && !strncmp (z, "neu", 3); }
+static boolean Umschalten (const char *pDatei)
+{
+	char t[513];
+	const unsigned n = ConfigLesen (t);
+	const char *pWort = NeuGilt (t) ? "img" : "neu";
+	if (!n || !Zeile (t)) return FALSE;
+	for (char *z = t; (z = Zeile (z)); ) memcpy (z, pWort, 3);
+	if (strcmp (pDatei, CONFIG)) return DateiSchreiben (pDatei, t, n);
+	FIL D;
+	UINT nDa = 0;
+	if (f_open (&D, CONFIG, FA_WRITE | FA_OPEN_EXISTING) != FR_OK) return FALSE;
+	const boolean bGut = f_write (&D, t, n, &nDa) == FR_OK && nDa == n;
+	return f_close (&D) == FR_OK && bGut;
+}
+
+// Alle 5 s aus dem Zeitgeber. Bleibt die Hauptschleife eine Minute stehen oder das ganze Programm, startet der Wächter neu
+static void Waechter (TKernelTimerHandle, void *, void *)
+{
+	if (!s_bProbe) return;
+#ifndef TAFFLYN_EMULATOR	// QEMU startet beim Einschalten des Wächters sofort neu
+	if (CTimer::Get ()->GetUptime () - s_nLebt < 60)
+	{
+		CBcmWatchdog W;
+		W.Start ();
+		CTimer::Get ()->StartKernelTimer (5 * HZ, Waechter);
+	}
+#endif
+}
+
+void CAktualisierung::Anfang (void)
+{
+	StandLesen ();
+	if (s_Stand.v != Version (TAFFLYN_VERSION) || s_Stand.lief >= 2) return;
+	FILINFO I;
+	if (s_Stand.lief && f_stat (PROBE, &I) != FR_OK)
+	{	// ohne Probe eingespielt und beim ersten Mal nicht durchgekommen
+		CLogger::Get ()->Write (Von, LogWarning, "Diese Fassung lief hier nicht, zurueck zur alten");
+		if (Umschalten (CONFIG)) reboot ();
+	}
+	s_bProbe = TRUE;
+	s_nLebt = CTimer::Get ()->GetUptime ();
+	s_Stand.lief = 1;
+	StandSchreiben ();
+	Waechter (0, 0, 0);
+	CLogger::Get ()->Write (Von, LogNotice, "TafflynOS " TAFFLYN_VERSION " laeuft zur Probe");
+}
+boolean CAktualisierung::Probe (void) { return s_bProbe; }
+void CAktualisierung::Lebt (void) { s_nLebt = CTimer::Get ()->GetUptime (); }
+
+CAktualisierung::CAktualisierung (CNetSubSystem *pNetz)
+:	CTask (0x20000), m_Leitung (pNetz), m_Http (m_Leitung), m_p (0), m_n (0), m_bSofort (FALSE), m_Lage (Wartet), m_nGeprueft (0), m_nNeueste (0)
+{
+	SetName (Von);
+}
+void CAktualisierung::Starten (CNetSubSystem *pNetz) { if (!s_pIch) s_pIch = new CAktualisierung (pNetz); }
+
+void CAktualisierung::Run (void)
+{
+	CScheduler *pS = CScheduler::Get ();
+	CTimer *pT = CTimer::Get ();
+	if (s_bProbe)
+	{
+		pS->Sleep (UPDATE_PROBE);
+		// config.txt nennt noch die alte Fassung, tryboot.txt diese. Ohne tryboot.txt hat der Mensch gleich umgeschaltet.
+		// Sind beide gleich, ging kurz nach dem Umschalten der Strom aus
+		char a[513], b[513];
+		ConfigLesen (a);
+		b[DateiLesen (PROBE, b, 512)] = 0;
+		boolean bGut = !Zeile (b) || NeuGilt (a) == NeuGilt (b) || Umschalten (CONFIG);
+		if (bGut)
+		{
+			f_unlink (PROBE);
+			s_Stand.lief = 2;
+			StandSchreiben ();
+			s_bProbe = FALSE;
+#ifndef TAFFLYN_EMULATOR
+			CBcmWatchdog W;
+			W.Stop ();
+#endif
+		}
+		CLogger::Get ()->Write (Von, bGut ? LogNotice : LogError, bGut ? "Die neue Fassung bleibt" : "config.txt laesst sich nicht aendern");
+	}
+	else if (s_Stand.v > Version (TAFFLYN_VERSION))
+	{
+		CLogger::Get ()->Write (Von, LogWarning, s_Stand.lief ? "Die neue Fassung lief hier nicht, zurueck zur alten" : "Der Pi hat die neue Fassung nicht zur Probe gestartet");
+		if (!s_Stand.lief && s_Stand.mal >= 2) m_Lage = OhneProbe, m_nNeueste = s_Stand.v;
+	}
+	unsigned nFehl = 0, nLetzt = 0, nStunde = 0;
+	u8 z;
+	ZufallsBytes (&z, 1);
+	const unsigned nVersatz = z % 60;	// damit nicht alle im selben Moment fragen
+	while (1)
+	{
+		pS->Sleep (1);
+		const unsigned nUp = pT->GetUptime (), nUhr = plattform::uhrzeit (), nHer = nUp - nLetzt;
+		if (!nUhr || g_Zustand.bNeustart || s_bProbe) continue;	// ohne Uhrzeit lässt sich kein Zertifikat prüfen
+		const unsigned nJetzt = (nUhr - nVersatz) / 3600;
+		if (!m_bSofort && (nLetzt ? nJetzt == nStunde && !(nFehl == 1 && nHer >= 300) && !(nFehl == 2 && nHer >= 900) : nUp < UPDATE_NACH_START)) continue;
+		m_bSofort = FALSE;
+		nLetzt = nUp;
+		nStunde = nJetzt;
+		if (m_Lage != OhneProbe) m_Lage = Sucht;
+		m_p = new char[MAX + 1];
+		const boolean bDa = m_p && Pruefen ();
+		delete [] m_p;
+		m_p = 0;
+		if (bDa) nFehl = 0, m_nGeprueft = pT->GetUptime (); else nFehl++;
+		if (m_Lage == Sucht || m_Lage == Laedt) m_Lage = bDa ? Wartet : Fehler;
+	}
+}
+
+int CAktualisierung::Holen (const char *pUrl, unsigned nFrist)
+{
+	char *pZiel = new char[2048];
+	int nStatus = 0;
+	CString Url (pUrl);
+	for (unsigned i = 0; i < 4; i++)
+	{
+		nStatus = m_Http.ruf ("GET", Url, "", 0, 0, m_p, MAX + 1, &m_n, nFrist, false, pZiel, 2048);
+		if (nStatus < 300 || nStatus > 399) break;
+		if (!strncmp (pUrl, "https://", 8))	// nur zu GitHub und seinen Dateiservern
+		{
+			char *h = pZiel + 8, *e = h;
+			while (*e && !strchr ("/?#\\", *e)) e++;
+			static const char G[] = ".githubusercontent.com";
+			const unsigned l = e - h, g = sizeof G - 1;
+			if (strncmp (pZiel, "https://", 8) || !((l > g && !memcmp (e - g, G, g) && !strchr (pZiel, '@')) || (l == 10 && !memcmp (h, "github.com", 10)))) { nStatus = 0; break; }
+		}
+		Url = pZiel;
+	}
+	delete [] pZiel;
+	return nStatus;
+}
+
+static int Ziffer (char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; }
+static boolean AusHex (const char *p, u8 *pZiel, unsigned n)
+{
+	for (unsigned i = 0; i < n; i++)
+	{
+		const int a = Ziffer (p[2 * i]), b = a < 0 ? -1 : Ziffer (p[2 * i + 1]);
+		if (b < 0) return FALSE;
+		pZiel[i] = (u8) (a << 4 | b);
+	}
+	return TRUE;
+}
+static void Summe (const void *p, size_t n, u8 *pZiel)
+{
+	br_sha256_context c;
+	br_sha256_init (&c);
+	for (size_t o = 0; o < n; o += 65536) br_sha256_update (&c, (const u8 *) p + o, n - o < 65536 ? n - o : 65536), CScheduler::Get ()->Yield ();
+	br_sha256_out (&c, pZiel);
+}
+static boolean Echt (const u8 *pSumme, const char *pUnterschrift)
+{
+	static u8 q[65];
+	u8 s[64];
+	if (!AusHex (UPDATE_SCHLUESSEL, q, sizeof q) || !AusHex (pUnterschrift, s, sizeof s)) return FALSE;
+	const br_ec_public_key k = {BR_EC_secp256r1, q, sizeof q};
+	return br_ecdsa_i31_vrfy_raw (&br_ec_prime_i31, pSumme, 32, &k, s, sizeof s) == 1;
+}
+
+boolean CAktualisierung::Pruefen (void)
+{
+	if (Holen (UPDATE_KANAL, 20000) != 200 || m_n > 40) return FALSE;
+	while (m_n && (u8) m_p[m_n - 1] <= ' ') m_p[--m_n] = 0;
+	const unsigned v = Version (m_p);
+	if (!v) return TRUE;
+	m_nNeueste = v;
+	if (v <= Version (TAFFLYN_VERSION)) return m_Lage = Wartet, TRUE;
+	if (v == s_Stand.v && (s_Stand.mal >= 3 || m_Lage == OhneProbe)) return m_Lage = s_Stand.lief ? Fehler : OhneProbe, TRUE;
+	CString Neu;
+	VersionText (&Neu, v);
+	return Einspielen (Neu, v);
+}
+
+boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion)
+{
+	m_Lage = Laedt;
+	CLogger::Get ()->Write (Von, LogNotice, "Neue Fassung %s, ich lade sie", pNeu);
+	CString Ort (UPDATE_ORT), Url, Datei;
+	Ort.Append (pNeu);
+	Url.Format ("%s/SHA256SUMS.sig", (const char *) Ort);
+	if (Holen (Url, 20000) != 200 || m_n < 128) return FALSE;
+	char Sig[129];
+	memcpy (Sig, m_p, 128);
+	Sig[128] = 0;
+	Url.Format ("%s/SHA256SUMS.txt", (const char *) Ort);
+	if (Holen (Url, 20000) != 200) return FALSE;
+	u8 s[32], Soll[32];
+	Summe (m_p, m_n, s);
+	if (!Echt (s, Sig)) return CLogger::Get ()->Write (Von, LogError, "Dem Update fehlt eine gueltige Unterschrift"), m_Lage = Unecht, TRUE;
+	Datei.Format ("TafflynOS-v%s-" KERNEL ".img", pNeu);
+	const char *p = m_p, *q = 0;
+	const unsigned l = Datei.GetLength ();
+	for (; p && *p; p = strchr (p, '\n') ? strchr (p, '\n') + 1 : 0)
+		if (strlen (p) >= 66 + l && !strncmp (p + 66, Datei, l) && (u8) p[66 + l] <= ' ') q = p;
+	if (!q || !AusHex (q, Soll, 32)) return m_Lage = Wartet, TRUE;		// für dieses Modell ist nichts dabei
+	Url.Format ("%s/%s", (const char *) Ort, (const char *) Datei);
+	if (Holen (Url, 600000) != 200) return FALSE;
+	Summe (m_p, m_n, s);
+	if (m_n < 100000 || memcmp (s, Soll, 32)) return CLogger::Get ()->Write (Von, LogError, "Die Pruefsumme stimmt nicht"), FALSE;
+
+	char t[513];
+	ConfigLesen (t);
+	if (!Zeile (t)) return CLogger::Get ()->Write (Von, LogError, "config.txt ist zu alt, bitte einmal die SD-Karte neu schreiben"), m_Lage = Fehler, TRUE;
+	const char *pFrei = NeuGilt (t) ? SD "/" KERNEL ".img" : SD "/" KERNEL ".neu";
+	FIL D;
+	UINT n = 0;
+	f_unlink (PROBE);
+	if (f_open (&D, pFrei, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) return FALSE;
+	boolean bGut = TRUE;
+	for (size_t o = 0; bGut && o < m_n; o += n)
+	{
+		const UINT m = m_n - o < 32768 ? m_n - o : 32768;
+		bGut = f_write (&D, m_p + o, m, &n) == FR_OK && n == m;
+		CScheduler::Get ()->Yield ();
+	}
+	bGut = f_close (&D) == FR_OK && bGut;
+	// Zurücklesen: Alte SD-Karten nehmen manchmal alles an und behalten es nicht
+	const size_t nSoll = m_n;
+	memset (m_p, 0, nSoll);
+	if (bGut && (bGut = f_open (&D, pFrei, FA_READ) == FR_OK))
+	{
+		for (size_t o = 0; bGut && o < nSoll; o += n) bGut = f_read (&D, m_p + o, nSoll - o < 32768 ? nSoll - o : 32768, &n) == FR_OK && n, CScheduler::Get ()->Yield ();
+		f_close (&D);
+		Summe (m_p, nSoll, s);
+		bGut = bGut && !memcmp (s, Soll, 32);
+	}
+	if (!bGut || !Umschalten (PROBE)) return CLogger::Get ()->Write (Von, LogError, "Die SD-Karte nimmt die neue Fassung nicht an"), FALSE;
+	s_Stand.mal = s_Stand.v == nVersion ? s_Stand.mal + 1 : 1;
+	s_Stand.v = nVersion;
+	s_Stand.lief = 0;
+	StandSchreiben ();
+	m_Lage = Neustart;
+	CLogger::Get ()->Write (Von, LogNotice, "Geladen, Neustart zur Probe");
+	// Einmal tryboot.txt lesen, dann wieder config.txt
+	CBcmPropertyTags Tags;
+	TPropertyTagSimple Flagge;
+	Flagge.nValue = 1;
+	Tags.GetTag (0x00038064, &Flagge, sizeof Flagge, 4);
+	TPropertyTagSimple Bescheid;
+	Bescheid.nValue = 0;
+	Tags.GetTag (0x00030048, &Bescheid, sizeof Bescheid, 0);
+	g_Zustand.bNeustart = TRUE;
+	return TRUE;
+}
+
+const char *CAktualisierung::Trotzdem (void)
+{
+	if (m_Lage != OhneProbe) return "Das geht gerade nicht.";
+	f_unlink (PROBE);
+	s_Stand.lief = 0;
+	s_Stand.mal = 3;
+	StandSchreiben ();
+	if (!Umschalten (CONFIG)) return "Die SD-Karte nimmt nichts an.";
+	m_Lage = Neustart;
+	g_Zustand.bNeustart = TRUE;
+	return "";
+}
+
+void CAktualisierung::Json (CString *pZiel)
+{
+	CString N;
+	VersionText (&N, m_nNeueste);
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	CString T;
+	T.Format (",\"update\":{\"lage\":%u,\"probe\":%s,\"neueste\":\"%s\",\"vor\":%d,\"uhr\":%d}", (unsigned) m_Lage, s_bProbe ? "true" : "false", m_nNeueste ? (const char *) N : "",
+		  m_nGeprueft ? (int) (t - m_nGeprueft) : -1, CZeitDienst::Gestellt () ? (int) (t - CZeitDienst::Gestellt ()) : -1);
+	pZiel->Append (T);
+}
+
+// ---------------------------------------------------------------- Uhr
+unsigned CZeitDienst::s_nGestellt = 0;
+void CZeitDienst::Run (void)
+{
+	unsigned nFehl = 0;
+	while (1)
+	{
+		static const char Server[] = "time.cloudflare.com";
+		CIPAddress IP;
+		CDNSClient D (m_pNetz);
+		CNTPClient N (m_pNetz);
+		const unsigned nZeit = D.Resolve (Server, &IP) ? N.GetTime (IP) : 0;
+		const boolean bGut = nZeit && CTimer::Get ()->SetTime (nZeit, FALSE);
+		if (bGut) s_nGestellt = CTimer::Get ()->GetUptime (), nFehl = 0; else nFehl++;
+		CLogger::Get ()->Write ("uhr", bGut ? LogNotice : LogWarning, bGut ? "Uhr gestellt, wieder in zwoelf Stunden" : "Der Zeitserver antwortet nicht");
+		CScheduler::Get ()->Sleep (bGut ? 12 * 3600 : nFehl < 5 ? 60 : 300);
+	}
+}

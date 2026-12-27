@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+// TafflynMesh: der Repeater von MeshCore, unverändert, dazu Buchführung für Webinterface und Modem-Anzeige
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+
+#include "plattform.h"
+
+class Zweitmodem;
+namespace tafflynmesh {
+void starte(Leitung* l, const char* token);
+void takt();  // so oft wie möglich, mindestens alle 20 ms
+// Befehle wie in der MeshCore-App unter „Repeater“, zum Beispiel „set name Turm“. antwort: mindestens 200 Byte
+void befehl(const char* zeile, char* antwort);
+void neuesModem(Leitung* l, const char* token);
+void zweites(Zweitmodem* z);  // Weg neben dem Funk, nullptr = keiner
+void drehe(uint8_t viertel);  // Anzeige des Modems, Viertelumdrehungen im Uhrzeigersinn
+// Das Bild auf dem Modem: Breite (2) | Höhe (2) | Bit 0 E-Ink, Bit 1 und 2 Drehung | Zeilen, je Zeile auf Bytes gerundet. 0 = noch keins
+size_t schirm(uint8_t* ziel, size_t max);
+size_t statistik(char* ziel, size_t max);  // Stunden, Paketarten, Strecken und Verläufe für Linkkarte und Grafen, 0 = passt nicht
+size_t json(char* ziel, size_t max);  // Zustand für das Webinterface, 0 = passt nicht
+// Für Observer, siehe mqttnetz.h. Die letzten Pakete bleiben liegen, jedes hat eine laufende Nummer
+uint32_t pakete();                                       // Nummer, die das nächste bekommt
+size_t paketMelden(uint32_t nr, char* ziel, size_t max);  // 0 = nicht mehr da
+size_t zustandMelden(char* ziel, size_t max, bool da);
+const char* name();
+const char* kurz();                                      // die ersten 8 Ziffern der Kennung
+const char* kennung();                                   // öffentlicher Schlüssel, große Hexziffern
+bool unterschrift(const char* fuer, char* ziel, size_t max);  // Anmeldung für einen Server, gilt eine Stunde
+unsigned long ms();
+uint32_t sendedauer(int n);  // ms für n Byte
+}  // namespace tafflynmesh

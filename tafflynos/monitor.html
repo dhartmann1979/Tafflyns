@@ -1,0 +1,85 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monitor</title><style>
+:root{--g:#f6f5f9;--k:#fff;--t:#1d1a26;--l:#645e75;--r:#dcd8e6;--a:#6b3fd0;--auf:#fff;--gut:#1c7a54;--rot:#b3263e;--last:#6b3fd0;--warm:#c2570c;--ram:#1f6fb2;--rein:#1f6fb2;--raus:#c2570c;--funk:#1c7a54;color-scheme:light}@media(prefers-color-scheme:dark){:root{--g:#1c1a24;--k:#272431;--t:#f1eff7;--l:#aaa4bb;--r:#3a3646;--a:#9d78f5;--auf:#140c28;--gut:#63d3a2;--rot:#ff8c9f;--last:#9d78f5;--warm:#e0812f;--ram:#4a9be0;--rein:#4a9be0;--raus:#e0812f;--funk:#3fae82;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--g);color:var(--t);font:16px/1.4 Inter,"Segoe UI",system-ui,sans-serif}[hidden]{display:none!important}header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--r)}header h1{font-size:21px;margin:0;flex:1}a{color:var(--a);font-weight:650;text-decoration:none}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:12px 18px 18px}#oben{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}#oben button{font:inherit;font-weight:650;border:0;border-radius:12px;padding:8px 18px;min-height:44px;background:color-mix(in srgb,var(--t) 7%,transparent);color:inherit;cursor:pointer}#oben button[aria-pressed=true]{background:var(--a);color:var(--auf)}#meld{margin:0;flex:1;min-width:200px;text-align:right;color:var(--l)}
+#gitter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}section{background:var(--k);border:1px solid var(--r);border-radius:16px;padding:12px 16px;min-width:0}.breit{grid-column:span 2}
+.kopf{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-height:38px}h2{font-size:16px;margin:0;flex:1;white-space:nowrap}.kopf b{font-size:27px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}.kopf small{font-size:15px;color:var(--l);font-variant-numeric:tabular-nums}.kopf i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+canvas{display:block;width:100%;height:128px;touch-action:pan-y}.breit canvas{height:168px}
+.zeile{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:0 10px;align-items:center;margin-top:7px;font-size:15px}.zeile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zeile em{font-style:normal;text-align:right;color:var(--l);font-variant-numeric:tabular-nums}.zeile div{grid-column:1/-1;height:7px;border-radius:4px;background:color-mix(in srgb,var(--t) 9%,transparent);overflow:hidden}.zeile div i{display:block;height:100%;border-radius:4px;background:var(--last);transform-origin:0 0;transition:transform 1s linear}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:6px 0 0;font-size:15px}dt{color:var(--l)}dd{margin:0;font-variant-numeric:tabular-nums}.gut{color:var(--gut)}.rot{color:var(--rot);font-weight:650}.l{color:var(--l);font-size:15px;margin:6px 0 0}
+@media(max-width:1000px){#gitter{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){#gitter{grid-template-columns:minmax(0,1fr)}.breit{grid-column:auto}main{padding:10px 12px}canvas,.breit canvas{height:116px}#meld{text-align:left;flex-basis:100%}#oben button{flex:1;padding:8px 6px}header{padding:10px 14px}}
+</style><header><h1>Monitor</h1><a href="/module">Module</a><a href="/">Zur Basis</a></header><main>
+<div id="oben"><button data-s="60" aria-pressed="true">1 Minute</button><button data-s="300" aria-pressed="false">5 Minuten</button><button data-s="86400" aria-pressed="false">24 Stunden</button><p id="meld" role="status">Einen Moment …</p></div>
+<div id="gitter">
+<section class="breit"><div class="kopf"><h2>Prozessor</h2><small id="takt"></small><b id="vlast">–</b></div><canvas id="last" role="img" aria-label="Verlauf der Auslastung"></canvas></section>
+<section><div class="kopf"><h2>Wer rechnet gerade?</h2></div><div id="wer"></div></section>
+<section><div class="kopf"><h2>Temperatur</h2><small id="wgrad"></small><b id="vgrad">–</b></div><canvas id="grad" role="img" aria-label="Verlauf der Temperatur"></canvas></section>
+<section><div class="kopf"><h2>Arbeitsspeicher</h2><small id="vonram"></small><b id="vram">–</b></div><canvas id="ram" role="img" aria-label="Verlauf des belegten Arbeitsspeichers"></canvas></section>
+<section><div class="kopf"><h2>Netzwerk</h2><small><i style="background:var(--rein)"></i><span id="vrein">–</span> rein</small><small><i style="background:var(--raus)"></i><span id="vraus">–</span> raus</small></div><canvas id="netz" role="img" aria-label="Verlauf des Netzwerkverkehrs"></canvas></section>
+<section id="bkarte"><div class="kopf"><h2>Funkbrücke</h2><small>Funkpakete</small><b id="vfunk">–</b></div><canvas id="funk" role="img" aria-label="Verlauf der Funkpakete"></canvas></section>
+<section><div class="kopf"><h2>Raspberry Pi</h2></div><dl id="pi"></dl></section>
+<section><div class="kopf"><h2>Brücke im Einzelnen</h2></div><dl id="bruecke"></dl></section>
+</div></main><script src="/anmelden.js"></script><script>
+const $=i=>document.getElementById(i),e=t=>String(t).replace(/[&<>"]/g,z=>'&#'+z.charCodeAt()+';'),ruhig=matchMedia('(prefers-reduced-motion:reduce)'),VOR=1700;
+let W=[],TAG=[],S=null,off=null,spanne=60,ziel=60,zeiger=null,farbe={},rueck=0,tagSeit=0,tagUhr=0;
+const dauer=s=>s<90?s+' s':s<5400?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' h':Math.round(s/86400)+' Tage',komma=(z,n=1)=>z.toFixed(n).replace('.',','),byte=b=>b<1000?Math.round(b)+' B/s':b<1e6?komma(b/1e3,b<1e4?1:0)+' KB/s':komma(b/1e6)+' MB/s',mb=m=>m<1024?Math.round(m)+' MB':komma(m/1024)+' GB';
+// Jede Messung: Last, Grad, MHz, frei, rein, raus, Empfang, Pakete. Im Tagesverlauf: Last, Spitze, Grad, frei, rein, raus
+const ram=()=>S?S.ram/1024:0;
+const G=[
+{id:'last',r:[['last',v=>v[0]/10,v=>v[0]/10,v=>v[1]/10]],fest:[0,100],t:v=>Math.round(v)+' %',setz:(v,w)=>{$('vlast').textContent=Math.round(v[0])+' %';$('takt').textContent=w?komma(w[2]/1000)+' GHz':''}},
+{id:'grad',r:[['warm',v=>v[1]/10,v=>v[2]/10]],eng:12,grenze:80,t:v=>Math.round(v)+' °C',setz:v=>{$('vgrad').textContent=komma(v[0])+' °C';$('wgrad').textContent=v[0]<60?'kühl':v[0]<70?'warm':v[0]<80?'heiß':'zu heiß, wird gedrosselt'}},
+{id:'ram',r:[['ram',v=>ram()-v[3]/1024,v=>ram()-v[3]/1024]],null:1,mind:8,t:mb,setz:v=>{$('vram').textContent=mb(v[0]);$('vonram').textContent='von '+mb(ram())}},
+{id:'netz',r:[['rein',v=>v[4],v=>v[4]],['raus',v=>v[5],v=>v[5]]],null:1,mind:4000,t:byte,setz:v=>{$('vrein').textContent=byte(v[0]);$('vraus').textContent=byte(v[1])}},
+{id:'funk',r:[['funk',v=>v[7]*2]],null:1,mind:4,t:v=>(v%1?komma(v):v)+'/s',setz:v=>{$('vfunk').textContent=Math.round(v[0])+'/s'}}];
+function farben(){const c=getComputedStyle(document.documentElement);for(const n of['last','warm','ram','rein','raus','funk','r','l','t','k','rot'])farbe[n]=c.getPropertyValue('--'+n).trim()}
+farben();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{farben();male(1)});
+for(const g of G){g.c=$(g.id);g.x=g.c.getContext('2d');g.u=0;g.o=g.fest?g.fest[1]:g.mind||1;
+new ResizeObserver(()=>{const d=Math.min(devicePixelRatio||1,2),b=g.c.getBoundingClientRect();g.b=b.width;g.h=b.height;g.c.width=Math.round(b.width*d);g.c.height=Math.round(b.height*d);g.d=d;male(1)}).observe(g.c);
+g.c.addEventListener('pointermove',v=>{zeiger=(v.clientX-g.c.getBoundingClientRect().left)/g.b;if(ruhig.matches)male(1)});g.c.addEventListener('pointerleave',()=>{zeiger=null;if(ruhig.matches)male(1)})}
+const schoen=m=>{const p=10**Math.floor(Math.log10(m));for(const f of[1,1.5,2,3,5,7.5,10])if(m<=f*p)return f*p};
+// Zeichnet die Linie durch die Mitten der Messpunkte, so bleibt sie rund und schießt nie über
+function zug(x,P){x.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length-1;i++)x.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);const l=P[P.length-1];x.lineTo(l[0],l[1])}
+let letzt=0,zahlSeit=0;
+function male(sofort){const jetzt=performance.now(),dt=Math.min(100,jetzt-letzt);letzt=jetzt;const tag=ziel>3600,ziehen=1-Math.exp(-dt/260);
+if(tag)spanne=ziel;else{if(spanne>3600)spanne=ziel;spanne+=(ziel-spanne)*(sofort?1:ziehen)}
+const D=tag?TAG:W,ende=tag?tagUhr:jetzt-VOR,ab=ende-spanne*1000,zahlen=sofort||jetzt-zahlSeit>240;if(zahlen)zahlSeit=jetzt;
+let i0=0,hi=D.length;while(i0<hi){const m=i0+hi>>1;D[m].t<ab?i0=m+1:hi=m}i0=Math.max(0,i0-2);
+for(const g of G){const{x,b,h,d}=g;if(!b)continue;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,b,h);if(tag&&g.id=='funk'){x.fillStyle=farbe.l;x.font='15px Inter,"Segoe UI",system-ui,sans-serif';x.textAlign='center';x.fillText('Gibt es nur live',b/2,h/2);continue}
+const R=g.r.map(([f,a,m,s])=>[f,tag?m:a,tag?s:0]),L=D.length-i0;let min=1e18,max=-1e18;
+for(let i=i0;i<D.length;i++)for(const r of R){const v=r[1](D[i].v);if(v<min)min=v;if(v>max)max=v}
+let u=0,o=1;if(g.fest)[u,o]=g.fest;else if(L>0){if(g.null)o=schoen(Math.max(g.mind,max*1.12));else{const m=(min+max)/2,s=Math.max(g.eng,(max-min)*1.4)/2;u=Math.floor(m-s);o=Math.ceil(m+s)}}
+const z=sofort||!g.war?1:ziehen;if(L>0)g.war=1;g.u+=(u-g.u)*z;g.o+=(o-g.o)*z;
+const pl=6,pr=66,oben=8,unten=h-20,B=b-pl-pr,X=t=>pl+(t-ab)/(ende-ab)*B,Y=v=>unten-(v-g.u)/(g.o-g.u||1)*(unten-oben);
+x.font='13px Inter,"Segoe UI",system-ui,sans-serif';x.lineWidth=1;x.textBaseline='middle';x.textAlign='left';
+for(const k of[0,.5,1]){const v=g.u+(g.o-g.u)*k,y=Math.round(Y(v))+.5;x.strokeStyle=farbe.r;x.beginPath();x.moveTo(pl,y);x.lineTo(b-pr,y);x.stroke();x.fillStyle=farbe.l;x.fillText(g.t(v),b-pr+7,y)}
+// Die Zeitmarken wandern mit
+x.textBaseline='alphabetic';x.textAlign='center';const uhr=Date.now()-(jetzt-ende),st=tag?(B<420?21600:14400):ziel>60?60:15,z0=new Date(uhr),mitt=z0.getTimezoneOffset()*60000;
+for(let k=Math.floor((uhr-mitt)/st/1000)*st*1000+mitt;k>uhr-spanne*1000;k-=st*1000){const px=X(ende-(uhr-k));if(px<pl+22||px>b-pr-6)continue;const t=new Date(k),q=n=>String(n).padStart(2,'0');x.fillText(q(t.getHours())+':'+q(t.getMinutes())+(tag||ziel>60?'':':'+q(t.getSeconds())),px,h-4)}
+if(L<2){continue}
+x.save();x.beginPath();x.rect(pl,0,B,h);x.clip();
+if(g.grenze&&g.grenze<g.o){x.strokeStyle=farbe.rot;x.setLineDash([5,5]);x.beginPath();x.moveTo(pl,Y(g.grenze));x.lineTo(b,Y(g.grenze));x.stroke();x.setLineDash([])}
+const kopf=[];for(const[f,w,s]of R){const P=[];let nx=-9;for(let i=i0;i<D.length;i++){const px=X(D[i].t);if(px-nx<.8&&i<D.length-1)continue;nx=px;P.push([px,Y(w(D[i].v)),s?Y(s(D[i].v)):0])}
+if(s){x.globalAlpha=.22;x.fillStyle=farbe[f];x.beginPath();x.moveTo(P[0][0],P[0][2]);for(const p of P)x.lineTo(p[0],p[2]);for(let i=P.length;i--;)x.lineTo(P[i][0],P[i][1]);x.fill()}
+if(R.length<2){const v=x.createLinearGradient(0,oben,0,unten);v.addColorStop(0,farbe[f]);v.addColorStop(1,farbe[f]+'00');x.globalAlpha=.26;x.fillStyle=v;x.beginPath();zug(x,P);x.lineTo(P[P.length-1][0],unten);x.lineTo(P[0][0],unten);x.fill()}
+x.globalAlpha=1;x.strokeStyle=farbe[f];x.lineWidth=2;x.lineJoin='round';x.beginPath();zug(x,P);x.stroke();kopf.push([f,w])}
+x.restore();
+const wo=zeiger==null?null:Math.min(1,Math.max(0,(zeiger*b-pl)/B)),t=wo==null?ende:ab+wo*(ende-ab);let j=D.length-1;while(j>i0&&D[j].t>t)j--;const p=D[j],n=D[Math.min(j+1,D.length-1)],q=n.t>p.t?Math.min(1,Math.max(0,(t-p.t)/(n.t-p.t))):0;
+const werte=kopf.map(([f,w])=>{const v=w(p.v)+(w(n.v)-w(p.v))*q;x.fillStyle=farbe[f];x.strokeStyle=farbe.k;x.lineWidth=2;x.beginPath();x.arc(Math.min(X(t),b-pr),Y(v),5,0,7);x.fill();x.stroke();return v});
+if(wo!=null){x.strokeStyle=farbe.l;x.lineWidth=1;x.beginPath();x.moveTo(X(t),oben);x.lineTo(X(t),unten);x.stroke()}
+if(zahlen||wo!=null)g.setz(werte,tag?null:p.v)}}
+function lauf(){if(!document.hidden&&!ruhig.matches)male();requestAnimationFrame(lauf)}requestAnimationFrame(lauf);
+const NAME={main:'System',net:'Netzwerk',netphy:'Netzwerk',monitor:'Dieser Monitor',bruecke:'Funkbrücke',mesh:'TafflynMesh',observer:'Observer',sprache:'Sprache',ansage:'Ansagen',mikrofon:'Mikrofon',module:'Wetter und Radio',radio:'Radio',update:'Updates',uhr:'Uhr',protokoll:'Protokoll',ruf:'Befehle über Tafflyns',mdnsd:'Namensdienst',mdnspub:'Namensdienst',dhcp:'Netzwerk',wpa_supplicant:'WLAN'},anteil={};
+const heisst=n=>NAME[n]||(/^http/.test(n)?'Webseiten':/wlan|4330|ether|irq|rproc|timer/i.test(n)?'WLAN':n);
+function wer(l){const s={};for(const[n,p]of l){const k=heisst(n);s[k]=(s[k]||0)+p/10}for(const k of new Set([...Object.keys(s),...Object.keys(anteil)])){anteil[k]=(anteil[k]??s[k])*.6+(s[k]||0)*.4;if(anteil[k]<.05)delete anteil[k]}
+const m=Object.entries(anteil).sort((a,b)=>b[1]-a[1]).slice(0,5),max=Math.max(10,...m.map(z=>z[1])),w=$('wer');
+while(w.children.length<m.length)w.insertAdjacentHTML('beforeend','<div class="zeile"><span></span><em></em><div><i style="transform:scaleX(0)"></i></div></div>');[...w.children].forEach((z,i)=>{z.hidden=i>=m.length;if(z.hidden)return;z.children[0].textContent=m[i][0];z.children[1].textContent=komma(m[i][1])+' %';z.querySelector('i').style.transform=`scaleX(${m[i][1]/max})`})}
+function fakten(d){const w=d.werte.length?d.werte[d.werte.length-1]:W.length?W[W.length-1].v:[],st=d.strom,b=d.bruecke,z=(l)=>l.map(([a,c])=>`<dt>${a}</dt><dd>${c}</dd>`).join('');
+$('pi').innerHTML=z([['Modell',e(d.modell)],['Strom',st&1?'<span class="rot">Zu wenig Spannung, nimm ein stärkeres Netzteil</span>':st&65536?'<span class="rot">War seit dem Start schon einmal zu schwach</span>':st&4?'<span class="rot">Gedrosselt</span>':'<span class="gut">In Ordnung</span>'],...(d.wlan?[['WLAN',w[6]?`${w[6]>-55?'Sehr gut':w[6]>-67?'Gut':w[6]>-75?'Mittel':'Schwach'}, ${w[6]} dBm`:'Noch kein Wert']]:[['Netz','Kabel']]),...(d.karte?[['SD-Karte',`${mb(d.kartefrei)} von ${mb(d.karte)} frei`]]:[]),['Läuft seit',dauer(d.seit)]]);
+$('bruecke').innerHTML=b.da?z([['Verbindung','<span class="gut">Verbunden</span>'],['Speicher frei',`${Math.round(b.frei/1024)} KB, am wenigsten ${Math.round(b.kleinster/1024)} KB`],['Funkkanal',b.kanal],['Läuft seit',dauer(b.seit)]]):z([['Verbindung','Gerade keine Brücke verbunden']])}
+async function hol(){if(document.hidden)return;const nr=W.length?W[W.length-1].nr+1:0;try{const d=await(await fetch('/monitor-stand?ab='+nr,{signal:AbortSignal.timeout(6000)})).json(),jetzt=performance.now();if(!d.werte)throw 0;
+if(d.nr!=nr)W=[],off=null;const n=d.werte.length;if(n){const neu=jetzt-d.vor-(d.nr+n-1)*d.takt;off=off==null||Math.abs(neu-off)>3000?neu:off+(neu-off)*.08;d.werte.forEach((v,i)=>W.push({nr:d.nr+i,v}));if(W.length>640)W.splice(0,W.length-640);for(const w of W)w.t=off+w.nr*d.takt}
+S=d;wer(d.aufgaben);fakten(d);$('meld').textContent=ziel>3600?(TAG.length<2?'Der Tagesverlauf füllt sich ab dem Start.':''):n||W.length>1?'':'Die ersten Messungen kommen gleich.';$('meld').className='';if(ziel>3600&&jetzt-tagSeit>60000)holTag();if(ruhig.matches)male(1)}catch(x){if(x?.message!='anmelden'){$('meld').textContent='Die Basis antwortet gerade nicht.';$('meld').className='rot'}}}
+async function holTag(){tagSeit=performance.now();try{const m=(await(await fetch('/monitor-tag?a=1')).json()).minuten;tagUhr=performance.now();TAG=m.map((v,i)=>({v,t:tagUhr-(m.length-1-i)*60000}));for(const g of G)g.war=0}catch{}}
+document.addEventListener('click',async v=>{const b=v.target.closest('[data-s]');if(!b)return;for(const k of document.querySelectorAll('[data-s]'))k.setAttribute('aria-pressed',k==b);if(+b.dataset.s>3600)await holTag();if((ziel>3600)!=(+b.dataset.s>3600))for(const g of G)g.war=0;ziel=+b.dataset.s;hol();if(ruhig.matches)male(1)});
+async function runde(){await hol();setTimeout(runde,1000)}runde();document.addEventListener('visibilitychange',()=>{if(!document.hidden)hol()})
+</script></html>

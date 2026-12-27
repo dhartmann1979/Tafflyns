@@ -1,0 +1,189 @@
+diff --git a/addon/wlan/bcm4343.cpp b/addon/wlan/bcm4343.cpp
+index 1432685..238c582 100644
+--- a/addon/wlan/bcm4343.cpp
++++ b/addon/wlan/bcm4343.cpp
+@@ -21,6 +21,8 @@
+ #include <wlan/p9compat.h>
+ #include <circle/logger.h>
+ #include <circle/machineinfo.h>
++#include <circle/sched/scheduler.h>
++#include <wlan/p9error.h>
+ #include <circle/sysconfig.h>
+ #include <assert.h>
+ 
+@@ -215,6 +217,20 @@ void CBcm4343Device::RegisterConnectedProvider (TBcm4343ConnectedProvider *pHand
+ 	m_pIsConnected = pHandler;
+ }
+ 
++extern "C" int ether4330rssi (struct Ether *);
++int TafflynEmpfang (void)
++{
++	// Eine eigene Ablage für Fehler, sonst teilt sich diese Aufgabe die mit dem Rest des Treibers
++	static struct error_stack_t s_Ablage;
++	CTask *pTask = CScheduler::Get ()->GetCurrentTask ();
++	if (!pTask->GetUserData (TASK_USER_DATA_ERROR_STACK))
++	{
++		s_Ablage.stackptr = ERROR_STACK_SIZE;
++		pTask->SetUserData (&s_Ablage, TASK_USER_DATA_ERROR_STACK);
++	}
++	return s_EtherDevice.ctlr ? ether4330rssi (&s_EtherDevice) : 0;
++}
++
+ boolean CBcm4343Device::Control (const char *pFormat, ...)
+ {
+ 	assert (pFormat != 0);
+@@ -337,8 +353,7 @@ void CBcm4343Device::OpenNetEventHandler (ether_event_type_t Type,
+ 		s_pThis->m_bLinkUp = TRUE;
+ 		break;
+ 
+-	case ether_event_disassoc:
+-		s_pThis->m_bLinkUp = FALSE;
++	case ether_event_disassoc:	// TafflynOS: Ein Handy hat sich abgemeldet, das Netz selbst bleibt
+ 		break;
+ 
+ 	default:
+diff --git a/addon/wlan/ether4330.c b/addon/wlan/ether4330.c
+index 7a42469..0f7c360 100644
+--- a/addon/wlan/ether4330.c
++++ b/addon/wlan/ether4330.c
+@@ -1459,6 +1459,8 @@ rproc(void *a)
+ 	}
+ }
+ 
++static int apmode;	/* TafflynOS: Hier geht nur ein Handy, der Zugangspunkt bleibt */
++
+ static void
+ linkdown(Ctlr *ctl)
+ {
+@@ -1469,7 +1471,7 @@ linkdown(Ctlr *ctl)
+ #endif
+ 
+ 	edev = ctl->edev;
+-	if(edev == nil || ctl->status != Connected)
++	if(edev == nil || ctl->status != Connected || apmode)
+ 		return;
+ 	ctl->status = Disconnected;
+ 	memset(ctl->bssid, 0, Eaddrlen);
+@@ -1613,7 +1615,7 @@ bcmevent(Ctlr *ctl, uchar *p, int len)
+ 	event = nhgets(p + 6);
+ 	status = nhgetl(p + 8);
+ 	reason = nhgetl(p + 12);
+-	if(EVENTDEBUG)
++	if(event != 69)	/* TafflynOS: fuer das Protokoll auf der SD-Karte */
+ 		print("ether4330: [%s] status %ld flags %#x reason %ld\n",
+ 			evstring(event), status, flags, reason);
+ 	switch(event){
+@@ -1925,6 +1927,10 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
+ 	wlcmdint(ctl, 3, 1);		/* DOWN */
+ 	wlcmdint(ctl, 20, 1);		/* SET_INFRA */
+ 	wlcmdint(ctl, 118, 1);		/* SET_AP */
++	if(!waserror()){
++		wlsetint(ctl, "mpc", 0);	/* TafflynOS: Der Funk darf als Zugangspunkt nicht schlafen, wie in brcmfmac von Linux */
++		poperror();
++	}
+ 	wlcmdint(ctl, 30, channel);
+ 	wlcmdint(ctl, 2, 1);		/* UP */
+ 
+@@ -1944,6 +1950,7 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
+ 	/* TODO? beacon settings */
+ 
+ 	ctl->status = Connected;	/* TODO: check return code as in waitjoin() */
++	apmode = 1;
+ }
+ 
+ static void
+@@ -2672,6 +2679,22 @@ etherbcmpnp(Ether* edev)
+ 	return 0;
+ }
+ 
++int
++ether4330rssi(Ether *edev)	/* TafflynOS: Empfang in dBm, 0 = unbekannt */
++{
++	Ctlr *ctl;
++	uchar buf[4];
++	int v;
++
++	if((ctl = edev->ctlr) == nil || waserror())
++		return 0;
++	memset(buf, 0, sizeof buf);
++	wlcmd(ctl, 0, 127, buf, sizeof buf, buf, sizeof buf);	/* GET_RSSI */
++	poperror();
++	v = (int)(buf[0] | buf[1]<<8 | buf[2]<<16 | (ulong)buf[3]<<24);
++	return v < 0 && v > -120? v : 0;
++}
++
+ void
+ ether4330link(void)
+ {
+diff --git a/lib/net/netdevlayer.cpp b/lib/net/netdevlayer.cpp
+index b706b83..8ab97f0 100644
+--- a/lib/net/netdevlayer.cpp
++++ b/lib/net/netdevlayer.cpp
+@@ -27,6 +27,7 @@
+ #include <assert.h>
+ 
+ const char FromNetDev[] = "netdev";
++volatile unsigned g_nTafflynRein = 0, g_nTafflynRaus = 0;	// Bytes, für den Monitor von TafflynOS
+ 
+ CNetDeviceLayer::CNetDeviceLayer (CNetConfig *pNetConfig, TNetDeviceType DeviceType)
+ :	m_DeviceType (DeviceType),
+@@ -49,12 +50,12 @@ CNetDeviceLayer::~CNetDeviceLayer (void)
+ boolean CNetDeviceLayer::Initialize (boolean bWaitForActivate)
+ {
+ #if RASPPI == 4
+-	if (!m_Bcm54213.Initialize ())
++	if (!CNetDevice::GetNetDevice (NetDeviceTypeEthernet) && !m_Bcm54213.Initialize ())	// TafflynOS hat sie schon gestartet, um nach dem Kabel zu sehen
+ 	{
+ 		return FALSE;
+ 	}
+ #elif RASPPI >= 5
+-	if (!m_MACB.Initialize ())
++	if (!CNetDevice::GetNetDevice (NetDeviceTypeEthernet) && !m_MACB.Initialize ())
+ 	{
+ 		return FALSE;
+ 	}
+@@ -149,6 +150,7 @@ void CNetDeviceLayer::Process (void)
+ 			break;
+ 		}
+ 
++		g_nTafflynRaus += nLength;
+ 		delete pTxBuffer;
+ 	}
+ 
+@@ -158,6 +160,7 @@ void CNetDeviceLayer::Process (void)
+ 		assert (nLength < FRAME_BUFFER_SIZE);
+ 		m_pRxBuffer->RemoveTrailer (FRAME_BUFFER_SIZE - nLength);
+ 
++		g_nTafflynRein += nLength;
+ 		m_RxQueue.Enqueue (m_pRxBuffer);
+ 
+ 		m_pRxBuffer = new CNetBuffer (CNetBuffer::Receive, FRAME_BUFFER_SIZE);
+diff --git a/lib/sched/scheduler.cpp b/lib/sched/scheduler.cpp
+index 700105b..52eea7d 100644
+--- a/lib/sched/scheduler.cpp
++++ b/lib/sched/scheduler.cpp
+@@ -29,6 +29,8 @@ static const char FromScheduler[] = "sched";
+ 
+ CScheduler *CScheduler::s_pThis = 0;
+ 
++void (*g_pTafflynTakt) (CTask *pTask, boolean bBeginnt) = 0;	// TafflynOS misst damit, wer wie viel rechnet
++
+ CScheduler::CScheduler (void)
+ :	m_nTasks (0),
+ 	m_pCurrent (0),
+@@ -55,6 +57,7 @@ CScheduler::~CScheduler (void)
+ 
+ void CScheduler::Yield (void)
+ {
++	if (g_pTafflynTakt) (*g_pTafflynTakt) (m_pCurrent, FALSE);
+ 	while ((m_nCurrent = GetNextTask ()) == MAX_TASKS)	// no task is ready
+ 	{
+ 		assert (m_nTasks > 0);
+@@ -63,6 +66,7 @@ void CScheduler::Yield (void)
+ 	assert (m_nCurrent < MAX_TASKS);
+ 	CTask *pNext = m_pTask[m_nCurrent];
+ 	assert (pNext != 0);
++	if (g_pTafflynTakt) (*g_pTafflynTakt) (pNext, TRUE);
+ 	if (m_pCurrent == pNext)
+ 	{
+ 		return;

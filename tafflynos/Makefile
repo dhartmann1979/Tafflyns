@@ -1,9 +1,15 @@
 # Pi-Basis, siehe LIESMICH.md. Bauen mit bauen.py
+include mesh/quellen.mk
+MESHCORE ?= ../build-pi/MeshCore
+CRYPTO ?= ../build-pi/arduinolibs/libraries/Crypto
+BEARSSL ?= ../build-pi/bearssl
+MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o radio.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
+BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o netzdienste.o bruecke.o web.o draht.o crypto.o x25519.o
-EXTRAINCLUDE += -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
-LIBS = $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o modulschalter.o monitor.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o $(MESH)
+EXTRAINCLUDE += -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
+LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
 ifeq ($(EMULATOR),1)
 DEFINE += -DTAFFLYN_EMULATOR
@@ -11,10 +17,41 @@ else
 LIBS := $(CIRCLEHOME)/addon/wlan/hostap/wpa_supplicant/libwpa_supplicant.a $(CIRCLEHOME)/addon/wlan/libwlan.a $(LIBS)
 endif
 OPTIMIZE = -O2
+EXTRACLEAN += mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
 include $(CIRCLEHOME)/Rules.mk
-web.o: seite.h
-seite.h: seite.html
-	@printf 'static const char kSeite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+web.o: seite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h
+monitorseite.h: monitor.html
+	@printf 'static const char kMonitorseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+modulseite.h: module.html
+	@printf 'static const char kModulseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+sprachseite.h: sprache.html
+	@printf 'static const char kSprachseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+anmelden.h: anmelden.js
+	@printf 'static const char kAnmelden[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+funkland.h: funkland.html
+	@printf 'static const char kFunkland[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+seite.h: seite.html assistent.js assistent.css
+	@printf 'static const char kSeite[] = R"SEITE(' > $@; sed -e '/^{{assistent.js}}$$/{r assistent.js' -e 'd}' -e '/^{{assistent.css}}$$/{r assistent.css' -e 'd}' $< >> $@; printf ')SEITE";\n' >> $@
 %.o: $(KERN)/src/%.cpp
 	@echo "  CPP   $@"
 	@$(CPP) $(CPPFLAGS) -c -o $@ $<
+# TafflynMesh kommt ohne Circle aus und sieht darum auch dessen Kopfdateien nicht
+MESHFLAGS = -MMD -fno-math-errno $(ARCH) -O2 -ffunction-sections -fno-stack-protector -U_FORTIFY_SOURCE -DRP2040_PLATFORM  -U_GNU_SOURCE -D_DEFAULT_SOURCE -Dstrtoul=mesh_strtoul
+MESHINC = -I module -I sprache -I modem/quelle -I $(BEARSSL)/inc -I mesh/ohne -I mesh/ardu -I mesh -I $(MESHCORE)/src -I $(MESHCORE)/examples/simple_repeater -I $(MESHCORE)/lib/ed25519 -I $(CRYPTO)
+vpath %.cpp mesh sprache module mesh/ohne $(MESHCORE)/src $(MESHCORE)/src/helpers $(MESHCORE)/examples/simple_repeater $(CRYPTO)
+vpath %.c $(MESHCORE)/lib/ed25519
+mesh/o/%.o: %.cpp
+	@mkdir -p mesh/o
+	@echo "  CPP   $@"
+	@$(CPP) -std=c++17 $(MESHFLAGS) -w -nostdinc++ -fno-exceptions -fno-rtti -fno-threadsafe-statics $(MESHINC) -c -o $@ $<
+mesh/o/%.o: %.c
+	@mkdir -p mesh/o
+	@$(CC) $(MESHFLAGS) -w $(MESHINC) -c -o $@ $<
+# BearSSL (MIT) für TLS. Zufall und Uhr bekommt es von uns, nicht von einem Betriebssystem
+vpath %.c $(BEARSSL)/src $(wildcard $(BEARSSL)/src/*/)
+mesh/o/bear/%.o: %.c
+	@mkdir -p mesh/o/bear
+	@$(CC) $(ARCH) -O2 -ffreestanding -ffunction-sections -fdata-sections -fno-stack-protector -U_FORTIFY_SOURCE -DBR_USE_URANDOM=0 -DBR_USE_GETENTROPY=0 -DBR_USE_UNIX_TIME=0 -w -I $(BEARSSL)/inc -I $(BEARSSL)/src -c -o $@ $<
+mesh/o/libbear.a: $(BEAR)
+	@$(AR) rcs $@ $^
+-include $(wildcard mesh/o/*.d)

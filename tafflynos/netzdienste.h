@@ -10,7 +10,7 @@ public:
 	CDhcpDienst (CNetSubSystem *pNetz) : m_pNetz (pNetz) { SetName ("dhcp"); }
 	void Run (void) override;
 private:
-	u8 Adresse (const u8 *pMAC);
+	u8 Adresse (const u8 *pMAC, const u8 *pWunsch);
 	CNetSubSystem *m_pNetz;
 	struct { u8 MAC[6]; boolean bBelegt; } m_Platz[40] = {};
 	unsigned m_nNaechster = 0;

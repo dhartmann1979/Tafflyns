@@ -6,7 +6,7 @@
 //   Koppeln:  Fest (Prüfsumme des Basis-Schlüssels) -> PubB -> PubP, dann zeigen beide dieselbe sechsstellige Zahl.
 //             Ein Mensch bestätigt sie an beiden Seiten. Wer sich dazwischensetzt, bekommt zwei verschiedene Zahlen.
 //   Sitzung:  Gruss -> Willkommen, daraus ein frischer Schlüssel. Danach tragen alle Daten Zähler und Prüfsumme
-// Der Inhalt ist nicht verschlüsselt: Er geht ohnehin offen über ESP-NOW.
+// Der Inhalt ist nicht verschlüsselt: Er geht ohnehin offen über ESP-NOW. Einzige Ausnahme sind Schlüssel, siehe verhuelle()
 #pragma once
 
 #include <stddef.h>
@@ -25,10 +25,19 @@ enum class Art : uint8_t { Suche = 1, Hier, Fest, PubB, PubP, Ja, Nein, Gruss, W
 enum class Inhalt : uint8_t {
   FunkRein = 1,   // Brücke -> Basis: Empfang (int8), Absender (6), Paket
   FunkRaus = 2,   // Basis -> Brücke: Paket
-  Stand = 3,      // Brücke -> Basis: freier Speicher (u32), kleinster (u32), Laufzeit s (u32), Kanal (u8), Tafflyns in der Nähe (u8)
+  Stand = 3,      // Brücke -> Basis: freier Speicher (u32), kleinster (u32), Laufzeit s (u32), Kanal (u8), Tafflyns in der Nähe (u8),
+                  // seit 0.2.0 Merkmale (u8): 1 = ohne Display. Danach die Version als Text
                   // Basis -> Brücke: leer, als Lebenszeichen
   Meldung = 4,    // Basis -> Brücke: Text fürs Display (UTF-8)
   Nachbarn = 5,   // Brücke -> Basis: je Tafflyn Empfang (int8), Sekunden seit dem letzten Ruf (u8), Länge und Name
+  Sprache = 6,    // Basis -> Brücke: 1 = nimmt Sprachbefehle an, 0 = nicht (u8). Kommt alle paar Sekunden
+                  // Basis -> Brücke: Kennung eines Tafflyns (u32), Bitte um seinen Schlüssel
+                  // Brücke -> Basis: Tafflyn (u32), Brücke (u32), verhüllter Schlüssel (32), Länge und Name
+  Nachsehen = 7,  // Basis -> Brücke: jetzt nach einer neuen Fassung sehen
+  Leben = 8,      // Brücke -> Basis, nach Nachbarn: dessen Platz (u8), Akku in % oder 255 (u8), 1 = schläft und 2 = lädt (u8), Art des Gedankens (u8, Moment::Art, 0 = keiner),
+                  // Länge und Text, was es tut, Länge und Text des Gedankens
+  Anfragen = 9,   // Brücke -> Basis: Tafflyns, die sich bekannt machen möchten, je Kennung (u32), Zahl (u16), Länge und Name
+                  // Basis -> Brücke: Kennung (u32), Zahl (u16), 1 = ja, 0 = nein (u8)
 };
 
 struct Paket {
@@ -65,6 +74,8 @@ class Sitzung {
   size_t willkommen(uint8_t* ziel, const uint8_t von[6], const Paket& gruss, const uint8_t zufall[16]);
   bool nimmWillkommen(const Paket& p);
   size_t sende(uint8_t* ziel, const uint8_t von[6], Inhalt i, const void* daten, size_t n);  // 0 = zu lang oder zu
+  // Ein Geheimnis auf dem Weg von der Brücke zur Basis unlesbar machen, höchstens eines je Tafflyn und Sitzung. Zweimal = zurück
+  void verhuelle(uint8_t d[32], uint32_t tafflyn) const;
   bool empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i, const uint8_t*& daten, size_t& n);
 
  private:

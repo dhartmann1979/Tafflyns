@@ -9,5 +9,6 @@ Darin enthalten:
 
 Eigene Werke auf dieser Karte, NICHT unter der GPL:
 - Ordner "wesen": die Figuren der Tafflyns. Copyright (c) 2026 Daniel, alle Rechte vorbehalten.
-- bootcode.bin, start.elf, fixup.dat, bcm2710-rpi-zero-2-w.dtb: Raspberry Pi / Broadcom, siehe LICENCE.broadcom
-- Ordner "firmware": Funk-Firmware von Broadcom, Cypress und Synaptics
+- bootcode.bin, start*.elf, fixup*.dat: Raspberry Pi / Broadcom, siehe LICENCE.broadcom
+- bcm27*.dtb, Ordner "overlays": aus dem Linux-Kernel, GPL-2.0, siehe COPYING.linux. Quelltext: https://github.com/raspberrypi/linux
+- Ordner "firmware": Funk-Firmware von Cypress und Synaptics, siehe firmware/LIZENZ.txt

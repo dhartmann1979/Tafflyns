@@ -5,8 +5,9 @@
 class CWeb : public CHTTPDaemon
 {
 public:
-	CWeb (CNetSubSystem *pNetz, CSocket *pSocket = 0) : CHTTPDaemon (pNetz, pSocket, pSocket ? 40000 : 0, HTTP_PORT, 0, 10) {}
+	CWeb (CNetSubSystem *pNetz, CSocket *pSocket = 0) : CHTTPDaemon (pNetz, pSocket, pSocket ? 0x3F000 : 0, HTTP_PORT, 0x3F000, 10) {}	// so groß darf eine Sicherung werden
 	CHTTPDaemon *CreateWorker (CNetSubSystem *pNetz, CSocket *pSocket) override { return new CWeb (pNetz, pSocket); }
 	THTTPStatus GetContent (const char *pPfad, const char *pParams, const char *pForm, u8 *pZiel, unsigned *pLaenge, const char **ppArt) override;
+	const char *Einspielen (void);		// Sicherung aus einem Formular mit Datei
 	void WriteAccessLog (const CIPAddress &, THTTPRequestMethod, const char *, THTTPStatus, unsigned) override {}	// Pfade gehen niemanden etwas an
 };

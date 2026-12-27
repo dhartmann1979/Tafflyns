@@ -180,6 +180,16 @@ size_t Sitzung::sende(uint8_t* z, const uint8_t von[6], Inhalt i, const void* da
   return kDatenKopf + n + kMac;
 }
 
+void Sitzung::verhuelle(uint8_t d[32], uint32_t tafflyn) const {
+  uint8_t h[32], id[4];
+  u32(id, tafflyn);
+  HmacSha256 m(frisch_.k, 32);
+  m.update("huelle", 6);
+  m.update(id, 4);
+  m.final(h);
+  for (int i = 0; i < 32; ++i) d[i] ^= h[i];
+}
+
 bool Sitzung::empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i, const uint8_t*& daten, size_t& n) {
   if (!offen_ || p.art != Art::Daten || len < kDatenKopf + kMac) return false;
   uint8_t soll[kMac];

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bruecke.h"
+#include "tafflynruf.h"
 #include "zustand.h"
 #include "tafflyn/crypto.hpp"
 #include "tafflyn/x25519.hpp"
@@ -89,6 +90,7 @@ void CBruecke::Takt (unsigned t)
 	if (m_Sitzung.offen () && t - m_nGehoert > 20) { m_Sitzung.schliesse (); m_nNachbarn = 0; CLogger::Get ()->Write (Von, LogNotice, "Bruecke antwortet nicht mehr"); }
 	// Lebenszeichen: Daran merkt die Brücke, dass wir noch da sind
 	if (m_Sitzung.offen () && t % 5 == 0) { u8 r[d::kPaketMax]; Senden (r, m_Sitzung.sende (r, m_ID, d::Inhalt::Stand, "", 0), m_IP); }
+	if (m_Sitzung.offen () && t % 5 == 1 && CSprachDienst::Get ()) { const u8 a = CSprachDienst::Get ()->NimmtBefehle (); Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Sprache, &a, 1), m_IP); }
 	// Solange etwas fehlt, alle 5 s rufen, sonst jede Minute, damit die Liste stimmt
 	if (!m_nLetzteSuche || t - m_nLetzteSuche >= (m_Sitzung.offen () ? 60u : 5u))
 	{
@@ -167,8 +169,45 @@ void CBruecke::Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon)
 void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 {
 	auto zahl = [] (const u8 *q) { return (u32) q[0] | (u32) q[1] << 8 | (u32) q[2] << 16 | (u32) q[3] << 24; };
-	if (i == d::Inhalt::Stand && n >= 13) m_nFrei = zahl (p), m_nKleinster = zahl (p + 4), m_nLaufzeit = zahl (p + 8), m_nKanal = p[12];
-	else if (i == d::Inhalt::FunkRein) m_nPakete++;
+	if (i == d::Inhalt::Stand && n >= 13) m_nFrei = zahl (p), m_nKleinster = zahl (p + 4), m_nLaufzeit = zahl (p + 8), m_nKanal = p[12], m_bOhneDisplay = n >= 15 && p[14] & 1;
+	if (i == d::Inhalt::Stand && n >= 15 && n - 15 < sizeof m_Version) memcpy (m_Version, p + 15, n - 15), m_Version[n - 15] = 0;
+	if (i == d::Inhalt::Anfragen)
+	{
+		m_nAnfragen = 0;
+		for (unsigned k = 0; k + 7 <= n && m_nAnfragen < sizeof m_Anfrage / sizeof m_Anfrage[0];)
+		{
+			const unsigned l = p[k+6];
+			if (l > 24 || k + 7 + l > n) break;
+			TAnfrage &A = m_Anfrage[m_nAnfragen++];
+			A.nID = zahl (p + k), A.nZahl = p[k+4] | p[k+5] << 8;
+			memcpy (A.Name, p + k + 7, l), A.Name[l] = 0;
+			k += 7 + l;
+		}
+	}
+	if (i == d::Inhalt::Leben && n >= 6 && p[0] < m_nNachbarn)
+	{
+		TNachbar &N = m_Nachbar[p[0]];
+		const unsigned a = p[4], b = 5 + a < n ? p[5 + a] : 255;
+		if (a < sizeof N.Tut && b < sizeof N.Gedanke && 6 + a + b == n)
+		{
+			N.nAkku = p[1], N.nMerkmal = p[2], N.nArt = p[3];
+			memcpy (N.Tut, p + 5, a), N.Tut[a] = 0;
+			memcpy (N.Gedanke, p + 6 + a, b), N.Gedanke[b] = 0;
+		}
+	}
+	else if (i == d::Inhalt::FunkRein)
+	{
+		m_nPakete++;
+		if (n > 7 && CTafflynRuf::Get ()) CTafflynRuf::Get ()->Funk (p + 7, n - 7);
+	}
+	else if (i == d::Inhalt::Sprache && n >= 42 && CTafflynRuf::Get ())
+	{
+		u8 k[32];
+		memcpy (k, p + 8, 32);
+		m_Sitzung.verhuelle (k, zahl (p));
+		const unsigned l = p[40] | p[41] << 8;
+		CTafflynRuf::Get ()->Schluessel (zahl (p), zahl (p + 4), k, (const char *) p + 42, l <= n - 42 ? l : 0);
+	}
 	else if (i == d::Inhalt::Nachbarn)
 	{
 		m_nNachbarn = 0;
@@ -180,6 +219,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 			N.rssi = (s8) p[k]; N.nHer = p[k+1];
 			memcpy (N.Name, p + k + 3, l);
 			N.Name[l] = 0;
+			N.nAkku = 255, N.nMerkmal = N.nArt = 0, N.Tut[0] = N.Gedanke[0] = 0;
 			k += 3 + l;
 		}
 	}
@@ -256,6 +296,35 @@ void CBruecke::Trennen (void)
 	f_unlink (KOPPLUNG);
 }
 
+boolean CBruecke::Funk (const u8 *p, unsigned n)
+{
+	u8 z[d::kPaketMax];
+	const unsigned l = m_Sitzung.sende (z, m_ID, d::Inhalt::FunkRaus, p, n);
+	Senden (z, l, m_IP);
+	return l > 0;
+}
+
+void CBruecke::SchluesselBitte (u32 nTafflyn)
+{
+	u8 z[d::kPaketMax];
+	const u8 w[4] = {(u8) nTafflyn, (u8) (nTafflyn >> 8), (u8) (nTafflyn >> 16), (u8) (nTafflyn >> 24)};
+	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Sprache, w, 4), m_IP);
+}
+
+void CBruecke::Bekannt (u32 nTafflyn, unsigned nZahl, boolean bJa)
+{
+	u8 z[d::kPaketMax];
+	const u8 w[7] = {(u8) nTafflyn, (u8) (nTafflyn >> 8), (u8) (nTafflyn >> 16), (u8) (nTafflyn >> 24), (u8) nZahl, (u8) (nZahl >> 8), (u8) (bJa ? 1 : 0)};
+	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Anfragen, w, sizeof w), m_IP);
+	for (unsigned i = 0; i < m_nAnfragen;) if (m_Anfrage[i].nID == nTafflyn) m_Anfrage[i] = m_Anfrage[--m_nAnfragen]; else i++;
+}
+
+void CBruecke::Nachsehen (void)
+{
+	u8 z[d::kPaketMax];
+	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Nachsehen, "", 0), m_IP);
+}
+
 boolean CBruecke::Meldung (const char *pText)
 {
 	u8 z[d::kPaketMax];
@@ -283,12 +352,30 @@ void CBruecke::Json (CString *pZiel)
 		JsonText (pZiel, m_Fund[i].Hier.version);
 		pZiel->Append ("}");
 	}
-	T.Format ("],\"koppelt\":%u,\"zahl\":\"%06u\",\"ich\":%s,\"hinweis\":", (unsigned) m_Kopplung, m_Kopplung == Vergleich ? (unsigned) d::zahl (m_Neu) : 0u, m_bMenschJa ? "true" : "false");
+	boolean bOhne = m_bOhneDisplay;
+	if (m_Kopplung != Ruhe)
+		for (unsigned i = 0; i < m_nFunde; i++) if (!memcmp (m_Fund[i].ID, m_NeuID, 6)) bOhne = !strncmp (m_Fund[i].Hier.board, "bruecke-esp32", 13);
+	pZiel->Append (bOhne ? "],\"ohnedisplay\":true" : "],\"ohnedisplay\":false");
+	CString Wo;
+	if (m_Kopplung != Ruhe) m_NeuIP.Format (&Wo);
+	T.Format (",\"brueckenip\":\"%s\",\"anfragen\":[", (const char *) Wo);
+	pZiel->Append (T);
+	for (unsigned i = 0; m_Sitzung.offen () && i < m_nAnfragen; i++)
+	{
+		T.Format ("%s{\"id\":%u,\"zahl\":\"%04u\",\"name\":", i ? "," : "", (unsigned) m_Anfrage[i].nID, m_Anfrage[i].nZahl);
+		pZiel->Append (T);
+		JsonText (pZiel, m_Anfrage[i].Name);
+		pZiel->Append ("}");
+	}
+	pZiel->Append ("]");
+	T.Format (",\"koppelt\":%u,\"zahl\":\"%06u\",\"ich\":%s,\"hinweis\":", (unsigned) m_Kopplung, m_Kopplung == Vergleich ? (unsigned) d::zahl (m_Neu) : 0u, m_bMenschJa ? "true" : "false");
 	pZiel->Append (T);
 	JsonText (pZiel, m_pHinweis);
 	T.Format (",\"gekoppelt\":%s,\"verbunden\":%s,\"partner\":", m_bGekoppelt ? "true" : "false", m_Sitzung.offen () ? "true" : "false");
 	pZiel->Append (T);
 	JsonText (pZiel, m_PartnerName);
+	pZiel->Append (",\"brueckenversion\":");
+	JsonText (pZiel, m_Sitzung.offen () ? m_Version : "");
 	T.Format (",\"frei\":%u,\"kleinster\":%u,\"laufzeit\":%u,\"kanal\":%u,\"pakete\":%u,\"nachbarn\":[", (unsigned) m_nFrei, (unsigned) m_nKleinster, (unsigned) m_nLaufzeit, (unsigned) m_nKanal, (unsigned) m_nPakete);
 	pZiel->Append (T);
 	for (unsigned i = 0; i < m_nNachbarn; i++)
@@ -296,6 +383,11 @@ void CBruecke::Json (CString *pZiel)
 		T.Format ("%s{\"rssi\":%d,\"her\":%u,\"name\":", i ? "," : "", (int) m_Nachbar[i].rssi, (unsigned) m_Nachbar[i].nHer);
 		pZiel->Append (T);
 		JsonText (pZiel, m_Nachbar[i].Name);
+		T.Format (",\"akku\":%d,\"schlaeft\":%s,\"laedt\":%s,\"art\":%u,\"tut\":", m_Nachbar[i].nAkku > 100 ? -1 : (int) m_Nachbar[i].nAkku, m_Nachbar[i].nMerkmal & 1 ? "true" : "false", m_Nachbar[i].nMerkmal & 2 ? "true" : "false", (unsigned) m_Nachbar[i].nArt);
+		pZiel->Append (T);
+		JsonText (pZiel, m_Nachbar[i].Tut);
+		pZiel->Append (",\"gedanke\":");
+		JsonText (pZiel, m_Nachbar[i].Gedanke);
 		pZiel->Append ("}");
 	}
 	pZiel->Append ("]");

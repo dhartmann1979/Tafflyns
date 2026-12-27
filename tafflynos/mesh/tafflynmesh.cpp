@@ -495,6 +495,7 @@ void neuesModem(Leitung* l, const char* token) {
   snprintf(s_token, sizeof s_token, "%s", token);
   radio_driver.anschliessen(l, s_token);
 }
+const char* modemFassung() { return radio_driver.bereit() ? radio_driver.version() : ""; }
 void zweites(Zweitmodem* z) { radio_driver.zweites(z); }
 const char* name() { return s_m ? s_m->getNodeName() : ""; }
 void drehe(uint8_t v) { radio_driver.drehe(v & 3); }

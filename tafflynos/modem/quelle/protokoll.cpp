@@ -2,6 +2,7 @@
 #include "protokoll.h"
 
 #include <string.h>
+#include <initializer_list>
 
 namespace modem {
 
@@ -19,9 +20,10 @@ enum : uint8_t {
 };
 
 uint16_t pruefsumme(uint16_t c, const uint8_t* d, size_t n) {
-  for (; n; --n) {
-    c ^= static_cast<uint16_t>(*d++ << 8);
-    for (int i = 0; i < 8; ++i) c = static_cast<uint16_t>(c & 0x8000 ? c << 1 ^ 0x1021 : c << 1);
+  static const uint16_t t[16] = {0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50A5, 0x60C6, 0x70E7, 0x8108, 0x9129, 0xA14A, 0xB16B, 0xC18C, 0xD1AD, 0xE1CE, 0xF1EF};
+  for (; n; --n, ++d) {  // je vier Bit, viermal so schnell wie bitweise
+    c = static_cast<uint16_t>(c << 4 ^ t[c >> 12 ^ *d >> 4]);
+    c = static_cast<uint16_t>(c << 4 ^ t[c >> 12 ^ (*d & 15)]);
   }
   return c;
 }
@@ -171,6 +173,20 @@ void Modem::befehl(Sitzung& s, uint8_t c, const uint8_t* p, uint16_t n, uint32_t
       return;
     }
     case WIFI_RESET: g_.wlanVergiss(); antworte(s, PING); neustart_ = (ms + 300) | 1; return;
+    case kWer: {
+      size_t l = 0;
+      for (const char* t : {g_.boardName(), "|", g_.version(), g_.erneuerbar() ? "|1" : "|0"}) for (; *t && l < 100; ++t) b[l++] = static_cast<uint8_t>(*t);
+      antworte(s, kWerDa, b, static_cast<uint16_t>(l));
+      return;
+    }
+    case kErneuern: {
+      uint32_t weiter = 0;
+      b[0] = static_cast<uint8_t>(n ? g_.erneuere(p, n, weiter) : Neu::KannNicht);
+      lege(b + 1, weiter, 4);
+      antworte(s, kErneuernDa, b, 5);
+      if (!b[0] && p[0] == 3 && weiter == 0xFFFFFFFF) neustart_ = (ms + 800) | 1;
+      return;
+    }
     case kAnzeige: anzeige(s, p, n); return;
     case kDrehen: if (n != 1 || p[0] > 3 || !g_.drehe(p[0])) return fehler(s, F_WERT); antworte(s, kAnzeigeDa); return;
     case kBild: {

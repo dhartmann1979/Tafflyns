@@ -2,6 +2,8 @@
 #include "bruecke.h"
 #include "kernel.h"
 #include "funkradio.h"
+#include "meshdienst.h"
+#include "modulschalter.h"
 #include "tafflynruf.h"
 #include "zustand.h"
 #include "tafflyn/crypto.hpp"
@@ -47,7 +49,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0)
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0)
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -218,6 +220,20 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		}
 	}
 	else if (i == d::Inhalt::Fern && n >= 12) FernDaten (p, n);
+	else if (i == d::Inhalt::Neuling && n >= 9)
+	{
+		const u32 nID = zahl (p);
+		const unsigned a = p[7], t = CTimer::Get ()->GetUptime ();
+		if (a > 15 || n < 9 + a) return;
+		const unsigned b = p[8 + a];
+		if (b > 24 || n != 9 + a + b) return;
+		TNeuling *q = m_Neuling;
+		for (TNeuling &x : m_Neuling) if (x.nGesehen < q->nGesehen) q = &x;	// der am längsten stille Platz
+		for (TNeuling &x : m_Neuling) if (x.nID == nID) q = &x;
+		if (q->nID != nID) memset (q, 0, sizeof *q), q->nID = nID;
+		q->nRSSI = (s8) p[4], q->nZahl = p[5] | p[6] << 8, q->nGesehen = t;
+		memcpy (q->Art, p + 8, a), q->Art[a] = 0, memcpy (q->Name, p + 9 + a, b), q->Name[b] = 0;
+	}
 	else if (i == d::Inhalt::Gruppe && n < sizeof m_Gruppe) memcpy (m_Gruppe, p, n), m_Gruppe[n] = 0;
 	else if (i == d::Inhalt::Geraet && n >= 12)
 	{
@@ -456,6 +472,28 @@ void CBruecke::SchluesselBitte (u32 nTafflyn)
 	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Sprache, w, 4), m_IP);
 }
 
+const char *CBruecke::Aufnehmen (u32 nID)
+{
+	for (TNeuling &x : m_Neuling)
+	{
+		if (!nID || x.nID != nID) continue;
+		u8 z[d::kPaketMax];
+		const u8 w[4] = {(u8) nID, (u8) (nID >> 8), (u8) (nID >> 16), (u8) (nID >> 24)};
+		const unsigned n = m_Sitzung.sende (z, m_ID, d::Inhalt::Neuling, w, 4);
+		if (!n) return "Die Funkbrücke ist gerade nicht verbunden.";
+		Senden (z, n, m_IP);
+		x.nAufnahme = CTimer::Get ()->GetUptime ();
+		if (!strcmp (x.Art, "funkmodem"))	// das kann TafflynOS gleich selbst gebrauchen
+		{
+			if (!modul::Gewaehlt (modul::Mesh)) modul::Setzen ("mesh", TRUE);
+			CMeshDienst::Nachstarten ();
+			if (CMeshDienst::Get ()) CMeshDienst::Get ()->Erwarten ();
+		}
+		return "";
+	}
+	return "Dieses Gerät ruft nicht mehr.";
+}
+
 void CBruecke::Bekannt (u32 nTafflyn, unsigned nZahl, boolean bJa)
 {
 	u8 z[d::kPaketMax];
@@ -618,6 +656,20 @@ void CBruecke::Json (CString *pZiel)
 			JsonText (pZiel, r.Was);
 		}
 		pZiel->Append ("}");
+	}
+	pZiel->Append ("],\"neulinge\":[");
+	const char *pTrenner = "";
+	const unsigned nJetzt = CTimer::Get ()->GetUptime ();
+	for (const TNeuling &x : m_Neuling)	// auch noch zwei Minuten nach der Aufnahme, dann ist es still, weil es im WLAN ist
+	{
+		if (!x.nID || !m_Sitzung.offen () || nJetzt - x.nGesehen > (x.nAufnahme ? 120u : 45u)) continue;
+		T.Format ("%s{\"id\":%u,\"rssi\":%d,\"zahl\":\"%04u\",\"her\":%u,\"aufnahme\":%d,\"art\":", pTrenner, x.nID, (int) x.nRSSI, (unsigned) x.nZahl, nJetzt - x.nGesehen, x.nAufnahme ? (int) (nJetzt - x.nAufnahme) : -1);
+		pZiel->Append (T);
+		JsonText (pZiel, x.Art);
+		pZiel->Append (",\"name\":");
+		JsonText (pZiel, x.Name);
+		pZiel->Append ("}");
+		pTrenner = ",";
 	}
 	T.Format ("],\"tafflynneu\":%u,\"tafflyngeprueft\":%d,\"geraete\":[", (unsigned) m_nNeueste, m_nGeprueftVor == 0xFFFFFFFF ? -1 : (int) m_nGeprueftVor);
 	pZiel->Append (T);

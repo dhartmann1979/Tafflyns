@@ -39,6 +39,7 @@ private:
 	CModemLeitung m_Leitung;
 	Http m_Http;
 	char *m_p;					// Puffer, m_nMax Bytes
+	char m_Sig[129];				// Unterschrift zu den zuletzt geholten Prüfsummen
 	size_t m_n;
 	volatile boolean m_bSofort;
 	TLage m_Lage;

@@ -83,7 +83,7 @@ bool CModemLeitung::schreibe (const uint8_t *p, int n) { return m_pSocket && m_p
 // ---------------------------------------------------------------- Aufgabe
 CMeshDienst::CMeshDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_pSuche (0), m_nFunde (0), m_pObserver (), m_ModulLeitung (pNetz), m_pModul (0),
-	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bLaeuft (FALSE), m_bNeu (FALSE)
+	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bLaeuft (FALSE), m_bNeu (FALSE), m_nGleich (0), m_Neu (NeuNichts), m_nNeuProzent (0), m_nNeuVersuch (0), m_pNeuFehler (""), m_Passwort ()
 {
 	SetName ("mesh");
 }
@@ -294,7 +294,9 @@ void CMeshDienst::Suchen (void)
 	for (const char *q = p[0]; *q >= '0' && *q <= '9'; q++) F.nPort = F.nPort * 10 + *q - '0';
 	F.bToken = *p[3] == '1';
 	F.nGesehen = t;
+	if (!m_IP[0] && t < m_nGleich && !F.bToken) m_nGleich = 0, Modem (F.IP, F.nPort, "");
 }
+void CMeshDienst::Erwarten (void) { if (!m_IP[0]) m_nGleich = CTimer::Get ()->GetUptime () + 300; }
 
 void CMeshDienst::Run (void)
 {
@@ -347,6 +349,7 @@ void CMeshDienst::Run (void)
 		}
 		tafflynmesh::takt ();
 		Suchen ();
+		ErneuernTakt ();
 		CScheduler::Get ()->MsSleep (5);
 	}
 }
@@ -381,7 +384,10 @@ void CMeshDienst::Json (CString *pZiel)
 		JsonText (pZiel, m_Fund[i].Version);
 		pZiel->Append ("}");
 	}
-	pZiel->Append ("],\"modul\":{");
+	T.Format ("],\"neu\":{\"da\":%s,\"lage\":%u,\"prozent\":%u,\"fehler\":", NeueFassung () ? "true" : "false", (unsigned) m_Neu, m_nNeuProzent);
+	pZiel->Append (T);
+	JsonText (pZiel, m_Neu == NeuFehler ? m_pNeuFehler : "");
+	pZiel->Append ("},\"modul\":{");
 	ZielJson (pZiel, m_Modul.ziel, m_pModul ? (unsigned) m_pModul->lage () : 0);
 	pZiel->Append (",\"bruecke\":");
 	JsonText (pZiel, m_Modul.bruecke);

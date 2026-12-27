@@ -20,6 +20,7 @@ void behalte(uint16_t tage);  // so lange bleibt eine stille Station stehen, 0 =
 // Für die Karten der Observer: wem diese Station gehört (öffentlicher Schlüssel der MeshCore-App, 64 Hexziffern, oder leer)
 void besitzer(const char* schluessel, const char* email);
 void neuesModem(Leitung* l, const char* token);
+const char* modemFassung();   // leer = nicht verbunden
 void zweites(Zweitmodem* z);  // Weg neben dem Funk, nullptr = keiner
 void drehe(uint8_t viertel);  // Anzeige des Modems, Viertelumdrehungen im Uhrzeigersinn
 // Das Bild auf dem Modem: Breite (2) | Höhe (2) | Bit 0 E-Ink, Bit 1 und 2 Drehung | Zeilen, je Zeile auf Bytes gerundet. 0 = noch keins

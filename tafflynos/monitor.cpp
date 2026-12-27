@@ -19,6 +19,9 @@ int TafflynEmpfang (void);
 #endif
 
 CMonitor *CMonitor::s_pIch = 0;
+// Was beim Start frei war, noch bevor jemand etwas belegt. Auf dem Pi 4 sind das höchstens 3 GB: Das letzte Gigabyte erreichen die
+// Geräte des Pi nicht, Circle lässt es liegen. Früher stand es hier als belegt
+static const u32 s_nSpeicher = CMemorySystem::Get ()->GetHeapFreeSpace (HEAP_ANY) / 1024;
 
 // ---------------------------------------------------------------- Wer rechnet wie lange?
 // Alle Aufgaben teilen sich einen Kern und geben ihn freiwillig ab. Gemessen wird jedes Mal dazwischen, darum hier nur das Nötigste
@@ -208,7 +211,7 @@ unsigned CMonitor::Stand (char *pZiel, unsigned nMax, unsigned nAb)
 	CString T;
 	const unsigned nErster = m_nWerte > 600 ? m_nWerte - 600 : 0;
 	if (nAb < nErster || nAb > m_nWerte) nAb = nErster;
-	const u32 nGesamt = CMachineInfo::Get ()->GetRAMSize () * 1024;
+	const u32 nGesamt = s_nSpeicher;
 	CBruecke *pB = CBruecke::Get ();
 	T.Format ("{\"takt\":%u,\"nr\":%u,\"vor\":%u,\"modell\":\"%s\",\"ram\":%u,\"wlan\":%s,\"strom\":%u,\"karte\":%u,\"kartefrei\":%u,\"seit\":%u,\"minuten\":%u,\"bruecke\":{\"da\":%s,\"frei\":%u,\"kleinster\":%u,\"seit\":%u,\"kanal\":%u},\"aufgaben\":[",
 		  TaktMs, nAb, (unsigned) ((Uhr () - m_nLetzt) * 1000 / Frequenz ()), CMachineInfo::Get ()->GetMachineName (), nGesamt, m_bWLAN ? "true" : "false", m_nStrom, m_nKarte, m_nKarteFrei,

@@ -37,6 +37,7 @@ public:
 	const char *Gruppe (void) const { return m_Gruppe; }	// Passwort der Tafflyn-Gruppe, von der Brücke
 	const char *NameVon (u32 nTafflyn) const;
 	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk
+	const char *Aufnehmen (u32 nID);		// ein neues Gerät ohne WLAN, die Brücke gibt ihm ihres
 	void SchluesselBitte (u32 nTafflyn);		// Antwort kommt an CTafflynRuf::Schluessel()
 
 private:
@@ -87,6 +88,7 @@ private:
 	unsigned m_nNachbarn;
 	struct TGeraet { u32 nID, nVersion, nNeu; u8 nLage, nProzent; char Board[25]; unsigned nGesehen; } m_Geraet[24];	// Firmware je Tafflyn, siehe draht.hpp
 	unsigned m_nGeraete;
+	struct TNeuling { u32 nID; s8 nRSSI; u16 nZahl; char Art[16], Name[25]; unsigned nGesehen, nAufnahme; } m_Neuling[8];	// bitten um Aufnahme
 	u32 m_nNeueste, m_nGeprueftVor;		// neueste Firmware der Tafflyns im Netz, 0 = noch nichts gefunden
 	char m_Gruppe[65];
 	struct TAnfrage { u32 nID; unsigned nZahl; char Name[25]; } m_Anfrage[8];

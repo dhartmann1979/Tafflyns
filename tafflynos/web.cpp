@@ -252,6 +252,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	if (!strcmp (pPfad, "/bruecke-neustart")) return pB->Neustart (FALSE) ? "" : "Die Brücke ist nicht verbunden.";
 	if (!strcmp (pPfad, "/bruecke-werk")) return pB->Neustart (TRUE) ? "" : "Die Brücke ist nicht verbunden.";
 	if (!strcmp (pPfad, "/trennen")) return pB->Trennen (), "";
+	if (!strcmp (pPfad, "/aufnehmen")) return Feld (pForm, "id", t, sizeof t) ? pB->Aufnehmen (strtoul (t, 0, 10)) : Nicht;
 	if (!strcmp (pPfad, "/meldung")) return Feld (pForm, "text", t, sizeof t) && t[0] && pB->Meldung (t) ? "" : "Die Brücke ist nicht verbunden.";
 	CMeshDienst *pM = CMeshDienst::Get ();
 	if (!pM) return Nicht;
@@ -263,6 +264,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		for (const char *p = Port; *p >= '0' && *p <= '9'; p++) nPort = nPort * 10 + *p - '0';
 		return pM->Modem (t, nPort, Token) ? "" : "Adresse oder Port stimmt nicht.";
 	}
+	if (!strcmp (pPfad, "/mesh-modem-neu")) return pM->ModemErneuern (Feld (pForm, "passwort", t, 65) ? t : "");
 	if (!strcmp (pPfad, "/mesh-observer") || !strcmp (pPfad, "/mesh-modul"))
 	{
 		Observer::Wahl w;

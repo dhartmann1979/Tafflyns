@@ -43,9 +43,18 @@ index 1432685..238c582 100644
  
  	default:
 diff --git a/addon/wlan/ether4330.c b/addon/wlan/ether4330.c
-index 7a42469..0f7c360 100644
+index 7a42469..1f8e08c 100644
 --- a/addon/wlan/ether4330.c
 +++ b/addon/wlan/ether4330.c
+@@ -1256,7 +1256,7 @@ intwait(Ctlr *ctlr, int wait)
+ 		sbwindow(ctlr->sdregs);
+ 		i = sdiord(Fn0, Intpend);
+ 		if(i == 0){
+-			//tsleep(&up->sleep, return0, 0, 10);
++			tsleep(&up->sleep, return0, 0, 1);	/* TafflynOS: blinder Alarm, nicht im Kreis rennen */
+ 			continue;
+ 		}
+ 		ints = cfgreadl(Fn1, ctlr->sdregs + Intstatus);
 @@ -1459,6 +1459,8 @@ rproc(void *a)
  	}
  }
@@ -115,6 +124,56 @@ index 7a42469..0f7c360 100644
  void
  ether4330link(void)
  {
+diff --git a/addon/wlan/p9proc.cpp b/addon/wlan/p9proc.cpp
+index 8373507..862b694 100644
+--- a/addon/wlan/p9proc.cpp
++++ b/addon/wlan/p9proc.cpp
+@@ -127,26 +127,37 @@ int canqlock (QLock *qlock)
+ 	return 1;
+ }
+ 
++// TafflynOS: Erst kurz nachsehen, denn Übertragungen dauern nur Mikrosekunden. Danach wirklich schlafen und fünftausendmal je Sekunde
++// nachsehen: Sonst war der Prozessor allein mit Warten zu drei Vierteln beschäftigt und kam nie zur Ruhe
++#define KURZ	100				// Mikrosekunden
++static void Warte (unsigned nSeit, unsigned nHoechstens)
++{
++	if (CTimer::GetClockTicks () - nSeit < KURZ * (CLOCKHZ / 1000000)) CScheduler::Get ()->Yield ();
++	else CScheduler::Get ()->usSleep (nHoechstens);
++}
++
+ void sleep (Rendez *rendez, sleephandler_t *handler, void *param)
+ {
++	const unsigned nSeit = CTimer::GetClockTicks ();
+ 	do
+ 	{
+-		CScheduler::Get ()->Yield ();
++		Warte (nSeit, 200);
+ 	}
+ 	while ((*handler) (param) == 0);
+ }
+ 
+ void tsleep (Rendez *rendez, sleephandler_t *handler, void *param, unsigned msecs)
+ {
+-	unsigned start = m->ticks;
++	if (handler == return0)		// nichts, worauf es wartet: einfach die Zeit abwarten
++	{
++		CScheduler::Get ()->MsSleep (msecs);
++		return;
++	}
++	const unsigned nSeit = CTimer::GetClockTicks ();
+ 	do
+ 	{
+-		if (m->ticks-start > msecs*HZ/1000)
+-		{
+-			break;
+-		}
+-
+-		CScheduler::Get ()->Yield ();
++		if (CTimer::GetClockTicks () - nSeit > msecs * (CLOCKHZ / 1000)) break;
++		Warte (nSeit, 200);
+ 	}
+ 	while ((*handler) (param) == 0);
+ }
 diff --git a/include/circle/net/retranstimeoutcalc.h b/include/circle/net/retranstimeoutcalc.h
 index eb8417d..e47bfbe 100644
 --- a/include/circle/net/retranstimeoutcalc.h

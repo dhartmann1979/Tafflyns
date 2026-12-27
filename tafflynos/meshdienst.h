@@ -60,6 +60,8 @@ public:
 	const char *FunklandSetzen (const char *pOwner, const char *pMail, unsigned nTage);	// "" = gut. Ohne Besitzer: leer. 0 Tage: stille Stationen bleiben
 	boolean Fertig (modul::TModul m) const { boolean b = FALSE; for (const auto &w : m_Wahl) b |= w.ziel.host[0] != 0; return m == modul::Mesh ? m_IP[0] != 0 : m == modul::Luecke ? m_Modul.ziel.host[0] != 0 : b; }
 	void Json (CString *pZiel);	// Einstellungen und gefundene Modems
+	void Erwarten (void);		// gleich kommt ein neues Modem ins WLAN
+	const char *ModemErneuern (const char *pPasswort);	// neue Firmware übers WLAN. pPasswort: nur für openHop, das von dessen Webseite
 
 private:
 	CMeshDienst (CNetSubSystem *pNetz);
@@ -87,4 +89,16 @@ private:
 	char m_Owner[65], m_Mail[64];
 	unsigned m_nTage;
 	boolean m_bLaeuft, m_bNeu;
+	unsigned m_nGleich;		// bis dahin verbindet sich ein eben aufgenommenes Modem von selbst
+	// Firmware des Modems (modemupdate.cpp)
+	boolean Rahmen (u8 nBefehl, const void *p, unsigned n, u8 nAntwort, u8 *pZiel, unsigned *pLang, unsigned nFrist = 5000);
+	const char *Schicken (u8 nWas, const u8 *p, unsigned n);
+	const char *Erneuern (void);
+	const char *OpenHop (void);
+	boolean NeueFassung (void) const;	// für das verbundene Modem liegt etwas Neueres im Vorrat
+	void ErneuernTakt (void);
+	enum TNeu { NeuNichts, NeuWartet, NeuLaeuft, NeuFertig, NeuFehler } m_Neu;
+	unsigned m_nNeuProzent, m_nNeuVersuch;
+	const char *m_pNeuFehler;
+	char m_Passwort[65];
 };

@@ -13,6 +13,10 @@ constexpr uint16_t kPort = 5055;
 constexpr uint8_t kAnzeige = 0xB0, kAnzeigeDa = 0xB1;  // siehe Modem::anzeige
 constexpr uint8_t kDrehen = 0xB2;                      // Viertelumdrehungen (1), Antwort kAnzeigeDa
 constexpr uint8_t kBild = 0xB4, kBildDa = 0xB5;        // ab Byte (2) -> ab Byte (2) | Breite (2) | Höhe (2) | Bildnummer (1) | Bit 0: E-Ink, Bit 1 und 2: Drehung | Daten
+constexpr uint8_t kWer = 0xB6, kWerDa = 0xB7;          // -> Text: Board wie in den Dateinamen, |, Fassung, |, 1 = nimmt neue Firmware an
+// Neue Firmware: 1 | was (0 Prüfsummen samt Unterschrift, 1 Firmware) | Größe (4), dann 2 | ab Byte (4) | Daten, zuletzt 3. Antwort jedes Mal: Ergebnis (1) | nächstes Byte (4)
+constexpr uint8_t kErneuern = 0xB8, kErneuernDa = 0xB9;
+enum class Neu : uint8_t { Gut, KannNicht, Groesse, Unterschrift, NichtNeuer, Schreiben, Summe };
 
 struct Einstellung {
   uint32_t hz = 0, breite = 0;
@@ -69,6 +73,9 @@ class Geraet {
   virtual bool wlanSetze(const WlanWunsch&) { return false; }  // merken, danach startet das Modem neu
   virtual void wlanVergiss() {}
   virtual void neustart() {}
+  virtual const char* boardName() { return ""; }
+  virtual bool erneuerbar() { return false; }
+  virtual Neu erneuere(const uint8_t* d, uint16_t n, uint32_t& weiter) { (void)d; (void)n; weiter = 0; return Neu::KannNicht; }
   virtual bool drehe(uint8_t viertel) { (void)viertel; return false; }
   // Kopiert einen Teil des gezeigten Bildes, eine Zeile beginnt immer mit einem neuen Byte. 0 = kein Display oder zu Ende
   struct Schirm { uint16_t w, h; uint8_t nr, art; };

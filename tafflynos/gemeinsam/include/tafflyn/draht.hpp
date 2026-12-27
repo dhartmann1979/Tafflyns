@@ -50,6 +50,8 @@ enum class Inhalt : uint8_t {
   Geraet = 14,    // Brücke -> Basis, für jedes bekannte Tafflyn: Kennung, Version und angebotene Version (je u32, 0 = keine), Lage (u8: 0 fertig,
                   // 1 Update liegt bereit, 2 lädt, 3 wartet), Prozent (u8), Board. Kennung 0: neueste Version im Netz, Sekunden seit dem Nachsehen
   Gruppe = 15,    // Brücke -> Basis: Passwort der Tafflyn-Gruppe. Damit unterschreibt die Basis, was sie selbst funkt (Radio)
+  Neuling = 16,   // Brücke -> Basis: ein Gerät ohne WLAN bittet um Aufnahme: Kennung (u32), Empfang (i8), Prüfzahl (u16), Länge und Art, Länge und Name
+                  // Basis -> Brücke: Kennung (u32), nimm es auf. Die Brücke gibt ihm ihr eigenes WLAN
 };
 
 struct Paket {

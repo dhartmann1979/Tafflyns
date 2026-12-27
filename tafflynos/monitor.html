@@ -28,7 +28,7 @@ const ram=()=>S?S.ram/1024:0;
 const G=[
 {id:'last',r:[['last',v=>v[0]/10,v=>v[0]/10,v=>v[1]/10]],fest:[0,100],t:v=>Math.round(v)+' %',setz:(v,w)=>{$('vlast').textContent=Math.round(v[0])+' %';$('takt').textContent=w?komma(w[2]/1000)+' GHz':''}},
 {id:'grad',r:[['warm',v=>v[1]/10,v=>v[2]/10]],eng:12,grenze:80,t:v=>Math.round(v)+' °C',setz:v=>{$('vgrad').textContent=komma(v[0])+' °C';$('wgrad').textContent=v[0]<60?'kühl':v[0]<70?'warm':v[0]<80?'heiß':'zu heiß, wird gedrosselt'}},
-{id:'ram',r:[['ram',v=>ram()-v[3]/1024,v=>ram()-v[3]/1024]],null:1,mind:8,t:mb,setz:v=>{$('vram').textContent=mb(v[0]);$('vonram').textContent='von '+mb(ram())}},
+{id:'ram',r:[['ram',v=>ram()-v[3]/1024,v=>ram()-v[3]/1024]],null:1,mind:8,t:mb,setz:v=>{$('vram').textContent=mb(v[0]);$('vonram').textContent=mb(ram())+' nutzbar'}},
 {id:'netz',r:[['rein',v=>v[4],v=>v[4]],['raus',v=>v[5],v=>v[5]]],null:1,mind:4000,t:byte,setz:v=>{$('vrein').textContent=byte(v[0]);$('vraus').textContent=byte(v[1])}},
 {id:'funk',r:[['funk',v=>v[7]*2]],null:1,mind:4,t:v=>(v%1?komma(v):v)+'/s',setz:v=>{$('vfunk').textContent=Math.round(v[0])+'/s'}}];
 function farben(){const c=getComputedStyle(document.documentElement);for(const n of['last','warm','ram','rein','raus','funk','r','l','t','k','rot'])farbe[n]=c.getPropertyValue('--'+n).trim()}

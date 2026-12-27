@@ -280,7 +280,7 @@ boolean CAktualisierung::Summen (const char *pOrt)
 	CString Url;
 	Url.Format ("%s/SHA256SUMS.sig", pOrt);
 	if (Holen (Url, 20000) != 200 || m_n < 128) return FALSE;
-	char Sig[129];
+	char *Sig = m_Sig;
 	memcpy (Sig, m_p, 128);
 	Sig[128] = 0;
 	Url.Format ("%s/SHA256SUMS.txt", pOrt);
@@ -316,6 +316,13 @@ boolean CAktualisierung::VorratHolen (void)
 	FATFS *pF;
 	if (f_getfree (SD, &nFrei, &pF) == FR_OK && (u64) nFrei * pF->csize * 512 < 60u << 20) Aufraeumen (0);
 	const unsigned nText = m_n;
+	{	// Funkmodems prüfen die Unterschrift noch einmal selbst
+		CString P (Ordner);
+		P.Append ("/pruefsummen.txt");
+		m_p[m_n] = 0;
+		memcpy (m_p + m_n, m_Sig, 128);
+		DateiSchreiben (P, m_p, m_n + 128);
+	}
 	char *pText = new char[nText + 1];
 	memcpy (pText, m_p, nText);
 	pText[nText] = 0;

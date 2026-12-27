@@ -19,7 +19,7 @@
 #include <circle/util.h>
 
 #ifndef UPDATE_KANAL		// die Probe im Emulator nimmt einen eigenen Server und Schlüssel
-#define UPDATE_KANAL "https://raw.githubusercontent.com/dhartmann1979/Tafflyns/main/tafflynos-kanal.txt"
+#define UPDATE_KANAL "https://raw.githubusercontent.com/dhartmann1979/Tafflyns/main/tafflynos-kanal2.txt"	// kanal.txt bleibt auf 0.5.0: Ältere nehmen keinen Kernel über 2 MB an
 #define UPDATE_ORT "https://github.com/dhartmann1979/Tafflyns/releases/download/tafflynos-v"
 // Öffentlicher Schlüssel für die Unterschrift, derselbe wie in firmware/components/tafflyn_release/update_schluessel.txt
 #define UPDATE_SCHLUESSEL "04e48579ab8abc3804ff1e1aca732c3547b56be40f2b5f2a149d94de112f190745f015d5b7f285879e50c2970269de670b4afd348054f197db933fb6c11b4b303d"

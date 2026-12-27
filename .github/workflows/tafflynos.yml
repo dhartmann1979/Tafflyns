@@ -1,5 +1,5 @@
 # Baut TafflynOS für alle Raspberry Pi samt Firmware der Funkbrücke und veröffentlicht beides. Danach trägt der Ablauf die Nummer in
-# tafflynos-kanal.txt ein: Jede Basis und jede Funkbrücke liest sie zu jeder vollen Stunde und aktualisiert sich selbst.
+# tafflynos-kanal2.txt ein: Jede Basis und jede Funkbrücke liest sie zu jeder vollen Stunde und aktualisiert sich selbst.
 #
 # Startet, wenn jemand mit Schreibrecht in tafflynos.txt eine Zeile „<Nummer> <ganzer Commit>“ einträgt, zum Beispiel „0.2.1 2ba207e…“.
 # Der Quelltext von TafflynOS (GPLv3) liegt in tafflynos/ und muss vorher zu diesem Stand passen, der Ablauf vergleicht das.
@@ -113,8 +113,10 @@ jobs:
         run: |
           for i in 1 2 3; do
             git fetch -q origin main && git checkout -q -B main FETCH_HEAD
-            echo "$VERSION" > tafflynos-kanal.txt
-            git add tafflynos-kanal.txt
+            echo "$VERSION" > tafflynos-kanal2.txt
+            # Ältere als 0.5.0 lesen kanal.txt und nehmen keinen Kernel über 2 MB an: Sie gehen immer zuerst auf 0.5.0
+            echo "0.5.0" > tafflynos-kanal.txt
+            git add tafflynos-kanal.txt tafflynos-kanal2.txt
             if git diff --cached --quiet; then exit 0; fi
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "TafflynOS $VERSION"
             if git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main; then exit 0; fi

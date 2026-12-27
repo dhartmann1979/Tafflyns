@@ -44,13 +44,13 @@ def kernel(modell):
     for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite anmelden".split():
         (HIER / f"{f}.h").unlink(missing_ok=True)
     los("make", "-s", c, cwd=HIER, stdout=subprocess.DEVNULL)
-    # Circle hält für das Programm 2 MB frei und merkt nicht, wenn es größer wird
+    # Circle hält für das Programm 8 MB frei (circle.patch) und merkt nicht, wenn es größer wird
     symbole = subprocess.run([VORSATZ[modell] + "nm", HIER / MODELLE[modell].replace(".img", ".elf")], check=True, capture_output=True, text=True).stdout
     ende = int(re.search(r"^([0-9a-f]+) \w _end$", symbole, re.M)[1], 16) - (0x8000 if modell == "1" else 0x80000)
-    if ende > 2 * MB:
-        raise SystemExit(f"{MODELLE[modell]} belegt {ende} Bytes, mehr als die 2 MB von Circle (KERNEL_MAX_SIZE)")
+    if ende > 8 * MB:
+        raise SystemExit(f"{MODELLE[modell]} belegt {ende} Bytes, mehr als die 8 MB von Circle (KERNEL_MAX_SIZE)")
     shutil.copy(HIER / MODELLE[modell], BAU)
-    print(f"{MODELLE[modell]}: {ende / MB:.2f} von 2 MB")
+    print(f"{MODELLE[modell]}: {ende / MB:.2f} von 8 MB")
 
 
 def quelltexte():

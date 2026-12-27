@@ -190,6 +190,15 @@ index 700105b..52eea7d 100644
 diff --git a/include/circle/sysconfig.h b/include/circle/sysconfig.h
 --- a/include/circle/sysconfig.h
 +++ b/include/circle/sysconfig.h
+@@ -35,7 +35,7 @@
+ // increase this value. The value must be a multiple of 16 KByte.
+ 
+ #ifndef KERNEL_MAX_SIZE
+-#define KERNEL_MAX_SIZE		(2 * MEGABYTE)
++#define KERNEL_MAX_SIZE		(8 * MEGABYTE)	// TafflynOS mit Datenbank braucht mehr als 2 MB
+ #endif
+ 
+ // KERNEL_STACK_SIZE is the size of the stack set on startup for the
 @@ -273,7 +273,7 @@
  // MAX_TASKS is the maximum number of tasks in the system.
  

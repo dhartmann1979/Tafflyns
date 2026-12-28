@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "besuch.h"
 #include "bruecke.h"
+#include "einzug.h"
 #include "stammbaum.h"
+#include "zustand.h"
 #include <circle/logger.h>
 #include <circle/net/in.h>
 #include <circle/netdevice.h>
@@ -17,6 +19,7 @@ void CBesuch::Run (void)
 	m_pSocket = new CSocket (m_pNetz, IPPROTO_UDP);
 	if (m_pSocket->Bind (b::kPort) < 0 || m_pSocket->SetOptionBroadcast (TRUE) < 0) { CLogger::Get ()->Write (Von, LogError, "Anschluss belegt"); return; }
 	m_pSocket->SetOptionReceiveTimeout (2000000);
+	ZufallsBytes (m_Geheim, sizeof m_Geheim);
 	static u8 p[FRAME_BUFFER_SIZE];
 	while (1)
 	{
@@ -38,11 +41,17 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 	const unsigned t = CTimer::Get ()->GetUptime ();
 	if (a == b::Art::Suche)
 	{
+		TApp *x = &m_App[0];
+		for (TApp &y : m_App) if (y.nPort == nPort && y.IP == rVon) { x = &y; break; } else if (y.nZuletzt < x->nZuletzt) x = &y;
+		x->IP = rVon, x->nPort = nPort, x->nZuletzt = t;
 		static const char Name[] = "TafflynOS";
 		u8 z[b::kKopf + sizeof Name];
 		b::kopf (z, b::Art::Hier);
 		memcpy (z + b::kKopf, Name, sizeof Name - 1);
 		m_pSocket->SendTo (z, b::kKopf + sizeof Name - 1, MSG_DONTWAIT, rVon, nPort);
+		if (!CEinzug::Get () || !CEinzug::Get ()->Bietet ()) return;
+		u8 a[b::kMax];
+		m_pSocket->SendTo (a, b::baueAngebot (a), MSG_DONTWAIT, rVon, nPort);
 		return;
 	}
 	if (a == b::Art::Gast)
@@ -84,6 +93,13 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 		if (nDa == T.gesamt) stammbaum::Merken (Text, nDa), nVon = 0;
 		return;
 	}
+	if (a == b::Art::Antwort)
+	{
+		bool bWeiter = false;
+		if (m_nZugPort == nPort && m_ZugIP == rVon && m_Holer.nimm (p, n, bWeiter)) m_nZugSeit = t;
+		if (bWeiter) Bitte ();
+		return;
+	}
 	if (a != b::Art::Funk || !b::darf (p + b::kKopf, n - b::kKopf)) return;
 	u8 *q = p + b::kKopf;
 	const unsigned l = n - b::kKopf;
@@ -100,6 +116,62 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 		Weiter (q, l, pGruppe, &rVon, nPort);
 		return;
 	}
+}
+
+// ---------------------------------------------------------------- Auszug aus der App
+void CBesuch::Bitte (void)
+{
+	u8 z[b::kMax];
+	const unsigned n = m_Holer.frage (z);
+	if (m_pSocket) m_pSocket->SendTo (z, n, MSG_DONTWAIT, m_ZugIP, m_nZugPort);
+}
+u32 CBesuch::MoechteAusziehen (void) const
+{
+	for (unsigned i = 0; i < m_nGaeste; i++) if (m_Gast[i].g.merkmal & 4) return m_Gast[i].g.id;
+	return 0;
+}
+boolean CBesuch::Kennt (u32 nTafflyn) const
+{
+	for (unsigned i = 0; i < m_nGaeste; i++) if (m_Gast[i].g.id == nTafflyn && m_Gast[i].g.merkmal & 4) return TRUE;
+	return m_nZugPort && m_Holer.id () == nTafflyn;
+}
+unsigned CBesuch::Frage (u32 nTafflyn, u8 nWas, const u8 *d, unsigned n)
+{
+	if (!Kennt (nTafflyn))
+	{
+		const unsigned t = CTimer::Get ()->GetUptime ();
+		const TApp *x = 0;
+		for (unsigned i = 1; i <= 4 && !x; i++) if (const TApp &y = m_App[(m_nZugNr + i) % 4]; y.nPort && t - y.nZuletzt < Frist) x = &y;
+		if (!x) return 0;
+		m_ZugIP = x->IP, m_nZugPort = x->nPort;
+	}
+	else for (unsigned i = 0; i < m_nGaeste; i++) if (m_Gast[i].g.id == nTafflyn) m_ZugIP = m_Gast[i].IP, m_nZugPort = m_Gast[i].nPort;
+	if (!(++m_nZugNr & 0xFFFF)) m_nZugNr++;
+	m_nZugSeit = CTimer::Get ()->GetUptime ();
+	m_Holer.beginne (nTafflyn, m_nZugNr & 0xFFFF, nWas, d, n, m_Geheim);
+	Bitte ();
+	return m_nZugNr & 0xFFFF;
+}
+boolean CBesuch::Fertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsigned *pn)
+{
+	*pLage = 3, *ppDaten = 0, *pn = 0;
+	if (m_Holer.nr () != nNr) return TRUE;
+	if (m_Holer.fertig ()) { *pLage = m_Holer.lage (), *ppDaten = m_Holer.daten (), *pn = m_Holer.laenge (); if (*pLage != 1) m_nZugPort = 0; return TRUE; }
+	if (CTimer::Get ()->GetUptime () - m_nZugSeit > 30) return m_nZugPort = 0, TRUE;	// vielleicht weiß es eine andere App
+	Bitte ();	// gefragt wird alle halbe Sekunde: Ein Stück ging unterwegs verloren
+	return FALSE;
+}
+boolean CBesuch::Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *e) const
+{
+	for (unsigned i = 0; i < m_nGaeste; i++)
+	{
+		const b::Gast &g = m_Gast[i].g;
+		if (g.id != nTafflyn || !Kennt (nTafflyn)) continue;
+		e->vonApp = 1, e->ton = g.ton, e->satt = g.satt, e->hell = g.hell, e->anhang = g.anhang, e->beruf = g.beruf, e->lehrling = g.lehrling;
+		if ((e->bildLen = g.bildLen)) memcpy (e->bild, g.bild, g.bildLen);
+		return TRUE;
+	}
+	return FALSE;
 }
 
 // Die App spricht in der öffentlichen Gruppe. Hat die Funkbrücke eine eigene, schreibt die Basis um

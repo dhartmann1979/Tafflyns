@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "tafflyn/crypto.hpp"
+#include "tafflyn/x25519.hpp"
 
 namespace tafflyn::besuch {
 
@@ -12,7 +13,7 @@ constexpr size_t kPaketKopf = 25, kPaketMac = 8, kNetz = 6;  // wie mesh.cpp
 
 size_t kopf(uint8_t* z, Art a) { z[0] = 'T', z[1] = 'G', z[2] = kFassung, z[3] = static_cast<uint8_t>(a); return kKopf; }
 bool lies(const uint8_t* p, size_t n, Art& a) {
-  if (n < kKopf || p[0] != 'T' || p[1] != 'G' || p[2] != kFassung || p[3] < 1 || p[3] > 6) return false;
+  if (n < kKopf || p[0] != 'T' || p[1] != 'G' || p[2] != kFassung || p[3] < 1 || p[3] > 8) return false;
   a = static_cast<Art>(p[3]);
   return true;
 }
@@ -115,6 +116,103 @@ bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach) {
   p[kNetz] = static_cast<uint8_t>(netz), p[kNetz + 1] = static_cast<uint8_t>(netz >> 8);
   mac(m, k, kn, p, n - kPaketMac);
   memcpy(p + n - kPaketMac, m, kPaketMac);
+  return true;
+}
+
+// ---------------------------------------------------------------- Auszug aus der App
+
+static void setz32(uint8_t* z, uint32_t v) { for (int i = 0; i < 4; ++i) z[i] = static_cast<uint8_t>(v >> (8 * i)); }
+static uint32_t hol32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | static_cast<uint32_t>(p[3]) << 24; }
+
+void Schloss::setze(const uint8_t geheim[32], const uint8_t fremd[32]) {
+  static const char wofuer[] = "Tafflyns Koffer";
+  uint8_t g[32];
+  x25519(g, geheim, fremd);
+  hmacSha256(g, 32, reinterpret_cast<const uint8_t*>(wofuer), sizeof wofuer - 1, k);
+}
+void Schloss::strom(uint8_t* d, size_t n, uint16_t nr, uint32_t ab) const {
+  uint8_t b[32], z[8] = {'S', 0, static_cast<uint8_t>(nr), static_cast<uint8_t>(nr >> 8)};
+  for (size_t i = 0; i < n; ++i) {
+    if (i % 32 == 0) setz32(z + 4, ab + static_cast<uint32_t>(i)), hmacSha256(k, 32, z, sizeof z, b);
+    d[i] ^= b[i % 32];
+  }
+}
+void Schloss::siegel(uint8_t aus[kSiegel], const uint8_t* a, size_t an, const uint8_t* b, size_t bn) const {
+  uint8_t m[32];
+  HmacSha256 h(k, 32);
+  h.update("M", 1), h.update(a, an), h.update(b, bn);
+  h.final(m);
+  memcpy(aus, m, kSiegel);
+}
+
+bool liesFrage(const uint8_t* p, size_t n, Frage& f) {
+  Art a;
+  if (!lies(p, n, a) || a != Art::Frage || n < kFrageKopf + kSiegel) return false;
+  const uint8_t* q = p + kKopf;
+  f.id = hol32(q), f.nr = static_cast<uint16_t>(q[4] | q[5] << 8), f.was = q[6], f.ab = hol32(q + 7), f.schluessel = q + 11, f.l = q[43];
+  f.daten = p + kFrageKopf, f.vorSiegel = kFrageKopf + f.l, f.siegel = p + f.vorSiegel;
+  return f.l <= kFrageDaten && n == f.vorSiegel + kSiegel;
+}
+size_t baueAngebot(uint8_t* z) {
+  memset(z, 0, kFrageKopf + kSiegel);
+  kopf(z, Art::Frage);
+  return kFrageKopf + kSiegel;
+}
+
+void Holer::beginne(uint32_t id, uint16_t nr, uint8_t was, const uint8_t* d, size_t n, const uint8_t geheim[32]) {
+  if (id != id_ || was == 7) kennt_ = false;  // die Abreise geht nur an die App, die den Koffer gab
+  id_ = id, nr_ = nr, was_ = was, l_ = static_cast<uint8_t>(n > kFrageDaten ? kFrageDaten : n);
+  if (l_) memcpy(d_, d, l_);
+  if (memcmp(ich_, geheim, 32) || !kennt_) memcpy(ich_, geheim, 32), x25519Basis(pub_, ich_);
+  delete[] puffer_;
+  puffer_ = nullptr, gesamt_ = 0, lage_ = kommt_ = 0, schub_ = 0;
+}
+size_t Holer::luecke() const {
+  size_t i = 0;
+  while (puffer_ && i * kStueck < gesamt_ && da_[i]) ++i;
+  return i;
+}
+size_t Holer::frage(uint8_t* z) {
+  schub_ = luecke();
+  size_t n = kopf(z, Art::Frage);
+  setz32(z + n, id_), z[n + 4] = static_cast<uint8_t>(nr_), z[n + 5] = static_cast<uint8_t>(nr_ >> 8), z[n + 6] = was_;
+  setz32(z + n + 7, static_cast<uint32_t>(schub_ * kStueck)), memcpy(z + n + 11, pub_, 32), z[n + 43] = l_;
+  memcpy(z + kFrageKopf, d_, l_);
+  n = kFrageKopf + l_;
+  if (kennt_) s_.siegel(z + n, z, n, nullptr, 0);
+  else memset(z + n, 0, kSiegel);
+  return n + kSiegel;
+}
+bool Holer::nimm(const uint8_t* p, size_t n, bool& weiter) {
+  Art a;
+  weiter = false;
+  if (!lies(p, n, a) || a != Art::Antwort || n < kAntwortKopf || lage_ || !nr_) return false;
+  const uint8_t* q = p + kKopf;
+  const uint32_t gesamt = hol32(q + 7), ab = hol32(q + 11);
+  const size_t l = n - kAntwortKopf;
+  if (hol32(q) != id_ || (q[4] | q[5] << 8) != nr_ || (q[6] != 1 && q[6] != 2) || gesamt > kKofferMax || ab % kStueck || ab > gesamt) return false;
+  if (l != (gesamt - ab < kStueck ? gesamt - ab : kStueck)) return false;
+  if (!kennt_) {
+    if (was_ != 7) return false;
+    memcpy(fremd_, q + 15, 32), s_.setze(ich_, fremd_);
+  } else if (memcmp(fremd_, q + 15, 32)) return false;
+  uint8_t m[kSiegel];
+  s_.siegel(m, p, kAntwortKopf - kSiegel, p + kAntwortKopf, l);
+  if (!gleichKonstant(m, p + kAntwortKopf - kSiegel, kSiegel)) return false;
+  kennt_ = true;
+  if (!puffer_) {
+    if (!(puffer_ = new uint8_t[gesamt + 1])) return false;
+    gesamt_ = gesamt, kommt_ = q[6], puffer_[gesamt] = 0;
+    memset(da_, 0, sizeof da_);
+  }
+  if (gesamt != gesamt_ || kommt_ != q[6]) return false;
+  const size_t i = ab / kStueck;
+  if (da_[i]) return false;
+  memcpy(puffer_ + ab, p + kAntwortKopf, l);
+  s_.strom(puffer_ + ab, l, nr_, ab);
+  da_[i] = true;
+  if (luecke() * kStueck >= gesamt_) lage_ = kommt_;
+  else weiter = i + 1 >= schub_ + kSchub || ab + kStueck >= gesamt_;  // Der Schub ist durch. Ging sein Ende verloren, fragt der Takt der Basis nach
   return true;
 }
 

@@ -3,6 +3,7 @@
 // UDP im Heimnetz, ohne Anmeldung (docs/55-besuch.md). Ohne Standardbibliothek, wie draht.hpp
 //   App -> Rundruf: Suche. Basis -> App: Hier (Name). Danach App -> Basis: Gast alle zwei Sekunden, Funk in beide Richtungen, zum Schluss Weg.
 //   Jede Minute Ahnen: seine Familie für den Stammbaum, in Stücken. Ältere Basen überhören das
+//   Frage und Antwort: Auszug aus der App in Tafflyns Welt, siehe unten
 #pragma once
 
 #include <stddef.h>
@@ -13,13 +14,13 @@ namespace tafflyn::besuch {
 constexpr uint16_t kPort = 4291;
 constexpr size_t kKopf = 4;           // 'T' 'G' Fassung Art
 constexpr size_t kMax = 600;
-enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen };
+enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen, Frage, Antwort };
 
 // Was die Basis zeigt. Texte sind UTF-8, enden mit 0 und sind nach liesGast() sauber
 struct Gast {
   uint32_t id = 0;
   uint8_t stufe = 0, form = 0, ton = 0, satt = 0, hell = 0, anhang = 255, beruf = 0, lehrling = 0;  // wie Bewohner in draht.hpp
-  uint8_t akku = 255, merkmal = 0, art = 0;       // merkmal: 1 = schläft, 2 = lädt. art: des Gedankens (Moment::Art)
+  uint8_t akku = 255, merkmal = 0, art = 0;       // merkmal: 1 = schläft, 2 = lädt, 4 = möchte ausziehen und darf. art: des Gedankens (Moment::Art)
   uint32_t tutSeit = 0;                           // Sekunden
   uint16_t regungNr = 0, regungVor = 0;           // Zehntelsekunden
   uint8_t bildLen = 0, bild[64] = {};             // Aussehen für den Zeichner
@@ -40,5 +41,49 @@ bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach);
 struct AhnenTeil { uint32_t id = 0; size_t ab = 0, gesamt = 0, n = 0; const char* text = nullptr; };
 constexpr size_t kAhnenMax = 6000, kAhnenTeil = 500;
 bool liesAhnen(const uint8_t* p, size_t n, AhnenTeil& t);          // mit Kopf
+
+// ---- Auszug aus der App (docs/56-umzug-welt.md): derselbe Ablauf wie bei einem Gerät (einzug.hpp), nur ohne Funkbrücke
+//   Frage:   id u32, Nummer u16, was u8, ab u32, Schlüssel der Basis 32, Länge u8, Daten, Siegel 8
+//   Antwort: id u32, Nummer u16, Lage u8, Länge des Ganzen u32, ab u32, Schlüssel der App 32, Siegel 8, Stück verschlüsselt
+// was 0 (id 0): Diese Basis nimmt Ausgewachsene auf. 7: Koffer, 17: Abreise wie NestFern. Die Basis fragt nach dem ersten fehlenden Stück,
+// die App schickt ab dort bis zu kSchub Stücke. Ein Schlüsseltausch je Umzug: Mithören hilft nicht, und nur wer den Koffer bekam, kann abreisen lassen
+constexpr size_t kStueck = 480, kSchub = 12, kKofferMax = 160 * 1024, kFrageDaten = 64;
+constexpr size_t kFrageKopf = kKopf + 4 + 2 + 1 + 4 + 32 + 1, kAntwortKopf = kKopf + 4 + 2 + 1 + 4 + 4 + 32 + 8, kSiegel = 8;
+
+struct Schloss {
+  uint8_t k[32] = {};
+  void setze(const uint8_t geheim[32], const uint8_t fremd[32]);
+  void strom(uint8_t* d, size_t n, uint16_t nr, uint32_t ab) const;  // ver- und entschlüsselt, ab ein Vielfaches von kStueck
+  void siegel(uint8_t aus[kSiegel], const uint8_t* a, size_t an, const uint8_t* b, size_t bn) const;
+};
+struct Frage { uint32_t id = 0, ab = 0; uint16_t nr = 0; uint8_t was = 0, l = 0; const uint8_t *schluessel = nullptr, *daten = nullptr, *siegel = nullptr; size_t vorSiegel = 0; };
+bool liesFrage(const uint8_t* p, size_t n, Frage& f);               // mit Kopf
+size_t baueAngebot(uint8_t* z);                                     // Ziel kMax
+
+// Seite der Basis: holt eine Antwort in Stücken
+class Holer {
+ public:
+  ~Holer() { delete[] puffer_; }
+  void beginne(uint32_t id, uint16_t nr, uint8_t was, const uint8_t* d, size_t n, const uint8_t geheim[32]);
+  size_t frage(uint8_t* z);                                         // die nächste Bitte, Ziel kMax
+  bool nimm(const uint8_t* p, size_t n, bool& weiter);              // true = neues Stück. weiter: gleich noch einmal fragen
+  bool fertig() const { return lage_ != 0; }
+  uint8_t lage() const { return lage_; }                            // wie Fern in draht.hpp: 1 Antwort, 2 Absage
+  uint32_t id() const { return id_; }
+  uint16_t nr() const { return nr_; }
+  const uint8_t* daten() const { return puffer_; }
+  size_t laenge() const { return gesamt_; }
+
+ private:
+  size_t luecke() const;
+  uint32_t id_ = 0, gesamt_ = 0;
+  size_t schub_ = 0;                                                // hier begann der laufende Schub
+  uint16_t nr_ = 0;
+  uint8_t was_ = 0, lage_ = 0, kommt_ = 0, l_ = 0, d_[kFrageDaten], ich_[32], pub_[32], fremd_[32];
+  bool kennt_ = false;                                              // Schlüssel der App
+  Schloss s_;
+  uint8_t* puffer_ = nullptr;                                       // endet mit 0, eine Absage ist Text
+  bool da_[kKofferMax / kStueck + 1];
+};
 
 }  // namespace tafflyn::besuch

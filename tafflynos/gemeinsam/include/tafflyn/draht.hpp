@@ -6,7 +6,7 @@
 //   Koppeln:  Fest (Prüfsumme des Basis-Schlüssels) -> PubB -> PubP, dann zeigen beide dieselbe sechsstellige Zahl.
 //             Ein Mensch bestätigt sie an beiden Seiten. Wer sich dazwischensetzt, bekommt zwei verschiedene Zahlen.
 //   Sitzung:  Gruss -> Willkommen, daraus ein frischer Schlüssel. Danach tragen alle Daten Zähler und Prüfsumme
-// Der Inhalt ist nicht verschlüsselt: Er geht ohnehin offen über ESP-NOW. Einzige Ausnahme sind Schlüssel, siehe verhuelle()
+// Der Inhalt ist nicht verschlüsselt: Er geht ohnehin offen über ESP-NOW. Ausnahmen sind Schlüssel, siehe verhuelle(), und der Umzugskoffer, siehe schleier()
 #pragma once
 
 #include <stddef.h>
@@ -30,7 +30,7 @@ enum class Inhalt : uint8_t {
                   // Basis -> Brücke: leer, als Lebenszeichen
   Meldung = 4,    // Basis -> Brücke: Text fürs Display (UTF-8)
   Nachbarn = 5,   // Brücke -> Basis: je Tafflyn Empfang (int8), Sekunden seit dem letzten Ruf (u8), Länge und Name
-  Sprache = 6,    // Basis -> Brücke: was Tafflyns hier bekommen, u8: Bit 0 Sprachbefehle, Bit 1 Radio. Kommt alle paar Sekunden
+  Sprache = 6,    // Basis -> Brücke: was Tafflyns hier bekommen, u8: Bit 0 Sprachbefehle, Bit 1 Radio, Bit 2 eine Wohnung in Tafflyns Welt. Kommt alle paar Sekunden
                   // Basis -> Brücke: Kennung eines Tafflyns (u32), Bitte um seinen Schlüssel
                   // Brücke -> Basis: Tafflyn (u32), Brücke (u32), verhüllter Schlüssel (32), Länge und Name
   Nachsehen = 7,  // Basis -> Brücke: jetzt nach einer neuen Fassung sehen
@@ -38,12 +38,13 @@ enum class Inhalt : uint8_t {
                   // Länge und Text, was es tut, Länge und Text des Gedankens
   Anfragen = 9,   // Brücke -> Basis: Tafflyns, die sich bekannt machen möchten, je Kennung (u32), Zahl (u16), Länge und Name
                   // Basis -> Brücke: Kennung (u32), Zahl (u16), 1 = ja, 0 = nein (u8)
-  Bewohner = 10,  // Brücke -> Basis, nach Leben: dessen Platz (u8), Kennung (u32), 1 = bekannt und 2 = Aussehen da (u8), Lebensstufe (u8, 0 = Ei … 5 = Senior),
+  Bewohner = 10,  // Brücke -> Basis, nach Leben: dessen Platz (u8), Kennung (u32), 1 = bekannt, 2 = Aussehen da, 4 = möchte in Tafflyns Welt ziehen, 8 = ausgewachsen (u8), Lebensstufe (u8, 0 = Ei … 5 = Senior),
                   // Gestalt (u8), Farbton, Sättigung und Helligkeit (je u8), Anhang (u8, 255 = keiner), Beruf (u8, 0 = keiner), 1 = Lehrling (u8),
                   // Länge und Bytes des Aussehens für den Zeichner im Browser, höchstens 64
   Fern = 11,      // Basis -> Brücke: Kennung eines bekannten Tafflyns (u32), Nummer der Basis (u16), was (u8, NestFern), Angaben
                   // Brücke -> Basis: Kennung (u32), Nummer (u16), Lage (u8: 0 unterwegs, 1 Stück einer Antwort, 2 Stück einer Absage, 3 nicht erreicht,
-                  // 4 abgerissen, 5 vielleicht ausgeführt, 6 geht nicht), Stelle in Byte (u32), 1 = letztes Stück (u8), Daten
+                  // 4 abgerissen, 5 vielleicht ausgeführt, 6 geht nicht), Stelle in Byte (u32), 1 = letztes Stück (u8), Daten.
+                  // Antworten auf die Vollsicherung sind verschleiert, siehe schleier()
   Regung = 12,    // Brücke -> Basis, nach Leben und sofort, wenn sich etwas ändert: Kennung (u32), so lange tut es das schon in Sekunden (u32),
                   // Nummer der letzten kurzen Reaktion (u16, 0 = keine), wie lange her in Zehntelsekunden (u16), Name. Damit läuft das Bild im Browser mit
   Neustart = 13,  // Basis -> Brücke: 1 = neu starten, 2 = auf Werkseinstellungen (u8), danach dreimal 0xA5 gegen Versehen
@@ -90,6 +91,10 @@ class Sitzung {
   size_t sende(uint8_t* ziel, const uint8_t von[6], Inhalt i, const void* daten, size_t n);  // 0 = zu lang oder zu
   // Ein Geheimnis auf dem Weg von der Brücke zur Basis unlesbar machen, höchstens eines je Tafflyn und Sitzung. Zweimal = zurück
   void verhuelle(uint8_t d[32], uint32_t tafflyn) const;
+  // Das ganze Gedächtnis eines Tafflyns liest niemand im WLAN mit: verschlüsselt die Daten hinter dem Kopf einer Antwort Fern (Brücke -> Basis).
+  // Nummer und Stelle machen jeden Block einmalig. Zweimal = zurück
+  static constexpr size_t kFernKopf = 12;
+  void schleier(uint8_t* fern, size_t n) const;
   bool empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i, const uint8_t*& daten, size_t& n);
 
  private:

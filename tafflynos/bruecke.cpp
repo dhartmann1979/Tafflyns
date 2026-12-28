@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bruecke.h"
 #include "besuch.h"
+#include "einzug.h"
 #include "kernel.h"
 #include "funkradio.h"
 #include "meshdienst.h"
@@ -94,7 +95,7 @@ void CBruecke::Takt (unsigned t)
 	if (m_Sitzung.offen () && t % 5 == 0) { u8 r[d::kPaketMax]; Senden (r, m_Sitzung.sende (r, m_ID, d::Inhalt::Stand, "", 0), m_IP); }
 	if (m_Sitzung.offen () && t % 5 == 1)	// was Tafflyns hier bekommen
 	{
-		const u8 a = (CSprachDienst::Get () && CSprachDienst::Get ()->NimmtBefehle () ? 1 : 0) | (CFunkRadio::Get () && CFunkRadio::Get ()->Bietet () ? 2 : 0);
+		const u8 a = (CSprachDienst::Get () && CSprachDienst::Get ()->NimmtBefehle () ? 1 : 0) | (CFunkRadio::Get () && CFunkRadio::Get ()->Bietet () ? 2 : 0) | (CEinzug::Get () && CEinzug::Get ()->Bietet () ? 4 : 0);
 		Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Sprache, &a, 1), m_IP);
 	}
 	if (m_Sitzung.offen () && t % 20 == 7) Ahnen (t);
@@ -222,7 +223,13 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 			memcpy (r->Was, p + 12, l), r->Was[l] = 0;
 		}
 	}
-	else if (i == d::Inhalt::Fern && n >= 12) FernDaten (p, n);
+	else if (i == d::Inhalt::Fern && n >= 12 && n <= d::kPaketMax)
+	{
+		static u8 Klar[d::kPaketMax];
+		memcpy (Klar, p, n);
+		for (const TFern &F : m_Fern) if (F.nNr == (unsigned) (p[4] | p[5] << 8) && F.nWas == 7) m_Sitzung.schleier (Klar, n);
+		FernDaten (Klar, n);
+	}
 	else if (i == d::Inhalt::Neuling && n >= 9)
 	{
 		const u32 nID = zahl (p);
@@ -315,7 +322,7 @@ void CBruecke::Buch (void)	// Kennung, Zeiten, Werte, zuletzt der Name. Je Zeile
 		strcpy (B.Name, z);
 	}
 }
-static void BildText (CString *pZiel, const u8 *p, unsigned n)
+void BildText (CString *pZiel, const u8 *p, unsigned n)
 {
 	char h[129] = "-";
 	for (unsigned i = 0; i < n; i++) h[2 * i] = "0123456789abcdef"[p[i] >> 4], h[2 * i + 1] = "0123456789abcdef"[p[i] & 15], h[2 * i + 2] = 0;
@@ -330,6 +337,8 @@ void CBruecke::Bewohner (const u8 *p, unsigned n)
 	if (!(p[5] & 1) || p[6] > 5) return;	// nur bekannte wohnen in der Welt
 	const unsigned nUhr = plattform::uhrzeit ();
 	if (!nUhr) return;
+	const u32 nWer = Nb.nID;
+	if (p[6] >= 4 && CEinzug::Get () && CEinzug::Get ()->GeradeEingezogen (nWer, nUhr)) return;	// die Brücke hört noch das Echo vom Gerät
 	if (!m_bBuchGelesen) Buch ();
 	const u32 nID = (u32) p[1] | (u32) p[2] << 8 | (u32) p[3] << 16 | (u32) p[4] << 24;
 	unsigned i = 0;
@@ -347,9 +356,14 @@ void CBruecke::Bewohner (const u8 *p, unsigned n)
 	if (B.nStufe >= 4 && !B.nErwachsen) B.nErwachsen = nUhr;
 	if (B.nStufe < 4) B.nErwachsen = 0;		// auf dem Gerät ist ein neues Leben
 	B.nZuletzt = nUhr;
+	Alt.bZieht = B.bZieht = p[5] >> 2 & 1, Alt.bGross = B.bGross = p[5] >> 3 & 1;
 	// Sichern bei jeder Änderung, sonst einmal am Tag
 	Alt.nZuletzt = B.nZuletzt;
 	if (!bNeu && !memcmp (&Alt, &B, sizeof B) && nUhr - m_nBuchAlt < 86400) return;
+	BuchSichern (nUhr);
+}
+void CBruecke::BuchSichern (unsigned nUhr)
+{
 	m_nBuchAlt = nUhr;
 	CString T, Z;
 	for (unsigned k = 0; k < m_nBewohner; k++)
@@ -362,6 +376,33 @@ void CBruecke::Bewohner (const u8 *p, unsigned n)
 		T.Append (" "), T.Append (b.Name[0] ? b.Name : "Tafflyn"), T.Append ("\n");
 	}
 	DateiSchreiben (BUCH, (const char *) T, T.GetLength ());
+}
+void CBruecke::Aussehen (u32 nTafflyn, EinzugEintrag *e) const
+{
+	for (unsigned i = 0; i < m_nBewohner; i++)
+	{
+		const TBewohner &b = m_Bewohner[i];
+		if (b.nID != nTafflyn) continue;
+		e->ton = b.nTon, e->satt = b.nSatt, e->hell = b.nHell, e->anhang = b.nAnhang, e->beruf = b.nBeruf, e->lehrling = b.nLehrling;
+		memcpy (e->bild, b.Bild, e->bildLen = b.nBild);
+	}
+}
+u32 CBruecke::MoechteAusziehen (void) const
+{
+	for (unsigned i = 0; i < m_nBewohner && m_Sitzung.offen (); i++)
+		for (unsigned k = 0; k < m_nNachbarn; k++) if (m_Bewohner[i].bZieht && m_Nachbar[k].nID == m_Bewohner[i].nID) return m_Bewohner[i].nID;
+	return 0;
+}
+void CBruecke::Ausgezogen (u32 nTafflyn, u8 nAbStufe)
+{
+	if (!m_bBuchGelesen) Buch ();
+	for (unsigned i = 0; i < m_nBewohner; i++)
+	{
+		if (m_Bewohner[i].nID != nTafflyn || m_Bewohner[i].nStufe < nAbStufe) continue;
+		m_Bewohner[i] = m_Bewohner[--m_nBewohner];
+		if (const unsigned nUhr = plattform::uhrzeit ()) BuchSichern (nUhr);	// ohne Uhr hielte das Buch alle für längst fort
+		return;
+	}
 }
 const char *CBruecke::NameVon (u32 nTafflyn) const
 {
@@ -386,12 +427,14 @@ void CBruecke::BewohnerJson (CString *pZiel)
 		JsonText (pZiel, b.Name[0] ? b.Name : "Tafflyn");
 		int nN = -1;
 		for (unsigned k = 0; k < m_nNachbarn && m_Sitzung.offen (); k++) if (m_Nachbar[k].nID == b.nID) nN = k;
-		T.Format (",\"da\":%s,\"schlaeft\":%s,\"tut\":", nN >= 0 ? "true" : "false", nN >= 0 && m_Nachbar[nN].nMerkmal & 1 ? "true" : "false");
+		T.Format (",\"da\":%s,\"zieht\":%s,\"gross\":%s,\"schlaeft\":%s,\"tut\":", nN >= 0 ? "true" : "false", b.bZieht ? "true" : "false", b.bGross ? "true" : "false", nN >= 0 && m_Nachbar[nN].nMerkmal & 1 ? "true" : "false");
 		pZiel->Append (T);
 		JsonText (pZiel, nN >= 0 ? m_Nachbar[nN].Tut : "");
 		pZiel->Append ("}");
 	}
-	if (CBesuch::Get ()) CBesuch::Get ()->BewohnerJson (pZiel, !m_nBewohner);
+	unsigned nDa = m_nBewohner;
+	if (CEinzug::Get ()) nDa += CEinzug::Get ()->BewohnerJson (pZiel, !nDa);
+	if (CBesuch::Get ()) CBesuch::Get ()->BewohnerJson (pZiel, !nDa);
 	pZiel->Append ("]");
 }
 
@@ -509,9 +552,9 @@ void CBruecke::Bekannt (u32 nTafflyn, unsigned nZahl, boolean bJa)
 }
 
 // ---------------------------------------------------------------- Fernwartung
-unsigned CBruecke::Fern (u32 nTafflyn, u8 nWas, const char *pAngaben)
+unsigned CBruecke::Fern (u32 nTafflyn, u8 nWas, const void *pAngaben, unsigned l)
 {
-	const unsigned l = strlen (pAngaben), t = CTimer::Get ()->GetUptime ();
+	const unsigned t = CTimer::Get ()->GetUptime ();
 	if (!m_Sitzung.offen () || l > 600) return 0;
 	TFern *F = &m_Fern[0];					// der älteste Platz, laufende nur, wenn sonst nichts geht
 	for (TFern &f : m_Fern) if (!f.nNr || (f.nNr < F->nNr && F->nNr)) { F = &f; if (!f.nNr) break; }
@@ -534,15 +577,30 @@ void CBruecke::FernDaten (const u8 *p, unsigned n)
 		F.nSeit = CTimer::Get ()->GetUptime ();
 		if (p[6] == 0) return;
 		if (p[6] > 2) { F.nLage = p[6], F.bFertig = TRUE; return; }
+		const unsigned nMax = FernGrenze (F.nWas);
 		p += 12, n -= 12;
-		if (!F.p) F.p = new char[FernMax + 1];
-		if (nAb != F.n || F.n + n > FernMax) { F.nLage = 4, F.bFertig = TRUE; return; }	// ein Stück fehlt
+		if (!F.p) F.p = new char[nMax + 1];
+		if (!F.p || nAb != F.n || F.n + n > nMax) { F.nLage = 4, F.bFertig = TRUE; return; }	// ein Stück fehlt
 		memcpy (F.p + F.n, p, n);
 		F.p[F.n += n] = 0;
 		if (p[-1]) F.nLage = p[-6], F.bFertig = TRUE;
 		return;
 	}
 }
+boolean CBruecke::FernFertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsigned *pn)
+{
+	*pLage = 4, *ppDaten = 0, *pn = 0;
+	for (TFern &F : m_Fern)
+	{
+		if (F.nNr != nNr) continue;
+		if (!F.bFertig && CTimer::Get ()->GetUptime () - F.nSeit <= 200) return FALSE;
+		if (!F.bFertig) F.nLage = 3, F.bFertig = TRUE;
+		*pLage = F.nLage, *ppDaten = (const u8 *) F.p, *pn = F.p ? F.n : 0;
+		return TRUE;
+	}
+	return TRUE;	// verdrängt: niemand weiß, was daraus wurde
+}
+
 // Fragt die Tafflyns der Reihe nach ihrer Familie, jedes alle sechs Stunden. Ältere Firmware kennt die Frage nicht und sagt nur Nein
 void CBruecke::Ahnen (unsigned t)
 {
@@ -570,7 +628,7 @@ void CBruecke::Ahnen (unsigned t)
 		for (TAhnen &a : m_Ahnen) { if (a.nID == nID) { A = &a; break; } if (a.nWieder < A->nWieder) A = &a; }
 		if (A->nID == nID && A->nWieder > t) continue;
 		*A = {nID, t + 6 * 3600};
-		m_nAhnenNr = Fern (nID, 18 /* NestFern::Ahnen in nest.hpp */, "");
+		m_nAhnenNr = Fern (nID, 18 /* NestFern::Ahnen in nest.hpp */, "", 0);
 		return;
 	}
 }
@@ -584,6 +642,7 @@ void CBruecke::FernJson (unsigned nNr, CString *pZiel)
 		CString T;
 		T.Format ("{\"lage\":%u,\"fertig\":%s,\"da\":%u,\"antwort\":", F.nLage, F.bFertig ? "true" : "false", F.n);
 		pZiel->Append (T);
+		if (F.nWas == 7) { pZiel->Append ("\"\"}"); return; }	// das Gedächtnis eines Tafflyns geht niemanden im Browser etwas an
 		if (F.bFertig && F.nLage == 1 && F.nWas != 2 && F.nWas != 6 && F.n && *F.p == '{') pZiel->Append (F.p);	// schon JSON
 		else JsonText (pZiel, F.bFertig && F.p ? F.p : "");
 		pZiel->Append ("}");
@@ -681,6 +740,7 @@ void CBruecke::Json (CString *pZiel)
 		pZiel->Append (T);
 		if (m_Nachbar[i].nBild) BildText (pZiel, m_Nachbar[i].Bild, m_Nachbar[i].nBild);
 		pZiel->Append ("\"");
+		for (unsigned k = 0; k < m_nBewohner; k++) if (m_Bewohner[k].nID == m_Nachbar[i].nID && m_Bewohner[k].bGross) pZiel->Append (",\"gross\":true");
 		for (const TRegung &r : m_Regung)
 		{
 			if (!r.nID || r.nID != m_Nachbar[i].nID) continue;

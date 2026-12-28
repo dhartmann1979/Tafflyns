@@ -190,6 +190,22 @@ void Sitzung::verhuelle(uint8_t d[32], uint32_t tafflyn) const {
   for (int i = 0; i < 32; ++i) d[i] ^= h[i];
 }
 
+void Sitzung::schleier(uint8_t* f, size_t n) const {
+  uint8_t h[32], block[4];
+  for (size_t i = kFernKopf; i < n; ++i) {
+    const size_t k = (i - kFernKopf) % 32;
+    if (!k) {
+      u32(block, static_cast<uint32_t>(i - kFernKopf) / 32);
+      HmacSha256 m(frisch_.k, 32);
+      m.update("schleier", 8);
+      m.update(f, kFernKopf);  // Kennung, Nummer, Lage, Stelle
+      m.update(block, 4);
+      m.final(h);
+    }
+    f[i] ^= h[k];
+  }
+}
+
 bool Sitzung::empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i, const uint8_t*& daten, size_t& n) {
   if (!offen_ || p.art != Art::Daten || len < kDatenKopf + kMac) return false;
   uint8_t soll[kMac];

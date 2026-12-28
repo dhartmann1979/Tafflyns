@@ -5,6 +5,7 @@
 #include "anmelden.h"
 #include "senderbildseite.h"
 #include "bruecke.h"
+#include "einzug.h"
 #include "kernel.h"
 #include "funkland.h"
 #include "funkkarte.h"
@@ -246,11 +247,19 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		static char Auftrag[601];
 		if (!Feld (pForm, "id", t, sizeof t) || !Feld (pForm, "was", Was, sizeof Was) || !Feld (pForm, "auftrag", Auftrag, sizeof Auftrag)) return Nicht;
 		if (!strcmp (Auftrag, "werkseinstellungen")) return Nicht;	// das geht nur am Tafflyn selbst
-		const unsigned nNr = pB->Fern (strtoul (t, 0, 10), atoi (Was), Auftrag);
+		if (atoi (Was) == 7 || atoi (Was) == 17) return Nicht;	// das macht nur der Einzug, sonst wäre das Tafflyn verloren
+		const unsigned nNr = pB->Fern (strtoul (t, 0, 10), atoi (Was), Auftrag, strlen (Auftrag));
 		CString N;
 		N.Format ("%u", nNr);
 		strcpy (pAntwort, N);
 		return nNr ? "" : "Die Funkbrücke ist gerade nicht verbunden.";
+	}
+	if (!strcmp (pPfad, "/einzug"))		// Tafflyn eines Geräts zieht in Tafflyns Welt
+		return Feld (pForm, "id", t, sizeof t) && CEinzug::Get () ? CEinzug::Get ()->Bitte (strtoul (t, 0, 10)) : Nicht;
+	if (!strcmp (pPfad, "/einzug-klar"))	// der Mensch hat am Gerät nachgesehen
+	{
+		char Weg[2];
+		return Feld (pForm, "wer", t, sizeof t) && Feld (pForm, "weg", Weg, sizeof Weg) && CEinzug::Get () ? CEinzug::Get ()->Klaere (strtoul (t, 0, 10), *Weg == '1') : Nicht;
 	}
 	if (!strcmp (pPfad, "/bruecke-neustart")) return pB->Neustart (FALSE) ? "" : "Die Brücke ist nicht verbunden.";
 	if (!strcmp (pPfad, "/bruecke-werk")) return pB->Neustart (TRUE) ? "" : "Die Brücke ist nicht verbunden.";
@@ -632,6 +641,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		}
 		if (CAktualisierung::Get ()) CAktualisierung::Get ()->Json (&A);
 		if (CBruecke::Get ()) { A.Append (","); CBruecke::Get ()->Json (&A); }
+		if (CEinzug::Get ()) CEinzug::Get ()->Json (&A);
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
@@ -707,6 +717,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		CString A;
 		A.Format ("{\"da\":%s,\"seit\":%u,\"uhr\":%u,\"bruecke\":%s,\"bewohner\":", bDa ? "true" : "false", bDa ? WeltSeit () : 0, CTimer::Get ()->GetUniversalTime (), CBruecke::Get () && CBruecke::Get ()->Offen () ? "true" : "false");
 		if (CBruecke::Get ()) CBruecke::Get ()->BewohnerJson (&A); else A.Append ("[]");
+		if (CEinzug::Get ()) CEinzug::Get ()->Json (&A);
 		if (CModulDienst::Get () && CModulDienst::Get ()->DerOrt ().da ())	// auf 0,01 Grad gerundet, für Himmel und Landschaft
 		{
 			const Wetter::Ort &o = CModulDienst::Get ()->DerOrt ();

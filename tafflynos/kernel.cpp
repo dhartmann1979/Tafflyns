@@ -4,6 +4,7 @@
 #include "anmeldung.h"
 #include "besuch.h"
 #include "bruecke.h"
+#include "einzug.h"
 #include "datenbank.h"
 #include "einstellung.h"
 #include "meshdienst.h"
@@ -393,6 +394,7 @@ void CKernel::Heimnetz (void)
 	CmDNSDaemon::Get ();
 	CBruecke::Starten (m_pNetz);
 	CBesuch::Starten (m_pNetz);
+	CEinzug::Starten ();
 	CSpeicher::Starten ();
 	DateiWeg (WLAN_KURZ);
 	if (!m_bKabel) DateiSchreiben (WLAN_GUT, "1", 1);

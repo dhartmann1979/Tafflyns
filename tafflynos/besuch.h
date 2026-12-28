@@ -8,6 +8,7 @@
 #include <circle/sched/task.h>
 #include <circle/string.h>
 #include "tafflyn/besuch.hpp"
+#include "tafflyn/einzug.hpp"
 
 class CBesuch : public CTask
 {
@@ -18,11 +19,17 @@ public:
 	void Funk (const u8 *p, unsigned n);		// von der Brücke gehört, weiter an die Gäste
 	void NachbarnJson (CString *pZiel, boolean bErster);	// wie die Tafflyns an der Brücke, dazu „besuch“
 	void BewohnerJson (CString *pZiel, boolean bErster);	// für Tafflyns Welt
+	// Auszug aus der App (tafflyn/einzug.hpp), Lagen wie CBruecke::FernFertig
+	u32 MoechteAusziehen (void) const;		// in der App wurde Ja gesagt. 0 = niemand
+	boolean Kennt (u32 nTafflyn) const;		// ein Gast, der ausziehen darf, oder der laufende Umzug
+	unsigned Frage (u32 nTafflyn, u8 nWas, const u8 *d, unsigned n);	// 0 = nicht mehr da. Unbekannte: reihum die Apps im Netz, eine davon weiß es vielleicht
+	boolean Fertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsigned *pn);
+	boolean Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *e) const;
 
 private:
 	enum { Hoechstens = 24, Frist = 20 };
 	struct TGast { tafflyn::besuch::Gast g; CIPAddress IP; u16 nPort; unsigned nZuletzt, nSekunde, nPakete; u64 nAb; };
-	CBesuch (CNetSubSystem *pNetz) : m_pNetz (pNetz), m_pSocket (0), m_nGaeste (0) { SetName ("besuch"); }
+	CBesuch (CNetSubSystem *pNetz) : m_pNetz (pNetz), m_pSocket (0), m_nGaeste (0), m_App {}, m_nZugPort (0), m_nZugNr (0), m_nZugSeit (0) { SetName ("besuch"); }
 	void Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort);
 	void Weiter (const u8 *p, unsigned n, const char *pGruppe, const CIPAddress *pAusser, u16 nAusser);
 	static CBesuch *s_pIch;
@@ -30,4 +37,11 @@ private:
 	CSocket *m_pSocket;
 	TGast m_Gast[Hoechstens];
 	unsigned m_nGaeste;
+	void Bitte (void);
+	struct TApp { CIPAddress IP; u16 nPort; unsigned nZuletzt; } m_App[4];	// zuletzt gesehen, auch ohne Gäste
+	tafflyn::besuch::Holer m_Holer;
+	CIPAddress m_ZugIP;	// dorthin geht es weiter, auch wenn es kein Gast mehr ist
+	u16 m_nZugPort;
+	unsigned m_nZugNr, m_nZugSeit;
+	u8 m_Geheim[32];
 };

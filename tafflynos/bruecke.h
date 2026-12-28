@@ -7,6 +7,7 @@
 #include <circle/sched/task.h>
 #include <circle/string.h>
 #include "tafflyn/draht.hpp"
+#include "tafflyn/einzug.hpp"
 
 class CBruecke : public CTask
 {
@@ -29,13 +30,17 @@ public:
 	void Trennen (void);				// bricht auch ein laufendes Koppeln ab
 	void Bekannt (u32 nTafflyn, unsigned nZahl, boolean bJa);	// Antwort für ein Tafflyn, das sich bekannt machen möchte
 	// Fernwartung (NestFern in nest.hpp): Nummer des Auftrags, 0 = geht gerade nicht. FernJson: Lage und Antwort dazu
-	unsigned Fern (u32 nTafflyn, u8 nWas, const char *pAngaben);
+	unsigned Fern (u32 nTafflyn, u8 nWas, const void *pAngaben, unsigned nAngaben);
 	void FernJson (unsigned nNr, CString *pZiel);
+	boolean FernFertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsigned *pn);	// FALSE = läuft noch. Die Daten gelten bis zum nächsten Fern()
 	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
 	boolean Neustart (boolean bWerk);	// bWerk: auf Werkseinstellungen, danach muss sie neu gekoppelt werden
 	boolean Meldung (const char *pText);
 	const char *Gruppe (void) const { return m_Gruppe; }	// Passwort der Tafflyn-Gruppe, von der Brücke
 	const char *NameVon (u32 nTafflyn) const;
+	void Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *pZiel) const;	// für den Einzug, lässt sonst alles stehen
+	u32 MoechteAusziehen (void) const;	// am Gerät wurde Ja gesagt. 0 = niemand
+	void Ausgezogen (u32 nTafflyn, u8 nAbStufe);	// auf dem Gerät lebt es nicht mehr. Ein neues Ei dort darf bleiben
 	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk
 	const char *Aufnehmen (u32 nID);		// ein neues Gerät ohne WLAN, die Brücke gibt ihm ihres
 	void SchluesselBitte (u32 nTafflyn);		// Antwort kommt an CTafflynRuf::Schluessel()
@@ -43,7 +48,7 @@ public:
 private:
 	enum TKopplung { Ruhe, WartetPubB, Vergleich };
 	struct TFund { u8 ID[6]; CIPAddress IP; unsigned nGesehen; tafflyn::draht::Hier Hier; };
-	struct TBewohner { u32 nID, nSeit, nErwachsen, nZuletzt; char Name[25]; u8 nStufe, nForm, nTon, nSatt, nHell, nAnhang, nBeruf, nLehrling, bAussehen, nBild, Bild[64]; };	// Zeiten in Unix-Sekunden, 0 = noch nicht
+	struct TBewohner { u32 nID, nSeit, nErwachsen, nZuletzt; char Name[25]; u8 nStufe, nForm, nTon, nSatt, nHell, nAnhang, nBeruf, nLehrling, bAussehen, nBild, Bild[64], bZieht, bGross; };	// Zeiten in Unix-Sekunden, 0 = noch nicht. bZieht: möchte ausziehen, bGross: ausgewachsen, beides steht nicht im Buch
 	struct TNachbar { s8 rssi; u8 nHer; char Name[25]; u8 nAkku, nMerkmal, nArt; char Tut[61], Gedanke[161]; u32 nID; u8 nBild, Bild[64]; };
 	struct TRegung { u32 nID; char Was[24]; u16 nNr; u64 nAb, nTutAb; };	// Zeiten in µs seit dem Start
 
@@ -96,7 +101,8 @@ private:
 	TBewohner m_Bewohner[40];	// alle Tafflyns, die diese Basis kennt, auch wenn sie gerade unterwegs sind
 	unsigned m_nBewohner, m_nBuchAlt;
 	boolean m_bBuchGelesen;
-	enum { FernMax = 40000, Auftraege = 6 };
+	enum { FernMax = 40000, KofferMax = 160 * 1024, Auftraege = 6 };	// KofferMax wie kSicherungMax
+	static unsigned FernGrenze (u8 nWas) { return nWas == 7 ? KofferMax : FernMax; }
 	struct TFern { u32 nID; unsigned nNr, nSeit, n; u8 nWas, nLage; boolean bFertig; char *p; } m_Fern[Auftraege];	// Lage wie in draht.hpp
 	unsigned m_nFern;
 	void FernDaten (const u8 *p, unsigned n);
@@ -104,6 +110,7 @@ private:
 	struct TAhnen { u32 nID; unsigned nWieder; } m_Ahnen[40];	// wann wieder gefragt wird, Sekunden seit dem Start
 	void Ahnen (unsigned nJetzt);
 	void Buch (void);
+	void BuchSichern (unsigned nUhr);
 	void Bewohner (const u8 *p, unsigned n);
 };
 

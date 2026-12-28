@@ -13,7 +13,6 @@ void lied(char* z, const char* u) {
   const char* p = strstr(u, ":8091/");
   if (!p) return;
   p += 6;
-  if (!strncmp(p, "e/", 2)) p += 2;  // durch den Equalizer
   if ((*p != 'm' && *p != 'n') || p[1] != '/' || strspn(p + 2, "0123456789abcdef") != 8) return;
   if (*p == 'n') *z++ = 'n';
   memcpy(z, p + 2, 8);

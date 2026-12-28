@@ -11,7 +11,7 @@ Firmware für den **Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5**, ohne Linux daru
 - **Funkbrücke** (ESP32, mit oder ohne Display) finden und koppeln
 - **Module zum An- und Ausschalten:** Wetter, Musik, Radio, Sprache, Home Assistant, Google Home, Ansagen auf Netzwerklautsprechern, TafflynMesh und mehr. Ab Werk ist alles aus
 - **Musik ohne Cloud:** Lieder auf die SD-Karte laden, der Raspberry Pi spielt sie direkt auf Netzwerklautsprechern: Sonos, Google Nest, Geräte mit DLNA wie Denon, Yamaha oder WiiM, über Home Assistant auch HomePods. Echos spielen Radio und Ansagen
-- **Musikanlage:** Tuner, MP3-Spieler, Kassettendeck, Equalizer und Verstärker als Hi-Fi-Turm. Musik und Cover von einer NAS (SMB), Spotify fernsteuern (Premium), Links aus YouTube Music
+- **Musikanlage:** Tuner, Player und Verstärker als Hi-Fi-Anlage, ohne Scrollen auf einem Bildschirm. Musik und Cover von einer NAS (SMB), Spotify fernsteuern (Premium), Links aus YouTube Music
 - **Kino:** Filme, Serien und eigene Videos von einer NAS (SMB) mit Plakat, Weiterschauen auf jedem Gerät, dazu Neues von YouTube-Kanälen ohne Konto
 - **Tafflyns Welt:** eine weitläufige 3D-Welt mit den eigenen Tafflyns, abends beleuchtet, mit Wetter, Mond, Planeten und Satelliten wie draußen, der Landschaft deiner Gegend und einer eigenen Zeitung
 - **Stammbaum:** Familie jedes Tafflyns, ein Glossar aller Arten zum Entdecken und eine Vorschau möglicher Kinder

@@ -2,13 +2,12 @@
 // Musik im ganzen Haus ohne Cloud: Die Lieder liegen auf der SD-Karte im Ordner musik, die Sonos-Lautsprecher holen sie sich dort ab.
 // Google-Lautsprecher spielen sie über Google Cast, Denon, Yamaha, WiiM, Samsung und viele andere über DLNA, den Rest wie HomePods und Echos bedient Home Assistant.
 // Wer keine eigene Warteschlange hat (DLNA und Home Assistant), bekommt von hier ein Lied nach dem anderen. Lieder von der NAS (nasdienst) reicht TafflynOS durch,
-// ein Equalizer rechnet eigene MP3 beim Abspielen um. Spotify und YouTube Music: stromdienst.
+// Spotify und YouTube Music: stromdienst.
 // Seite /musik, Stand /musik-stand, Listen und Befehle /musik-…
 #pragma once
 #include "module/dlna.h"
 #include "module/echo.h"
 #include "module/guss.h"
-#include "module/klangwerk.h"
 #include "moduldienst.h"
 
 class CMusikDienst : public CTask
@@ -39,10 +38,10 @@ private:
 	friend class CMusikServer;
 	CMusikDienst (CNetSubSystem *pNetz);
 	struct TTitel { char Pfad[140], Titel[80], Kuenstler[64], Album[64]; u32 nMarke, nOrdner, nBildAb, nBildLen, nGroesse; u16 nNr, nDauer; boolean bPng; u8 nStand; };	// Pfad: ab dem Ordner musik
-	enum { Hoechstens = 2000, Schlange = 8, Fremde = 40, Reihen = 6, AbFremd = 100, Baender = 12, Bandlang = 60, FavMax = 60 };
+	enum { Hoechstens = 2000, Schlange = 8, Fremde = 40, Reihen = 6, AbFremd = 100, FavMax = 60 };
 	typedef u64 TLied;			// Marke, dazu AufNas
 	static const TLied AufNas = 1ull << 32;
-	struct TBand { char Name[64]; unsigned n; TLied L[Bandlang]; };	// eine Kassette
+
 	struct TAuftrag { char Was[12], Box[sizeof ::Box::id], Ziel[sizeof ::Box::id], Text[16]; int nWert; TLied nLied; };
 	struct TReihe	// Warteschlange für einen Lautsprecher, der selbst keine hat
 	{
@@ -76,10 +75,10 @@ private:
 	int Finde (u32 nMarke) const;
 	boolean LiedLesen (const char *p, TLied *pZiel) const;	// „00c0ffee“ oder „n00c0ffee“, muss es noch geben
 	boolean AbHier (const char *pLied, unsigned *pAnzahl);	// macht aus dem letzten Auftrag den Rest ab diesem Lied. FALSE: gehört nicht dazu
-	void BaenderLesen (void);
-	boolean BaenderMerken (void);
-	const char *Band (const char *pWas, const char *pForm, TFeld *pFeld);
-	boolean Flach (void) const { for (s8 v : m_Klang) if (v) return FALSE; return TRUE; }
+
+
+
+
 	void Favoriten (void);
 	void Merken (void);
 	void Ausfuehren (const TAuftrag &a);
@@ -105,12 +104,12 @@ private:
 	int m_nFremd;
 	TLied m_Lieder[500];		// Lieder eines Auftrags
 	unsigned m_nLieder;		// so viele waren es zuletzt
-	s8 m_Klang[Klangwerk::kBaender];
-	unsigned m_nKlang;		// zählt mit jeder Änderung am Equalizer
-	TBand m_Band[Baender];
-	unsigned m_nBaender;
-	int m_nLaeuft;			// diese Kassette läuft, -1 = keine
-	char m_LaeuftBox[sizeof ::Box::id];
+
+
+
+
+
+
 	Boxen::Favorit m_Fav[FavMax];
 	int m_nFav;
 	unsigned m_nFavAb;		// Uptime der letzten Abfrage, 0 = noch nie

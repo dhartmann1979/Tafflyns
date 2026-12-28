@@ -17,8 +17,6 @@
 #define GEMERKT SD "/module/musik.txt"
 #define GEMERKT_GOOGLE SD "/module/cast.txt"
 #define GEMERKT_DLNA SD "/module/dlna.txt"
-#define GEMERKT_KLANG SD "/module/klang.txt"
-#define GEMERKT_BAND SD "/module/kassetten.txt"
 #define PORT_MUSIK 8091
 #define PUFFER 0x20000
 static const char Von[] = "musik";
@@ -95,21 +93,9 @@ struct CImSpeicher : public Quelle	// gehört ihr danach
 	~CImSpeicher (void) override { delete [] p; }
 	size_t lies (uint32_t ab, void *z, size_t n) override { if (ab >= groesse) return 0; if (n > groesse - ab) n = groesse - ab; memcpy (z, p + ab, n); return n; }
 };
-struct CKlang : public Quelle		// eine MP3 durch den Equalizer. Wer an den Reglern schiebt, hört es, sobald der Lautsprecher seinen Vorrat gespielt hat
-{
-	Quelle *pInnen;
-	Klangwerk W;
-	const s8 *pRegler;
-	const unsigned *pFassung;
-	unsigned nFassung;
-	CKlang (Quelle *q, const s8 *r, const unsigned *f) : pInnen (q), W (*q), pRegler (r), pFassung (f), nFassung (0) {}
-	~CKlang (void) override { delete pInnen; }
-	boolean Auf (void) { if (!W.oeffne ()) return FALSE; groesse = W.groesse; return TRUE; }
-	size_t lies (uint32_t ab, void *z, size_t n) override { if (nFassung != *pFassung) nFassung = *pFassung, W.stelle ((const int8_t *) pRegler); return W.lies (ab, z, n); }
-};
 
 // ---------------------------------------------------------------- Gibt Lieder und Bilder ins Heimnetz, sonst nichts:
-// /m/<Marke>.mp3 von der SD-Karte, /n/<Marke>.mp3 von der NAS, /e/m/<Marke>.wav und /e/n/<Marke>.wav durch den Equalizer, /b/<Marke> Bild zum Lied, /c/<Album> Cover aus dem Verzeichnis der NAS
+// /m/<Marke>.mp3 von der SD-Karte, /n/<Marke>.mp3 von der NAS, /b/<Marke> Bild zum Lied, /c/<Album> Cover aus dem Verzeichnis der NAS
 class CMusikServer : public CTask
 {
 public:
@@ -166,9 +152,7 @@ private:
 	}
 	Quelle *Oeffne (const char *p, const char **ppArt)
 	{
-		const boolean bKlang = !strncmp (p, "/e/", 3);
-		if (bKlang) p += 2;
-		if (*p != '/' || !p[1] || !strchr (bKlang ? "mn" : "mnbc", p[1]) || p[2] != '/') return 0;
+		if (*p != '/' || !p[1] || !strchr ("mnbc", p[1]) || p[2] != '/') return 0;
 		const char c = p[1];
 		u32 m = 0;
 		unsigned i = 0;
@@ -210,11 +194,7 @@ private:
 			if (c == 'b') { if (nAb > D->groesse || nLang > D->groesse - nAb) { delete D; return 0; } D->nVersatz = nAb, D->groesse = nLang; }
 			Q = D;
 		}
-		if (!bKlang) return Q;
-		CKlang *K = new CKlang (Q, m_p->m_Klang, &m_p->m_nKlang);
-		if (!K->Auf ()) { delete K; return 0; }
-		*ppArt = "audio/wav";
-		return K;
+		return Q;
 	}
 	void Schicken (const char *b, boolean bKopf, Quelle &Q, const char *pArt, boolean bBild)
 	{
@@ -267,7 +247,7 @@ unsigned CMusikServer::s_nOffen = 0;
 // ---------------------------------------------------------------- Sammlung
 CMusikDienst::CMusikDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_Http (m_Leitung), m_pPuffer (new char[PUFFER]), m_Boxen (m_Http, m_pPuffer, PUFFER), m_Radio (m_Http, m_pPuffer, PUFFER), m_GussLeitung (pNetz), m_Guss (m_GussLeitung), m_Echo (m_Http, m_pPuffer, PUFFER), m_Dlna (m_Http, m_pPuffer, PUFFER), m_nOrt (0), m_pReihe (new TReihe[Reihen]), m_Ansage (), m_nFremd (0),
-	m_nLieder (0), m_Klang (), m_nKlang (1), m_nBaender (0), m_nLaeuft (-1), m_LaeuftBox (), m_nFav (0), m_nFavAb (0), m_bFavHolen (FALSE),
+	m_nLieder (0), m_nFav (0), m_nFavAb (0), m_bFavHolen (FALSE),
 	m_pTitel (new TTitel[Hoechstens]), m_nTitel (0), m_bLiest (TRUE), m_bSucht (FALSE), m_bGesucht (FALSE), m_bNeuLesen (TRUE), m_bNeuSuchen (FALSE), m_nFassung (1), m_nEin (0), m_nAus (0),
 	m_nGesehen (0), m_IP (), m_Hand (), m_Fehler ()
 {
@@ -798,10 +778,9 @@ boolean CMusikDienst::Karte (TLied nLied, BoxTitel *pZiel) const
 		if (T.nBildLen) U.Format ("http://%s:%u/b/%08x", g_Zustand.IP, PORT_MUSIK, m), strcpy (pZiel->bild, U);
 		strcpy (pZiel->titel, T.Titel), strcpy (pZiel->kuenstler, T.Kuenstler), strcpy (pZiel->album, T.Album), pZiel->dauer = T.nDauer;
 	}
-	const boolean bKlang = !Flach () && !nArt;	// nur MP3
-	U.Format ("http://%s:%u/%s%c/%08x.%s", g_Zustand.IP, PORT_MUSIK, bKlang ? "e/" : "", bNas ? 'n' : 'm', m, bKlang ? "wav" : Arten[nArt].pEndung);
+	U.Format ("http://%s:%u/%c/%08x.%s", g_Zustand.IP, PORT_MUSIK, bNas ? 'n' : 'm', m, Arten[nArt].pEndung);
 	strcpy (pZiel->url, U);
-	pZiel->art = bKlang ? "audio/wav" : Arten[nArt].pArt;
+	pZiel->art = Arten[nArt].pArt;
 	return TRUE;
 }
 // Marken vorher sammeln: Die Liste kann sich ändern, während die Lautsprecher antworten
@@ -814,12 +793,6 @@ unsigned CMusikDienst::Sammeln (const TAuftrag &a, unsigned *pErster)
 	CNasDienst *pN = CNasDienst::Get ();
 	*pErster = 0;
 	if (!strcmp (a.Text, "titel")) M[n++] = a.nLied;
-	else if (!strcmp (a.Text, "band"))
-	{
-		if (a.nWert >= (int) m_nBaender) return 0;
-		const TBand &B = m_Band[a.nWert];
-		for (; n < B.n; n++) M[n] = B.L[n];
-	}
 	else if (!strcmp (a.Text, "alles"))		// aus SD-Karte und NAS im Verhältnis ihrer Lieder
 	{
 		const unsigned nNas = pN ? pN->Zahl () : 0, nAlle = m_nTitel + nNas;
@@ -884,8 +857,6 @@ void CMusikDienst::Fremd (const TAuftrag &a, int i)
 	TReihe *r = Reihe (b.id);
 	boolean bGut = FALSE;
 	if (bDlna && d < 0) return;
-	if ((ist ("spiele") || ist ("sender")) && !strcmp (m_LaeuftBox, b.id)) m_nLaeuft = -1;
-	if (ist ("spiele") && !bEcho && !strcmp (a.Text, "band")) m_nLaeuft = a.nWert, strcpy (m_LaeuftBox, b.id);
 	const auto still = [&] (boolean bStill) { return bGoogle ? m_Guss.stumm (b.ip, bStill) : bDlna ? m_Dlna.stumm (d, bStill) : m_Echo.stumm (b.id, bStill); };
 	if (ist ("laut"))
 	{
@@ -929,9 +900,7 @@ void CMusikDienst::Fremd (const TAuftrag &a, int i)
 		bGut = bGoogle ? m_Guss.sender (b.ip, x.name, x.url, x.logo) : bDlna ? m_Dlna.sender (d, x.name, x.url, x.logo) : m_Echo.sender (b.id, x.name, x.url);
 		if (bGut && !bGoogle) { strcpy (b.sender, x.name), b.senderAb = t; if (!bEcho) s = BoxStand (), s.lage = BoxStand::Lage::Laedt, strcpy (s.quelle, x.name); }
 	}
-	else if (ist ("neu") && bEcho) return;
 	else if ((ist ("spiele") || ist ("dahinter")) && bEcho) { kopiere (m_Fehler, sizeof m_Fehler, "Echo-Lautsprecher nehmen keine eigenen Dateien an. Radiosender gehen."); return; }
-	else if (!bGoogle && ist ("neu")) { if (r && r->bAn) ReiheSpiele (*r, s.stelle); return; }
 	else if (!bGoogle && (ist ("spiele") || ist ("dahinter")))
 	{
 		unsigned nErster = 0;
@@ -947,7 +916,7 @@ void CMusikDienst::Fremd (const TAuftrag &a, int i)
 		if (!bDazu && r->bZufall) ReiheMischen (*r);
 		return ReiheSpiele (*r);
 	}
-	else if (ist ("spiele") || ist ("dahinter") || ist ("neu"))
+	else if (ist ("spiele") || ist ("dahinter") || (bGoogle && ist ("neu")))	// „neu“: nach einer Ansage an derselben Stelle weiter
 	{
 		enum { Happen = 40 };
 		static BoxTitel T[Happen];
@@ -1089,17 +1058,9 @@ void CMusikDienst::AnsageLauf (void)
 
 void CMusikDienst::Spielen (int nChef, const TAuftrag &a)
 {
-	// „neu“: Der Equalizer ging gerade erst an, dafür braucht die Warteschlange andere Adressen. Das Lied geht an derselben Stelle weiter
-	const boolean bDazu = !strcmp (a.Was, "dahinter"), bNeu = !strcmp (a.Was, "neu");
-	unsigned nErster = 0, n = 0;
-	int nStelle = 0;
-	if (bNeu)
-	{
-		const BoxStand &s = m_Boxen.st[nChef];
-		if (!m_Boxen.schaue (nChef) || s.lage != BoxStand::Lage::Spielt || !AbHier (s.lied, &n)) return;
-		nStelle = s.stelle;
-	}
-	else n = Sammeln (a, &nErster);
+	const boolean bDazu = !strcmp (a.Was, "dahinter");
+	unsigned nErster = 0;
+	const unsigned n = Sammeln (a, &nErster);
 	m_nLieder = bDazu ? 0 : n;
 	if (!n) return;
 	char Chef[sizeof Box::id];
@@ -1113,7 +1074,7 @@ void CMusikDienst::Spielen (int nChef, const TAuftrag &a)
 		nChef = m_Boxen.finde (Chef);
 		if (nChef < 0 || !Karte (m_Lieder[i], &B)) continue;
 		if (!m_Boxen.anhaengen (nChef, B)) return;
-		if (!bDazu && i == nErster) { if (!m_Boxen.abspielen (nChef, i + 1)) return; if (nStelle > 1) m_Boxen.springe (nChef, nStelle); }
+		if (!bDazu && i == nErster) { if (!m_Boxen.abspielen (nChef, i + 1)) return; }
 	}
 }
 void CMusikDienst::Ausfuehren (const TAuftrag &a)
@@ -1125,8 +1086,6 @@ void CMusikDienst::Ausfuehren (const TAuftrag &a)
 	if (i >= AbFremd) return Fremd (a, i - AbFremd);
 	if (i < 0) return;
 	const int c = m_Boxen.chefVon (i);
-	if (ist ("spiele") || ist ("favorit") || ist ("sender")) if (!strcmp (m_LaeuftBox, m_Boxen.b[c].id)) m_nLaeuft = -1;
-	if (ist ("spiele") && !strcmp (a.Text, "band")) m_nLaeuft = a.nWert, strcpy (m_LaeuftBox, m_Boxen.b[c].id);
 	if (ist ("laut")) { m_Boxen.laut (i, a.nWert); if (m_Boxen.b[i].stumm && a.nWert) m_Boxen.stumm (i, false); }
 	else if (ist ("stumm")) m_Boxen.stumm (i, a.nWert);
 	else if (ist ("klang")) m_Boxen.klangLesen (i);
@@ -1140,7 +1099,7 @@ void CMusikDienst::Ausfuehren (const TAuftrag &a)
 	else if (ist ("weiter")) m_Boxen.weiter (c, a.nWert);
 	else if (ist ("stelle")) m_Boxen.springe (c, a.nWert);
 	else if (ist ("modus")) m_Boxen.modus (c, a.nWert & 1, a.nWert & 2);
-	else if (ist ("spiele") || ist ("dahinter") || ist ("neu")) Spielen (c, a);
+	else if (ist ("spiele") || ist ("dahinter")) Spielen (c, a);
 	else if (ist ("favorit")) m_Boxen.favorit (c, a.Ziel);
 	else if (ist ("sender") && CModulDienst::Get ())
 	{
@@ -1159,79 +1118,6 @@ void CMusikDienst::Favoriten (void)
 	if (n >= 0) m_nFav = n;
 	m_nFavAb = CTimer::Get ()->GetUptime () + 1;
 	m_bFavHolen = FALSE;
-}
-static boolean KlangLesen (const char *p, s8 *pZiel)		// zehn Zahlen von 0 bis 24, 12 ist die Mitte
-{
-	s8 w[Klangwerk::kBaender];
-	for (s8 &v : w)
-	{
-		int z = 0;
-		if (*p < '0' || *p > '9') return FALSE;
-		while (*p >= '0' && *p <= '9' && z < 100) z = z * 10 + *p++ - '0';
-		if (z > 2 * Klangwerk::kDb) return FALSE;
-		v = z - Klangwerk::kDb;
-		if (*p == '.') p++;
-	}
-	return !*p && memcpy (pZiel, w, sizeof w);
-}
-
-// ---------------------------------------------------------------- Kassetten: je Zeile ein Lied, „#“ und ein Name fangen eine neue an
-void CMusikDienst::BaenderLesen (void)
-{
-	static char t[Baender * (Bandlang * 10 + 70)];
-	t[DateiLesen (GEMERKT_BAND, t, sizeof t - 1)] = 0;
-	m_nBaender = 0;
-	for (char *p = t; *p;)
-	{
-		char *z = p;
-		while (*p && *p != '\n') p++;
-		if (*p) *p++ = 0;
-		u32 m;
-		if (*z == '#') { if (m_nBaender == Baender) break; TBand &B = m_Band[m_nBaender++]; kopiere (B.Name, sizeof B.Name, z + 1), B.n = 0; }
-		else if (m_nBaender && Hex (z + (*z == 'n'), &m)) { TBand &B = m_Band[m_nBaender - 1]; if (B.n < Bandlang) B.L[B.n++] = m | (*z == 'n' ? AufNas : 0); }
-	}
-}
-boolean CMusikDienst::BaenderMerken (void)
-{
-	CString T, Z;
-	for (unsigned i = 0; i < m_nBaender; i++)
-	{
-		const TBand &B = m_Band[i];
-		T.Append ("#"), T.Append (B.Name), T.Append ("\n");
-		for (unsigned k = 0; k < B.n; k++) Z.Format ("%s%08x\n", B.L[k] & AufNas ? "n" : "", (u32) B.L[k]), T.Append (Z);
-	}
-	return DateiSchreiben (GEMERKT_BAND, (const char *) T, T.GetLength ());
-}
-const char *CMusikDienst::Band (const char *pWas, const char *pForm, TFeld *pFeld)
-{
-	static const char Nicht[] = "Das geht gerade nicht.", Voll[] = "Die SD-Karte nimmt nichts an.";
-	char w[64];
-	if (!strcmp (pWas, "band-neu"))
-	{
-		if (!pFeld (pForm, "name", w, sizeof w) || !w[0]) return "Der Name ist leer oder zu lang.";
-		if (m_nBaender == Baender) return "Mehr als zwölf Kassetten passen nicht ins Regal. Lösche zuerst eine.";
-		for (char *p = w; *p; p++) if ((u8) *p < 32) *p = ' ';
-		TBand &B = m_Band[m_nBaender++];
-		strcpy (B.Name, w), B.n = 0;
-		return BaenderMerken () ? "" : Voll;
-	}
-	const int i = pFeld (pForm, "band", w, sizeof w) ? Wert (w, 99) : -1;
-	if (i < 0 || i >= (int) m_nBaender) return Nicht;
-	if (!strcmp (pWas, "band-weg"))
-	{
-		m_nBaender--;
-		for (unsigned k = i; k < m_nBaender; k++) m_Band[k] = m_Band[k + 1];
-		if (m_nLaeuft == i) m_nLaeuft = -1; else if (m_nLaeuft > i) m_nLaeuft--;
-		return BaenderMerken () ? "" : Voll;
-	}
-	TLied l;
-	if (strcmp (pWas, "band-auf")) return Nicht;
-	if (!pFeld (pForm, "id", w, sizeof w) || !LiedLesen (w, &l)) return "Dieses Lied ist nicht mehr da.";
-	TBand &B = m_Band[i];
-	if (B.n == Bandlang) return "Diese Kassette ist voll. Es passen 60 Lieder darauf.";
-	if (B.n && B.L[B.n - 1] == l) return "Dieses Lied ist schon auf der Kassette.";
-	B.L[B.n++] = l;
-	return BaenderMerken () ? "" : Voll;
 }
 
 void CMusikDienst::Run (void)
@@ -1256,11 +1142,6 @@ void CMusikDienst::Run (void)
 		Eintragen (B, n, Box::kGoogle);
 	}
 	{
-		char t[Klangwerk::kBaender * 3 + 4];
-		t[DateiLesen (GEMERKT_KLANG, t, sizeof t - 1)] = 0;
-		KlangLesen (t, m_Klang);
-	}
-	{
 		static char t[Dlna::kGeraete * sizeof m_Ort[0] + 1];
 		t[DateiLesen (GEMERKT_DLNA, t, sizeof t - 1)] = 0;
 		for (char *p = t; *p && m_nOrt < Dlna::kGeraete;)
@@ -1271,7 +1152,6 @@ void CMusikDienst::Run (void)
 			if (!strncmp (z, "http://", 7) && strlen (z) < sizeof m_Ort[0]) strcpy (m_Ort[m_nOrt++], z);
 		}
 	}
-	BaenderLesen ();
 	boolean bAuf = FALSE;
 	unsigned nReihe = 0;
 	unsigned nRaum = 0, nSchau = 0, nWieder = 0, nDran = 0, nPause = 60;
@@ -1357,20 +1237,6 @@ const char *CMusikDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 	if (!strcmp (pWas, "lesen")) return m_bNeuLesen = TRUE, m_bLiest = TRUE, "";
 	if (!strcmp (pWas, "nas") || !strncmp (pWas, "nas-", 4)) return CNasDienst::Get () ? CNasDienst::Get ()->Befehl (pWas, pForm, pFeld) : Nicht;
 	if (!strncmp (pWas, "sp-", 3) || !strncmp (pWas, "yt-", 3)) return CStromDienst::Get () ? CStromDienst::Get ()->Befehl (pWas, pForm, pFeld, pAntwort) : Nicht;
-	if (!strncmp (pWas, "band-", 5)) return Band (pWas, pForm, pFeld);
-	if (!strcmp (pWas, "eq"))
-	{
-		const boolean bVorher = Flach ();
-		if (!pFeld (pForm, "wert", w, sizeof w) || !KlangLesen (w, m_Klang)) return Nicht;
-		m_nKlang++;
-		if (!DateiSchreiben (GEMERKT_KLANG, w, strlen (w))) return "Die SD-Karte nimmt nichts an.";
-		TAuftrag n = {};
-		if (!bVorher || Flach () || !pFeld (pForm, "box", n.Box, sizeof n.Box) || (!m_nLieder && !Reihe (n.Box)) || Welcher (n.Box) < 0 || m_nEin - m_nAus >= Schlange) return "";
-		strcpy (n.Was, "neu");
-		m_Auftrag[m_nEin % Schlange] = n;
-		m_nEin++;
-		return "";
-	}
 	if (!strcmp (pWas, "adresse"))		// wenn die Suche nichts findet
 	{
 		u8 IP[4];
@@ -1413,8 +1279,7 @@ const char *CMusikDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 	{
 		if (!pFeld (pForm, "art", a.Text, sizeof a.Text)) return Nicht;
 		const boolean bId = pFeld (pForm, "id", w, sizeof w);
-		if (!strcmp (a.Text, "band")) { if (!bId || (a.nWert = Wert (w, 99)) < 0 || a.nWert >= (int) m_nBaender) return Nicht; if (!m_Band[a.nWert].n) return "Diese Kassette ist noch leer."; }
-		else if (!strcmp (a.Text, "titel") || !strcmp (a.Text, "album")) { if (!bId || !LiedLesen (w, &a.nLied)) return "Dieses Lied ist nicht mehr da."; }
+		if (!strcmp (a.Text, "titel") || !strcmp (a.Text, "album")) { if (!bId || !LiedLesen (w, &a.nLied)) return "Dieses Lied ist nicht mehr da."; }
 		else if (strcmp (a.Text, "alles")) return Nicht;
 	}
 	else if (ist ("favorit")) { if (Welcher (a.Box) >= AbFremd) return "Favoriten aus der Sonos-App spielen nur auf Sonos."; if (!pFeld (pForm, "id", a.Ziel, sizeof a.Ziel) || strncmp (a.Ziel, "FV:2/", 5)) return Nicht; }
@@ -1452,11 +1317,7 @@ unsigned CMusikDienst::Stand (char *pZiel, unsigned nMax)
 	}
 	s.f ("],\"sender\":[");
 	if (CModulDienst::Get ()) { const Radio &r = CModulDienst::Get ()->DasRadio (); for (int i = 0; i < r.n; i++) s.f ("%s{\"name\":", i ? "," : ""), s.text (r.sender[i].name), s.f (","), r.bild (s, i), s.f ("}"); }
-	s.f ("],\"eq\":{\"an\":%s,\"b\":[", Flach () ? "false" : "true");
-	for (int i = 0; i < Klangwerk::kBaender; i++) s.f ("%s%d", i ? "," : "", m_Klang[i]);
-	s.f ("]},\"kass\":[");
-	for (unsigned i = 0; i < m_nBaender; i++) s.f ("%s{\"n\":", i ? "," : ""), s.text (m_Band[i].Name), s.f (",\"z\":%u}", m_Band[i].n);
-	s.f ("],\"band\":%d,\"bandbox\":", m_nLaeuft), s.text (m_LaeuftBox);
+	s.f ("]");
 	if (CNasDienst::Get ()) s.f (",\"nas\":"), CNasDienst::Get ()->Stand (s);
 	if (CStromDienst::Get ()) CStromDienst::Get ()->Stand (s);
 	s.f ("}");

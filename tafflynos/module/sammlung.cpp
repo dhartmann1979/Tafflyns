@@ -87,7 +87,7 @@ uint32_t Sammlung::nimm(const char* pfad, uint32_t groesse, uint32_t zeit, const
   uint32_t a = marke(album, marke("/", marke(ordner)));
   if (!a) a = 1;
   { Satz s(p_, "INSERT OR IGNORE INTO album VALUES(?,?,?,?,1)"); if (!s.i(a).t(ordner).t(album).t(e.kuenstler).fertig()) return 0; }
-  // Die Nummer hängt am Pfad, damit Kassetten ein neues Einlesen überstehen. Zwei gleiche rücken eins weiter
+  // Die Nummer hängt am Pfad, damit laufende Listen ein neues Einlesen überstehen. Zwei gleiche rücken eins weiter
   uint32_t id = 0;
   { Satz s(p_, "SELECT id FROM titel WHERE pfad=?"); if (s.t(pfad).zeile()) id = static_cast<uint32_t>(s.z()); }
   if (!id) for (id = marke(pfad); !id || zahl("SELECT count(*)FROM titel WHERE id=?", id); ++id) {}

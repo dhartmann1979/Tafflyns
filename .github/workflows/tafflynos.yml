@@ -95,8 +95,11 @@ jobs:
         env:
           VERSION: ${{ steps.a.outputs.version }}
         run: |
+          # Was neu ist, steht in tafflynos-neu.md. Die erste Zeile nennt die Nummer, ein alter Text kommt so nie in ein neues Release
+          NEU=""; if [ "$(head -n 1 tafflynos-neu.md 2>/dev/null)" = "$VERSION" ]; then NEU="$(tail -n +2 tafflynos-neu.md)"; fi
           printf '%s\n' "**TafflynOS $VERSION** für Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5, dazu die Firmware der Funkbrücke." "" \
             "Läuft TafflynOS ab 0.2.0 schon bei dir, musst du nichts tun: Basis und Brücke holen sich die neue Fassung zur nächsten vollen Stunde selbst." "" \
+            "$NEU" "" \
             "- \`TafflynOS-v$VERSION.img.xz\`: ganze SD-Karte, für den ersten Start. Mit dem Raspberry Pi Imager aufspielen („Eigenes Image“)." \
             "- \`tafflyns-funkbruecke-…-v$VERSION.bin\`: Funkbrücke für leere ESP32, ab Adresse 0x0." \
             "- \`tafflynmesh-modem-….bin\`: Firmware für Funkmodems, ab Adresse 0x0. Baut auf [MeshCore](https://github.com/meshcore-dev/MeshCore) auf (MIT-Lizenz)." \

@@ -58,6 +58,7 @@ class Gespraech {
   // Hören: der Reihe nach, wartet nicht. 0 = gerade nichts da, -1 = alles geholt
   int hole(int16_t* pcm);
   int vorrat() const { return lueckenlos_ - geholt_; }    // Stücke
+  int stuecke() const { return gesamt_; }                  // des Gehörten, -1 = noch nicht bekannt, 0 = nur Text
   bool ganz() const { return gesamt_ >= 0 && lueckenlos_ == gesamt_; }
 
   bool gut() const { return gut_; }                       // zur Antwort, sobald gesagt() nicht leer oder ganz() ist

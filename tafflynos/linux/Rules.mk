@@ -7,28 +7,58 @@ else
 PREFIX ?= arm-linux-gnueabihf-
 ARCH = -DAARCH=32 -mcpu=cortex-a7 -marm -mfpu=neon-vfpv4 -mfloat-abi=hard
 endif
+ifdef H3
+include h3/Rules.mk
+endif
 CC = $(PREFIX)gcc
 CPP = $(PREFIX)g++
 AR = $(PREFIX)ar
-INCLUDE += -I linux/ersatz -I $(CIRCLE)/include -I $(CIRCLE)/addon
+INCLUDE += -I linux/ersatz $(if $(H3),,-I linux/funk) -I $(CIRCLE)/include -I $(CIRCLE)/addon
 DEFINE += -DTAFFLYN_LINUX -D__circle__=510101 -DRASPPI=3 -DSTDLIB_SUPPORT=1 -U__unix__ -U__linux__
 CFLAGS += $(ARCH) -MMD -Wall -fsigned-char -g -ffunction-sections -fdata-sections -fno-stack-protector -U_FORTIFY_SOURCE $(DEFINE) $(INCLUDE) $(EXTRAINCLUDE) -O2
 CPPFLAGS += $(CFLAGS) -std=c++17 -fno-exceptions -fno-rtti -nostdinc++ -fno-threadsafe-statics
 CFLAGS += -ffreestanding
 
 # Das unveränderte Circle: Aufgaben, Netzwerk, Dateisystem, Texte
-VONCIRCLE = $(addprefix lib/,string.cpp logger.cpp device.cpp devicenameservice.cpp nulldevice.cpp koptions.cpp time.cpp ptrarray.cpp ptrlist.cpp numberpool.cpp classallocator.cpp macaddress.cpp netdevice.cpp new.cpp \
+VONCIRCLE += $(addprefix lib/,string.cpp logger.cpp device.cpp devicenameservice.cpp nulldevice.cpp koptions.cpp time.cpp ptrarray.cpp ptrlist.cpp numberpool.cpp classallocator.cpp macaddress.cpp netdevice.cpp new.cpp \
 	$(addprefix sched/,scheduler.cpp synchronizationevent.cpp mutex.cpp semaphore.cpp) \
 	$(addprefix net/,arphandler.cpp checksumcalculator.cpp dhcpclient.cpp dnsclient.cpp httpdaemon.cpp icmphandler.cpp igmphandler.cpp ipaddress.cpp linklayer.cpp mdnsdaemon.cpp netbuffer.cpp netbufferqueue.cpp netconfig.cpp netconnection.cpp \
 	netqueue.cpp netsocket.cpp netsubsystem.cpp networklayer.cpp ntpclient.cpp phytask.cpp reassemblyqueue.cpp retranstimeoutcalc.cpp routecache.cpp socket.cpp tcpconnection.cpp tcprejector.cpp transportlayer.cpp udpconnection.cpp)) \
 	addon/fatfs/diskio.cpp addon/fatfs/ffsystem.cpp addon/fatfs/ff.c addon/fatfs/ffunicode.c
-KREIS = $(addprefix linux/o/,$(addsuffix .o,$(subst /,_,$(basename $(VONCIRCLE)))) netdevlayer.o aufgabe.o system.o geraet.o ruhe.o wechsel.o)
+KREIS = $(addprefix linux/o/,$(addsuffix .o,$(subst /,_,$(basename $(VONCIRCLE)))) netdevlayer.o $(if $(H3),,aufgabe.o system.o) geraet.o ruhe.o wechsel.o)
 
+ifdef H3
+tafflynos: $(OBJS) $(LIBS) $(KREIS) $(H3TEIL) h3/h3.ld
+	@echo "  LD    $@"
+	@$(CPP) $(ARCH) -nostartfiles -specs=nosys.specs -T h3/h3.ld -Wl,--gc-sections -Wl,--no-warn-rwx-segments -Wl,-Map=$@.map -o $@.elf $(H3TEIL) $(OBJS) $(KREIS) -Wl,--start-group $(LIBS) $(FUNKLIB) -lm -lc -lgcc -Wl,--end-group
+	@$(PREFIX)objcopy -O binary $@.elf $@
+	@wc -c $@
+# Der erste AP6212 hat die Ausgabe 0 des Chips, die Liste in Circle beginnt bei 1
+h3/o/ether4330.o: $(CIRCLE)/addon/wlan/ether4330.c
+	@mkdir -p h3/o
+	@sed '/{ 43430, 1,/i\	{ 43430, 0,	"brcmfmac43430a0-sdio.bin", "brcmfmac43430a0-sdio.txt", 0 },' $< > h3/o/ether4330.c
+	@grep -c 'brcmfmac43430a0-sdio.bin' h3/o/ether4330.c | grep -qx 1
+	@$(CC) $(CFLAGS) -std=gnu99 -I $(CIRCLE)/addon/wlan -w -c -o $@ h3/o/ether4330.c
+# setjmp aus Circle: Die aus newlib speichert mehr, als der Platz im WLAN-Treiber hergibt
+h3/o/sprung.o: $(CIRCLE)/lib/setjmp.S
+	@mkdir -p h3/o
+	@$(CC) $(ARCH) -c -o $@ $<
+h3/o/%.o: h3/%.S
+	@mkdir -p h3/o
+	@$(CC) $(ARCH) -c -o $@ $<
+h3/o/%.o: h3/%.c h3/h3.h
+	@mkdir -p h3/o
+	@$(CC) $(ARCH) -MMD -O2 -Wall -Wextra -g -ffreestanding -fno-stack-protector -ffunction-sections -fdata-sections -I $(BEARSSL)/inc -c -o $@ $<
+h3/o/%.o: h3/%.cpp h3/h3.h
+	@mkdir -p h3/o
+	@$(CPP) $(CPPFLAGS) -c -o $@ $<
+else
 tafflynos: $(OBJS) $(LIBS) $(KREIS)
 	@echo "  LD    $@"
 	@$(CPP) $(ARCH) -static -Wl,--gc-sections -o $@.elf $(OBJS) $(KREIS) -Wl,--start-group $(LIBS) -Wl,--end-group -lm
 	@$(PREFIX)strip -o $@ $@.elf
 	@wc -c $@
+endif
 
 define CIRCLETEIL
 linux/o/$(subst /,_,$(basename $(1))).o: $(CIRCLE)/$(1)
@@ -65,4 +95,4 @@ linux/o/%.o: linux/%.S
 	@$(CPP) $(CPPFLAGS) -c -o $@ $<
 clean:
 	@rm -rf *.o *.d tafflynos tafflynos.elf linux/o $(EXTRACLEAN)
--include $(wildcard *.d linux/o/*.d daten/*.d daten/o/*.d)
+-include $(wildcard *.d linux/o/*.d daten/*.d daten/o/*.d h3/o/*.d)

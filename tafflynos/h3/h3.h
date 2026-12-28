@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+// Register des Allwinner H3 und die Treiber untereinander
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define R32(a) (*(volatile uint32_t *) (uintptr_t) (a))
+#define CCU 0x01c20000u		// Takte und Rücksetzleitungen
+#define PIO 0x01c20800u		// Anschlüsse PA bis PG
+#define R_PIO 0x01f02c00u	// Anschluss PL
+#define ZEITGEBER 0x01c20c00u
+#define GICD 0x01c81000u
+#define GICC 0x01c82000u
+enum { IrqUhr = 30, IrqZeitgeber = 50, IrqFunk = 93, IrqNetz = 114 };
+static inline void riegel (void) { __asm volatile ("dsb" ::: "memory"); }
+static inline void setze (uint32_t a, uint32_t weg, uint32_t dazu) { R32 (a) = (R32 (a) & ~weg) | dazu; }
+
+void h3_warte (unsigned us);					// beschäftigt, für Treiber
+void h3_stift (uint32_t basis, int port, int nr, int art, int zug);	// zug: 0 nichts, 1 hoch, 2 runter
+void h3_stift_setze (uint32_t basis, int port, int nr, int an);
+void h3_melde (const char *text, ...);
+void h3_rauschen (uint32_t x);					// mischt etwas Unvorhersehbares in den Zufall
+extern char *h3_ungepuffert;					// 1 MB, den Geräte ohne Umweg lesen und schreiben
+
+// SD-Leitungen: 0 = Karte, 1 = Funkchip
+enum { SdAntwort = 1 << 6, SdLang = 1 << 7, SdPruef = 1 << 8, SdDaten = 1 << 9, SdSchreiben = 1 << 10, SdStopp = 1 << 12, SdWarte = 1 << 13, SdAnfang = 1 << 15 };
+void sd_beginne (int n);
+int sd_takt (int n, unsigned hz);				// 1 = gut
+void sd_breite (int n, int vier);
+int sd_befehl (int n, unsigned nr, uint32_t arg, uint32_t art, uint32_t antwort[4]);	// ohne Daten
+int sd_daten (int n, unsigned nr, uint32_t arg, uint32_t art, uint32_t antwort[4], unsigned block, unsigned anzahl);	// startet, dann sd_schiebe
+int sd_schiebe (int n, int schreiben, void *p, unsigned bytes);	// p darf krumm liegen
+int sd_belegt (int n, unsigned ms);				// 1 = wieder frei
+uint32_t sd_meldung (int n, uint32_t weg);			// Karte hat etwas zu sagen: Bit 16
+void sd_wecker (int n, int an);
+
+int netz_beginne (unsigned char mac[6]);
+int netz_verbunden (void);
+int netz_senden (const void *p, unsigned n);
+int netz_lesen (void *p, unsigned n);
+
+extern volatile int h3_funk_wach;				// Funkchip hat sich gemeldet
+#ifdef __cplusplus
+}
+#endif

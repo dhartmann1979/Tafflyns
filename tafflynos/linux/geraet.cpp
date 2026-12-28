@@ -2,6 +2,11 @@
 // Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Die Geräte von Circle, wenn darunter ein Linux-Kern läuft. Alles darüber (Aufgaben, Netzwerk, FAT) ist das unveränderte Circle
 #include "system.h"
+#include <circle/types.h>
+#ifdef TAFFLYN_NATIV
+extern "C" void h3_geweckt (void);
+extern "C" void h3_spur (const u32 *);
+#endif
 #include <SDCard/emmc.h>
 #include <circle/actled.h>
 #include <circle/bcmpropertytags.h>
@@ -45,10 +50,15 @@ void assertion_failed (const char *pExpr, const char *pFile, unsigned nLine)
 	CString T;
 	T.Format ("\nTafflynOS haelt an: %s, %s:%u\n", pExpr, pFile, nLine);
 	lx_schreiben ((const char *) T, T.GetLength ());
+#ifdef TAFFLYN_NATIV
+	h3_spur ((const u32 *) __builtin_frame_address (0));
+#endif
 	lx_ende (0);
 }
 struct TStackInfo __GetCurrentStackNoWeak (void) { return {0, 0}; }
+#ifndef TAFFLYN_NATIV
 int char2int (char c) { return (signed char) c; }
+#endif
 }
 
 CInterruptSystem *CInterruptSystem::s_pThis = 0;
@@ -153,6 +163,7 @@ boolean CLinuxNetz::SendFrame (const void *p, unsigned n) { return lx_netz_sende
 boolean CLinuxNetz::ReceiveFrame (void *p, unsigned *pLaenge) { return (*pLaenge = lx_netz_lesen (m_nNr, p, FRAME_BUFFER_SIZE)) > 0; }
 boolean CLinuxNetz::IsLinkUp (void) { return m_nNr >= 0 && lx_netz_verbunden (m_nNr); }
 
+#ifndef TAFFLYN_NATIV	// dort treibt Circle den Funkchip selbst
 boolean CBcm4343Device::Initialize (void) { return CLinuxNetz::Initialize (); }
 boolean CBcm4343Device::Control (const char *pFormat, ...)
 {
@@ -177,6 +188,7 @@ boolean CWPASupplicant::Initialize (void)
 }
 boolean CWPASupplicant::IsConnected (void) { return lx_wlan_verbunden (); }
 int TafflynEmpfang (void) { return lx_wlan_empfang (); }
+#endif
 
 // ---------------------------------------------------------------- Zeit. Wecker laufen zwischen den Aufgaben ab, nicht mittendrin
 CTimer *CTimer::s_pThis = 0;
@@ -258,4 +270,7 @@ void TafflynRuhe (unsigned nHoechstens)				// Mikrosekunden
 	}
 	while (s_nWecker && !s_Wecker[s_nWecker - 1].p) s_nWecker--;
 	if (nHoechstens) lx_warten (nHoechstens);
+#ifdef TAFFLYN_NATIV
+	h3_geweckt ();
+#endif
 }

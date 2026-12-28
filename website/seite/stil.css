@@ -83,3 +83,4 @@ nav{position:fixed;top:auto;left:10px;right:10px;bottom:max(8px,env(safe-area-in
 #arten{grid-template-columns:repeat(3,minmax(0,1fr))}#kinder{grid-template-columns:repeat(3,minmax(0,1fr))}#tor>svg{height:140px}#tor{padding-bottom:175px}#reisende{display:none}#galerie,.drei,#laeuft ul{grid-template-columns:minmax(0,1fr)}figure.gross{grid-column:auto}.bild.lang img{height:230px;object-fit:cover;object-position:8% 50%}#zuletzt button:nth-child(n+5){display:none}.reihe .knopf{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .text ul{margin:0 0 12px;padding-left:22px}.text li{margin-bottom:6px}
+.b1{fill:var(--b1)}.b2{fill:var(--b2)}.b3{fill:var(--b3)}.b4{fill:var(--b4)}.vor{max-width:44em;margin-top:14px}.nach{margin-top:18px;font-size:15px}

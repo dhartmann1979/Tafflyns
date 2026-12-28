@@ -209,7 +209,10 @@ laden_ws() {
   elif [ -s /run/nginx.pid ]; then nginx -s reload; else nginx; fi
 }
 
-CSP="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+CSP="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'"
+RECHTE="camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+# Nur Verfahren mit Vorwärtsgeheimnis und AEAD, wie „Intermediate“ von Mozilla. TLS 1.3 bringt seine eigenen mit
+CHIFFREN=ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305
 nginx_tls() {   # nginx_tls <Adresse> <mit IPv6> <mit HTTP/2>
   sag "server {"; sag "    listen 443 ssl;"
   [ -z "$2" ] || sag "    listen [::]:443 ssl;"
@@ -219,24 +222,33 @@ nginx_tls() {   # nginx_tls <Adresse> <mit IPv6> <mit HTTP/2>
     ssl_certificate $CERT/fullchain.pem;
     ssl_certificate_key $CERT/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers $CHIFFREN;
+    ssl_session_tickets off;
+    server_tokens off;
+    add_header Strict-Transport-Security "max-age=2592000" always;
     access_log off;
     error_log $LOGS/error.log error;
 TEXT
 }
 nginx_seite() {
   cat <<TEXT
-    server_tokens off;
     root $ORT/aktuell/seite;
-    index index.html;
+    client_max_body_size 1k;
+    log_not_found off;   # sonst könnte jeder mit erfundenen Adressen die Platte füllen
     charset utf-8;
     gzip on;
     gzip_types text/css text/plain application/javascript text/javascript application/wasm;
     add_header Content-Security-Policy "$CSP" always;
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy no-referrer always;
-    location / { try_files \$uri \$uri/ \$uri.html =404; expires 10m; }
+    add_header Permissions-Policy "$RECHTE" always;
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Resource-Policy same-origin always;
+    location = / { try_files /index.html =404; expires 10m; }
+    location ~ /\$ { return 404; }
+    location / { try_files \$uri \$uri.html =404; expires 10m; }
     location ~ \.wasm\$ { types { } default_type application/wasm; expires 10m; }
-    location ~ /\. { deny all; }
+    location ~ /\. { return 404; }
 TEXT
 }
 nginx_datei() {
@@ -246,10 +258,14 @@ nginx_datei() {
   # http2 nur, wo es je Seite gilt (ab nginx 1.25.1): Früher galt es für alle Seiten am selben Port
   [ "$(printf '%s\n' 1.25.1 "$(nginx -v 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)" | sort -V | head -n 1)" != 1.25.1 ] || h2=1
   sag "# Von tafflyns-website geschrieben, wird beim nächsten Aufruf überschrieben. Eigenes gehört nach $EINST/nginx.d/*.conf"
+  sag "# Grenzen für den Roaming-Server, ohne dessen Einstellung ohne Wirkung"
+  sag 'limit_req_zone $binary_remote_addr zone=tafflyns_roaming_neu:1m rate=6r/m;'
+  sag 'limit_conn_zone $binary_remote_addr zone=tafflyns_roaming_offen:1m;'
   sag "server {"; sag "    listen 80;"
   [ -z "$v6" ] || sag "    listen [::]:80;"
   cat <<TEXT
     server_name $namen;
+    server_tokens off;
     access_log off;
     error_log $LOGS/error.log error;
     location ^~ /.well-known/acme-challenge/ { root $ORT/acme; default_type text/plain; }
@@ -258,7 +274,6 @@ TEXT
   sag "    location / { return 301 https://$DOMAIN\$request_uri; }"; sag "}"
   if im_zertifikat "$NEBEN"; then nginx_tls "$NEBEN" "$v6" "$h2"; sag "    return 301 https://$DOMAIN\$request_uri;"; sag "}"; fi
   nginx_tls "$DOMAIN" "$v6" "$h2"
-  sag '    add_header Strict-Transport-Security "max-age=2592000" always;'
   nginx_seite
   sag "    # Platz für den Roaming-Server: $EINST/nginx.d/roaming.conf.vorlage"
   sag "    include $EINST/nginx.d/*.conf;"; sag "}"
@@ -272,6 +287,11 @@ apache_tls() {
     ErrorLog $LOGS/error.log
     SSLEngine on
     SSLProtocol -all +TLSv1.2 +TLSv1.3
+    SSLCipherSuite $CHIFFREN
+    SSLSessionTickets off
+    TraceEnable off
+    ServerSignature Off
+    Header always set Strict-Transport-Security "max-age=2592000"
     SSLCertificateFile $CERT/fullchain.pem
     SSLCertificateKeyFile $CERT/privkey.pem
 TEXT
@@ -279,6 +299,8 @@ TEXT
 apache_seite() {
   cat <<TEXT
     DocumentRoot $ORT/aktuell/seite
+    DirectoryIndex index.html
+    LogLevel error core:crit autoindex:crit
     AliasMatch ^/(impressum|datenschutz|rechte)\$ $ORT/aktuell/seite/\$1.html
     AddDefaultCharset utf-8
     AddType application/wasm .wasm
@@ -287,6 +309,10 @@ apache_seite() {
     Header always set Content-Security-Policy "$CSP"
     Header always set X-Content-Type-Options nosniff
     Header always set Referrer-Policy no-referrer
+    Header always set Permissions-Policy "$RECHTE"
+    Header always set Cross-Origin-Opener-Policy same-origin
+    Header always set Cross-Origin-Resource-Policy same-origin
+    LimitRequestBody 1024
     Header set Cache-Control "max-age=600"
     AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/wasm
 TEXT
@@ -304,13 +330,14 @@ apache_datei() {
 ${NEBEN:+    ServerAlias $NEBEN}
     CustomLog /dev/null common
     ErrorLog $LOGS/error.log
+    TraceEnable off
+    ServerSignature Off
     Alias /.well-known/acme-challenge/ $ORT/acme/.well-known/acme-challenge/
 TEXT
   if ! im_zertifikat "$DOMAIN"; then apache_seite; sag "</VirtualHost>"; return; fi
   sag "    RedirectMatch 301 ^/(?!\\.well-known/acme-challenge/)(.*)\$ https://$DOMAIN/\$1"; sag "</VirtualHost>"
   if im_zertifikat "$NEBEN"; then apache_tls "$NEBEN"; sag "    Redirect 301 / https://$DOMAIN/"; sag "</VirtualHost>"; fi
   apache_tls "$DOMAIN"
-  sag '    Header always set Strict-Transport-Security "max-age=2592000"'
   apache_seite
   sag "    # Platz für den Roaming-Server: $EINST/apache.d/roaming.conf.vorlage"
   sag "    IncludeOptional $EINST/apache.d/*.conf"; sag "</VirtualHost>"
@@ -350,19 +377,32 @@ TEXT
 # Vorbereitet, aber aus: Es gibt noch keinen Roaming-Server. Wenn es ihn gibt, diese Datei in "roaming.conf" umbenennen
 # und "tafflyns-website einrichten" starten. Vorher gehört ein Abschnitt dazu in die Datenschutzerklärung.
 location = /roaming/v1 {
+    # Nur Basen, keine Browser: Die schicken immer „Origin“ mit, fremde Webseiten kommen so nicht an den Dienst
+    if ($http_origin) { return 403; }
+    if ($http_upgrade !~* ^websocket$) { return 426; }
+    limit_req zone=tafflyns_roaming_neu burst=5 nodelay;
+    limit_conn tafflyns_roaming_offen 4;
+    limit_req_status 429;
+    limit_conn_status 429;
+    limit_req_log_level info;
+    limit_conn_log_level info;
     proxy_pass http://127.0.0.1:8437;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
     proxy_set_header Host $host;
     proxy_read_timeout 120s;
-    client_max_body_size 64k;
 }
 TEXT
   cat > "$EINST/apache.d/roaming.conf.vorlage" <<'TEXT'
 # Vorbereitet, aber aus: Es gibt noch keinen Roaming-Server. Wenn es ihn gibt, "a2enmod proxy proxy_http proxy_wstunnel",
 # diese Datei in "roaming.conf" umbenennen und "tafflyns-website einrichten" starten. Vorher gehört ein Abschnitt dazu in die
 # Datenschutzerklärung.
+# Grenzen je Adresse muss hier der Dienst selbst setzen, Apache kann das nicht.
+<Location "/roaming/v1">
+    # Nur Basen, keine Browser: Die schicken immer „Origin“ mit, fremde Webseiten kommen so nicht an den Dienst
+    Require expr "%{HTTP:Origin} == '' && %{HTTP:Upgrade} =~ /^websocket$/i"
+</Location>
 ProxyPass "/roaming/v1" "ws://127.0.0.1:8437/roaming/v1" timeout=120
 TEXT
 }

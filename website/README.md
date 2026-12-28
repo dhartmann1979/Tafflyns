@@ -42,6 +42,14 @@ Gedacht für Debian und Ubuntu. Läuft ein Panel wie Plesk, ein anderer Webserve
 
 Aufrufe werden nicht protokolliert. Fehler stehen mit IP-Adresse in `/var/log/tafflyns-website/error.log` und werden nach spätestens 7 Tagen gelöscht. Genau das sagt auch die Datenschutzerklärung. Wer das ändert, muss den Text anpassen.
 
+## Sicherheit
+
+Die Seite besteht nur aus fertigen Dateien. Es gibt keine Anmeldung, keine Datenbank und kein Programm, das Eingaben von Besuchern verarbeitet. Der Installer setzt aktuelle Verschlüsselung (TLS 1.2 und 1.3) und strenge Regeln für den Browser. Das solltest du selbst tun:
+
+- **GitHub-Konto** mit Zwei-Faktor-Anmeldung schützen. Wer dort schreiben darf, bestimmt, was beim nächsten Aktualisieren auf den Server kommt.
+- **Server** nur mit SSH-Schlüssel statt Passwort erreichbar machen und Sicherheitsupdates automatisch einspielen: `sudo apt install unattended-upgrades`.
+- **DNS:** Ein CAA-Eintrag `0 issue "letsencrypt.org"` sorgt dafür, dass nur Let's Encrypt Zertifikate für deine Domain ausstellt.
+
 ## Platz für den Roaming-Server
 
 Für die geplanten Spiele ist `/roaming/v1` vorgesehen. Die Einstellung liegt als `roaming.conf.vorlage` in `/etc/tafflyns-website/nginx.d` und `apache.d` bereit und ist aus. Es läuft kein Dienst, und es ist kein weiterer Port offen.

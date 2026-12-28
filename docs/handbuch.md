@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.16.0** und **TafflynOS 0.5.37** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.17.0** und **TafflynOS 0.5.38** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -1231,11 +1231,12 @@ Die Basis bringt ihre eigene Oberfläche mit: **TafflynOS Mini**. Du öffnest si
 
 ![Startseite der Basis](bilder/webinterface/start.png)
 
-- **Oben** stehen vier Werte der Basis in kleinen Displays, alle zwei Sekunden neu: Prozessor, Temperatur, freier Speicher und Funkpakete. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang.
-- **Darunter wählst du ein Tafflyn aus.** Sein Display steht groß links, daneben alles wie in der Tafflyns-App: wie es ihm geht, die Knöpfe zum Pflegen und seine Bedürfnisse. **Alles ansehen** öffnet seine eigenen Seiten.
-- **Die Bühne** zeigt alle deine Tafflyns unter dem Himmel, der gerade draußen ist, dazu Himmel, Zeitung und Flugzeuge in Kürze.
+- **Die Bühne** zeigt alle deine Tafflyns unter dem Himmel, der gerade draußen ist, dazu Uhrzeit, Wetter und wann die Sonne auf- und untergeht.
+- **Darunter hat jedes Tafflyn seine Karte:** groß sein Display mit dem, was es gerade tut, dazu sein letzter Gedanke oder was ihm fehlt, sein Akku und wie nah es ist. Der grüne Punkt heißt: Es ist in Reichweite. Tipp auf das Display, um es zu pflegen. Das geht, sobald [Basis und Tafflyn sich kennen](#tafflyn-und-basis-bekannt-machen).
+- **Himmel, Zeitung und Flugzeuge** stehen in Kürze ganz unten auf der Seite.
+- **Die schmale Leiste am unteren Rand** gibt es auf jeder Seite. Links stehen vier Werte der Basis in kleinen Displays, alle zwei Sekunden neu: Prozessor, Temperatur, freier Speicher und Funkpakete. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
-Die Bedürfnisse fragt die Startseite alle fünf Minuten ab, das schont den Akku. Diese Anordnung gibt es ab Version 1.15.0.
+Diese Anordnung gibt es ab Version 1.17.0.
 
 <img src="bilder/webinterface/start-handy.png" width="260" alt="Startseite am Handy"> <img src="bilder/webinterface/start-hell.png" width="560" alt="Startseite in hellen Farben">
 
@@ -2295,7 +2296,7 @@ War das Board bisher selbst eine Basis, lade vorher im Webinterface unter **Sich
 
 ### Alle Einstellungen in einer Liste
 
-Unter **System** steht alles in einer Liste: **Basis**, **Technik** sowie **Zugang und Zeit**. Unter jedem Punkt liest du, was gerade gilt, etwa das WLAN oder die Version. Tipp oben ein Wort ein, zum Beispiel „Passwort“, und die Liste zeigt nur noch, was passt. Am Handy siehst du erst die Liste, dann die Seite, und der Pfeil führt zurück. Die Liste gibt es ab TafflynOS 0.5.37.
+Unter **System** steht alles in einer Liste: **Basis**, **Technik** sowie **Zugang und Zeit**. Unter jedem Punkt liest du, was gerade gilt, etwa das WLAN oder die Version. Tipp oben ein Wort ein, zum Beispiel „Passwort“, und die Liste zeigt nur noch, was passt. Am Handy siehst du erst die Liste, dann die Seite, und der Pfeil führt zurück. Die Liste gibt es ab TafflynOS 0.5.38.
 
 ### Module ein- und ausschalten
 
@@ -2588,11 +2589,11 @@ Ist in der App kein Platz frei, steht oben ein Hinweis mit dem Knopf **Platz mac
 
 ### Startseite und Funkbrücke auf dem Raspberry Pi
 
-Ab TafflynOS 0.5.37 ist die Startseite angeordnet wie die Tafflyns-App. Oben wählst du ein Tafflyn aus. Sein Display steht groß links, daneben siehst du, wie es ihm geht, pflegst es mit einem Tipp und liest seine Bedürfnisse. Darunter stehen alle zusammen auf der Bühne. Tipp auf das Display, um es groß zu öffnen. Die Bedürfnisse fragt die Startseite alle fünf Minuten ab, groß geöffnet jede Minute, das schont den Akku. Tafflyns und Werte auf den Bildern sind erfunden.
+Oben ist die Bühne: alle deine Tafflyns unter dem Himmel, der gerade draußen ist, mit Uhrzeit, Wetter und Sonnenzeiten. Darunter hat jedes Tafflyn seine Karte. Groß siehst du sein Display mit dem, was es gerade tut, daneben oder darunter seinen Zustand, seinen Akku und wie nah es ist. Der grüne Punkt heißt: Es ist in Reichweite. Tipp auf das Display, um es groß zu öffnen und zu pflegen. Mit der rechten Maustaste oder langem Tippen kommt ein Menü. Tafflyns und Werte auf den Bildern sind erfunden.
 
-![Startseite mit Mira und ihren Pflegeknöpfen, oben in der Leiste Prozessor, Temperatur, Speicher und Funkbrücke](bilder/tafflynos/basis.png)
+![Startseite mit Bühne, einer Karte je Tafflyn und der schmalen Leiste am unteren Rand](bilder/tafflynos/basis.png)
 
-**Werte in der Leiste:** Prozessor, Temperatur, Speicher und Funkpakete je Sekunde, jeweils mit den letzten zwei Minuten als Kurve in einem kleinen Display. Ein Klick öffnet den Systemmonitor. Steht bei der Funkbrücke rot **fehlt**, ist sie gerade nicht verbunden. Am Handy stehen die Werte nur auf der Startseite, ganz unten.
+**Die Leiste am unteren Rand** gibt es ab TafflynOS 0.5.38 auf allen Seiten außer in Tafflyns Welt. Links stehen Prozessor, Temperatur, Speicher und Funkpakete je Sekunde, jeweils mit den letzten zwei Minuten als Kurve in einem kleinen Display. Ein Klick öffnet den Systemmonitor. Steht bei der Funkbrücke rot **fehlt**, ist sie gerade nicht verbunden. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
 <img src="bilder/tafflynos/basis-handy.png" width="260" alt="Startseite am Handy">
 

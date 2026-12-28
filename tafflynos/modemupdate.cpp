@@ -67,14 +67,26 @@ boolean CMeshDienst::NeueFassung (void) const
 	if (!nUm || t - nUm > 60) nUm = t ? t : 1, nVorrat = Suche ("", 0, 100);
 	return nVorrat && (Fassung () ? Fassung () < nVorrat : tafflynmesh::modemFassung ()[0] != 0);
 }
-const char *CMeshDienst::ModemErneuern (const char *pPasswort)
+const char *CMeshDienst::ModemErneuern (const char *pPasswort, const char *pIP)
 {
-	if (!tafflynmesh::modemFassung ()[0]) return "Das Funkmodem ist nicht verbunden.";
 	if (m_Neu == NeuWartet || m_Neu == NeuLaeuft) return "Das läuft schon.";
+	if (*pIP)		// gefundenes openHop-Modem: Es muss nicht verbunden sein, oft hält es noch ein openHop Repeater besetzt
+	{
+		unsigned i = 0;
+		while (i < m_nFunde && (strcmp (m_Fund[i].IP, pIP) || !m_Fund[i].bOpenHop)) i++;
+		if (i == m_nFunde) return "Dieses Modem ist gerade nicht zu finden.";
+		if (strlen (pPasswort) >= sizeof m_Passwort) return "Das Passwort ist zu lang.";
+		strcpy (m_NeuIP, m_Fund[i].IP);
+		strcpy (m_Passwort, pPasswort);
+		m_Neu = NeuWartet, m_nNeuProzent = 0;
+		return "";
+	}
+	if (!tafflynmesh::modemFassung ()[0]) return "Das Funkmodem ist nicht verbunden.";
 	if (!NeueFassung ()) return "Dafür habe ich gerade nichts Neueres.";
 	if (Fassung () && Fassung () < 0x010000) return "Diese Fassung kann sich noch nicht übers WLAN erneuern. Spiel die neue einmal über USB auf, danach geht es von selbst.";
 	if (strlen (pPasswort) >= sizeof m_Passwort) return "Das Passwort ist zu lang.";
 	strcpy (m_Passwort, pPasswort);
+	strcpy (m_NeuIP, Fassung () ? "" : m_IP);
 	m_Neu = NeuWartet, m_nNeuProzent = 0;
 	return "";
 }
@@ -85,17 +97,22 @@ void CMeshDienst::ErneuernTakt (void)
 	if (m_Neu != NeuWartet)
 	{
 		if (t < 120 || (m_nNeuVersuch && t - m_nNeuVersuch < 21600) || !einstellung::Auto () || CAktualisierung::Probe () || Fassung () < 0x010000 || !NeueFassung ()) return;
-		m_Passwort[0] = 0;
+		m_Passwort[0] = m_NeuIP[0] = 0;
 	}
 	m_nNeuVersuch = t;
 	m_nNeuProzent = 0;
-	const boolean bEigen = Fassung () != 0;
+	const boolean bEigen = !m_NeuIP[0];
 	m_Neu = NeuLaeuft;
 	m_Leitung.trenne ();
 	tafflynmesh::takt ();
 	m_pNeuFehler = bEigen ? Erneuern () : OpenHop ();
 	m_Leitung.trenne ();
 	memset (m_Passwort, 0, sizeof m_Passwort);
+	if (!bEigen && !*m_pNeuFehler)
+	{
+		for (unsigned i = 0; i < m_nFunde; i++) if (!strcmp (m_Fund[i].IP, m_NeuIP)) { m_Fund[i] = m_Fund[--m_nFunde]; break; }	// meldet sich gleich als unseres
+		if (!m_IP[0]) Modem (m_NeuIP, 5055, "");
+	}
 	m_Neu = *m_pNeuFehler ? NeuFehler : NeuFertig;
 	CLogger::Get ()->Write (Von, *m_pNeuFehler ? LogWarning : LogNotice, *m_pNeuFehler ? "Modem: %s" : "Das Modem hat die neue Firmware%s", m_pNeuFehler);
 }
@@ -203,7 +220,7 @@ const char *CMeshDienst::OpenHop (void)
 	size_t n = 0;
 	Http H (m_Leitung);
 	CString Url;
-	Url.Format ("http://%s/api/system", m_IP);
+	Url.Format ("http://%s/api/system", m_NeuIP);
 	const int s = H.hole (Url, Kopf, z, sizeof z, &n, 8000);
 	if (s == 401) return "Das Passwort stimmt nicht. Es ist das von der Webseite des Modems.";
 	if (s != 200 || !::Json (z)["board"].text (Name, sizeof Name)) return "Dieses openHop-Modem hat keine Webseite für Updates. Spiel die Firmware einmal über USB auf.";
@@ -219,7 +236,7 @@ const char *CMeshDienst::OpenHop (void)
 	static const char Vor[] = "--tafflynos-7d1c\r\nContent-Disposition: form-data; name=\"firmware\"; filename=\"firmware.bin\"\r\nContent-Type: application/octet-stream\r\n\r\n", Nach[] = "\r\n--tafflynos-7d1c--\r\n";
 	const Http::Teil T[] = {{Vor, sizeof Vor - 1}, {p, l}, {Nach, sizeof Nach - 1}};
 	strcat (Kopf, "Content-Type: multipart/form-data; boundary=tafflynos-7d1c\r\n");
-	Url.Format ("http://%s/update", m_IP);
+	Url.Format ("http://%s/update", m_NeuIP);
 	m_nNeuProzent = 50;
 	const int r = H.ruf ("POST", Url, Kopf, T, 3, z, sizeof z, &n, 180000);
 	delete [] p;

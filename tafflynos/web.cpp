@@ -311,7 +311,12 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		for (const char *p = Port; *p >= '0' && *p <= '9'; p++) nPort = nPort * 10 + *p - '0';
 		return pM->Modem (t, nPort, Token) ? "" : "Adresse oder Port stimmt nicht.";
 	}
-	if (!strcmp (pPfad, "/mesh-modem-neu")) return pM->ModemErneuern (Feld (pForm, "passwort", t, 65) ? t : "");
+	if (!strcmp (pPfad, "/mesh-modem-neu"))
+	{
+		char IP[16];
+		if (!Feld (pForm, "ip", IP, sizeof IP)) IP[0] = 0;
+		return pM->ModemErneuern (Feld (pForm, "passwort", t, 65) ? t : "", IP);
+	}
 	if (!strcmp (pPfad, "/mesh-observer") || !strcmp (pPfad, "/mesh-modul"))
 	{
 		Observer::Wahl w;

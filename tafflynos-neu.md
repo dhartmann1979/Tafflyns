@@ -1,6 +1,6 @@
-0.5.42
-**Behoben**
+0.5.43
+**Neu**
 
-- **Schilder in Tafflyns Welt liegen nicht mehr immer im Vordergrund:** Steht ein Haus, ein Baum, ein Hügel oder der Ballon davor, verschwindet das Schild dahinter. Das gilt auch für die Namen von Bergen, Orten, Funknachbarn und Sternen.
+- **openHop-Modems übernehmen:** TafflynOS findet jetzt auch Funkmodems, auf denen noch openHop läuft (Heltec V3 und V4). Sie erscheinen im Funkland unter „Modem“ in der Liste „Gefunden“. Mit „Übernehmen“ spielt TafflynOS ihnen die TafflynMesh-Firmware übers WLAN auf. WLAN, Name und feste Adresse bleiben erhalten, die Webseite von openHop fällt weg. Gefragt wird nach dem Passwort dieser Webseite.
 
-Geprüft im Browser am PC, noch nicht auf einem echten Raspberry Pi oder Handy.
+Geprüft in der Emulation mit einer nachgebauten openHop-Webseite, noch nicht mit einem echten openHop-Modem.

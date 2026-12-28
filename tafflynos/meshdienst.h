@@ -80,7 +80,7 @@ public:
 	boolean Fertig (modul::TModul m) const { if (m == modul::Aprs) return m_Aprs.ruf[0] != 0; boolean b = FALSE; for (const auto &w : m_Wahl) b |= w.ziel.host[0] != 0; return m == modul::Mesh ? m_IP[0] != 0 : m == modul::Luecke ? m_Modul.ziel.host[0] != 0 : b; }
 	void Json (CString *pZiel);	// Einstellungen und gefundene Modems
 	void Erwarten (void);		// gleich kommt ein neues Modem ins WLAN
-	const char *ModemErneuern (const char *pPasswort);	// neue Firmware übers WLAN. pPasswort: nur für openHop, das von dessen Webseite
+	const char *ModemErneuern (const char *pPasswort, const char *pIP);	// neue Firmware übers WLAN. pPasswort: nur für openHop, das von dessen Webseite. pIP: ein gefundenes openHop-Modem, leer = das verbundene
 
 private:
 	CMeshDienst (CNetSubSystem *pNetz);
@@ -95,8 +95,10 @@ private:
 	CNetSubSystem *m_pNetz;
 	CModemLeitung m_Leitung;
 	CSocket *m_pSuche;
-	struct TFund { char IP[16], Name[33], Version[24]; u16 nPort; boolean bToken; unsigned nGesehen; } m_Fund[8];
+	struct TFund { char IP[16], Name[33], Version[24]; u16 nPort; boolean bToken, bOpenHop; unsigned nGesehen; } m_Fund[8];
 	unsigned m_nFunde;
+	TFund *Fund (const char *pIP);				// gefunden oder neu, 0 = kein Platz
+	void OpenHopFund (const u8 *p, unsigned n, const char *pIP);	// Antwort per mDNS (mesh/openhopsuche.h)
 	Observer::Wahl m_Wahl[Observers];
 	CObserverDienst *m_pObserver[Observers];
 	MqttModul::Wahl m_Modul;
@@ -124,5 +126,5 @@ private:
 	enum TNeu { NeuNichts, NeuWartet, NeuLaeuft, NeuFertig, NeuFehler } m_Neu;
 	unsigned m_nNeuProzent, m_nNeuVersuch;
 	const char *m_pNeuFehler;
-	char m_Passwort[65];
+	char m_Passwort[65], m_NeuIP[16];	// m_NeuIP: openHop-Modem, das gerade übernommen wird
 };

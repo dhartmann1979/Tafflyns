@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "meshdienst.h"
+#include "mesh/openhopsuche.h"
 #include "mesh/tafflynmesh.h"
 #include "bruecke.h"
 #include "monitor.h"
@@ -87,7 +88,7 @@ bool CModemLeitung::schreibe (const uint8_t *p, int n) { return m_pSocket && m_p
 // ---------------------------------------------------------------- Aufgabe
 CMeshDienst::CMeshDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_pSuche (0), m_nFunde (0), m_pObserver (), m_ModulLeitung (pNetz), m_pModul (0),
-	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bZeigen (FALSE), m_pAprs (0), m_bLaeuft (FALSE), m_bNeu (FALSE), m_nGleich (0), m_Neu (NeuNichts), m_nNeuProzent (0), m_nNeuVersuch (0), m_pNeuFehler (""), m_Passwort ()
+	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bZeigen (FALSE), m_pAprs (0), m_bLaeuft (FALSE), m_bNeu (FALSE), m_nGleich (0), m_Neu (NeuNichts), m_nNeuProzent (0), m_nNeuVersuch (0), m_pNeuFehler (""), m_Passwort (), m_NeuIP ()
 {
 	SetName ("mesh");
 }
@@ -355,6 +356,39 @@ boolean CMeshDienst::Modem (const char *pIP, unsigned nPort, const char *pToken)
 	return TRUE;
 }
 
+CMeshDienst::TFund *CMeshDienst::Fund (const char *pIP)
+{
+	unsigned i = 0;
+	while (i < m_nFunde && strcmp (m_Fund[i].IP, pIP)) i++;
+	if (i == sizeof m_Fund / sizeof m_Fund[0] || strlen (pIP) >= sizeof m_Fund[0].IP) return 0;
+	if (i == m_nFunde) memset (&m_Fund[m_nFunde++], 0, sizeof m_Fund[0]), strcpy (m_Fund[i].IP, pIP);
+	return &m_Fund[i];
+}
+void CMeshDienst::OpenHopFund (const u8 *p, unsigned n, const char *pIP)
+{
+	static struct { char IP[16], Board[20]; unsigned nBis; } Kennt[16];	// die Webseite nur alle zehn Minuten fragen, solange wartet der Funk
+	static unsigned nNaechster = 0;
+	char Name[33], Board[20] = "";
+	if (strlen (pIP) >= sizeof Kennt[0].IP || !openhopsuche::antwort (p, n, Name, sizeof Name)) return;
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	unsigned i = 0;
+	while (i < 16 && strcmp (Kennt[i].IP, pIP)) i++;
+	if (i == 16 || t >= Kennt[i].nBis)
+	{
+		if (i == 16) i = nNaechster++ % 16;
+		CModemLeitung L (m_pNetz);
+		if (!openhopsuche::istOpenHop (L, pIP, Board, sizeof Board)) Board[0] = 0;
+		strcpy (Kennt[i].IP, pIP), strcpy (Kennt[i].Board, Board);
+		Kennt[i].nBis = t + (Board[0] ? 600 : 120);
+	}
+	TFund *pF = Kennt[i].Board[0] ? Fund (pIP) : 0;
+	if (!pF || (pF->nGesehen && !pF->bOpenHop)) return;		// antwortet schon als unseres
+	strcpy (pF->Name, Name);
+	strcpy (pF->Version, Kennt[i].Board);
+	pF->nPort = 5055, pF->bToken = FALSE, pF->bOpenHop = TRUE;
+	pF->nGesehen = t ? t : 1;
+}
+
 void CMeshDienst::Suchen (void)
 {
 	const unsigned t = CTimer::Get ()->GetUptime ();
@@ -365,24 +399,32 @@ void CMeshDienst::Suchen (void)
 		CIPAddress Alle;
 		Alle.SetBroadcast ();
 		m_pSuche->SendTo ("TMODEM?", 7, MSG_DONTWAIT, Alle, 5055);
+		static const u8 Gruppe[] = {224, 0, 0, 251};
+		m_pSuche->SendTo (openhopsuche::kFrage, sizeof openhopsuche::kFrage, MSG_DONTWAIT, CIPAddress (Gruppe), 5353);
 	}
 	for (unsigned i = 0; i < m_nFunde;) if (t - m_Fund[i].nGesehen > 150) m_Fund[i] = m_Fund[--m_nFunde]; else i++;
 	static char b[FRAME_BUFFER_SIZE + 1];
 	CIPAddress Von2;
 	u16 nPort;
 	const int n = m_pSuche->ReceiveFrom (b, FRAME_BUFFER_SIZE, MSG_DONTWAIT, &Von2, &nPort);
+	if (n > 0 && nPort == 5353)
+	{
+		CString Wer;
+		Von2.Format (&Wer);
+		OpenHopFund ((const u8 *) b, n, Wer);
+		return;
+	}
 	if (n < 9 || n > 100 || memcmp (b, "TMODEM!", 7)) return;
 	b[n] = 0;
 	char *p[4] = {b + 7, 0, 0, 0};	// Port|Name|Version|Token nötig
 	for (unsigned i = 1; i < 4; i++) { p[i] = strchr (p[i-1], '|'); if (!p[i]) return; *p[i]++ = 0; }
 	CString IP;
 	Von2.Format (&IP);
-	unsigned i = 0;
-	while (i < m_nFunde && strcmp (m_Fund[i].IP, IP)) i++;
-	if (i == sizeof m_Fund / sizeof m_Fund[0] || strlen (p[1]) >= sizeof m_Fund[0].Name || strlen (p[2]) >= sizeof m_Fund[0].Version) return;
-	if (i == m_nFunde) m_nFunde++;
-	TFund &F = m_Fund[i];
-	strcpy (F.IP, IP);
+	if (strlen (p[1]) >= sizeof m_Fund[0].Name || strlen (p[2]) >= sizeof m_Fund[0].Version) return;
+	TFund *pF = Fund (IP);
+	if (!pF) return;
+	TFund &F = *pF;
+	F.bOpenHop = FALSE;
 	strcpy (F.Name, p[1]);
 	strcpy (F.Version, p[2]);
 	F.nPort = 0;
@@ -482,7 +524,7 @@ void CMeshDienst::Json (CString *pZiel)
 	const char *pTrenner = "";
 	for (unsigned i = 0; i < m_nFunde; i++, pTrenner = ",")
 	{
-		T.Format ("%s{\"ip\":\"%s\",\"port\":%u,\"token\":%s,\"name\":", pTrenner, m_Fund[i].IP, m_Fund[i].nPort, m_Fund[i].bToken ? "true" : "false");
+		T.Format ("%s{\"ip\":\"%s\",\"port\":%u,\"token\":%s,\"openhop\":%s,\"name\":", pTrenner, m_Fund[i].IP, m_Fund[i].nPort, m_Fund[i].bToken ? "true" : "false", m_Fund[i].bOpenHop ? "true" : "false");
 		pZiel->Append (T);
 		JsonText (pZiel, m_Fund[i].Name);
 		pZiel->Append (",\"version\":");

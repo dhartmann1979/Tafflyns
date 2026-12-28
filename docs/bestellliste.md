@@ -11,18 +11,13 @@
 | <img src="bilder/geraete/t-embed.png" width="40" alt=""> | [T-Embed CC1101](#t-embed-cc1101) | Tafflyn | 58 bis 72 € | **läuft** |
 | <img src="bilder/geraete/t-deck.png" width="40" alt=""> | [T-Deck Plus](#t-deck-und-t-deck-plus) | Tafflyn mit Tastatur | 120 € | **läuft** |
 | <img src="bilder/geraete/rundes-geraet.png" width="40" alt=""> | [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | 50 bis 65 € | ungetestet |
-| <img src="bilder/geraete/cyd.png" width="40" alt=""> | [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | 13 € | ungetestet |
 |  | [Sprachstation](#sprachstation) | Tafflyn mit Ohren und Stimme | Board und rund 25 € | ungetestet |
 | <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | Board, Kabel und Netzteil | **läuft** |
-| <img src="bilder/geraete/tv-basis.png" width="40" alt=""> | [TV-Basis](#tv-basis) | Basis mit Bildschirm | wechselt | **läuft** |
-| <img src="bilder/geraete/buero-basis.png" width="40" alt=""> | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | Board und 21 € für den Sensor | **läuft**, Sensor nicht bestätigt |
 | <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | 98 € | ungetestet |
 | <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS mit Funkbrücke](#tafflynos-mit-funkbrücke) | Basis auf dem Raspberry Pi | wechselt | **läuft** auf dem Pi 4 |
 | <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle](#poststelle-heltec-e290) | Modul: Briefe über LoRa | 45 bis 81 € | als Modul ungetestet |
 | <img src="bilder/geraete/postkasten.png" width="40" alt=""> | [Postkasten](#postkasten) | Modul: leuchtet bei Post | 21 oder 59 € | ungetestet |
-| <img src="bilder/geraete/postamt.png" width="40" alt=""> | [Postamt](#postamt) | Modul: Postfächer und Archiv | wechselt | ungetestet |
 | <img src="bilder/geraete/speicherbasis.png" width="40" alt=""> | [Speicherbasis](#speicherbasis) | Modul: Lager auf microSD | 39 € | ungetestet |
-| <img src="bilder/geraete/fahrmodul.png" width="40" alt=""> | [Fahrmodul](#fahrmodul-ausbaustufe) | Modul: fährt | 70 bis 80 € | ungetestet |
 
 **Der einfachste Anfang:** ein T-Embed und eine einfache Basis. Zum Ausprobieren ohne alles reicht die [Tafflyns-App](handbuch.md#14-tafflyns-app-ausprobieren-ohne-hardware).
 
@@ -51,16 +46,6 @@
 | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
 |---|---|---|---|
 | **LilyGO T-Deck Plus, 868 MHz** | [Berrybase](https://www.berrybase.de/lilygo-t-deck-plus-esp32-s3-sx1262-lora-868-mhz-meshtastic-meshcore-gps-2-8-lcd-2000-mah) · [LilyGO](https://lilygo.cc/products/t-deck-plus) (70,99 $, dazu Zoll und Einfuhrumsatzsteuer) | 119,90 € | Gehäuse, Tastatur, Akku 2.000 mAh und GPS sind dran. LoRa und GPS nutzt dein Tafflyn noch nicht |
-
-## CYD 2,8 Zoll
-
-<img src="bilder/geraete/cyd.png" width="88" align="right" alt="">
-
-> Preis vom 26.12.2026.
-
-| Teil | Wo bestellen | Preis (ca.) | Worauf achten |
-|---|---|---|---|
-| **ESP32-2432S028R** („Cheap Yellow Display“) | [TinyTronics](https://www.tinytronics.nl/nl/development-boards/microcontroller-boards/met-wi-fi/jingcai-esp32-2432s028r-2.8-inch-tft-lcd-display-320*240-pixels-met-resistief-touchscreen-esp32) (zuletzt 2 bis 4 Wochen Lieferzeit) | 12,50 € | Die Fassung mit **R** am Ende (Touch auf Druck). Ohne Akku |
 
 ## Tafflyn ohne Display
 
@@ -126,29 +111,9 @@ Das gilt für jedes Gerät mit Akku, hier am Beispiel des runden Boards:
 | **ESP32-S3-DevKitC-1 N16R8** oder ein baugleiches Board | [TinyTronics](https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/espressif-esp32-s3-devkitc-1-n16r8-16mb-flash-8mb-psram) | im Shop prüfen | **N16R8**: 16 MB Flash und 8 MB PSRAM. Kleinere Fassungen reichen nicht |
 | **USB-Netzteil 5 V, ab 1 A** | vorhanden? | – | Die Basis läuft dauernd |
 
+Hast du schon ein **ESP32-Entwicklerboard mit WROOM-32** oder einen **MINI D1 ESP32** (D1 mini32, 4 MB), geht das auch, nur ohne Tafflyns Welt. Neu kaufen lohnt sich nur das ESP32-S3.
+
 Kein Akku, kein Löten, kein Gehäuse nötig.
-
-## TV-Basis
-
-<img src="bilder/geraete/tv-basis.png" width="88" align="right" alt="">
-
-| Teil | Wo bestellen | Preis (ca.) | Worauf achten |
-|---|---|---|---|
-| **NMMiner NM-TV-154** („Nerdminer TV“) | Marktplätze wie eBay oder AliExpress | wechselt | Genau dieses Modell mit 1,54-Zoll-Bildschirm. Andere kleine „TV“-Würfel haben oft einen ESP8266 und passen nicht |
-| auf Wunsch: Piezo, oder Lautsprecher mit kleinem Verstärker | Elektronikhandel | – | nicht eingebaut, siehe [Bauanleitung](bauanleitung.md#tv-basis) |
-| auf Wunsch: WS2812-LEDs, bis zu 8 Stück | Elektronikhandel | – | 5 V |
-
-## Büro-Basis
-
-<img src="bilder/geraete/buero-basis.png" width="88" align="right" alt="">
-
-> Preis vom 26.12.2026.
-
-| Teil | Wo bestellen | Preis (ca.) | Worauf achten |
-|---|---|---|---|
-| **ESP32-Entwicklerboard** mit 4 MB Flash, oder **LILYGO T7 V1.5** | Elektronikhandel | – | ein ESP32, kein S3, C3 oder ESP8266 |
-| **BME680-Sensor** | [Berrybase](https://www.berrybase.de/en/bme680-air-quality-temperature-pressure-humidity-sensor) | 20,90 € | **BME680**, nicht BME280. Bei diesem Händler musst du die Buchsenleiste **selbst anlöten**. Ohne Löten: eine Fassung mit fertiger Stiftleiste suchen |
-| 4 × **Dupont-Kabel Buchse auf Buchse** | Elektronikhandel | ~2 € | |
 
 ## Display-Basis (3,5 Zoll)
 
@@ -185,7 +150,7 @@ Vieles davon liegt vielleicht schon in der Schublade. Feste Preise stehen hier n
 | **Raspberry Pi** Zero W, Zero 2 W, 3A+, 3B, 3B+, 4B oder 5 | Beim Zero unbedingt mit **W**. Auf echter Hardware läuft bisher der Pi 4. Der Pi 5 braucht einen Kühlkörper |
 | **Netzteil für genau dieses Modell** | Ein zu schwaches bremst den Pi |
 | **microSD-Karte** | Für eigene Musik eine größere |
-| **Board für die Funkbrücke** | MINI D1 ESP32 oder ein [ESP32-S3-Board](#einfache-basis), beide laufen. ESP32-C3 SuperMini, LILYGO T7 und NM-TV-154 gehen auch, sind aber nicht erprobt |
+| **Board für die Funkbrücke** | MINI D1 ESP32 oder ein [ESP32-S3-Board](#einfache-basis), beide laufen. Ein ESP32-Entwicklerboard mit WROOM-32 geht auch. |
 | **USB-Netzteil 5 V, ab 1 A** | für die Funkbrücke |
 | auf Wunsch: Netzwerkkabel | bei Modellen mit Buchse der einfachste Weg ins Heimnetz |
 
@@ -260,20 +225,6 @@ Kleiner Briefkasten, der leuchtet, wenn ein Tafflyn oder ein Freund geschrieben 
 
 **Zum Drucken:** rund 100 g PETG, davon 5 g weiß oder transparent für den Leuchtbrief, ohne Stützen. Dateien: [Ordner „postkasten“](../druck/postkasten).
 
-## Postamt
-
-<img src="bilder/geraete/postamt.png" width="88" align="right" alt="">
-
-Postkasten mit kleinem Farbdisplay, Archiv und eigener Webseite. Hängt dauerhaft am Netzteil. **Ungetestet, ein Gehäuse gibt es noch nicht.**
-
-| # | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
-|---|---|---|---|---|
-| A1 | **MINI D1 ESP32** (ESP32 im Format des D1 mini, 4 MB Flash) | Marktplätze, Suche „MINI D1 ESP32“ | wechselt | **ESP32**, nicht der gewöhnliche D1 mini mit ESP8266. Mit angelöteten Stiftleisten, sonst musst du löten |
-| A2 | **Farbdisplay 1,14 Zoll, 135 × 240, ST7789, SPI, 8 Pins** | [Berrybase](https://www.berrybase.de/en/1.14-240-135-lcd-display-module-with-spi-interface) | im Shop prüfen | Pins GND, VCC, SCL, SDA, RES, DC, CS, BLK |
-| A3 | 8 × **Dupont-Kabel Buchse auf Buchse**, 10 cm | Elektronikhandel | ~2 € | |
-| A4 | auf Wunsch: ein Taster | Elektronikhandel | ~1 € | zum Blättern am Gerät |
-| A5 | **USB-Kabel und Netzteil 5 V, ab 1 A** | vorhanden? | – | |
-
 ## Speicherbasis
 
 <img src="bilder/geraete/speicherbasis.png" width="88" align="right" alt="">
@@ -293,31 +244,6 @@ Kleine Kiste mit Speicherkarte, die Briefe, Tagebuch und ältere Sicherungen auf
 **Summe:** rund 39 € plus Versand. Ein kleines TFT mit SPI passt dazu, ist aber nicht nötig und nicht eingerechnet.
 
 **Zum Drucken:** rund 140 g PETG, ohne Stützen. Dateien: [Ordner „speicherbasis“](../druck/speicherbasis).
-
-## Fahrmodul (Ausbaustufe)
-
-<img src="bilder/geraete/fahrmodul.png" width="88" align="right" alt="">
-
-Das Fahrgestell „Wanderkiesel“, in das dein Tafflyn eingeklipst wird. Alles steckbar, kein Löten.
-
-| # | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
-|---|---|---|---|---|
-| F1 | **Waveshare General Driver for Robots** (SKU 23730) | [Waveshare](https://www.waveshare.com/product/robotics/drivers-sensors/general-driver-for-robots.htm) | 28 $ | ESP32-Board mit Motortreiber, IMU und Strommessung, Akku-Eingang 7–13 V (XH2.54) |
-| F2 | **2 × N20-Motor 12 V mit Encoder, 200 U/min** (DCGM-N20-12V-EN-200RPM, SKU 26377) | [Waveshare](https://www.waveshare.com/product/robotics/motors-servos/dcgm-n20-12v-en-200rpm.htm) · [Wiki](https://waveshare.com/wiki/DCGM-N20-12V-EN-200RPM) | 2 × 7 $ | **Kabel zum Board (PH2.0 6-polig) bei Waveshare mitbestellen bzw. nachfragen**, die Produktseite nennt keins |
-| F3 | **Li-Ion-Akku 2S 7,4 V, ca. 2600 mAh, mit BMS und XH2.54-Stecker** | [eBay – 7,4 V 2600 mAh mit XH 2,54](https://www.ebay.de/itm/295969238462) | ~15 € | Maße ≤ 72 × 39 × 21 mm. Am besten **mit USB-Ladekabel (8,4 V, XH2.54)** im Set. **Polarität am Board-Aufdruck prüfen!** |
-| F4 | 2 × **TCRT5000-Modul** (Linien-/Abgrund-Sensor, mit Stiftleiste) | [Amazon-Suche „TCRT5000 Modul“](https://www.amazon.de/s?k=TCRT5000+Modul) | ~5 € (5er) | Stiftleiste muss schon angelötet sein (fast immer so) |
-| F5 | 2 × **FC-51 IR-Hindernissensor** (mit Stiftleiste) | [Amazon-Suche „FC-51 Hindernis Sensor“](https://www.amazon.de/s?k=FC-51+IR+Hindernis+Sensor) | ~5 € (5er) | wie F4 |
-| F6 | **Dupont-Kabel Buchse–Buchse**, 10–20 cm | [Amazon-Suche](https://www.amazon.de/s?k=dupont+kabel+buchse+buchse+20cm) | ~4 € | verbinden Sensoren mit dem PCF8574-Modul und der 40-Pin-Leiste (Strom) |
-| F6b | **PCF8574 IO-Erweiterung** (I2C, mit Stiftleisten) | [Waveshare PCF8574 IO Expansion Board](https://www.waveshare.com/pcf8574-io-expansion-board.htm) | ~4 € | **Pflicht:** daran hängen die vier Sensoren, Adresse 0x20 |
-| F7 | 2 × **Stahlkugel Ø 16 mm** (oder Glasmurmel 16 mm) | [Amazon-Suche „Stahlkugel 16 mm“](https://www.amazon.de/s?k=stahlkugel+16mm) | ~3 € | Kugelrollen vorne/hinten |
-| F8 | 2 × **O-Ring 44 × 3 mm, NBR** | [Amazon-Suche „O-Ring 44x3“](https://www.amazon.de/s?k=o-ring+44x3+nbr) | ~3 € | Reifen; 45 × 3 geht auch |
-| F9 | optional: **VL53L1X ToF-Sensor mit STEMMA QT** + **STEMMA-QT-Kabel mit Buchsen** | [Adafruit VL53L1X](https://www.adafruit.com/product/3967) · [Kabel](https://www.adafruit.com/product/4397) | ~20 € | bessere Karte, kein Muss |
-
-**Summe Fahrmodul:** ca. 70–80 € (ohne optionalen ToF-Sensor).
-
-**Zum Drucken:** `wanne.stl` (PETG, Stützen nur in den Radkästen), `deckel.stl` (PETG, Sattel nach oben, ohne Stützen), 2 × `rad.stl`, 2 × `kugelhalter.stl`, 2 × `sensorhalter.stl`. Zuerst `testteil.stl` drucken: prüft Motorkanal, Radnabe und Board-Stift. Zusammen ca. 150 g Filament. Dateien: [Ordner „fahrmodul“](../druck/fahrmodul).
-
----
 
 # Zubehör
 

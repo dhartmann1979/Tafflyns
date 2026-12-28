@@ -11,20 +11,16 @@ Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firm
 | <img src="bilder/geraete/t-embed.png" width="40" alt=""> | [T-Embed CC1101](#t-embed-cc1101) | Tafflyn | nur Firmware | **läuft auf echter Hardware** |
 | <img src="bilder/geraete/t-deck.png" width="40" alt=""> | [T-Deck, T-Deck Plus](#t-deck-und-t-deck-plus) | Tafflyn | nur Firmware | **läuft auf echter Hardware** (T-Deck Plus) |
 | <img src="bilder/geraete/rundes-geraet.png" width="40" alt=""> | [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
-| <img src="bilder/geraete/cyd.png" width="40" alt=""> | [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | nur Firmware | ungetestet |
 | <img src="bilder/geraete/ohne-display.png" width="40" alt=""> | [Board ohne Display](#tafflyn-ohne-display) | Tafflyn | nur Firmware | ungetestet |
 |  | [Sprachstation](#sprachstation) | Tafflyn mit Ohren und Stimme | elf Kabel | ungetestet |
 | <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | nur Firmware | **läuft auf echter Hardware** |
-| <img src="bilder/geraete/tv-basis.png" width="40" alt=""> | [TV-Basis](#tv-basis) | Basis mit Bildschirm | Firmware, Umbau freiwillig | **läuft auf echter Hardware**, Klang nicht bestätigt |
-| <img src="bilder/geraete/buero-basis.png" width="40" alt=""> | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | vier Kabel | **läuft auf echter Hardware**, Sensor nicht bestätigt |
 | <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS-Haus](#tafflynos-haus-raspberry-pi) | Zentrale auf dem Raspberry Pi | drucken, stecken | TafflynOS **läuft** auf dem Pi 4, Gehäuse noch nie gedruckt |
 |  | [Funkbrücke](#funkbrücke) | verbindet TafflynOS mit den Tafflyns | nur Firmware | **läuft auf echter Hardware** (D1 mini ESP32, ESP32-S3) |
 | <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | drucken, stecken, klemmen | ungetestet, Gehäuse noch nie gedruckt |
 | <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle (Modul)](#poststelle-heltec-e290) | Briefe über LoRa | drucken, stecken | Gehäuse noch nie gedruckt, noch kein Brief über echtes LoRa |
 | <img src="bilder/geraete/postkasten.png" width="40" alt=""> | [Postkasten](#postkasten) | leuchtet bei Post | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
-| <img src="bilder/geraete/postamt.png" width="40" alt=""> | [Postamt](#postamt) | Postfächer und Archiv | acht Kabel | ungetestet, noch ohne Gehäuse |
 | <img src="bilder/geraete/speicherbasis.png" width="40" alt=""> | [Speicherbasis (Modul)](#speicherbasis) | Lager auf microSD | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
-| <img src="bilder/geraete/fahrmodul.png" width="40" alt=""> | [Fahrmodul](#fahrmodul) | fährt dein Tafflyn | drucken, stecken, verkabeln | ungetestet, Gehäuse noch nie gedruckt |
+
 |  | [Nest-Sockel](#nest-sockel) | hält zwei runde Geräte | drucken | noch nie gedruckt |
 
 **Ungetestet** heißt: am PC und zum Teil im Emulator geprüft, aber noch nie auf diesem Gerät gelaufen. **Noch nie gedruckt** heißt: am PC konstruiert und auf Überschneidungen geprüft. Rechne dort mit Nacharbeit, drucke zuerst das genannte Probeteil und bestelle nicht gleich mehrere Sätze.
@@ -73,7 +69,7 @@ Alle Druckdateien (STL) liegen nach Gerät sortiert im Ordner [„gehaeuse“](.
 | Schicht | 0,2 mm |
 | Wände | 4, damit die Haken federn, ohne zu brechen |
 | Füllung | 15 bis 20 % |
-| Stützen | keine, außer bei der Rückschale des runden Geräts und der Wanne des Fahrmoduls |
+| Stützen | keine, außer bei der Rückschale des runden Geräts |
 
 **Immer zuerst das Probeteil drucken** und die Platine anprobieren. Danach erst die großen Teile.
 
@@ -93,12 +89,12 @@ Das geht bei jedem Board gleich, am besten **vor** dem Zusammenbau:
 |---|---|
 | T-Embed | Drehrad gedrückt halten, kurz RST drücken, Drehrad loslassen |
 | T-Deck | einschalten, Rollkugel gedrückt halten, kurz RST an der Seite drücken, Kugel loslassen |
-| Waveshare (rund, 3,5 Zoll, ETH), ESP32-S3, CYD | BOOT gedrückt halten, kurz RESET oder RST drücken, BOOT loslassen |
-| ESP32-Entwicklerboard, General Driver | BOOT gedrückt halten, kurz EN drücken, BOOT loslassen |
+| Waveshare (rund, 3,5 Zoll, ETH), ESP32-S3 | BOOT gedrückt halten, kurz RESET oder RST drücken, BOOT loslassen |
 | Heltec E290, V4, T190 | USER gedrückt halten, kurz RST drücken, USER loslassen |
 | Heltec V3 | PRG gedrückt halten, kurz RST drücken, PRG loslassen |
 | AtomS3 Lite | Reset an der Seite etwa zwei Sekunden halten, bis es grün leuchtet |
-| LILYGO T7, MINI D1 ESP32 | Pin 0 mit GND verbinden, kurz RST drücken, Verbindung lösen |
+| ESP32-Entwicklerboard mit WROOM-32 | BOOT gedrückt halten, kurz EN drücken, BOOT loslassen |
+| MINI D1 ESP32 | Pin 0 mit GND verbinden, kurz RST drücken, Verbindung lösen |
 
 Mehr zur App und zu Fehlern unter Linux: [Handbuch, Kapitel 17](handbuch.md#firmware-aufspielen).
 
@@ -107,7 +103,7 @@ Mehr zur App und zu Fehlern unter Linux: [Handbuch, Kapitel 17](handbuch.md#firm
 1. **Zuerst die Basis** aufspielen und [mit dem Handy ins WLAN bringen](handbuch.md#einrichten-mit-dem-handy).
    Nimmst du einen Raspberry Pi, geht es [mit TafflynOS](handbuch.md#22-tafflynos-die-basis-auf-dem-raspberry-pi) los, danach folgt die Funkbrücke.
 2. **Tafflyns** aufspielen, ein Ei aussuchen und sie am Gerät unter **Menü, Basis** [bekannt machen](handbuch.md#11-die-basis-und-updates-am-tafflyn).
-3. **Module** (Poststelle, Postkasten, Speicherbasis, Fahrmodul) einschalten und im Webinterface der Basis unter **Module** auf [**Module suchen**](handbuch.md#module-suchen) drücken. Sie bekommen das WLAN von der Basis, du tippst nichts ein.
+3. **Module** (Poststelle, Postkasten, Speicherbasis) einschalten und im Webinterface der Basis unter **Module** auf [**Module suchen**](handbuch.md#module-suchen) drücken. Sie bekommen das WLAN von der Basis, du tippst nichts ein.
 
 Danach kommen neue Versionen von selbst, siehe [Updates](handbuch.md#firmware-für-die-tafflyns).
 
@@ -151,24 +147,13 @@ Fertiges Gerät mit Tastatur, eine Firmware für beide. Auf dem T-Deck Plus läu
 
 LoRa, GPS und Speicherkarte nutzt dein Tafflyn noch nicht. [Bedienung am T-Deck](handbuch.md#bedienung-am-t-deck)
 
-## CYD 2,8 Zoll
-
-<img src="bilder/geraete/cyd.png" width="88" align="right" alt="">
-
-Günstiges Board mit Touch-Bildschirm (ESP32-2432S028R). **Ungetestet**, rechne mit Kleinigkeiten wie einem verschobenen Bild.
-
-1. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **CYD 2.8 Zoll**.
-2. Ein Ei antippen und bestätigen.
-
-Das CYD hat wenig Speicher: Updates gehen nur per USB, und der gemeinsame Radioempfang fehlt. [Bedienung am CYD](handbuch.md#bedienung-am-cyd)
-
 ## Tafflyn ohne Display
 
 <img src="bilder/geraete/ohne-display.png" width="88" align="right" alt="">
 
 Ein nacktes Entwicklerboard als vollwertiges Tafflyn, bedient über eine Basis. **Ungetestet.**
 
-1. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **ESP32-S3-Entwicklerboard ohne Display** (N16R8 oder N8R8). Für ein ESP32 mit 4 MB gibt es eine Versuchsfassung.
+1. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **ESP32-S3-Entwicklerboard ohne Display** (N16R8 oder N8R8).
 2. In der Nähe der Basis an ein USB-Netzteil stecken und dort lassen, es funkt dauernd.
 3. Im Webinterface der Basis unter **Zuhause** die Anfrage von „Ohne Display“ annehmen und ein Ei aussuchen.
 
@@ -285,48 +270,9 @@ Ein ESP32-S3-Entwicklerboard N16R8 mit zwei USB-C-Buchsen und einer LED. **Läuf
 2. Basis an ein USB-Netzteil stecken, nicht an einen schwachen USB-Hub.
 3. Mit dem Handy das WLAN **Tafflyns-Basis** wählen und die Basis [einrichten](handbuch.md#einrichten-mit-dem-handy).
 
+**Mit einem ESP32-Entwicklerboard (WROOM-32) oder MINI D1 ESP32 (D1 mini32)** geht es genauso, Board **ESP32-Entwicklerboard oder D1 mini32 (WROOM-32)**. Der D1 mini32 hat keine BOOT-Taste, dort verbindest du IO0 mit GND. Als Basis ist er noch ungetestet. Dort fehlt nur Tafflyns Welt, und die Adresse ist <http://tafflyns-buero.local>.
+
 **Es läuft, wenn** <http://tafflyns.local> im Browser das Webinterface zeigt. Was die LED bedeutet, steht im [Handbuch](handbuch.md#die-led-der-basis).
-
-## TV-Basis
-
-<img src="bilder/geraete/tv-basis.png" width="88" align="right" alt="">
-
-Der kleine Würfel „Nerdminer TV“ (NMMiner NM-TV-154) mit 1,54-Zoll-Bildschirm. **Läuft auf echter Hardware**, nur der Klang ist noch nicht bestätigt.
-
-1. [Firmware aufspielen](#firmware-aufspielen): Modul **Basis**, Board **NMMiner NM-TV-154**. **Lass die Sicherung angeschaltet**, sonst bekommst du die Miner-Firmware nicht zurück.
-2. Der Bildschirm zeigt WLAN-Name und Passwort. Damit [einrichten](handbuch.md#einrichten-mit-dem-handy).
-
-**Es läuft, wenn** die Uhr mit Landschaft erscheint und <http://tafflyns-tv.local> das Webinterface zeigt.
-
-**Lautsprecher und Licht (freiwillig).** Beides ist nicht eingebaut und muss an die Platine im Würfel, je nach Ausführung mit dem Lötkolben. Ohne läuft alles andere genauso. Vor dem Öffnen den Stecker ziehen.
-
-| Teil | Anschluss |
-|---|---|
-| Lautsprecher, Signal | GPIO 4. Ein Piezo darf direkt daran, für einen Lautsprecher mit 4 oder 8 Ohm gehört ein kleiner Verstärker dazwischen |
-| WS2812, DIN | GPIO 5, bis zu 8 LEDs |
-| WS2812, Strom | 5V und GND |
-
-## Büro-Basis
-
-<img src="bilder/geraete/buero-basis.png" width="88" align="right" alt="">
-
-Basis fürs Büro mit dem Sensor BME680 für Temperatur, Luftfeuchte, Luftdruck und Luftqualität. Board, Funk und WLAN **laufen auf echter Hardware**. Der Sensor hat dort mit dieser Firmware noch nicht geantwortet, plan ihn als Versuch ein. Ein Gehäuse gibt es nicht.
-
-1. Ohne Strom vier Kabel stecken, **nach dem Aufdruck, nicht nach der Farbe**. Falsch gepolt kann der Sensor kaputtgehen.
-
-![Verdrahtung der Büro-Basis](bilder/verdrahtung/buero-basis.png)
-
-| Sensor BME680 | ESP32-Entwicklerboard | LILYGO T7 V1.5, weißer Stecker |
-|---|---|---|
-| VCC oder VIN | 3V3 | 3V |
-| GND | GND | GND |
-| SCL oder SCK | GPIO 22 | 22 |
-| SDA oder SDI | GPIO 21 | 21 |
-
-2. [Firmware aufspielen](#firmware-aufspielen): Modul **Büro-Basis**, Board **ESP32-Entwicklerboard mit BME680** oder **LILYGO T7 V1.5**.
-3. Im WLAN des Büros [einrichten](handbuch.md#einrichten-mit-dem-handy). Die Adresse ist <http://tafflyns-buero.local>.
-
-**Es läuft, wenn** im Webinterface unter **Module**, **Büro** Messwerte stehen. Fehlen sie, zeigt dort die Karte **I²C-Suche**, was an den Kabeln los ist, siehe [Handbuch](handbuch.md#büro-basis-mit-ladeschale-und-luftsensor).
 
 ## Display-Basis (3,5 Zoll)
 
@@ -476,7 +422,7 @@ Das Modem steckt im [Gehäuse der Poststelle](#poststelle-heltec-e290). Dazu `mo
 
 Der Raspberry Pi versteht den Funk der Tafflyns nicht. Ein kleines ESP32-Board übersetzt. Kabel und Lötkolben brauchst du nicht.
 
-1. Board aussuchen: ESP32-S3 N16R8, MINI D1 ESP32, LILYGO T7, ein anderes ESP32-Board mit 4 MB, ESP32-C3 SuperMini oder den Nerdminer TV (NM-TV-154). Auf echter Hardware laufen bisher D1 mini und ESP32-S3.
+1. Board aussuchen: ESP32-S3 N16R8, MINI D1 ESP32 oder ein ESP32-Entwicklerboard mit WROOM-32. D1 mini und ESP32-S3 laufen auf echter Hardware.
 2. Firmware aufspielen, ins WLAN bringen und koppeln: [Handbuch, Funkbrücke aufspielen und koppeln](handbuch.md#funkbrücke-aufspielen-und-koppeln).
 3. An ein USB-Netzteil stecken, nicht an einen schwachen USB-Hub. Beim Einschalten braucht der Funk kurz viel Strom. Stell sie nicht hinter Metall.
 
@@ -610,37 +556,6 @@ Drucke Front und Einsatz zuerst und probiere die Elektronik an.
 
 Netzteil abziehen, Kasten aus dem Sockel heben. Einen breiten Zapfen des Öffners in das Fenster links drücken und die Front dort ein Stück herausziehen, dann rechts genauso. Klemmt sie, hilft der Spatel in der Kerbe unten. Kein Metall benutzen, innen liegt der Akku. **Zuerst den Akku ausstecken.**
 
-## Postamt
-
-<img src="bilder/geraete/postamt.png" width="88" align="right" alt="">
-
-Der Postkasten mit 1,14-Zoll-Display: Postfächer mit Gesichtern, Karten, Archiv und eine eigene Webseite. Er hängt dauerhaft am USB-Netzteil und braucht eine Basis. Teile: [Bestellliste](bestellliste.md#postamt).
-
-> **Ungetestet.** Am PC und im Emulator geprüft, auf der echten Platine noch nicht. Ein Gehäuse gibt es noch nicht.
-
-![Die Seiten am Display](bilder/postamt/display.png)
-
-1. **Ohne Strom** nach dem Aufdruck verbinden:
-
-![Verdrahtung des Postamts](bilder/verdrahtung/postamt.png)
-
-| Display | MINI D1 ESP32 |
-|---|---|
-| GND | GND |
-| VCC | **3.3V**. Nicht an VCC der Platine, dort liegen 5 V |
-| SCL | IO18 |
-| SDA | IO23 |
-| RES | IO26 |
-| DC | IO19 |
-| CS | IO5 |
-| BLK | IO22 |
-
-2. Einen Taster zwischen IO21 und GND setzen, wenn du am Gerät blättern möchtest. Ohne geht alles über die Webseite.
-3. [Firmware aufspielen](#firmware-aufspielen): Modul **Postkasten**, Board **Wemos ESP32 mit 1,14-Zoll-Display**.
-4. An der Basis **Module suchen** drücken.
-
-**Es läuft, wenn** das Display die Postfächer zeigt und <http://postamt.local> im Browser aufgeht. Das Passwort ist das der Basis. [Bedienung](handbuch.md#postkasten-und-postamt)
-
 ## Speicherbasis
 
 <img src="bilder/geraete/speicherbasis.png" width="88" align="right" alt="">
@@ -705,88 +620,6 @@ Kabel nach oben in den freien Raum legen, nichts einklemmen. Front gerade ansetz
 ### 7. Karte wechseln
 
 Netzteil und Netzwerkkabel abziehen. Kiste von der Palette nehmen. Die zwei breiten Zapfen des Öffners oben in die Fenster drücken und die Front dort ein Stück herausziehen, dann unten genauso. Die Karte steckt links am Ende der Platine und lässt sich dort zur Seite herausziehen. **Nie im Betrieb herausziehen.**
-
-## Fahrmodul
-
-<img src="bilder/geraete/fahrmodul.png" width="88" align="right" alt="">
-
-Das Fahrgestell „Wanderkiesel“ für das [runde Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse). Teile: [Bestellliste](bestellliste.md#fahrmodul-ausbaustufe).
-
-> **Ungetestet.** Noch nie gedruckt und nie auf echter Hardware gefahren, nur am PC mit nachgebildeter Fahrphysik geprüft. Lass es am Anfang nie unbeaufsichtigt und nicht in der Nähe einer Treppe fahren.
-
-| Fertig mit Tafflyn | Innen |
-|---|---|
-| ![Fahrmodul mit Tafflyn](bilder/fahrmodul/fahrmodul_schraeg.png) | ![Fahrmodul innen](bilder/fahrmodul/fahrmodul_innen.png) |
-
-![Alle Teile](bilder/fahrmodul/fahrmodul_explosion.png)
-
-### 1. Drucken
-
-Dateien: [Ordner „fahrmodul“](../druck/fahrmodul). PETG, 0,2 mm, 3 bis 4 Wände, zusammen rund 150 g.
-
-| Datei | Anzahl | Stützen |
-|---|---|---|
-| `testteil.stl` | 1, **zuerst drucken** | nein |
-| `wanne.stl` | 1 | **ja, nur in den Radkästen** |
-| `deckel.stl` | 1 | nein |
-| `rad.stl` | 2 | nein |
-| `kugelhalter.stl` | 2 | nein |
-| `sensorhalter.stl` | 2 | nein |
-
-Mit dem Testteil prüfen: Der Motor klickt mit leichtem Druck in den Kanal, das Rad geht straff auf die Welle, der Stift schnappt durch ein Loch der Platine.
-
-### 2. Firmware aufspielen
-
-[Firmware aufspielen](#firmware-aufspielen): Modul **Fahrmodul**, Board **Waveshare General Driver for Robots**. Noch ohne Akku.
-
-### 3. Verdrahtung
-
-![Verdrahtung des Fahrmoduls](bilder/verdrahtung/fahrmodul.png)
-
-| Teil | Anschluss |
-|---|---|
-| Motor links | Stecker **A** (PH2.0, 6-polig) |
-| Motor rechts | Stecker **B** (PH2.0, 6-polig) |
-| PCF8574-Modul | Buchse **IIC**: VCC, GND, SDA, SCL. Alle Adress-Jumper auf GND (0x20) |
-| Abgrund-Sensor links, D0 | PCF8574 **P0** |
-| Abgrund-Sensor rechts, D0 | PCF8574 **P1** |
-| Hindernis-Sensor links, OUT | PCF8574 **P2** |
-| Hindernis-Sensor rechts, OUT | PCF8574 **P3** |
-| VCC aller vier Sensoren | 40-Pin-Leiste, **3,3 V** (Pin 1 oder 17) |
-| GND aller vier Sensoren | 40-Pin-Leiste, GND (Pin 6, 9, 14 oder 20) |
-
-**Ohne PCF8574-Modul fährt es nicht:** Es sieht dann keinen Boden und bleibt aus Sicherheit stehen.
-
-### 4. Zusammenbau
-
-1. **Kugeln:** Je eine Kugel von oben in einen Kugelhalter legen. Halter von unten in die runden Löcher vorn und hinten drücken, bis die drei Finger einrasten.
-2. **Abgrund-Sensoren:** TCRT5000 mit den Bauteilen nach unten in den Sensorhalter legen, Halter vorn links und rechts ins Bodenfenster stecken.
-3. **Hindernis-Sensoren:** FC-51 von innen hinter die zwei Fenster vorn legen, LEDs nach außen. Einen eigenen Halter gibt es noch nicht, Deckel und Kabel halten sie.
-4. **Motoren:** Kabel anstecken, dann von oben in die Kanäle drücken. Das Getriebe zeigt zum Radkasten, die Welle liegt im Schlitz.
-5. **Akku:** Polarität am Aufdruck der Platine prüfen. Von vorn unter die Brücke schieben, bis die Nase einrastet. **Stecker noch nicht einstecken.**
-6. **Platine:** Kabel nach der Tabelle anschließen, Platine auf die vier Stifte drücken. USB-C zeigt nach hinten. Das Kabel zum Laden und Aufspielen wird durch die längliche Öffnung hinten geschoben und innen eingesteckt.
-7. **Räder:** O-Ring in die Nut spannen, Rad auf die Welle drücken, flache Seite der Bohrung auf die Abflachung.
-8. **Akku einstecken**, Deckel auflegen und rundum eindrücken, bis die vier Zungen klicken.
-
-### 5. Koppeln und erste Fahrt
-
-1. An der Basis **Module suchen** drücken, sie gibt dem Fahrmodul das WLAN.
-2. Fahrmodul aufbocken, damit die Räder frei drehen. Das Tafflyn von oben in den Sattel drücken, bis es klickt, Display nach vorn.
-3. Fahrmodul einschalten und innerhalb von zwei Minuten **zweimal kurz oben auf das Tafflyn klopfen**.
-4. **Es läuft, wenn** unter **Karte**, **Fahren & Wache** „verbunden“ mit der Akkuspannung steht.
-5. Halte im Webinterface die Hand unter die Abgrund-Sensoren und wieder weg: Die Anzeige muss wechseln. Erst dann auf den Boden stellen.
-6. Von selbst losfahren darf es erst, wenn du es am Tafflyn [erlaubst](handbuch.md#15-fahrmodul-und-hüter-ausbaustufe).
-
-### 6. Öffnen
-
-Akku-Schalter aus. Spatel des Öffners in eine Kerbe am Deckelrand stecken, die Zunge nach außen drücken und den Deckel dort anheben. Reihum wiederholen.
-
-### Bekannte offene Punkte
-
-- Die Maße der Motoren sind Normmaße, darum zuerst das Testteil.
-- Die Lage von Schalter und USB-C an der Platine ist noch nicht an einer echten geprüft.
-
----
 
 # Zubehör
 

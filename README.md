@@ -33,15 +33,15 @@ Die Apps für PC und Android finden neue Versionen selbst und prüfen jede Datei
 
 ## Geräte
 
-| <img src="docs/bilder/geraete/t-embed.png" width="72" alt=""><br>T-Embed | <img src="docs/bilder/geraete/t-deck.png" width="72" alt=""><br>T-Deck | <img src="docs/bilder/geraete/rundes-geraet.png" width="72" alt=""><br>Rundes Gerät | <img src="docs/bilder/geraete/cyd.png" width="72" alt=""><br>CYD | <img src="docs/bilder/geraete/ohne-display.png" width="72" alt=""><br>Ohne Display |
-|:-:|:-:|:-:|:-:|:-:|
-| <img src="docs/bilder/geraete/basis.png" width="72" alt=""><br>Einfache Basis | <img src="docs/bilder/geraete/tv-basis.png" width="72" alt=""><br>TV-Basis | <img src="docs/bilder/geraete/buero-basis.png" width="72" alt=""><br>Büro-Basis | <img src="docs/bilder/geraete/display-basis.png" width="72" alt=""><br>Display-Basis | |
-| <img src="docs/bilder/geraete/poststelle.png" width="72" alt=""><br>Poststelle | <img src="docs/bilder/geraete/postkasten.png" width="72" alt=""><br>Postkasten | <img src="docs/bilder/geraete/postamt.png" width="72" alt=""><br>Postamt | <img src="docs/bilder/geraete/speicherbasis.png" width="72" alt=""><br>Speicherbasis | <img src="docs/bilder/geraete/fahrmodul.png" width="72" alt=""><br>Fahrmodul |
+| <img src="docs/bilder/geraete/t-embed.png" width="72" alt=""><br>T-Embed | <img src="docs/bilder/geraete/t-deck.png" width="72" alt=""><br>T-Deck | <img src="docs/bilder/geraete/rundes-geraet.png" width="72" alt=""><br>Rundes Gerät | <img src="docs/bilder/geraete/ohne-display.png" width="72" alt=""><br>Ohne Display |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/bilder/geraete/basis.png" width="72" alt=""><br>Einfache Basis | <img src="docs/bilder/geraete/display-basis.png" width="72" alt=""><br>Display-Basis | <img src="docs/bilder/geraete/speicherbasis.png" width="72" alt=""><br>Speicherbasis | |
+| <img src="docs/bilder/geraete/poststelle.png" width="72" alt=""><br>Poststelle | <img src="docs/bilder/geraete/postkasten.png" width="72" alt=""><br>Postkasten | | |
 
 | | Geräte |
 |---|---|
-| **Läuft auf echter Hardware** | T-Embed CC1101, T-Deck Plus, einfache Basis (ESP32-S3), TV-Basis, Büro-Basis, TafflynOS auf dem Raspberry Pi 4 mit Funkbrücke |
-| **Am PC geprüft, noch nicht auf dem Gerät** | rundes Gerät, CYD, Board ohne Display, Display-Basis, Poststelle als Modul, Postkasten, Postamt, Speicherbasis, Fahrmodul, Apps für Handy und Uhr |
+| **Läuft auf echter Hardware** | T-Embed CC1101, T-Deck Plus, einfache Basis (ESP32-S3), TafflynOS auf dem Raspberry Pi 4 mit Funkbrücke |
+| **Am PC geprüft, noch nicht auf dem Gerät** | rundes Gerät, Board ohne Display, Display-Basis, Poststelle als Modul, Postkasten, Speicherbasis, Apps für Handy und Uhr |
 | **Noch nie gedruckt** | alle Gehäuse. Drucke zuerst das Probeteil |
 
 **Einfachster Anfang:** ein T-Embed als Tafflyn und ein ESP32-S3-Board als Basis, ganz ohne Löten und Drucken.
@@ -52,7 +52,7 @@ Die Apps für PC und Android finden neue Versionen selbst und prüfen jede Datei
 - **[Die Geschichte der Tafflyns (PDF)](docs/tafflyns-geschichte.pdf):** wie sie entstanden sind, was schon läuft und was noch kommt, Stand 24.12.2026
 - **[Bauanleitung](docs/bauanleitung.md):** jedes Gerät Schritt für Schritt, mit Verdrahtung, Firmware und Zusammenbau
 - **[Bestellliste](docs/bestellliste.md):** welche Teile du brauchst und was sie kosten
-- **Druckdateien (STL):** [rundes Gerät](druck/gehaeuse), [Fahrmodul](druck/fahrmodul), [Display-Basis](druck/displaybasis), [Poststelle](druck/poststelle), [Postkasten](druck/postkasten), [Speicherbasis](druck/speicherbasis), [Nest-Sockel](druck/homestation)
+- **Druckdateien (STL):** [rundes Gerät](druck/gehaeuse), [Display-Basis](druck/displaybasis), [Poststelle](druck/poststelle), [Postkasten](druck/postkasten), [Speicherbasis](druck/speicherbasis), [Nest-Sockel](druck/homestation)
 
 > Tafflyns ist in Entwicklung. Was schon auf echten Geräten geprüft ist und was noch nicht, steht im Handbuch und bei jedem Release.
 

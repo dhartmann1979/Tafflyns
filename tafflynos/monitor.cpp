@@ -153,7 +153,21 @@ void CMonitor::Run (void)
 		const u64 t = CTimer::GetClockTicks64 ();
 		if (nZiel > t) pS->MsSleep ((nZiel - t) / (CLOCKHZ / 1000) + 1); else nZiel = t, pS->Yield ();
 #ifndef TAFFLYN_EMULATOR
-		if (m_bWLAN && nTakt % 6 == 0 && m_pNetz->IsRunning ()) m_nEmpfang = TafflynEmpfang ();
+		if (m_bWLAN && nTakt % 6 == 0 && m_pNetz->IsRunning ())
+		{
+			// 1 = der Funkchip antwortet nicht. Bleibt das zwei Minuten so, hilft nur ein Neustart, dabei bekommt er kurz keinen Strom
+			static unsigned s_nStumm;
+			const int n = TafflynEmpfang ();
+			const unsigned nJetzt = CTimer::Get ()->GetUptime ();
+			m_nEmpfang = n == 1 ? 0 : n;
+			if (n != 1) s_nStumm = 0;
+			else if (!s_nStumm) s_nStumm = nJetzt;
+			else if (nJetzt - s_nStumm > 120 && !g_Zustand.bNeustart)
+			{
+				CLogger::Get ()->Write ("monitor", LogError, "Der Funkchip antwortet nicht mehr, starte neu");
+				g_Zustand.bNeustart = TRUE;
+			}
+		}
 #endif
 		if (nTakt % 4 == 0) m_nStrom = MarkeKurz (0x00030046);
 		if (nTakt % 1200 == 40)

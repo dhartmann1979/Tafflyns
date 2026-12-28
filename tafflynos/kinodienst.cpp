@@ -449,7 +449,7 @@ void CKinoDienst::Stand (Schreiber &s)
 	const boolean bLiest = m_bAn && (m_bLiest || m_bJetzt);
 	s.f ("{\"an\":true,\"port\":%u,\"nas\":{\"lage\":\"%s\",\"name\":", PORT_KINO, !m_bAn ? "aus" : bLiest ? "liest" : m_Fehler[0] ? "fehler" : "da"), s.text (pName);
 	s.f (",\"pfad\":"), s.text (m_Pfad), s.f (",\"nutzer\":"), s.text (m_Ziel.nutzer), s.f (",\"text\":"), s.text (m_Fehler);
-	s.f (",\"filme\":%u,\"gelesen\":%u,\"fassung\":%u", m_nFilme, m_bLiest ? (unsigned) m_Leser.gelesen : m_nFilme, m_nFassung + m_Leser.fassung);
+	s.f (",\"filme\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u", m_nFilme, m_bLiest ? (unsigned) m_Leser.gelesen : m_nFilme, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0);
 	if (!m_bAn)	// Wer schon Musik von der NAS hört, tippt nur noch den Ordner
 	{
 		SmbZiel M;

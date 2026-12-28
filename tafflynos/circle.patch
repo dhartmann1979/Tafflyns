@@ -1,38 +1,31 @@
 diff --git a/addon/wlan/bcm4343.cpp b/addon/wlan/bcm4343.cpp
-index 1432685..238c582 100644
+index 1432685..b095d18 100644
 --- a/addon/wlan/bcm4343.cpp
 +++ b/addon/wlan/bcm4343.cpp
-@@ -21,6 +21,8 @@
- #include <wlan/p9compat.h>
- #include <circle/logger.h>
- #include <circle/machineinfo.h>
-+#include <circle/sched/scheduler.h>
-+#include <wlan/p9error.h>
- #include <circle/sysconfig.h>
- #include <assert.h>
+@@ -118,6 +118,9 @@ boolean CBcm4343Device::SendFrame (const void *pBuffer, unsigned nLength)
+ {
+ 	//hexdump (pBuffer, nLength, "wlantx");
  
-@@ -215,6 +217,20 @@ void CBcm4343Device::RegisterConnectedProvider (TBcm4343ConnectedProvider *pHand
++	// TafflynOS: Ist die Luft voll, staute sich hier alles ohne Ende. Jetzt fällt weg, was zu viel ist, TCP schickt es noch einmal
++	if (qlen (s_EtherDevice.oq) >= 256) return TRUE;
++
+ 	Block *pBlock = allocb (nLength);
+ 	assert (pBlock != 0);
+ 
+@@ -215,6 +218,12 @@ void CBcm4343Device::RegisterConnectedProvider (TBcm4343ConnectedProvider *pHand
  	m_pIsConnected = pHandler;
  }
  
 +extern "C" int ether4330rssi (struct Ether *);
 +int TafflynEmpfang (void)
 +{
-+	// Eine eigene Ablage für Fehler, sonst teilt sich diese Aufgabe die mit dem Rest des Treibers
-+	static struct error_stack_t s_Ablage;
-+	CTask *pTask = CScheduler::Get ()->GetCurrentTask ();
-+	if (!pTask->GetUserData (TASK_USER_DATA_ERROR_STACK))
-+	{
-+		s_Ablage.stackptr = ERROR_STACK_SIZE;
-+		pTask->SetUserData (&s_Ablage, TASK_USER_DATA_ERROR_STACK);
-+	}
 +	return s_EtherDevice.ctlr ? ether4330rssi (&s_EtherDevice) : 0;
 +}
 +
  boolean CBcm4343Device::Control (const char *pFormat, ...)
  {
  	assert (pFormat != 0);
-@@ -337,8 +353,7 @@ void CBcm4343Device::OpenNetEventHandler (ether_event_type_t Type,
+@@ -337,8 +346,7 @@ void CBcm4343Device::OpenNetEventHandler (ether_event_type_t Type,
  		s_pThis->m_bLinkUp = TRUE;
  		break;
  
@@ -43,10 +36,65 @@ index 1432685..238c582 100644
  
  	default:
 diff --git a/addon/wlan/ether4330.c b/addon/wlan/ether4330.c
-index 7a42469..1f8e08c 100644
+index 7a42469..5fb9d28 100644
 --- a/addon/wlan/ether4330.c
 +++ b/addon/wlan/ether4330.c
-@@ -1256,7 +1256,7 @@ intwait(Ctlr *ctlr, int wait)
+@@ -205,6 +205,7 @@ struct Ctlr {
+ 	uchar	txwindow;
+ 	uchar	txseq;
+ 	uchar	rxseq;
++	int	cmdfails;	/* TafflynOS: Befehle ohne Antwort hintereinander */
+ 	ether_event_handler_t *evhndlr;
+ 	void	*evcontext;
+ };
+@@ -1243,20 +1244,53 @@ fwload(Ctlr *ctl)
+  * Communication of data and control packets
+  */
+ 
++/*
++ * TafflynOS: Der Chip sagt mit jedem Rahmen, bis zu welcher Nummer er noch Platz hat. Wie brcmfmac von Linux:
++ * nie darüber hinaus senden, zwei Plätze bleiben für Befehle frei. Früher gingen Befehle ohne Nachsehen hinaus. War
++ * die Luft voll und das Fenster zu, lief die Nummer daran vorbei und der Treiber schickte danach ohne jede Bremse
++ */
++enum{ Cmdcredits = 2 };
++
++static int
++txroom(Ctlr *ctl, int keep)
++{
++	uchar n;
++
++	n = ctl->txwindow - ctl->txseq;
++	return n > keep && n < 0x80;
++}
++
++/* TafflynOS: angefangenen Rahmen nach einem Fehler verwerfen. Wartet nie ewig und wirft selbst keinen Fehler */
++static void
++halt(int bit, ulong cnt)
++{
++	int i;
++
++	if(waserror())
++		return;
++	sdioabort(Fn2);
++	cfgw(Framectl, bit);
++	for(i = 0; i < 200 && (cfgr(cnt+1) != 0 || cfgr(cnt) != 0); i++)
++		;
++	poperror();
++}
++
+ static void
+ intwait(Ctlr *ctlr, int wait)
+ {
+ 	ulong ints, mbox;
+ 	int i;
+ 
+-	if(waserror())
++	if(waserror()){
++		tsleep(&up->sleep, return0, 0, 10);
+ 		return;
++	}
+ 	for(;;){
+ 		sdiocardintr(wait);
  		sbwindow(ctlr->sdregs);
  		i = sdiord(Fn0, Intpend);
  		if(i == 0){
@@ -55,7 +103,97 @@ index 7a42469..1f8e08c 100644
  			continue;
  		}
  		ints = cfgreadl(Fn1, ctlr->sdregs + Intstatus);
-@@ -1459,6 +1459,8 @@ rproc(void *a)
+@@ -1284,6 +1318,12 @@ wlreadpkt(Ctlr *ctl)
+ 	b = allocb(2048);
+ 	p = (Sdpcm*)b->wp;
+ 	qlock(&ctl->pktlock);
++	while(waserror()){	/* TafflynOS: Ohne Fänger blieb die Sperre zu oder das ganze System stehen */
++		halt(Rfhalt, Rfrmcnt);
++		qunlock(&ctl->pktlock);
++		tsleep(&up->sleep, return0, 0, 20);
++		qlock(&ctl->pktlock);
++	}
+ 	for(;;){
+ 		packetrw(0, b->wp, sizeof(*p));
+ 		len = p->len[0] | p->len[1]<<8;
+@@ -1296,11 +1336,7 @@ wlreadpkt(Ctlr *ctl)
+ 		if(lenck != (len ^ 0xFFFF) ||
+ 		   len < sizeof(*p) || len > 2048){
+ 			print("ether4330: wlreadpkt error len %.4x lenck %.4x\n", len, lenck);
+-			cfgw(Framectl, Rfhalt);
+-			while(cfgr(Rfrmcnt+1))
+-				;
+-			while(cfgr(Rfrmcnt))
+-				;
++			halt(Rfhalt, Rfrmcnt);
+ 			continue;
+ 		}
+ 		if(len > sizeof(*p))
+@@ -1308,6 +1344,7 @@ wlreadpkt(Ctlr *ctl)
+ 		b->wp += len;
+ 		break;
+ 	}
++	poperror();
+ 	qunlock(&ctl->pktlock);
+ 	return b;
+ }
+@@ -1317,7 +1354,7 @@ txstart(Ether *edev)
+ {
+ 	Ctlr *ctl;
+ 	Sdpcm *p;
+-	Block *b;
++	Block *volatile b;	/* TafflynOS: wird nach einem Fehler noch gebraucht */
+ 	int len, off;
+ 
+ 	ctl = edev->ctlr;
+@@ -1329,7 +1366,7 @@ txstart(Ether *edev)
+ 	}
+ 	for(;;){
+ 		lock(&ctl->txwinlock);
+-		if(ctl->txseq == ctl->txwindow){
++		if(!txroom(ctl, Cmdcredits)){
+ 			//print("f");
+ 			unlock(&ctl->txwinlock);
+ 			break;
+@@ -1357,13 +1394,9 @@ txstart(Ether *edev)
+ 		if(iodebug) dump("send", b->rp, len);
+ 		qlock(&ctl->pktlock);
+ 		if(waserror()){
+-			if(iodebug) print("halt frame %x %x\n", cfgr(Wfrmcnt+1), cfgr(Wfrmcnt+1));
+-			cfgw(Framectl, Wfhalt);
+-			while(cfgr(Wfrmcnt+1))
+-				;
+-			while(cfgr(Wfrmcnt))
+-				;
++			halt(Wfhalt, Wfrmcnt);
+ 			qunlock(&ctl->pktlock);
++			freeb(b);
+ 			nexterror();
+ 		}
+ 		packetrw(1, b->rp, len);
+@@ -1405,9 +1438,10 @@ rproc(void *a)
+ 		if(p->window != ctl->txwindow || p->fcmask != ctl->fcmask){
+ 			lock(&ctl->txwinlock);
+ 			if(p->window != ctl->txwindow){
+-				if(ctl->txseq == ctl->txwindow)
+-					flowstart = 1;
++				flowstart = 1;
+ 				ctl->txwindow = p->window;
++				if((uchar)(ctl->txwindow - ctl->txseq) > 0x40)	/* TafflynOS: unmöglich, wie in brcmfmac neu ansetzen */
++					ctl->txwindow = ctl->txseq + Cmdcredits;
+ 			}
+ 			if(p->fcmask != ctl->fcmask){
+ 				if((p->fcmask & 1<<2) == 0)
+@@ -1424,6 +1458,8 @@ rproc(void *a)
+ 			q = (Cmd*)(b->rp + sizeof(*p));
+ 			if((q->id[0] | q->id[1]<<8) != ctl->reqid)
+ 				break;
++			if(ctl->rsp != nil)
++				freeb(ctl->rsp);
+ 			ctl->rsp = b;
+ 			wakeup(&ctl->cmdr);
+ 			continue;
+@@ -1459,6 +1495,8 @@ rproc(void *a)
  	}
  }
  
@@ -64,7 +202,7 @@ index 7a42469..1f8e08c 100644
  static void
  linkdown(Ctlr *ctl)
  {
-@@ -1469,7 +1471,7 @@ linkdown(Ctlr *ctl)
+@@ -1469,7 +1507,7 @@ linkdown(Ctlr *ctl)
  #endif
  
  	edev = ctl->edev;
@@ -73,16 +211,113 @@ index 7a42469..1f8e08c 100644
  		return;
  	ctl->status = Disconnected;
  	memset(ctl->bssid, 0, Eaddrlen);
-@@ -1613,7 +1615,7 @@ bcmevent(Ctlr *ctl, uchar *p, int len)
+@@ -1596,6 +1634,20 @@ evstring(uint event)
+ 	return eventnames[event];
+ }
+ 
++/* TafflynOS: höchstens zehn Zeilen je Sekunde, das Protokoll soll den Prozessor nicht aufhalten */
++static int
++evroom(void)
++{
++	static uint since;
++	static int n;
++
++	if(p9secs() != since){
++		since = p9secs();
++		n = 0;
++	}
++	return n++ < 10;
++}
++
+ static void
+ bcmevent(Ctlr *ctl, uchar *p, int len)
+ {
+@@ -1613,7 +1665,7 @@ bcmevent(Ctlr *ctl, uchar *p, int len)
  	event = nhgets(p + 6);
  	status = nhgetl(p + 8);
  	reason = nhgetl(p + 12);
 -	if(EVENTDEBUG)
-+	if(event != 69)	/* TafflynOS: fuer das Protokoll auf der SD-Karte */
++	if(event != 69 && evroom())	/* TafflynOS: fuer das Protokoll auf der SD-Karte */
  		print("ether4330: [%s] status %ld flags %#x reason %ld\n",
  			evstring(event), status, flags, reason);
  	switch(event){
-@@ -1925,6 +1927,10 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
+@@ -1688,11 +1740,13 @@ cmddone(void *a)
+ static void
+ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
+ {
+-	Block *b;
++	Block *volatile b;	/* TafflynOS: Nach einem Fehler gab er sonst einen Block zweimal frei */
+ 	Sdpcm *p;
+ 	Cmd *q;
+-	int len, tlen;
++	int len, tlen, i;
++	volatile int locked;
+ 
++	locked = 0;
+ 	if(write)
+ 		tlen = dlen + rlen;
+ 	else
+@@ -1701,12 +1755,31 @@ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
+ 	b = allocb(len);
+ 	qlock(&ctl->cmdlock);
+ 	if(waserror()){
+-		freeb(b);
++		if(locked){
++			halt(Wfhalt, Wfrmcnt);
++			qunlock(&ctl->pktlock);
++		}
++		if(b != nil)
++			freeb(b);
++		ctl->cmdfails++;
+ 		qunlock(&ctl->cmdlock);
+ 		nexterror();
+ 	}
+ 	memset(b->wp, 0, len);
+-	qlock(&ctl->pktlock);
++	for(i = 0;; i++){	/* TafflynOS: auf Platz im Sendefenster warten */
++		qlock(&ctl->pktlock);
++		if(txroom(ctl, 0))
++			break;
++		qunlock(&ctl->pktlock);
++		if(i == 2500)
++			error("ether4330: kein Platz fuer einen Befehl");
++		tsleep(&up->sleep, return0, 0, 2);
++	}
++	locked = 1;
++	if(ctl->rsp != nil){	/* verspätete Antwort auf einen aufgegebenen Befehl */
++		freeb(ctl->rsp);
++		ctl->rsp = nil;
++	}
+ 	p = (Sdpcm*)b->wp;
+ 	put2(p->len, len);
+ 	put2(p->lenck, ~len);
+@@ -1731,19 +1804,22 @@ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
+ 	if(iodebug) dump("cmd", b->rp, len);
+ 	packetrw(1, b->rp, len);
+ 	ctl->txseq++;
++	locked = 0;
+ 	qunlock(&ctl->pktlock);
+ 	freeb(b);
+ 	b = nil;
+-	USED(b);
+-	sleep(&ctl->cmdr, cmddone, ctl);
++	tsleep(&ctl->cmdr, cmddone, ctl, 5000);	/* TafflynOS: früher wartete er ewig */
+ 	b = ctl->rsp;
+ 	ctl->rsp = nil;
+-	assert(b != nil);
++	if(b == nil)
++		error("ether4330: keine Antwort auf einen Befehl");
++	ctl->cmdfails = 0;
+ 	p = (Sdpcm*)b->rp;
+ 	q = (Cmd*)(b->rp + p->doffset);
+ 	if(q->status[0] | q->status[1] | q->status[2] | q->status[3]){
+ 		print("ether4330: cmd %d error status %ld\n", op, get4(q->status));
+ 		dump("ether4330: cmd error", b->rp, BLEN(b));
++		ctl->cmdfails = -1;	/* er hat geantwortet, der Fänger oben zählt wieder auf 0 */
+ 		error("wlcmd error");
+ 	}
+ 	if(!write)
+@@ -1925,6 +2001,10 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
  	wlcmdint(ctl, 3, 1);		/* DOWN */
  	wlcmdint(ctl, 20, 1);		/* SET_INFRA */
  	wlcmdint(ctl, 118, 1);		/* SET_AP */
@@ -93,7 +328,7 @@ index 7a42469..1f8e08c 100644
  	wlcmdint(ctl, 30, channel);
  	wlcmdint(ctl, 2, 1);		/* UP */
  
-@@ -1944,6 +1950,7 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
+@@ -1944,6 +2024,7 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
  	/* TODO? beacon settings */
  
  	ctl->status = Connected;	/* TODO: check return code as in waitjoin() */
@@ -101,19 +336,72 @@ index 7a42469..1f8e08c 100644
  }
  
  static void
-@@ -2672,6 +2679,22 @@ etherbcmpnp(Ether* edev)
+@@ -2166,6 +2247,25 @@ lproc(void *a)
+ 	}
+ }
+ 
++static void
++eventbits(uchar *eventmask)
++{
++	memset(eventmask, 0xFF, 16);
++#define ENABLE(n)	eventmask[n/8] |= 1<<(n%8)
++#define DISABLE(n)	eventmask[n/8] &= ~(1<<(n%8))
++	DISABLE(40);	/* E_RADIO */
++	DISABLE(44);	/* E_PROBREQ_MSG */
++	DISABLE(54);	/* E_IF */
++	DISABLE(71);	/* E_PROBRESP_MSG */
++	DISABLE(20);	/* E_TXFAIL */
++	DISABLE(124);	/* ? */
++	/* TafflynOS: ESP-NOW besteht aus solchen Rahmen, die gehen uns hier nichts an */
++	DISABLE(59);	/* E_ACTION_FRAME */
++	DISABLE(72);	/* E_P2P_PROBREQ_MSG */
++	DISABLE(75);	/* E_ACTION_FRAME_RX */
++	DISABLE(90);	/* E_ACTION_FRAME_RX_NDIS */
++}
++
+ static void
+ wlinit(Ether *edev, Ctlr *ctlr)
+ {
+@@ -2198,15 +2298,7 @@ wlinit(Ether *edev, Ctlr *ctlr)
+ 		wlsetint(ctlr, "btc_mode", 1);
+ 		wlsetvar(ctlr, "mkeep_alive", keepalive, 11);
+ 	}
+-	memset(eventmask, 0xFF, sizeof eventmask);
+-#define ENABLE(n)	eventmask[n/8] |= 1<<(n%8)
+-#define DISABLE(n)	eventmask[n/8] &= ~(1<<(n%8))
+-	DISABLE(40);	/* E_RADIO */
+-	DISABLE(44);	/* E_PROBREQ_MSG */
+-	DISABLE(54);	/* E_IF */
+-	DISABLE(71);	/* E_PROBRESP_MSG */
+-	DISABLE(20);	/* E_TXFAIL */
+-	DISABLE(124);	/* ? */
++	eventbits(eventmask);
+ 	wlsetvar(ctlr, "event_msgs", eventmask, sizeof eventmask);
+ 	wlcmdint(ctlr, 0xb9, 0x28);	/* SET_SCAN_CHANNEL_TIME */
+ 	wlcmdint(ctlr, 0xbb, 0x28);	/* SET_SCAN_UNASSOC_TIME */
+@@ -2657,6 +2749,7 @@ etherbcmpnp(Ether* edev)
+ 	ctlr = malloc(sizeof(Ctlr));
+ 	memset(ctlr, 0, sizeof(Ctlr));
+ 	ctlr->chanid = Wifichan;
++	ctlr->txwindow = 4;	/* TafflynOS: wie brcmfmac, bis der Chip sein Fenster nennt */
+ 	edev->ctlr = ctlr;
+ 	edev->attach = etherbcmattach;
+ 	edev->transmit = etherbcmtransmit;
+@@ -2672,6 +2765,24 @@ etherbcmpnp(Ether* edev)
  	return 0;
  }
  
 +int
-+ether4330rssi(Ether *edev)	/* TafflynOS: Empfang in dBm, 0 = unbekannt */
++ether4330rssi(Ether *edev)	/* TafflynOS: Empfang in dBm, 0 = unbekannt, 1 = der Chip antwortet nicht */
 +{
 +	Ctlr *ctl;
 +	uchar buf[4];
 +	int v;
 +
-+	if((ctl = edev->ctlr) == nil || waserror())
++	if((ctl = edev->ctlr) == nil)
 +		return 0;
++	if(waserror())
++		return ctl->cmdfails? 1 : 0;
 +	memset(buf, 0, sizeof buf);
 +	wlcmd(ctl, 0, 127, buf, sizeof buf, buf, sizeof buf);	/* GET_RSSI */
 +	poperror();
@@ -124,8 +412,43 @@ index 7a42469..1f8e08c 100644
  void
  ether4330link(void)
  {
+diff --git a/addon/wlan/p9arch.cpp b/addon/wlan/p9arch.cpp
+index cbcf4bb..5863f4c 100644
+--- a/addon/wlan/p9arch.cpp
++++ b/addon/wlan/p9arch.cpp
+@@ -3,6 +3,7 @@
+ #include <circle/synchronize.h>
+ #include <circle/machineinfo.h>
+ #include <circle/interrupt.h>
++#include <circle/sched/scheduler.h>
+ #include <circle/dmachannel.h>
+ #include <circle/bcm2712.h>
+ #include <circle/memio.h>
+@@ -200,6 +201,22 @@ void dmastart (unsigned chan, unsigned dev, unsigned dir, void *from, void *to,
+ 
+ int dmawait (unsigned chan)
+ {
++	// TafflynOS: Bleiben die Daten vom Funkchip aus, stand hier früher das ganze System still, bis der Wächter neu startete.
++	// Ein Block dauert höchstens eine Millisekunde
++	const unsigned nSeit = CTimer::GetClockTicks ();
++	while (s_pDMA->IsActive ())
++	{
++		const unsigned n = CTimer::GetClockTicks () - nSeit;
++		if (n > CLOCKHZ / 10)
++		{
++			delete s_pDMA;			// setzt den Kanal zurück
++			s_pDMA = new CDMAChannel (DMA_CHANNEL_NORMAL);
++			assert (s_pDMA != 0);
++			return -1;
++		}
++		if (n > CLOCKHZ / 1000) CScheduler::Get ()->Yield ();
++	}
++
+ 	if (!s_pDMA->Wait ())
+ 	{
+ 		return -1;
 diff --git a/addon/wlan/p9proc.cpp b/addon/wlan/p9proc.cpp
-index 8373507..862b694 100644
+index 8373507..e014b4e 100644
 --- a/addon/wlan/p9proc.cpp
 +++ b/addon/wlan/p9proc.cpp
 @@ -127,26 +127,37 @@ int canqlock (QLock *qlock)
@@ -174,6 +497,56 @@ index 8373507..862b694 100644
  	}
  	while ((*handler) (param) == 0);
  }
+@@ -155,6 +166,11 @@ void wakeup (Rendez *rendez)
+ {
+ }
+ 
++unsigned p9secs (void)
++{
++	return CTimer::Get ()->GetUptime ();
++}
++
+ int return0 (void *param)
+ {
+ 	return 0;
+@@ -212,7 +228,12 @@ struct error_stack_t *get_error_stack (void)
+ 		(struct error_stack_t *) pTask->GetUserData (TASK_USER_DATA_ERROR_STACK);
+ 	if (errstack == 0)
+ 	{
+-		errstack = &up->errstack;
++		// TafflynOS: Jede Aufgabe braucht ihre eigene Ablage. Früher teilten sich Netz und WLAN-Anmeldung eine, ein Fehler
++		// der einen sprang dann mitten in die andere
++		errstack = new struct error_stack_t;
++		assert (errstack != 0);
++		errstack->stackptr = ERROR_STACK_SIZE;
++		pTask->SetUserData (errstack, TASK_USER_DATA_ERROR_STACK);
+ 	}
+ 
+ 	return errstack;
+diff --git a/addon/wlan/p9proc.h b/addon/wlan/p9proc.h
+index 2166bac..9c91988 100644
+--- a/addon/wlan/p9proc.h
++++ b/addon/wlan/p9proc.h
+@@ -44,6 +44,7 @@ void sleep (Rendez *rendez, sleephandler_t *handler, void *param);
+ void tsleep (Rendez *rendez, sleephandler_t *handler, void *param, unsigned msecs);
+ void wakeup (Rendez *rendez);
+ int return0 (void *param);
++unsigned p9secs (void);		// TafflynOS: Sekunden seit dem Start
+ 
+ #define kproc	__p9kproc
+ void kproc (const char *name, void (*func) (void *param), void *param);
+diff --git a/include/circle/dmachannel.h b/include/circle/dmachannel.h
+index 2e118ef..59fa1c7 100644
+--- a/include/circle/dmachannel.h
++++ b/include/circle/dmachannel.h
+@@ -120,6 +120,7 @@ public:
+ 	/// \return Has the transfer been successful?
+ 	/// \note This is for synchronous calls without completion routine (non-cyclic only).
+ 	boolean Wait (void);
++	boolean IsActive (void);	// TafflynOS: läuft noch
+ 
+ 	/// \brief Get status of the DMA transfer, to be called in the completion routine
+ 	/// \return Has the transfer been successful?
 diff --git a/include/circle/net/netconnection.h b/include/circle/net/netconnection.h
 index 98852cd..af203a2 100644
 --- a/include/circle/net/netconnection.h
@@ -268,6 +641,30 @@ index 566e6eb..10524a7 100644
  #endif
  
  // TASK_STACK_SIZE is the stack size for each task.
+diff --git a/lib/dmachannel.cpp b/lib/dmachannel.cpp
+index af6fb21..fd7c597 100644
+--- a/lib/dmachannel.cpp
++++ b/lib/dmachannel.cpp
+@@ -470,6 +470,19 @@ boolean CDMAChannel::Wait (void)
+ 	return m_bStatus;
+ }
+ 
++boolean CDMAChannel::IsActive (void)	// TafflynOS
++{
++#if RASPPI >= 4
++	assert (m_pDMA4Channel == 0);
++#endif
++
++	PeripheralEntry ();
++	const boolean bActive = read32 (ARM_DMACHAN_CS (m_nChannel)) & CS_ACTIVE ? TRUE : FALSE;
++	PeripheralExit ();
++
++	return bActive;
++}
++
+ boolean CDMAChannel::GetStatus (void)
+ {
+ #if RASPPI >= 4
 diff --git a/lib/net/httpdaemon.cpp b/lib/net/httpdaemon.cpp
 index e9a5a45..5d50694 100644
 --- a/lib/net/httpdaemon.cpp

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Liest Dateien von einer NAS: SMB 2.0.2 bis 3.0.2 mit NTLMv2 und Unterschrift. Kann nur lesen, Schreiben gibt es hier nicht.
-// Verschlüsselte Freigaben und SMB 1 gehen nicht. Alle Aufrufe warten auf das Netz, eine Verbindung gehört immer nur einer Aufgabe
+// Kann die NAS nichts davon, geht es mit SMB 1 weiter, auch dort nur mit NTLMv2. Verschlüsselte Freigaben gehen nicht. Alle Aufrufe warten auf das Netz, eine Verbindung gehört immer nur einer Aufgabe
 #pragma once
 #include "../sprache/http.h"
 
@@ -11,7 +11,7 @@ struct SmbZiel {
 
 class Smb {
  public:
-  enum class Lage : uint8_t { Gut, Netz, Anmeldung, Freigabe, Verboten, Alt, Geheim, Weg, Kaputt };  // Weg: Datei oder Ordner gibt es nicht
+  enum class Lage : uint8_t { Gut, Netz, Anmeldung, Freigabe, Verboten, Alt, Geheim, Weg, Kaputt, Uralt };  // Weg: Datei oder Ordner gibt es nicht
   static constexpr uint32_t kStueck = 65536;
   explicit Smb(Netzleitung& n) : netz_(n) {}
   ~Smb() { trenne(); delete[] p_; }
@@ -19,6 +19,7 @@ class Smb {
   void trenne();
   bool da() { return netz_.verbunden() && baum_; }
   Lage lage() const { return lage_; }
+  bool alt() const { return alt_; }  // Die letzte gelungene Verbindung lief über SMB 1
   static const char* text(Lage l);
 
   struct Datei { uint8_t id[16]; uint64_t groesse = 0; bool offen = false; };
@@ -31,15 +32,18 @@ class Smb {
   class Liste {
    public:
     explicit Liste(Smb& s) : s_(s) {}
-    ~Liste() { s_.schliesse(d_); delete[] p_; }
-    bool oeffne(const char* pfad) { return s_.oeffne(pfad, &d_, true); }
+    ~Liste() { if (sucht_) s_.sucheZu(nummer_); s_.schliesse(d_); delete[] p_; }
+    bool oeffne(const char* pfad) { return s_.eins_ ? suche(pfad) : s_.oeffne(pfad, &d_, true); }
     bool naechster(Eintrag* e);  // false: Ende, oder s.lage() ist nicht Gut
    private:
+    bool suche(const char* pfad);  // SMB 1: der nächste Schwung nach p_, nullptr = dieselbe Suche weiter
     Smb& s_;
     Datei d_;
     uint8_t* p_ = nullptr;
     uint32_t n_ = 0, ab_ = 0;
-    bool erstes_ = true, ende_ = false;
+    uint32_t zuletzt_ = 0, zahl_ = 0, spur_ = 0;  // SMB 1: letzter Eintrag, wie viele noch kommen, Prüfzahl seines Namens
+    uint16_t nummer_ = 0;
+    bool erstes_ = true, ende_ = false, sucht_ = false;
   };
 
  private:
@@ -47,9 +51,20 @@ class Smb {
   static constexpr uint32_t kPlatz = kStueck + 1024, kSenden = 2600;
   uint8_t* anfang(uint16_t befehl, uint32_t laenge);             // Platz für den Inhalt, genullt
   bool ruf(uint32_t laenge, uint32_t* status, uint32_t frist = 15000);  // schickt ab und wartet auf die Antwort in p_
+  bool tausche(uint32_t n, uint32_t* status, uint32_t frist);    // dasselbe mit der ganzen Länge samt Kopf
+  bool empfange(uint32_t* status, uint32_t ab, uint32_t frist);
+  bool weg(Lage l) { trenne(); return scheitere(l); }
   bool genau(uint8_t* z, uint32_t n, uint32_t ab, uint32_t frist);
   bool anmelden(const SmbZiel& z);
   void unterschreibe(uint8_t* m, uint32_t n);
+  bool zwei(const SmbZiel& z, uint16_t port, bool* stumm);  // stumm: nimmt an, sagt aber nichts
+  // SMB 1. Die Stelle für Daten zählt ab dem Kopf
+  bool eins(const SmbZiel& z, uint16_t port);
+  bool anmelden1(const SmbZiel& z, const uint8_t* aufgabe, uint32_t marke, uint8_t modus);
+  uint8_t* anfang1(uint8_t befehl, uint8_t worte);            // Platz für die Worte
+  bool ruf1(uint32_t ende, uint32_t* status, uint8_t worte = 0, uint32_t frist = 15000);  // worte: so viele braucht eine gute Antwort
+  int lies1(const Datei& d, uint64_t ab, uint8_t* z, uint32_t n);
+  void sucheZu(uint16_t nummer);
   bool scheitere(Lage l) { lage_ = l; return false; }
   Netzleitung& netz_;
   uint8_t s_[kSenden];
@@ -60,5 +75,10 @@ class Smb {
   uint64_t nr_ = 0, sitzung_ = 0;
   uint8_t schluessel_[16];
   bool signiert_ = false;
+  bool eins_ = false, alt_ = false;
+  uint8_t antwort_[52];  // SMB 1 ohne NTLMSSP: gehört mit zum Schlüssel
+  uint32_t antwortLen_ = 0, faehig_ = 0;
+  uint64_t ersteNr_ = 0;  // SMB 1 zählt die Unterschriften ab der Anmeldung
+  uint16_t zeichen_ = 0;  // Flags2
   Lage lage_ = Lage::Gut;
 };

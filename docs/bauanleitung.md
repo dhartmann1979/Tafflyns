@@ -13,6 +13,7 @@ Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firm
 | <img src="bilder/geraete/rundes-geraet.png" width="40" alt=""> | [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
 | <img src="bilder/geraete/cyd.png" width="40" alt=""> | [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | nur Firmware | ungetestet |
 | <img src="bilder/geraete/ohne-display.png" width="40" alt=""> | [Board ohne Display](#tafflyn-ohne-display) | Tafflyn | nur Firmware | ungetestet |
+|  | [Sprachstation](#sprachstation) | Tafflyn mit Ohren und Stimme | elf Kabel | ungetestet |
 | <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | nur Firmware | **läuft auf echter Hardware** |
 | <img src="bilder/geraete/tv-basis.png" width="40" alt=""> | [TV-Basis](#tv-basis) | Basis mit Bildschirm | Firmware, Umbau freiwillig | **läuft auf echter Hardware**, Klang nicht bestätigt |
 | <img src="bilder/geraete/buero-basis.png" width="40" alt=""> | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | vier Kabel | **läuft auf echter Hardware**, Sensor nicht bestätigt |
@@ -170,6 +171,30 @@ Ein nacktes Entwicklerboard als vollwertiges Tafflyn, bedient über eine Basis. 
 3. Im Webinterface der Basis unter **Zuhause** die Anfrage von „Ohne Display“ annehmen und ein Ei aussuchen.
 
 **Es läuft, wenn** die LED blau an- und abschwillt. Bleibt sie dunkel, sitzt sie an einem anderen Pin als GPIO 48, alles andere geht trotzdem. [Mehr dazu](handbuch.md#tafflyn-ohne-display)
+
+## Sprachstation
+
+Ein [Tafflyn ohne Display](#tafflyn-ohne-display), das hört und spricht. **Ungetestet**, ein Versuchsaufbau auf dem Steckbrett.
+
+**Du brauchst** ein ESP32-S3-Entwicklerboard N16R8 oder N8R8, das Mikrofon INMP441, den Verstärker MAX98357A und einen Lautsprecher mit 4 oder 8 Ohm. [Teile und Preise](bestellliste.md#sprachstation)
+
+1. Das Board vom Strom trennen und das Mikrofon anschließen:
+
+   | INMP441 | VDD | GND | L/R | SCK | WS | SD |
+   |---|---|---|---|---|---|---|
+   | **ESP32-S3** | 3V3 | GND | GND | 4 | 5 | 6 |
+
+2. Den Verstärker anschließen, **GAIN** und **SD** bleiben frei:
+
+   | MAX98357A | VIN | GND | LRC | BCLK | DIN |
+   |---|---|---|---|---|---|
+   | **ESP32-S3** | 5V | GND | 12 | 13 | 14 |
+
+3. Den Lautsprecher an **+** und **−** des Verstärkers, nie an GND.
+4. Noch einmal prüfen: Das Mikrofon verträgt nur 3,3 Volt.
+5. [Firmware aufspielen](#firmware-aufspielen): Modul **Mainmodul**, Board **Sprachstation**. Danach weiter wie beim Tafflyn ohne Display.
+
+**Es läuft, wenn** dein Tafflyn nach dem Schlüpfen Laute von sich gibt und auf seinen Namen reagiert. Bleibt es stumm, miss nach, ob am Anschluss 5V wirklich 5 Volt ankommen. Auf manchen Boards fehlt dafür eine Lötbrücke, dann nimm 3V3 für VIN.
 
 ## Rundes Gerät mit Gehäuse
 

@@ -991,6 +991,7 @@ Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards 
 | Mainmodul | [LilyGO T-Deck oder T-Deck Plus](#bedienung-am-t-deck) | Tastatur, Rollkugel, Touch | läuft auf echter Hardware (T-Deck Plus) |
 | Mainmodul | CYD 2.8 Zoll (ESP32-2432S028R) | Touch | gebaut, noch nicht eingeschaltet |
 | Mainmodul [ohne Display](#tafflyn-ohne-display) | ESP32-S3-Entwicklerboard N16R8 oder N8R8 mit WS2812 | über Basis und Webinterface; am Board BOOT-Taste, Status-LED | gebaut, am Gerät noch ungeprüft |
+| Mainmodul mit Mikrofon und Lautsprecher ([Sprachstation](bauanleitung.md#sprachstation)) | ESP32-S3-Entwicklerboard N16R8 oder N8R8, INMP441, MAX98357A | mit der Stimme, sonst wie oben | Versuch, am Gerät noch ungeprüft |
 | Mainmodul ohne Display | ESP32-Entwicklerboard mit 4 MB | wie oben, einfache LED | Versuch |
 | Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812 | BOOT-Taste, Status-LED | läuft auf echter Hardware |
 | [TV-Basis](#tv-basis-nerdminer-tv) | NMMiner NM-TV-154 („Nerdminer TV“ 1,54 Zoll) mit Lautsprecher und WS2812 | Touch-Taste, Bildschirm | läuft, Klang noch nicht bestätigt |
@@ -1133,6 +1134,7 @@ Liegen auf der Basis Sicherungen, fragt es nach dem Bekanntmachen, ob du eine da
 Gut zu wissen:
 
 - Es funkt dauernd, damit es schnell antwortet. Lass es deshalb am USB-Netzteil.
+- Mit Mikrofon und Lautsprecher am Board hört und spricht es auch, siehe [Sprachstation](bauanleitung.md#sprachstation).
 - Ohne Mikrofon lernt es keine Wörter und Stimmen durch Zuhören. Künste, Sätze, Namen und Spiele gehen über das Webinterface.
 - Umziehen aufs Handy geht nicht, denn dafür müsste es einen Code anzeigen. Aufheben und an ein anderes Gerät weitergeben geht über die [Sicherungen](#sicherungen-und-zurückholen).
 - Es findet nur Basen ohne Gruppen-Passwort, weil du ihm keines eintippen kannst.

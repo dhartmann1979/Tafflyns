@@ -12,6 +12,7 @@
 | <img src="bilder/geraete/t-deck.png" width="40" alt=""> | [T-Deck Plus](#t-deck-und-t-deck-plus) | Tafflyn mit Tastatur | 120 € | **läuft** |
 | <img src="bilder/geraete/rundes-geraet.png" width="40" alt=""> | [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | 50 bis 65 € | ungetestet |
 | <img src="bilder/geraete/cyd.png" width="40" alt=""> | [CYD 2,8 Zoll](#cyd-28-zoll) | Tafflyn | 13 € | ungetestet |
+|  | [Sprachstation](#sprachstation) | Tafflyn mit Ohren und Stimme | Board und rund 25 € | ungetestet |
 | <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | Board, Kabel und Netzteil | **läuft** |
 | <img src="bilder/geraete/tv-basis.png" width="40" alt=""> | [TV-Basis](#tv-basis) | Basis mit Bildschirm | wechselt | **läuft** |
 | <img src="bilder/geraete/buero-basis.png" width="40" alt=""> | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | Board und 21 € für den Sensor | **läuft**, Sensor nicht bestätigt |
@@ -65,6 +66,18 @@
 <img src="bilder/geraete/ohne-display.png" width="88" align="right" alt="">
 
 Dasselbe Board wie bei der [einfachen Basis](#einfache-basis), N16R8 oder N8R8.
+
+## Sprachstation
+
+> Preise und Lieferbarkeit vom 28.12.2026.
+
+| Teil | Wo bestellen | Preis (ca.) | Worauf achten |
+|---|---|---|---|
+| ESP32-S3-Entwicklerboard | wie bei der [einfachen Basis](#einfache-basis) | | N16R8 oder N8R8, nicht N8 oder N16 |
+| Mikrofon **INMP441** | [Roboter-Bausatz, 5 Stück](https://www.roboter-bausatz.de/p/5x-inmp441-mikrofonmodul-i2s-mems-mikrofon-24-bit-fuer-esp32) · einzeln bei [Makeroo](https://makeroo.de/products/inmp441-mems-mikrofon-modul-i2s-omnidirektional-digital-fur-esp32-arduino-raspberry-pi) (zuletzt ausverkauft) | 13,94 € für 5, einzeln 2,49 € | Stiftleiste liegt oft nur lose dabei |
+| Verstärker **MAX98357A** | [Roboter-Bausatz](https://www.roboter-bausatz.de/p/max98357a-i2s-verstaerker) | 3,55 € | Stiftleiste liegt oft nur lose dabei |
+| Lautsprecher, 4 oder 8 Ohm, 2 bis 3 W | [BerryBase, 3 W mit Gehäuse](https://www.berrybase.de/en/mono-cabinet-speaker-3w-4-ohm) (zuletzt ausverkauft) | 5,50 € | jeder andere mit diesen Werten geht auch |
+| Steckbrett und Kabel | | | rund 15 Kabel |
 
 ## Rundes Gerät mit Gehäuse
 

@@ -49,7 +49,7 @@ static int Befehl (u32int nr, u32int arg, u32int *antwort)
 	else if (nr == 2 || nr == 9) art |= SdLang;
 	if (nr == 53) gut = sd_daten (1, nr, arg, art | (arg >> 31 ? SdSchreiben : 0), r, s_nBlock, s_nAnzahl ? s_nAnzahl : 1);
 	else gut = sd_befehl (1, nr, arg, art, r);
-	if (!gut)
+	if (!gut && nr)			// auf Befehl 0 antwortet niemand
 	{
 		static unsigned s_n;
 		if (s_n++ < 12) CLogger::Get ()->Write ("sdio", LogWarning, "Befehl %u (%x) scheitert", (unsigned) nr, (unsigned) arg);

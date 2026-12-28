@@ -65,7 +65,7 @@ def abschliessen(z):
 
 def kern(r):
     f = HIER / "kern.config"
-    dtbs = [f"{x['dtb']}.dtb" for x in RECHNER.values() if x["arch"] == r["arch"]]
+    dtbs = [f"{x['dtb']}.dtb" for x in RECHNER.values() if x["arch"] == r["arch"] and "dtb" in x]
     art = r["arch"] + ("-probe" if "dazu" in r else "")
     z, da = fertig(f"kern-{art}", f, QUELLEN["linux"][1], r.get("dazu", ""), *dtbs)
     if da:
@@ -86,7 +86,7 @@ def kern(r):
 
 
 def uboot(r):
-    z, da = fertig(f"uboot-{r['uboot']}", HIER / "uboot.config", QUELLEN["uboot"][1], QUELLEN["tfa"][1])
+    z, da = fertig(f"uboot-{r['uboot']}", HIER / "uboot.config", QUELLEN["uboot"][1], QUELLEN["tfa"][1], "karte steckt")
     if da:
         return z
     q, bau = quelle("uboot"), BAU / "bau" / f"uboot-{r['uboot']}"
@@ -97,6 +97,9 @@ def uboot(r):
         umwelt |= {"BL31": str(t / "build/sun50i_h616/release/bl31.bin"), "SCP": "/dev/null"}
     bau.mkdir(parents=True, exist_ok=True)
     make = ["make", "-s", f"-j{KERNE}", f"CROSS_COMPILE={r['vor']}-", f"O={bau}"]
+    if r["uboot"] == "bananapi_m2_zero":
+        # Ob eine Karte steckt, meldet diese Platine je nach Baujahr genau umgekehrt. Er startet aber von ihr, also steckt sie
+        (q / "arch/arm/dts/sun8i-h2-plus-bananapi-m2-zero-u-boot.dtsi").write_text('#include "sunxi-u-boot.dtsi"\n&mmc0 { /delete-property/ cd-gpios; broken-cd; };\n')
     los(*make, f"{r['uboot']}_defconfig", cwd=q)
     los(q / "scripts/kconfig/merge_config.sh", "-m", "-O", bau, bau / ".config", HIER / "uboot.config", cwd=q)
     los(*make, "olddefconfig", cwd=q)

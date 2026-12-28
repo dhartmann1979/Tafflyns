@@ -1,6 +1,5 @@
-0.5.27
+0.5.28
 **Neu**
 
-- TafflynOS läuft jetzt auch auf dem Banana Pi M2 Zero, ganz ohne Linux, genauso wie auf dem Raspberry Pi. Auf dem Orange Pi Zero 2 läuft es mit Netzwerkkabel.
-- Beides ist bisher nur im Emulator geprüft, noch nicht auf echten Geräten. Beim Banana Pi fehlt vor allem der Test mit echtem WLAN. Mikrofone gehen auf beiden noch nicht.
-- Die SD-Karte dafür schreibst du in der Tafflyns-App ab 1.9.0: Technik, Flashen, SD-Karte.
+- Banana Pi M2 Zero: Die SD-Karte startet jetzt auf allen Baujahren der Platine. Wer schon eine Karte mit 0.5.27 geschrieben hat, schreibt sie bitte neu.
+- Auf echten Geräten ist die Fassung für Banana Pi M2 Zero und Orange Pi Zero 2 noch nicht geprüft.

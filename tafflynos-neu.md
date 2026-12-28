@@ -1,6 +1,6 @@
-0.5.41
-**Neu**
+0.5.42
+**Behoben**
 
-- **In der Galaxie leuchten:** Auf der [Galaxiekarte](https://www.tafkardarso.de/galaxie) kann jetzt auch dein Zuhause ein Stern sein. Unter „System“, „Galaxie“ wählst du deine Gegend selbst, siehst vorher genau, was alle sehen, und zündest den Stern an. Ab Werk ist das aus, und ohne deine Zustimmung geht nichts hinaus. Mit „Stern löschen“ ist er wieder weg.
+- **Schilder in Tafflyns Welt liegen nicht mehr immer im Vordergrund:** Steht ein Haus, ein Baum, ein Hügel oder der Ballon davor, verschwindet das Schild dahinter. Das gilt auch für die Namen von Bergen, Orten, Funknachbarn und Sternen.
 
-Die Karte ist erst erreichbar, wenn die Website mit eingeschalteter Galaxiekarte läuft. Bis dahin versucht es TafflynOS von selbst weiter. Geprüft in der Emulation, noch nicht auf einem echten Raspberry Pi.
+Geprüft im Browser am PC, noch nicht auf einem echten Raspberry Pi oder Handy.

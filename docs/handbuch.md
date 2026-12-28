@@ -13,6 +13,7 @@
 | ein Gerät bauen ([Bauanleitung](bauanleitung.md), [Teile](bestellliste.md)) und Firmware aufspielen | [Fertige Boards](#17-probelauf-mit-fertigen-boards) |
 | eine Basis einrichten | [Einrichten mit dem Handy](#einrichten-mit-dem-handy) |
 | Updates bekommen | [Die Basis und Updates](#11-die-basis-und-updates-am-tafflyn) |
+| mein ausgewachsenes Tafflyn ausziehen lassen | [Ausziehen in Tafflyns Welt](#ausziehen-in-tafflyns-welt) |
 | mein Tafflyn aufs Handy oder die Uhr holen | [Umziehen mit dem Handy](#20-umziehen-mit-dem-handy) |
 | Briefe verschicken, Post und Archiv nutzen | [Post, Archiv und Display-Basis](#21-post-archiv-und-display-basis) |
 | etwas reparieren | [Problemlösung](#13-problemlösung) |
@@ -157,6 +158,8 @@ Trag dein Tafflyn ruhig herum! Es erkennt Räume an den Funksignalen in der Umge
 Hier siehst du Name und Stufe, darunter den **Artnamen** (z. B. „Blau-Ritter mit Hörnern“: Farbe oder Muster, Familie, Anhang), die Charakterzüge und ganz unten den **Aufsatz-Code**. Wie du dich kümmerst, bestimmt, wie es sich weiterentwickelt.
 
 **Schon erwachsen, aber 0 Tage alt?** Bis Version 0.9.0 ließ sich die Entwicklung auch am Gerät zum Testen beschleunigen. Das gibt es nur noch in der PC-App. Auf Geräten sind Tafflyns nach 25 Tagen erwachsen, dort läuft die Zeit immer normal.
+
+**Die letzte Stufe heißt „Ausgewachsen“.** Sie kommt mit 35 Tagen. Du erkennst sie am Schal und am Leuchten. Danach möchte dein Tafflyn ausziehen, siehe [Ausziehen in Tafflyns Welt](#ausziehen-in-tafflyns-welt).
 
 **Jedes Wesen sieht anders aus.** Form, Farbe, Muster und Anhänge kommen aus seinen Genen und zeigen sich mit jeder Stufe deutlicher. Es gibt keine zwei gleichen.
 
@@ -412,7 +415,7 @@ Unter dem runden Display steht **Ausbrüten**, solange dein Tafflyn im Ei ist, d
 ![Ausbrüten und Großziehen am PC](bilder/app/kapsel.png)
 
 - **Das Display** bedienst du wie am Gerät: tippen, streicheln, wischen, lange drücken.
-- **Der Weg** zeigt, wie weit es vom Ei bis zum Erwachsenen ist.
+- **Der Weg** zeigt, wie weit es vom Ei bis zur letzten Stufe ist.
 - **Der Rat** sagt, was es gerade braucht, mit dem passenden Knopf dazu, etwa **Ei wärmen**.
 - **Die Werte:** beim Ei die Wärme, danach Bedürfnisse, Gesundheit und wie selbstständig es schon ist. Darunter steht, was es als Nächstes allein kann, wenn der Platz reicht.
 
@@ -424,7 +427,7 @@ Zurück geht es mit dem Kreuz, am PC auch mit **Esc**, am Handy mit der Zurück-
 
 Steht im selben Heimnetz ein Raspberry Pi mit TafflynOS, findet ihn die App von selbst. Oben am **Basis-Modus** steht dann **gefunden, zu Besuch**. Deine Tafflyns aus der App sind auf der Basis zu sehen und treffen über die Funkbrücke die Tafflyns auf den Geräten. Anmelden musst du dafür nichts. Zu Besuch sind sie in beiden Modi, auch dort leben sie weiter.
 
-Bewohner der Basis werden sie erst, wenn sie auf ein Gerät umziehen, siehe [Umziehen mit dem Handy](#20-umziehen-mit-dem-handy).
+Bewohner der Basis werden sie, wenn sie ausgewachsen sind und du sie ziehen lässt, siehe [Ausziehen in Tafflyns Welt](#ausziehen-in-tafflyns-welt).
 
 - **Am PC** gilt das, solange die App läuft, auch mit geschlossenem Fenster. Im Zeitraffer funken sie nicht mit.
 - **Am Handy** gilt das bei offener App. Mit **Handy → App → Immer zu Besuch** bleiben sie auch bei geschlossener App dort. Das braucht mehr Akku und ist ab Werk aus. Android zeigt solange eine Mitteilung.
@@ -2151,7 +2154,7 @@ Ab TafflynOS 0.5.14 ist **Tafflyns Welt** weitläufiger und abends beleuchtet. D
 
 **Umsehen:** Ziehen dreht, zwei Finger oder das Mausrad zoomen. Tipp auf ein Schild, um hinzugehen, dort auf einen Raum oder ein Tafflyn. Während du zuschaust, bleibt der Blick, wo er ist.
 
-**Wohnen:** Junge Tafflyns haben jedes eine eigene Kapsel. Erwachsene wohnen im Hochhaus, danach in Eigenheimen. Mit jedem Bewohner wächst die Welt, und jede Woche entsteht etwas Neues aus der Erfinderwerkstatt.
+**Wohnen:** Junge Tafflyns haben jedes eine eigene Kapsel. Erwachsene wohnen im Hochhaus, danach in Eigenheimen. Wer [ausgezogen](#ausziehen-in-tafflyns-welt) ist, wohnt fest dort. Mit jedem Bewohner wächst die Welt, und jede Woche entsteht etwas Neues aus der Erfinderwerkstatt.
 
 **Deine Heimat am Horizont:** Mit einem Ort im Modul **Wetter** fragt die Welt einmal, ob sie aussehen soll wie bei dir zu Hause.
 
@@ -2176,6 +2179,38 @@ Ab TafflynOS 0.5.14 ist **Tafflyns Welt** weitläufiger und abends beleuchtet. D
 **Zeitung lesen:** Geh zu **Zeitung und Fernsehen** und drück **Zeitung lesen**. Ein Tipp auf eine Überschrift öffnet den Artikel bei der Zeitung. Meldungen, die nichts für Kinder sind, lässt die Basis weg, so gut sie das an der Überschrift erkennt. Auf dem Dorfplatz laufen Nachrichten und Wetter auf Tafflyn TV.
 
 > Im Browser und im Emulator geprüft, am echten Pi und auf echten Handys noch nicht. Ruckelt es bei dir, sag bitte Bescheid.
+
+### Ausziehen in Tafflyns Welt
+
+Mit 35 Tagen ist ein Tafflyn ausgewachsen. Dann fragt es, ob es in Tafflyns Welt ziehen darf. Sagst du Ja, wohnt es danach auf deinem Raspberry Pi, und auf dem Gerät oder in der App ist Platz für ein neues Ei.
+
+![Am Gerät: ausgewachsen, die Frage, der Umzug und die Ankunft](bilder/umzug-welt/geraet.png)
+
+**Das brauchst du:**
+
+- TafflynOS ab 0.5.15 auf dem Raspberry Pi
+- Tafflyns ab 1.8.0 auf dem Gerät oder in der App
+- für Geräte eine verbundene Funkbrücke mit der neuesten Firmware, und das Gerät muss der Basis [bekannt](#tafflyns-mit-der-basis-bekannt-machen) sein
+- für die App: PC oder Handy im selben Heimnetz
+
+**So zieht es um:**
+
+1. Dein Tafflyn fragt **Darf ich ausziehen?** Das macht es nur, wenn eine Basis in der Nähe ist.
+2. Tipp auf **Ja, zieh los!** Mit **Bleib noch** fragt es nach einer Woche wieder.
+3. Lass Gerät oder App an, bis **Gut angekommen!** erscheint. Bis dahin kannst du abbrechen.
+4. Such ein neues Ei aus. In der App leben deine anderen Tafflyns einfach weiter.
+
+![Karte auf der Startseite der Basis](bilder/umzug-welt/basis.png)
+
+Bei Geräten geht es auch von der Startseite der Basis aus: Drück dort **Einziehen lassen**.
+
+**Es geht keines verloren.** Die Basis speichert zuerst alles, was dein Tafflyn weiß. Erst danach gibt das Gerät seinen Platz frei. Bricht der Funk ab oder fällt der Strom aus, macht die Basis von allein weiter. Findet sie nicht heraus, ob es schon ausgezogen ist, fragt sie dich auf der Startseite.
+
+**Noch nicht möglich: zurückholen.** Der Weg von Tafflyns Welt auf ein freies Gerät kommt mit einer späteren Version. Das ganze Gedächtnis bleibt bis dahin auf der Basis. Willst du dein Tafflyn weiter bei dir haben, wähl **Bleib noch**. In Tafflyns Welt siehst du ihm zu, Neues lernt es dort noch nicht.
+
+![In der App: der Weg bis zur letzten Stufe](bilder/umzug-welt/app.png)
+
+> Der Umzug aus der App ist mit TafflynOS im Emulator geprüft, auch mit Funklöchern und Stromausfall. Der Umzug vom Gerät ist nur am PC nachgestellt. Auf echten Geräten noch nicht erprobt: Sichere dein Tafflyn vorher, siehe [Sicherungen und Zurückholen](#sicherungen-und-zurückholen).
 
 ### Stammbaum auf dem Raspberry Pi
 
@@ -2249,6 +2284,67 @@ Es passen 60 Lieder auf eine Kassette und zwölf Kassetten ins Regal. Aufnehmen 
 > Die Zeiger am Verstärker folgen Lautstärke und Takt. Den echten Pegel verraten die Lautsprecher nicht.
 >
 > Am PC und im Emulator geprüft, mit einer echten SMB-Freigabe (Samba) und nachgebautem Sonos und Spotify. Am echten Pi, mit einer gekauften NAS und mit echtem Spotify noch nicht.
+
+### Kino auf dem Raspberry Pi
+
+Ab TafflynOS 0.5.16 gibt es die Seite **Kino**: Filme, Serien und eigene Videos von deiner NAS mit Plakat, dazu Neues von deinen Lieblingskanälen auf YouTube. Filme und Plakate auf den Bildern sind erfunden.
+
+![Kinosaal mit Vorhang, Leinwand und Tafflyns auf den Sitzen, darunter das Programm mit Plakaten](bilder/kino/kino.png)
+
+**Einrichten**
+
+![Modul Kino in der Modulverwaltung](bilder/kino/modul.png)
+
+1. Schalte unter **System → Module** das **Kino** ein. Ab Werk ist es aus. Danach steht **Kino** oben im Menü.
+2. Drück auf der Seite **Kino** auf **NAS verbinden**.
+3. Trag den Ordner ein, zum Beispiel `//192.168.178.20/filme`, dazu Benutzer und Passwort. Für einen offenen Ordner bleibt beides leer. Hörst du schon Musik von derselben NAS, ist das meiste ausgefüllt, und das Passwort darf leer bleiben.
+4. Die Basis liest Titel und Plakate ein. Du kannst dabei schon schauen.
+
+![Fenster, in dem du den Filmordner einträgst](bilder/kino/nas.png)
+
+Die Filme bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jede Nacht sieht sie nach Neuem. Die NAS muss SMB 2 oder 3 können. Verlangt sie Verschlüsselung, geht es nicht.
+
+**So findet das Kino Plakate und Titel**
+
+| Was du hast | Wie es heißen soll |
+|---|---|
+| Film | `Zwölf Laternen (2021)/film.mp4` oder `Zwölf Laternen (2021).mp4` |
+| Plakat zum Film | `poster.jpg` oder `folder.jpg` im Ordner des Films, oder `Zwölf Laternen (2021)-poster.jpg` daneben |
+| Serie | `Die Dachbodenbande/Staffel 1/S01E01 Der Schlüssel.mkv` |
+| Beschreibung | eine `.nfo`-Datei, wie Kodi, Jellyfin oder Emby sie anlegen |
+
+Gibt es kein Plakat, malt das Kino selbst eins. Als Film zählt, was mindestens 45 Minuten läuft oder eine passende `.nfo` hat. Kürzeres steht unter **Eigene Videos**, sortiert nach Ordnern. Ordner von DVD und Blu-ray (`VIDEO_TS`, `BDMV`) liest es nicht.
+
+**Schauen**
+
+![Angaben zum Film mit den Knöpfen Film ab und In VLC öffnen](bilder/kino/dialog.png)
+
+Tippe auf ein Plakat und dann auf **Film ab**. Der Vorhang geht auf, das Licht im Saal folgt dem Film, und deine Tafflyns sitzen im Publikum. Der Film läuft im Browser auf deinem Handy, Tablet oder PC. Hörst du mittendrin auf, geht es beim nächsten Mal dort weiter, auch auf einem anderen Gerät.
+
+![Ein Film läuft im Kinosaal](bilder/kino/film.png)
+
+> **Kein Bild oder kein Ton?** Der Raspberry Pi rechnet Filme nicht um. Sicher laufen MP4-Dateien mit H.264 und AAC. HEVC, AC-3 oder DTS kann nicht jeder Browser. Drück dann auf **In VLC öffnen**, dafür muss VLC auf dem Gerät installiert sein.
+
+**YouTube-Highlights**
+
+![YouTube-Highlights von zwei Kanälen](bilder/kino/youtube.png)
+
+1. Öffne bei YouTube einen Kanal, eine Playlist oder ein Video, tippe auf **Teilen** und kopiere den Link.
+2. Füg ihn im Reiter **YouTube-Highlights** ein.
+
+Das Kino zeigt die meistgesehenen der letzten 15 Videos und sieht alle sechs Stunden nach. Ein Konto brauchst du nicht. Klappt es bei YouTube einmal nicht, bleibt die letzte Liste stehen. Dabei sieht YouTube die Internetadresse deines Anschlusses.
+
+**In Tafflyns Welt**
+
+![Kino in Tafflyns Welt, auf der Leinwand läuft der Film](bilder/kino/welt.png)
+
+Läuft bei dir ein Film, läuft er ohne Ton auch im Kino in Tafflyns Welt. Deine Plakate hängen dort im Foyer.
+
+<img src="bilder/kino/handy.png" width="260" alt="Kino am Handy">
+
+> **Gut zu wissen:** Wer in deinem Heimnetz die Adresse eines Films kennt, kann ihn ohne Anmeldung abspielen, sonst könnten VLC und Tafflyns Welt ihn nicht zeigen. Die Adressen sind zufällig, die Liste der Filme gibt es nur mit Passwort. Das NAS-Passwort steht auf der SD-Karte der Basis und in ihrer nächtlichen Sicherung.
+>
+> Am PC und im Emulator geprüft, mit einer echten SMB-Freigabe (Samba) und nachgebautem YouTube. Am echten Pi, mit einer gekauften NAS und mit dem echten YouTube noch nicht.
 
 ### Funkland auf dem Raspberry Pi
 

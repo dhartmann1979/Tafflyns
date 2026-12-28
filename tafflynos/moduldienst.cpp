@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+#include "kinodienst.h"
 #include "musikdienst.h"
 #include "moduldienst.h"
 #include "funkradio.h"
@@ -359,6 +360,7 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		if (*pFehler) return pFehler;
 		CMeshDienst::Nachstarten ();
 		CMusikDienst::Nachstarten ();
+		CKinoDienst::Nachstarten ();
 		if (*z == '1' && !strcmp (a, "wetter")) m_bWetterNeu = TRUE;
 		return "";
 	}
@@ -474,6 +476,7 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 		if (m == modul::Himmel) return TRUE;
 		if (m == modul::Zeitung) return s_pIch->m_Zeitung.n > 0;
 		if (m == modul::Musik) return CMusikDienst::Get () && CMusikDienst::Get ()->Fertig ();
+		if (m == modul::Kino) return CKinoDienst::Get () && CKinoDienst::Get ()->Fertig ();
 		if (m >= modul::Mesh) return CMeshDienst::Get () && CMeshDienst::Get ()->Fertig (m);
 		return CSprachDienst::Get () && CSprachDienst::Get ()->Fertig (m);
 	});

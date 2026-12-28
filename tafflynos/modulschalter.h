@@ -6,7 +6,7 @@
 
 namespace modul
 {
-enum TModul { Wetter, Sprache, Ki, Google, Haus, Radio, Ansage, Mikro, Ruf, Mesh, Observer, Luecke, Musik, Aprs, Himmel, Zeitung, Zahl };
+enum TModul { Wetter, Sprache, Ki, Google, Haus, Radio, Ansage, Mikro, Ruf, Mesh, Observer, Luecke, Musik, Aprs, Himmel, Zeitung, Kino, Zahl };
 
 boolean Gewaehlt (TModul m);		// der Schalter
 boolean An (TModul m);			// läuft wirklich: Was darauf aufbaut, ruht mit

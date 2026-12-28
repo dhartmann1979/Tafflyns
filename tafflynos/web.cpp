@@ -17,7 +17,9 @@
 #include "takt.h"
 #include "monitorseite.h"
 #include "weltseite.h"
+#include "kinoseite.h"
 #include "musikseite.h"
+#include "kinodienst.h"
 #include "musikdienst.h"
 #include "speicher.h"
 #include "stammbaum.h"
@@ -153,6 +155,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		return Nicht;
 	}
 	if (CMusikDienst::Get () && !strncmp (pPfad, "/musik-", 7)) return CMusikDienst::Get ()->Befehl (pPfad + 7, pForm, Feld, pAntwort);
+	if (CKinoDienst::Get () && !strncmp (pPfad, "/kino-", 6)) return CKinoDienst::Get ()->Befehl (pPfad + 6, pForm, Feld);
 	if (CModulDienst::Get () && !strncmp (pPfad, "/modul-", 7)) return CModulDienst::Get ()->Befehl (pPfad + 7, pForm, Feld);
 	if (!strcmp (pPfad, "/sicherung-holen"))	// auch beim Einrichten
 	{
@@ -546,7 +549,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strncmp (pPfad, "/musik-", 7) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/geraete"))
 	{
@@ -707,6 +710,15 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		if (bListe && Feld (pParams, "ab", Ab, sizeof Ab)) for (const char *p = Ab; *p >= '0' && *p <= '9'; p++) nAb = nAb * 10 + *p - '0';
 		const boolean bStand = !strcmp (pPfad, "/musik-stand");
 		if (!(*pLaenge = bListe ? pD->Liste (nAb, (char *) pZiel, *pLaenge) : bStand ? pD->Stand ((char *) pZiel, *pLaenge) : pD->Auskunft (pPfad + 7, pParams, Feld, (char *) pZiel, *pLaenge))) return bListe || bStand ? HTTPInternalServerError : HTTPNotFound;
+		*ppArt = Json;
+		return HTTPOK;
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/kino")) return Seite (kKinoseite, sizeof kKinoseite - 1, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strncmp (pPfad, "/kino-", 6))
+	{
+		CKinoDienst *pD = CKinoDienst::Get ();
+		if (!pD || !modul::An (modul::Kino)) return Antwort ("{\"an\":false}", pZiel, pLaenge, ppArt, Json);
+		if (!(*pLaenge = pD->Auskunft (pPfad + 6, pParams, Feld, (char *) pZiel, *pLaenge))) return HTTPNotFound;
 		*ppArt = Json;
 		return HTTPOK;
 	}

@@ -4,11 +4,11 @@ MESHCORE ?= ../build-pi/MeshCore
 CRYPTO ?= ../build-pi/arduinolibs/libraries/Crypto
 BEARSSL ?= ../build-pi/bearssl
 SQLITE ?= ../build-pi/sqlite
-MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o aprs.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o zeitung.o radio.o senderbild.o boxen.o guss.o echo.o etikett.o klangwerk.o smb.o sammlung.o nasleser.o streaming.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
+MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o aprs.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o zeitung.o radio.o senderbild.o boxen.o guss.o echo.o etikett.o klangwerk.o smb.o sammlung.o nasleser.o filmbau.o filmliste.o filmleser.o highlights.o streaming.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o besuch.o stammbaum.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o nasdienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o modemupdate.o $(MESH)
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o besuch.o stammbaum.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o modemupdate.o $(MESH)
 EXTRAINCLUDE += -I $(SQLITE) -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
@@ -20,9 +20,11 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
 include $(CIRCLEHOME)/Rules.mk
-web.o: stammbaumseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
+web.o: kinoseite.h stammbaumseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
 musikseite.h: musik.html
 	@printf 'static const char kMusikseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+kinoseite.h: kino.html
+	@printf 'static const char kKinoseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 weltseite.h: welt.html
 	@printf 'static const char kWeltseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 systemseite.h: einstellungen.html
@@ -59,7 +61,7 @@ MESHFLAGS = -MMD -fno-math-errno $(ARCH) -O2 -ffunction-sections -fno-stack-prot
 MESHINC = -I module -I sprache -I modem/quelle -I $(BEARSSL)/inc -I mesh/ohne -I mesh/ardu -I mesh -I $(MESHCORE)/src -I $(MESHCORE)/examples/simple_repeater -I $(MESHCORE)/lib/ed25519 -I $(CRYPTO)
 vpath %.cpp mesh sprache module mesh/ohne $(MESHCORE)/src $(MESHCORE)/src/helpers $(MESHCORE)/examples/simple_repeater $(CRYPTO)
 vpath %.c $(MESHCORE)/lib/ed25519
-mesh/o/sammlung.o: MESHINC += -I $(SQLITE)
+mesh/o/sammlung.o mesh/o/filmliste.o: MESHINC += -I $(SQLITE)
 mesh/o/%.o: %.cpp
 	@mkdir -p mesh/o
 	@echo "  CPP   $@"

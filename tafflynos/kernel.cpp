@@ -12,6 +12,7 @@
 #include "takt.h"
 #include "funkradio.h"
 #include "moduldienst.h"
+#include "kinodienst.h"
 #include "musikdienst.h"
 #include "netzdienste.h"
 #include "speicher.h"
@@ -407,6 +408,7 @@ void CKernel::Heimnetz (void)
 	CModulDienst::Starten (m_pNetz);
 	CFunkRadio::Starten (m_pNetz);
 	CMusikDienst::Starten (m_pNetz);
+	CKinoDienst::Starten (m_pNetz);
 	new CWeb (m_pNetz);
 	while (!g_Zustand.bNeustart) m_Scheduler.Sleep (1), CAktualisierung::Lebt ();
 }

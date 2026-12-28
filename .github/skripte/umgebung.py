@@ -150,6 +150,10 @@ def wikidata(frage):
 
 
 GEMEINDEN = """SELECT ?name ?ort ?url WHERE { ?g wdt:P439 ?k; wdt:P625 ?ort; wdt:P856 ?url; rdfs:label ?name. FILTER(LANG(?name)="de") FILTER NOT EXISTS { ?g wdt:P576 ?x } }"""
+# Von selbst kommt nur in die Zeitung einer Basis, was über eine Gegend berichtet. Überregionales, Politik, Boulevard und Fachblätter gehören nicht in
+# eine Welt für Kinder. Neue Namen trägt hier jemand ein, nachdem er sie gelesen hat
+REGIONAL = set("""fuessenaktuell.de nordbayern.de nn.de saarbruecker-zeitung.de blick.de freiepresse.de wz.de wp.de waz.de ruhrnachrichten.de harzkurier.de maerkischer-bote.de
+leineblitz.de braunschweiger-zeitung.de morgenpost.de weser-kurier.de abendblatt.de schwerin-lokal.de rendsburger.news kieler.news kronshagen.news eckernfoerder.news""".split())
 ZEITUNGEN = """SELECT ?name ?ort ?url WHERE { ?z wdt:P31/wdt:P279* wd:Q11032; wdt:P17 wd:Q183; wdt:P856 ?url; rdfs:label ?name. { ?z wdt:P159 ?s } UNION { ?z wdt:P291 ?s }
  ?s wdt:P625 ?ort. FILTER(LANG(?name)="de") FILTER NOT EXISTS { ?z wdt:P576 ?x } FILTER NOT EXISTS { ?z wdt:P582 ?y } }"""
 
@@ -193,11 +197,14 @@ def verweise(seite):
 
 FEST = re.compile(r"(stadt|altstadt|dorf|volks|schützen|straßen|strassen|stadtteil|wein|hafen|bürger|heimat|frühlings|herbst|markt|brunnen|park|orts|gemeinde|see|ufer|lichter)fest(e|es|tage|woche)?\b|\bkirmes|kirmes\b|kirchweih|\bkerwe|\bkerb\b|\bkärwa|\bkirtag|jahrmarkt|\brummel\b|schützen- und volksfest|\bdult\b|freimarkt|krammarkt", re.I)
 ZUG = re.compile(r"(karneval|fasching|fastnacht|fasnacht|fasnet|rosenmontag|narren|tulpensonntag|nelkendienstag|veilchendienstag|kinderkarneval)[\w -]*(um)?zug\b|\bnarrensprung", re.I)
-KEIN = re.compile(r"abgesagt|entfällt|sitzung|versammlung|anmeld|helfer|vorverkauf|ausschuss|sperrung|gesperrt|verkehr|rückblick|fotos|bilder|vorbereitung|treffen|ausstellung|vortrag|führung|gottesdienst|senioren|bewerb|ausschreibung|probe|workshop|bierprobe|absag|verschoben", re.I)
+KEIN = re.compile(r"abgesagt|entfällt|sitzung|versammlung|anmeld|helfer|vorverkauf|ausschuss|sperrung|gesperrt|verkehr|rückblick|fotos|bilder|vorbereitung|treffen|ausstellung|vortrag|führung|gottesdienst|senioren|bewerb|ausschreibung|probe|workshop|absag|verschoben|ausflug|\bfahrt|planung|aufruf|auftritt|ratsch|schießen|gottesdienst|frühschoppen|gasthof|gasthaus|gaststätte|verein\b|vereins\b|kirchengemeinde|\bev\.|teilnahme|auf- und abbau|aufbau|abbau", re.I)
 
 
 def fest(name, von, bis, ganztags):
     """Zeile ohne Ort oder None. Von Festen bleiben nur Name und Zeit"""
+    name = re.sub(r"\s*[\[(].*?[\])]", "", sauber((name or "").replace("\\", ""), 200))
+    if len(name) > 36:
+        name = re.split(r"\s+(?:mit|anschl\.?|um|am|in|durch|des|der|-|–|/|\|)\s", name)[0]
     name = re.sub(r"[\s,:–-]*\b(am|vom|von|bis|ab|den|der|ist)?[\s,:–-]*$", "", sauber(name, 48))
     art = "u" if ZUG.search(name) else "f" if FEST.search(name) else None
     if not art or KEIN.search(name) or not von:
@@ -206,10 +213,16 @@ def fest(name, von, bis, ganztags):
         von = von.replace(tzinfo=B)
     if bis is not None and bis.tzinfo is None:
         bis = bis.replace(tzinfo=B)
+    von, bis = von.astimezone(B), bis and bis.astimezone(B)
+    # Beginn um Mitternacht heißt: ohne Uhrzeit eingetragen
+    if not ganztags and von.hour == von.minute == 0:
+        ganztags = True
+        if bis and bis.hour == bis.minute == 0 and bis > von:
+            bis -= datetime.timedelta(days=1)
     if ganztags:
         von = von.replace(hour=10, minute=0)
         bis = (bis or von).replace(hour=23, minute=0)
-    if bis is None or bis <= von:
+    if bis is None or bis - von < datetime.timedelta(hours=2):
         bis = von + datetime.timedelta(hours=4)
         if bis.date() != von.date():
             bis = von.replace(hour=23, minute=59)
@@ -382,13 +395,35 @@ def seite(url, gemeinde):
     return gut, feste
 
 
+def ordne(feste):
+    """[(Seite, Lage, Gemeinde, Art, Name, von, bis)] -> Zeilen. Mehrere Tage am Stück sind ein Fest, und mehrere Gemeinden teilen sich oft einen Kalender"""
+    gruppen = {}
+    for haus, lage, ort, a, n, v, b in feste:
+        gruppen.setdefault((haus, a, n, v, b), set()).add((ort, lage))
+    einzeln = {}
+    for (haus, a, n, v, b), orte in sorted(gruppen.items()):
+        eigene = [o for o in sorted(orte) if o[0] in n]
+        ort, lage = (eigene or sorted(orte))[0]
+        einzeln.setdefault((a, n, ort if eigene or len(orte) == 1 else "", lage), []).append((v, b))
+    aus = set()
+    for (a, n, ort, lage), zeiten in einzeln.items():
+        l = []
+        for v, b in sorted(zeiten):
+            if a == "f" and l and v - l[-1][1] < 86400 and b - l[-1][0] < 17 * 86400:
+                l[-1][1] = max(b, l[-1][1])
+            else:
+                l.append([v, b])
+        aus |= {(a, *lage, n, ort, str(v), str(b)) for v, b in l}
+    return aus
+
+
 def main(ziel):
     m = maerkte()
     g, z = wikidata(GEMEINDEN), wikidata(ZEITUNGEN)
     print("Märkte", len(m or ()), "Gemeinden", len(g or ()), "Zeitungen", len(z or ()), flush=True)
     if not m or not g or not z:
         sys.exit("Eine Quelle antwortet nicht. Die alte Liste bleibt.")
-    zeilen, fertig, schloss = [(*x[:1], f"{x[1]:.2f}", f"{x[2]:.2f}", *x[3:]) for x in m], [0], threading.Lock()
+    zeilen, feste_, fertig, schloss = [(*x[:1], f"{x[1]:.2f}", f"{x[2]:.2f}", *x[3:]) for x in m], [], [0], threading.Lock()
 
     def eine(x):
         art, url, (lat, lon, name) = x
@@ -404,12 +439,12 @@ def main(ziel):
             o = f"{lat:.2f}", f"{lon:.2f}"
             if feed:
                 zeilen.append((art, *o, name, feed))
-            for a, n, v, b in set(feste) if art == "g" else ():
-                zeilen.append((a, *o, n, name, str(v), str(b)))
+            if art == "g":
+                feste_.extend((urllib.parse.urlsplit(url).hostname, o, name, *f) for f in set(feste))
 
     with concurrent.futures.ThreadPoolExecutor(96) as p:
-        list(p.map(eine, [("z", u, w) for u, w in z.items()] + [("g", u, w) for u, w in g.items()]))
-    zeilen = sorted(set(zeilen))
+        list(p.map(eine, [("z", u, w) for u, w in z.items() if (urllib.parse.urlsplit(u).hostname or "").removeprefix("www.") in REGIONAL] + [("g", u, w) for u, w in g.items()]))
+    zeilen = sorted(set(zeilen) | ordne(feste_))
     with open(ziel, "w", encoding="utf-8") as f:
         f.write(f"Umgebung 1 {int(JETZT.timestamp())}\n# Märkte: OpenStreetMap-Mitwirkende, ODbL 1.0, openstreetmap.org/copyright. Adressen: Wikidata, CC0\n")
         f.writelines("\t".join(x) + "\n" for x in zeilen)

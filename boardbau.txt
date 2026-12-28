@@ -1,1 +1,1 @@
-290d115007c5fb66e1532c119c6c2e4773a7e3bf waveshare-amoled-175 t-deck
+c6d21a222334eaa56d30d2a95983e272d1f7513d waveshare-amoled-175 t-deck bruecke-esp32 bruecke-esp32c3 bruecke-esp32s3

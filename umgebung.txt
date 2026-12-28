@@ -1,8 +1,7 @@
-Umgebung 1 1798466753
+Umgebung 1 1798468065
 # Märkte: OpenStreetMap-Mitwirkende, ODbL 1.0, openstreetmap.org/copyright. Adressen: Wikidata, CC0
 f	47.77	11.32	2. Bayrisch-Bretonisches Dorffest	Iffeldorf	1814619600	1814634000
 f	47.87	12.70	Dorffest mit Vereinspreisplattln	Surberg	1817024400	1817038800
-f	47.90	11.85	Volksfest	Feldkirchen-Westerham	1817650800	1818280800
 f	48.05	8.30	Frühlingsfest	Vöhrenbach	1808640000	1808686800
 f	48.05	8.30	Frühlingsfest	Vöhrenbach	1811404800	1811451600
 f	48.06	10.64	Weinfest	Türkheim	1824919200	1824933540
@@ -40,28 +39,20 @@ f	48.40	12.05	Holzlandvolksfest in Hohenpolding	Kirchberg	1810195200	1810501200
 f	48.40	12.05	Kirchweihfeier	Kirchberg	1823707800	1823722200
 f	48.40	12.05	Weinfest	Kirchberg	1809709200	1809723600
 f	48.40	12.05	Weinfest	Kirchberg	1823707800	1823722200
-f	48.48	10.93	FFW Rehling - Dorffest	Rehling	1817712000	1817758800
-f	48.48	10.93	FFW Rehling - Dorffest in Rehling	Rehling	1817107200	1817154000
 f	48.50	11.62	Comedy Night am Pfingstvolksfest	Schweitenkirchen	1810224000	1810238400
 f	48.50	11.62	Dorffest Aufham	Schweitenkirchen	1815296400	1815310800
 f	48.50	11.62	Schweitenkirchener Pfingstvolksfest 2027	Schweitenkirchen	1810195200	1810501200
 f	48.62	10.97	Dorffest	Holzheim	1814601600	1814734800
-f	48.62	10.97	Dorffest, FF Bergendorf	Holzheim	1815811200	1815858000
 f	48.62	10.97	Straßenfest, DG Stadel	Holzheim	1817020800	1817067600
 f	48.80	12.64	Dorffest	Oberschneiding	1815897600	1815944400
-f	48.82	10.70	Kirchweihübung FFW Huisheim	Huisheim	1824224400	1824242340
 f	48.82	8.14	Schützenfest	Iffezheim	1810972800	1811106000
 f	48.83	10.76	Angel- und Naturfreunde "Hauskirchweih"	Fünfstetten	1826701200	1826748000
 f	48.84	10.86	Dorffest 2027 in Itzing	Monheim	1817712000	1817726400
 f	48.84	10.86	Kappl-Kirchweih	Monheim	1817640000	1817675940
-f	48.86	8.20	Stadtfest Rastatt	Rastatt	1816354800	1816426800
-f	48.86	8.20	Stadtfest Rastatt	Rastatt	1816527600	1816534800
 f	48.87	10.72	48. Amerbacher Dorffest	Wemding	1816446600	1816461000
 f	48.87	10.72	Kirchweih des SC Amerbach	Wemding	1822982400	1823202000
 f	48.87	10.72	Weinfest	Wemding	1822464000	1822478400
 f	48.88	10.80	Dorffest	Otting	1818230400	1818363600
-f	48.88	10.80	Kirchweihübung, Feuerwehr	Otting	1823846400	1823893200
-f	48.88	10.80	Weinfest, Feuerwehr	Otting	1824278400	1824325200
 f	48.88	9.07	Gemeindefest rund	Schwieberdingen	1813480200	1813500000
 f	48.89	11.18	Eichstätter Altstadtfest	Eichstätt	1814515200	1814734800
 f	48.89	11.18	Kirchweihmarkt	Eichstätt	1822464000	1822575600
@@ -72,7 +63,6 @@ f	49.01	11.13	Kirchweih Raitenbuch	Raitenbuch	1823587200	1823893200
 f	49.01	11.13	Kirchweihsonntag	Raitenbuch	1823760000	1823810340
 f	49.01	11.13	Weinfest OGV Raitenbuch	Raitenbuch	1817658000	1817675940
 f	49.01	9.06	Glühweinfest	Freudental	1798711200	1798725600
-f	49.03	11.10	Andacht zur Indernbucher Kirchweih	Burgsalach	1823013000	1823032740
 f	49.03	11.10	Kirchweih Burgsalach	Burgsalach	1815033600	1815426000
 f	49.03	11.10	Kirchweih Indernbuch	Burgsalach	1822982400	1823202000
 f	49.03	11.10	Kirchweih Pfraunfeld	Burgsalach	1823500800	1823893200
@@ -81,7 +71,6 @@ f	49.03	11.47	Beilngrieser Altstadtfest	Beilngries	1815840000	1815947940
 f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1819958400	1820782800
 f	49.03	11.47	Großer Volksfest-Waren- und Krammarkt	Beilngries	1820296800	1820322000
 f	49.03	11.47	Kirchweihsonntag in der Gams	Beilngries	1823760000	1823806800
-f	49.03	11.47	Verkaufsoffener Sonntag zum Altstadtfest	Beilngries	1815906600	1815924600
 f	49.03	11.47	Waren- und Krammarkt	Beilngries	1799744400	1799791200
 f	49.03	11.47	Waren- und Krammarkt	Beilngries	1800954000	1801000800
 f	49.03	11.47	Waren- und Krammarkt	Beilngries	1802163600	1802210400
@@ -106,12 +95,10 @@ f	49.03	11.47	Waren- und Krammarkt	Beilngries	1825750800	1825797600
 f	49.03	11.47	Waren- und Krammarkt	Beilngries	1826960400	1827007200
 f	49.03	11.47	Waren- und Krammarkt	Beilngries	1828774800	1828821600
 f	49.05	11.13	Allgemeine Kirchweih	Nennslingen	1823500800	1823893200
-f	49.05	11.13	Kirchweih AH-Spiel	Nennslingen	1819292400	1819317540
 f	49.05	11.13	Kirchweih Gersdorf	Nennslingen	1810886400	1811192400
 f	49.05	11.13	Kirchweih Nennslingen	Nennslingen	1819267200	1819659600
 f	49.05	11.13	Kirchweih Wengen	Nennslingen	1822982400	1823115600
 f	49.05	11.13	Kirchweih-Schleifchenturnier	Nennslingen	1819452600	1819490340
-f	49.05	11.13	Kirchweihspiel SVN	Nennslingen	1819440000	1819486800
 f	49.06	8.11	Glühweinfest	Freckenfeld	1800194400	1800208800
 f	49.07	11.11	Kirchweih Bergen	Bergen	1819872000	1820264400
 f	49.07	11.11	Kirchweih Geyern	Bergen	1819958400	1820005200
@@ -121,9 +108,6 @@ f	49.07	11.11	Kirchweih Syburg	Bergen	1821168000	1821474000
 f	49.07	11.11	Kirchweih Thalmannsfeld	Bergen	1821686400	1822078800
 f	49.11	8.24	Glühweinfest	Hatzenbühl	1803114000	1803160800
 f	49.21	12.04	Frühlingsfest	Burglengenfeld	1807768800	1807783200
-f	49.21	12.04	St. Georg-Jahrmarkt und verkaufsoffener Sonntag	Burglengenfeld	1808647200	1808665200
-f	49.21	12.04	St. Matthäus-Jahrmarkt und verkaufsoffener	Burglengenfeld	1821348000	1821366000
-f	49.21	12.04	St. Vitus-Jahrmarkt und verkaufsoffener Sonntag	Burglengenfeld	1812880800	1812898800
 f	49.21	12.04	Weinfest	Burglengenfeld	1822494600	1822509000
 f	49.34	10.79	Heilsbronner Kirchweih	Heilsbronn	1822896000	1823288400
 f	49.34	10.79	Nachkirchweih der AWO Heilsbronn	Heilsbronn	1823688000	1823698800
@@ -132,8 +116,6 @@ f	49.39	8.38	Gemeindefest St. Jakobus	Schifferstadt	1820131200	1820178000
 f	49.39	8.38	Glühweinfest	Schifferstadt	1826722800	1826737200
 f	49.39	8.38	Osterbrunnenfest	Schifferstadt	1805623200	1805637600
 f	49.39	8.38	Parkfest - Vogelpark	Schifferstadt	1812268800	1812297600
-f	49.42	7.99	Besuch Altstadtfest und Whiskys	Weidenthal	1814515200	1814562059
-f	49.42	7.99	Herbstfest der Kita St. Elisabeth	Weidenthal	1824823800	1824838200
 f	49.53	10.86	Kirchweih Tuchenbach	Tuchenbach	1809590400	1809810000
 f	49.53	10.91	Dorffest Obermichelbach	Obermichelbach	1821254400	1821301200
 f	49.53	10.91	Glühweinfest	Obermichelbach	1800802800	1800817200
@@ -196,10 +178,7 @@ f	49.97	10.89	Kirchweih Zückshut	Breitengüßbach	1816934400	1817154000
 f	49.97	10.89	Kirchweihessen	Breitengüßbach	1817459100	1817473500
 f	49.97	10.89	Schützenfest	Breitengüßbach	1812873600	1812920400
 f	50.12	11.25	Straßenfest Altenkunstadt	Altenkunstadt	1820653200	1820667600
-f	50.16	6.76	Niederstadtfelder Straßenfest	Niederstadtfeld	1821340800	1821387600
-f	50.18	6.77	Dorffest in Oberstadtfeld	Oberstadtfeld	1818230400	1818277200
 f	50.20	8.80	Frühlingsfest OGV	Niederdorfelden	1809158400	1809205200
-f	50.32	7.84	Kirmes	Weinähr	1812731400	1812923940
 f	50.34	6.76	Frühlingsfest 2027	Üxheim	1808640000	1808686800
 f	50.34	6.76	Kirmes in Heyroth	Üxheim	1800090000	1800223200
 f	50.34	6.76	Martinszug und Kirmes 2027	Üxheim	1825491600	1825711200
@@ -215,16 +194,12 @@ f	50.37	11.51	Kirchweih Heinersberg	Nordhalben	1807948800	1807995600
 f	50.37	11.51	Straßenfest im Winterleitenweg	Nordhalben	1816347600	1816362000
 f	50.37	11.51	Weinfest in der Harmonie	Nordhalben	1824307200	1824321600
 f	50.37	11.72	Osterbrunnenfest	Issigau	1804424400	1804438800
-f	50.37	7.99	Kirmes	Altendiez	1822982400	1823288400
-f	50.37	7.99	Singalong – Weinfest	Altendiez	1820649600	1820696400
 f	50.39	8.19	Back to Kirmes Party	Villmar	1824310800	1824321600
 f	50.40	7.61	Winterwanderung Kirmesgesellschaft	Niederwerth	1799485200	1799532059
 f	50.41	7.60	Kirmes	Weitersburg	1808553600	1808773200
 f	50.45	8.05	Weinfest in Niederhadamar	Hadamar	1817650800	1817675940
 f	50.48	8.48	Dorffest der VGN Niederwetz	Schöffengrund	1813408200	1813444200
 f	50.51	7.93	Kirmes	Herschbach	1815638400	1816030859
-f	50.55	7.29	Kirmes	Dattenberg	1819958400	1820264400
-f	50.55	7.29	Kirmes in Hähnen	Dattenberg	1815897600	1815944400
 f	50.56	8.06	VDK Frühlingsfest	Irmtraut	1804345200	1804359600
 f	50.58	8.05	Frühlingsfest	Seck	1804323600	1804370400
 f	50.75	10.81	Sommerkonzert / Gemeindefest	Gräfenroda	1812787200	1812816000
@@ -254,10 +229,6 @@ f	51.38	10.33	Herbstkirmes in Breitenbach	Leinefelde-Worbis	1822982400	182320200
 f	51.38	10.33	Kirmes in Kirchohmfeld	Leinefelde-Worbis	1824883200	1825020000
 f	51.38	10.33	Leinefelder Lichterfest	Leinefelde-Worbis	1827248400	1827259200
 f	51.38	10.33	Sommerkirmes in Breitenbach	Leinefelde-Worbis	1815206400	1815426000
-f	51.39	10.20	Augustkirmes	Bodenrode-Westhausen	1817452800	1817845200
-f	51.39	10.20	Kirmes Mai 2027	Bodenrode-Westhausen	1809676800	1809982800
-f	51.39	10.20	Kirmes September 2027	Bodenrode-Westhausen	1821772800	1822078800
-f	51.39	10.20	Oktoberkirmes	Bodenrode-Westhausen	1824710400	1825192800
 f	51.39	9.46	Kirmes in Espenau 2027	Espenau	1809676800	1809723600
 f	51.45	6.27	Straelener Weinfest	Straelen	1817564400	1817751600
 f	51.63	10.16	Lichterfest	Bilshausen	1799251200	1799265600
@@ -266,14 +237,11 @@ f	52.43	13.82	Heimatfest Grünheide	Grünheide (Mark)	1817539200	1817586000
 f	52.43	13.82	Heimatfest Kienbaum & 20 Jahre Bürgerhaus	Grünheide (Mark)	1815811200	1815858000
 f	52.68	12.71	Dorffest 2027	Paulinenaue	1812787200	1812834059
 f	52.78	13.72	Dorffest	Melchow	1819440000	1819486800
-f	53.23	11.42	Lichterfest 2026		1805475600	1805497200
-f	53.28	9.53	Frühlingsfest	Tiste	1809169200	1809187200
 f	53.50	13.75	Stadtfest „777 Jahre Strasburg“	Strasburg	1820592000	1820786400
 f	53.70	9.57	Hafenfest Kutterpuller ziehen die Klostersande	Seestermühe	1819440000	1819486800
 f	54.52	9.02	Schützenfest	Hattstedt	1815811200	1815858000
 f	54.77	9.58	geplant: Dorffest in Husby	Husby	1819440000	1819486800
 g	47.60	10.60	Eisenberg	https://www.eisenberg-allgaeu.de/feed/
-g	47.62	12.18	Kiefersfelden	https://kiefersfelden.de/feed/
 g	47.62	8.48	Dettighofen	https://www.dettighofen.de/site/Dettighofen-2023/zmrss/4692818/rss.xml
 g	47.67	11.05	Bad Kohlgrub	https://www.gemeinde-bad-kohlgrub.de/feed/
 g	47.68	11.30	Großweil	https://www.grossweil.de/feed/
@@ -289,9 +257,9 @@ g	47.80	10.93	Peiting	https://www.peiting.de/feed/
 g	47.80	12.28	Frasdorf	https://frasdorf.de/feed/
 g	47.81	10.29	Dietmannsried	https://www.dietmannsried.de/feed.xml
 g	47.83	10.02	Leutkirch im Allgäu	https://www.leutkirch.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1
+g	47.87	11.80	Weyarn	https://gemeinde-weyarn.de/feed/
 g	47.87	12.93	Saaldorf-Surheim	https://www.saaldorf-surheim.de/feed/
 g	47.89	10.67	Mauerstetten	https://www.mauerstetten.de/feed/
-g	47.90	10.93	Apfeldorf	https://www.apfeldorf.de/feed/
 g	47.90	10.97	Rott	https://www.rott-lech.de/feed/
 g	47.90	12.20	Prutting	https://www.prutting.de/feed/
 g	47.90	9.51	Ebenweiler	https://www.ebenweiler.de/feed/
@@ -310,20 +278,15 @@ g	47.97	10.96	Thaining	https://www.thaining.de/feed/
 g	47.97	11.78	Aying	https://aying.de/feed/
 g	47.97	8.93	Neuhausen ob Eck	https://www.neuhausen-ob-eck.de/feed/
 g	47.99	9.11	Meßkirch	https://www.messkirch.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1002
-g	48.00	10.73	Jengen	https://www.jengen.de/feed.rss
-g	48.00	10.78	Waal	https://www.waal.de/feed.rss
 g	48.00	11.80	Egmating	https://gemeinde-egmating.de/feed/
 g	48.02	10.30	Westerheim	https://www.gemeinde-westerheim.de/feed/
 g	48.02	11.48	Baierbrunn	https://www.baierbrunn.org/rss/blog
 g	48.02	11.58	Oberhaching	https://www.oberhaching.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=5
 g	48.03	12.56	Trostberg	https://www.trostberg.de/feed/
 g	48.03	8.89	Mühlheim an der Donau	https://muehlheim-donau.de/feed/
-g	48.04	10.72	Buchloe	https://www.buchloe.de/feed.rss
 g	48.05	11.52	Pullach im Isartal	https://www.pullach.de/feed/
 g	48.05	7.73	Gottenheim	https://www.gottenheim.de/feed.xml
 g	48.06	7.78	March	https://www.march.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=2
-g	48.07	10.58	Rammingen	https://www.rammingen.de/feed/
-g	48.08	10.73	Lamerdingen	https://www.lamerdingen.de/feed.rss
 g	48.08	11.15	Inning am Ammersee	https://www.inning.de/feed/
 g	48.09	11.02	Eresing	https://eresing.de/comments/feed/
 g	48.10	11.40	Krailling	https://www.krailling.de/feed/
@@ -339,7 +302,6 @@ g	48.17	11.13	Jesenwang	https://www.jesenwang.de/export/rss.php?id=1
 g	48.17	11.17	Landsberied	https://www.landsberied.de/export/rss.php?id=1
 g	48.17	12.62	Unterneukirchen	https://www.unterneukirchen.de/feed/
 g	48.17	12.83	Burghausen	https://www.burghausen.de/feed/
-g	48.18	10.60	Mittelneufnach	https://www.mittelneufnach.de/feed/
 g	48.18	11.12	Adelshofen	https://www.gemeinde-adelshofen.de/export/rss.php?id=1
 g	48.18	12.78	Mehring	https://www.gemeinde-mehring.de/feed/
 g	48.19	8.02	Biederbach	https://www.biederbach.de/site/Biederbach/zmrss/825233/rss.xml
@@ -360,7 +322,6 @@ g	48.26	7.81	Ettenheim	https://www.ettenheim.de/site/Ettenheim/zmrss/2454648/rss
 g	48.27	10.47	Thannhausen	https://www.thannhausen.de/export/rss.php?id=5
 g	48.28	11.57	Unterschleißheim	https://www.unterschleissheim.de/pressemitteilungen/rss.xml
 g	48.28	8.09	Haslach im Kinzigtal	https://www.haslach.de/site/Haslach-2024/zmrss/2967940/rss.xml
-g	48.28	9.36	Pfronstetten	https://pfronstetten.de/feed/
 g	48.29	11.26	Sulzemoos	https://www.sulzemoos.de/export/rss.php?id=1
 g	48.30	11.05	Ried	https://gemeinde-ried.de/feed/
 g	48.30	12.60	Pleiskirchen	https://www.pleiskirchen.de/feed/
@@ -371,11 +332,9 @@ g	48.31	8.37	Schenkenzell	https://schenkenzell.de/feed/
 g	48.32	11.18	Odelzhausen	https://www.odelzhausen.de/feed
 g	48.32	12.90	Tann	https://vg-tann.de/feed/
 g	48.33	10.70	Kutzenhausen	https://www.kutzenhausen.de/feed/
-g	48.33	11.48	Röhrmoos	https://www.roehrmoos.de/feed/
 g	48.33	12.99	Wittibreut	https://www.wittibreut.de/feed/
 g	48.34	7.87	Lahr/Schwarzwald	https://www.lahr.de/rss.49915.htm
 g	48.35	11.55	Fahrenzhausen	https://fahrenzhausen.de/feed/
-g	48.35	9.37	Hohenstein	https://www.gemeinde-hohenstein.de/feed/
 g	48.37	11.37	Markt Indersdorf	https://www.markt-indersdorf.de/feed/
 g	48.37	7.88	Friesenheim	https://www.friesenheim.de/site/Friesenheim/zmrss/2522819/rss.xml
 g	48.38	10.00	Neu-Ulm	https://nu.neu-ulm.de/rss.xml
@@ -383,12 +342,9 @@ g	48.38	11.25	Altomünster	https://altomuenster.de/feed/
 g	48.40	10.83	Neusäß	https://www.neusaess.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1004
 g	48.40	11.62	Kranzberg	https://www.kranzberg.de/feed/
 g	48.40	11.80	Marzling	https://marzling.de/aktuelles.rss
-g	48.40	12.76	Eggenfelden	https://www.eggenfelden.de/?format=feed&type=rss
-g	48.40	13.32	Pocking	https://pocking.de/?format=feed&type=rss
 g	48.40	9.39	Gomadingen	https://gomadingen.de/feed/
 g	48.41	7.77	Meißenheim	https://meissenheim.de/feed/
 g	48.41	9.06	Mössingen	https://www.moessingen.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1
-g	48.42	12.90	Postmünster	https://www.postmuenster.de/?feed=rss2
 g	48.43	10.53	Landensberg	https://landensberg.de/aktuelles/rss
 g	48.43	8.81	Starzach	https://www.starzach.de/?format=feed&type=rss
 g	48.45	11.77	Zolling	https://www.zolling.de/export/rss.php?id=2
@@ -398,7 +354,6 @@ g	48.48	11.72	Wolfersdorf	https://www.wolfersdorf.de/export/rss.php?id=12
 g	48.48	12.85	Schönau	https://www.gemeinde-schoenau.de/feed/
 g	48.48	8.93	Rottenburg am Neckar	https://www.rottenburg.de/sixcms.php/detail.php?template=d_ro_rss&cat=1
 g	48.48	9.22	Reutlingen	https://www.reutlingen.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=4
-g	48.49	12.93	Dietersburg	https://dietersburg.de/feed/
 g	48.50	10.03	Bernstadt	https://www.bernstadt-wuertt.de/feed/
 g	48.50	11.02	Petersdorf	https://www.petersdorf.de/export/rss.php?id=2
 g	48.50	11.77	Attenkirchen	https://www.attenkirchen.de/export/rss.php?id=8
@@ -409,7 +364,6 @@ g	48.52	10.93	Todtenweis	https://www.todtenweis.de/export/rss.php?id=2
 g	48.52	10.95	Aindling	https://www.aindling.de/export/rss.php?id=2
 g	48.52	11.90	Mauern	https://vg-mauern.de/mauern/feed/
 g	48.52	9.99	Breitingen	https://breitingen.de/feed/
-g	48.53	10.67	Wertingen	https://www.wertingen.de/feed/
 g	48.53	11.30	Aresing	https://www.aresing.de/export/rss.php?id=1
 g	48.53	11.80	Nandlstadt	https://markt-nandlstadt.de/feed/
 g	48.53	12.47	Aham	https://www.gerzen.de/export/rss.php?id=1
@@ -463,6 +417,7 @@ g	48.78	12.87	Plattling	https://www.plattling.de/aktuelles/meldungen/newsrss/
 g	48.80	11.23	Nassenfels	https://www.nassenfels.de/news.rss
 g	48.80	12.07	Herrngiersdorf	https://herrngiersdorf.de/feed/
 g	48.80	12.64	Oberschneiding	https://www.oberschneiding.de/feed/
+g	48.80	13.10	Auerbach	https://www.gemeinde-auerbach.de/aktuelles/aktuelle-meldungen/newsrss/
 g	48.80	8.11	Hügelsheim	https://www.huegelsheim.de/feed/
 g	48.80	9.07	Gerlingen	https://www.gerlingen.de/site/Gerlingen-Internet-2021/zmrss/739644/rss.xml
 g	48.80	9.53	Schorndorf	https://www.schorndorf.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1
@@ -477,11 +432,9 @@ g	48.83	11.58	Oberdolling	https://www.oberdolling.de/feed/
 g	48.83	12.53	Feldkirchen	https://www.feldkirchen-gemeinde.de/feed/
 g	48.83	9.32	Waiblingen	https://www.waiblingen.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1004
 g	48.84	10.86	Monheim	https://www.monheim-bayern.de/news.rss
-g	48.84	12.96	Deggendorf	https://www.deggendorf.de/feed
 g	48.85	11.65	Mindelstetten	https://www.mindelstetten.de/feed/
 g	48.85	12.00	Hausen	https://gemeinde-hausen.de/feed
 g	48.86	12.44	Perkam	https://www.verwaltungsgemeinschaft-rain.de/feed/
-g	48.86	8.20	Rastatt	https://www.rastatt.de/site/Rastatt-Stadt/zmrss/2787976/rss.xml
 g	48.87	10.72	Wemding	https://www.wemding.de/news.rss
 g	48.87	11.07	Dollnstein	https://www.dollnstein.de/news.rss
 g	48.87	9.03	Hemmingen (Württemberg)	https://www.hemmingen.de/gemeinde-hemmingen/impressum-service/rss-feeds/rss-mitteilungsblat-aktuell
@@ -508,7 +461,6 @@ g	48.95	12.62	Steinach	https://gemeinde-steinach.de/?format=feed&type=rss
 g	48.95	13.20	Rinchnach	https://www.rinchnach.de/feed/
 g	48.95	8.24	Au am Rhein	https://www.auamrhein.de/feed/
 g	48.96	9.01	Sersheim	https://www.sersheim.de/site/Sersheim-Layout-2022/zmrss/20086682/rss.xml
-g	48.97	12.68	Mitterfels	https://www.mitterfels.de/index.php?format=feed&type=rss
 g	48.98	9.58	Murrhardt	https://www.murrhardt.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1
 g	48.99	8.54	Pfinztal	https://pfinztal.de/feed/
 g	49.00	10.67	Westheim	https://www.westheim.de/index.php?format=feed&type=rss
@@ -516,25 +468,19 @@ g	49.00	12.70	Haselbach	https://gemeindehaselbach.de/feed/
 g	49.00	9.14	Besigheim	https://www.besigheim.de/site/Besigheim-2023/zmrss/20981999/rss.xml
 g	49.01	9.06	Freudental	https://freudental.de/feed/
 g	49.02	12.08	Regensburg	https://www.regensburg.de/rss/rathaus/aktuelles/pressemitteilungen/feed.rss
-g	49.03	12.72	Haibach	https://www.haibach-elisabethszell.de/feed/
 g	49.04	9.31	Beilstein	https://www.beilstein.de/feed/
 g	49.05	11.36	Greding	https://www.greding.de/news.rss
 g	49.05	12.87	Kollnburg	https://www.kollnburg.de/feed/
 g	49.06	8.11	Freckenfeld	https://freckenfeld.de/feed/
 g	49.06	8.66	Gondelsheim	https://www.gondelsheim.de/feed/
-g	49.07	12.72	Konzell	https://konzell.de/feed/
 g	49.07	13.03	Böbrach	https://www.boebrach.de/feed/
-g	49.07	8.15	Minfeld	https://www.minfeld.de/feed/
 g	49.08	10.62	Unterschwaningen	https://www.gemeinde-unterschwaningen.de/feed/
 g	49.10	10.97	Pleinfeld	https://www.pleinfeld.de/news.rss
 g	49.10	11.81	Beratzhausen	https://beratzhausen.com/feed/
-g	49.10	8.07	Barbelroth	https://www.barbelroth.de/feed/
 g	49.10	8.09	Hergersweiler	https://hergersweiler.de/feed/
-g	49.11	8.03	Niederhorbach	https://niederhorbach.de/feed/
 g	49.11	8.19	Erlenbach bei Kandel	https://www.erlenbach-pfalz.de/feed/
 g	49.13	8.41	Linkenheim-Hochstetten	https://linkenheim-hochstetten.de/feed/
 g	49.14	9.22	Heilbronn	https://www.heilbronn.de/startseite.xml
-g	49.15	12.65	Traitsching	https://traitsching.de/feed/
 g	49.15	12.73	Zandt	https://gemeinde-zandt.de/feed/
 g	49.15	12.77	Miltach	https://www.miltach.de/feed/
 g	49.15	8.06	Heuchelheim-Klingen	https://heuchelheim-klingen.de/feed/
@@ -550,7 +496,6 @@ g	49.20	7.38	Althornbach	https://www.vgzwland.de/nachrichten/rss.xml
 g	49.20	7.76	Hinterweidenthal	https://www.hinterweidenthal.de/feed/
 g	49.20	8.65	Bad Schönborn	https://www.bad-schoenborn.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1
 g	49.21	7.48	Walshausen	https://www.vgzwland.de/nachrichten/rss.xml
-g	49.21	8.05	Siebeldingen	https://www.siebeldingen.de/feed.xml
 g	49.22	8.17	Bornheim	https://gemeinde-bornheim.de/neuigkeiten/feed/
 g	49.23	8.06	Frankweiler	https://frankweiler.de/feed/
 g	49.24	8.07	Gleisweiler	https://www.gleisweiler.de/feed/
@@ -559,16 +504,11 @@ g	49.25	7.36	Zweibrücken	https://www.zweibruecken.de/de/feed/rss.xml
 g	49.25	8.01	Dernbach	https://dernbach-pfalz.de/feed/
 g	49.25	8.32	Westheim	https://www.westheim-pfalz.de/feed/rss2
 g	49.25	8.34	Lingenfeld	https://lingenfeld.de/feed/
-g	49.26	8.01	Ramberg	https://www.ramberg.de/feed/
 g	49.26	8.29	Weingarten	https://weingarten-pfalz.de/feed/
-g	49.27	8.33	Schwegenheim	https://www.schwegenheim.de/feed/
 g	49.28	7.46	Battweiler	https://www.vgzwland.de/nachrichten/rss.xml
 g	49.28	7.65	Waldfischbach-Burgalben	https://www.vgwaldfischbach-burgalben.de/wurzel-rss/rss.xml
 g	49.29	8.22	Altdorf	https://www.altdorf-pfalz.de/feed/
-g	49.29	8.27	Gommersheim	https://www.gommersheim.de/feed/
-g	49.30	8.16	Kirrweiler	https://kirrweiler.de/feed/
 g	49.31	7.44	Kleinbundenbach	https://www.vgzwland.de/nachrichten/rss.xml
-g	49.32	12.73	Gleißenberg	https://gleissenberg.de/feed/
 g	49.33	7.45	Wiesbach	https://www.vgzwland.de/nachrichten/rss.xml
 g	49.33	7.66	Horbach	https://www.vgwaldfischbach-burgalben.de/wurzel-rss/rss.xml
 g	49.33	7.74	Schmalenberg	https://www.vgwaldfischbach-burgalben.de/wurzel-rss/rss.xml
@@ -579,15 +519,11 @@ g	49.36	7.67	Krickenbach	https://www.krickenbach.de/comments/feed/
 g	49.37	10.22	Neusitz	https://neusitz.de/feed/
 g	49.37	10.31	Geslau	https://geslau.de/feed/
 g	49.38	7.74	Stelzenberg	https://stelzenberg.de/comments/feed/
-g	49.39	11.94	Ebermannsdorf	https://www.ebermannsdorf.de/feed/
 g	49.40	10.30	Windelsbach	https://www.windelsbach.de/rss/blog
-g	49.40	6.97	Eppelborn	https://www.eppelborn.de/feed/
 g	49.40	8.24	Meckenheim	https://meckenheim-pfalz.de/feed/
-g	49.41	6.91	Lebach	https://hv-lebach.de/?feed=rss2
 g	49.42	11.63	Birgland	https://www.birgland.de/feed/
 g	49.42	7.48	Hütschenhausen	https://huetschenhausen.de/feed/
 g	49.42	7.63	Kindsbach	https://kindsbach.de/feed/
-g	49.42	7.99	Weidenthal	https://weidenthal.de/feed/
 g	49.44	7.77	Kaiserslautern	https://www.kaiserslautern.de/rss/rss.html?lang=de&feed=pressemeldungen
 g	49.45	10.27	Gallmersgarten	https://www.gallmersgarten.de/rss/blog
 g	49.45	10.37	Marktbergel	https://marktbergel.de/feed/
@@ -613,30 +549,21 @@ g	49.53	11.58	Etzelwang	https://etzelwang.de/feed/
 g	49.53	11.63	Neukirchen bei Sulzbach-Rosenberg	https://neukirchen-bei-sulzbach-rosenberg.de/feed/
 g	49.53	8.14	Battenberg	https://www.battenberg-pfalz.de/feed/
 g	49.53	8.35	Frankenthal	https://www.frankenthal.de/stadt-frankenthal/de/news/rss.xml
-g	49.54	8.18	Kirchheim an der Weinstraße	https://www.kirchheim-weinstrasse.de/feed/
-g	49.55	7.25	Freisen	https://www.freisen.de/feed/
 g	49.56	11.34	Schnaittach	https://www.schnaittach.de/export/rss.php?id=1
 g	49.56	6.68	Greimerath	https://greimerath.orts.app/Newsfeed
-g	49.56	7.29	Eckersweiler	https://eckersweiler.de/feed/
 g	49.57	10.19	Gollhofen	https://www.gollhofen.de/rss/blog
 g	49.57	7.96	Breunigweiler	https://www.breunigweiler.de/feed/
+g	49.58	7.32	Mettweiler	https://www.vgv-baumholder.de/de/news/rss.xml
 g	49.58	9.37	Walldürn	https://www.wallduern.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1007
-g	49.59	7.53	Horschbach	https://horschbach.com/feed
-g	49.60	7.80	Imsweiler	https://www.imsweiler.de/feed/
 g	49.61	6.55	Saarburg	https://www.saarburg.de/feed
 g	49.62	11.23	Igensdorf	https://www.igensdorf.de/media/rss/Aktuelles.xml
 g	49.62	12.33	Vohenstrauß	https://www.vohenstrauss.de/news.xml
-g	49.62	6.69	Hentern	https://www.hentern.de/feed
 g	49.62	7.20	Hoppstädten-Weiersbach	https://hoppstaedten-weiersbach.orts.app/Newsfeed
-g	49.62	7.25	Heimbach	https://www.vgv-baumholder.de/de/news/rss.xml
 g	49.62	8.09	Rüssingen	https://ruessingen.com/feed/
-g	49.62	8.23	Hohen-Sülzen	https://xn--hohen-slzen-zhb.de/feed/
 g	49.62	9.18	Kirchzell	https://www.kirchzell.de/kirchzell-und-ortsteile/aktuelles/newsrss/
 g	49.63	11.26	Weißenohe	https://www.weissenohe.de/feed/
 g	49.64	11.25	Gräfenberg	https://www.graefenberg.de/feed/
-g	49.64	8.17	Wachenheim	https://wachenheim-zellertal.de/feed/
 g	49.64	8.21	Monsheim	https://www.monsheim.de/feed/
-g	49.64	9.22	Amorbach	https://www.amorbach.de/feed/
 g	49.64	9.25	Schneeberg	https://www.schneeberg-odenwald.de/share/news_schneeberg.xml
 g	49.65	11.47	Plech	https://www.plech.de/?format=feed&type=rss
 g	49.65	6.55	Wawern	https://www.wawern-saar.de/comments/feed
@@ -647,25 +574,19 @@ g	49.67	6.52	Tawern	https://tawern.de/feed/
 g	49.67	7.29	Frauenberg	https://frauenberg-nahe.de/feed/
 g	49.67	9.21	Weilbach	https://www.weilbach.de/feed/
 g	49.68	7.13	Rinzenberg	https://www.rinzenberg.de/feed/
-g	49.68	7.21	Niederhambach	https://www.niederhambach.de/feed/
 g	49.68	8.22	Bermersheim	https://bermersheim.de/feed/
 g	49.68	8.24	Gundheim	https://gundheim.de/feed/
-g	49.68	8.62	Bensheim	https://bensheim.de/feed/
 g	49.69	12.23	Theisseil	https://theisseil.de/feed/
-g	49.70	11.35	Obertrubach	https://www.obertrubach.de/feed/
-g	49.70	9.26	Miltenberg	https://www.miltenberg.de/miltenberg/aktuelle-infos/newsrss/
 g	49.70	9.33	Eichenbühl	https://www.eichenbuehl.de/eichenbuehl.xml
 g	49.70	9.85	Kleinrinderfeld	https://kleinrinderfeld.de/feed/
-g	49.71	9.27	Bürgstadt	https://www.buergstadt.de/gemeinde/aktuelles/newsrss/
 g	49.71	9.40	Neunkirchen	https://www.neunkirchen-unterfranken.de/gemeinde/aktuelles/newsrss/
 g	49.72	11.90	Grafenwöhr	https://grafenwoehr.de/feed/
 g	49.72	7.20	Leisel	https://leisel.orts.app/Newsfeed
 g	49.72	7.42	Dickesbach	https://dickesbach.orts.app/Newsfeed
 g	49.72	7.65	Raumbach	https://www.raumbach.de/feed/
+g	49.72	8.05	Mauchenheim	https://mauchenheim-online.de/feed/
 g	49.73	12.00	Schwarzenbach	https://www.schwarzenbach-online.de/rss/blog
 g	49.73	7.47	Schmidthachenbach	https://schmidthachenbach.de/feed/
-g	49.73	7.77	Obermoschel	https://obermoschel.de/feed/
-g	49.73	9.23	Großheubach	https://www.grossheubach.de/grossheubach/aktuell/aktuelle-meldungen/newsrss/
 g	49.74	12.35	Flossenbürg	https://flossenbuerg.de/feed
 g	49.74	8.24	Dittelsheim-Heßloch	https://dittelsheim-hessloch.de/feed/
 g	49.75	11.17	Pretzfeld	https://www.pretzfeld.de/feed/
@@ -676,23 +597,14 @@ g	49.76	6.64	Trier	https://www.trier.de/rss
 g	49.76	7.30	Veitsrodt	https://www.veitsrodt.de/index.php?format=feed&type=rss
 g	49.77	10.15	Mainstockheim	https://www.mainstockheim.de/pages/rss.php
 g	49.77	10.47	Geiselwind	https://www.geiselwind.de/feed/
-g	49.77	10.98	Hallerndorf	https://hallerndorf.de/feed/
 g	49.77	6.73	Mertesdorf	https://www.mertesdorf.de/feed/
-g	49.77	9.33	Collenberg	https://www.collenberg-main.de/collenberg/aktuell/aktuelle-meldungen/newsrss/
 g	49.78	11.18	Ebermannstadt	https://www.ebermannstadt.de/feed/
-g	49.78	7.80	Feilbingert	https://feilbingert.de/feed/
-g	49.78	7.89	Fürfeld	https://gemeinde.fuerfeld.de/feed/
 g	49.78	7.96	Wonsheim	https://wonsheim.de/feed/
 g	49.78	8.06	Bornheim	https://bornheim-rhh.orts.app/Newsfeed
-g	49.78	9.38	Dorfprozelten	https://www.dorfprozelten.de/dorfprozelten/aktuelles/newsrss/
 g	49.78	9.45	Faulbach	https://www.faulbach.de/faulbach/aktuelles/newsrss/
-g	49.79	7.76	Oberhausen an der Nahe	https://oberhausen-nahe.de/feed/
-g	49.79	9.27	Mönchberg	https://www.moenchberg.de/vg-moenchberg/aktuelles/aktuelle-meldungen/newsrss/
 g	49.79	9.93	Würzburg	https://www.wuerzburg.de/rss/index.xml
 g	49.80	12.15	Windischeschenbach	https://windischeschenbach.de/feed/
-g	49.80	7.40	Griebelschied	https://griebelschied.de/feed/
 g	49.80	8.35	Guntersblum	https://www.guntersblum.eu/feed/
-g	49.80	9.16	Erlenbach am Main	https://www.stadt-erlenbach.de/stadt-buerger/aktuelles/newsrss/
 g	49.80	9.60	Triefenstein	https://www.markt-triefenstein.de/feed/
 g	49.81	7.82	Norheim	https://norheim.de/feed
 g	49.81	8.12	Ensheim	https://ensheim.orts.app/Newsfeed
@@ -700,32 +612,24 @@ g	49.81	8.47	Stockstadt am Rhein	https://stockstadt.de/feed/
 g	49.81	8.60	Pfungstadt	https://www.pfungstadt.de/news/rss.xml
 g	49.82	10.35	Prichsenstadt	https://prichsenstadt.de/feed/
 g	49.82	10.75	Burgebrach	https://www.vg-burgebrach.de/verwaltungsgemeinschaft-burgebrachrss.xml
-g	49.82	6.88	Leiwen	https://leiwen.de/feed/
 g	49.82	7.43	Hennweiler	https://hennweiler.de/feed/
 g	49.83	12.10	Krummennaab	https://krummennaab.de/feed/
-g	49.83	8.18	Gabsheim	https://gabsheim.de/feed/
 g	49.83	9.42	Altenbuch	https://www.altenbuch.de/altenbuch/pressemeldungen/newsrss/
-g	49.84	7.68	Bockenau	https://www.bockenau.de/?format=feed&type=rss
 g	49.84	7.97	Badenheim	https://badenheim.orts.app/Newsfeed
 g	49.84	8.02	Gau-Bickelheim	https://gau-bickelheim.de/feed/
 g	49.84	8.05	Wallertheim	https://www.wallertheim.de/feed/
 g	49.84	8.09	Sulzheim	https://sulzheim.orts.app/Newsfeed
 g	49.84	8.12	Wörrstadt	https://woerrstadt.de/feed/
 g	49.84	8.22	Undenheim	https://undenheim.orts.app/Newsfeed
-g	49.84	9.14	Obernburg am Main	https://www.obernburg.de/obernburg/aktuell/aktuelle-meldungen/newsrss/
 g	49.85	11.35	Waischenfeld	https://www.waischenfeld.de/feed/
 g	49.85	12.12	Reuth bei Erbendorf	https://reuth-b-erb.de/feed/
 g	49.85	6.36	Bollendorf	https://www.bollendorf.de/blog-feed.xml
 g	49.85	6.46	Irrel	https://www.irrel-eifel.de/feed/
 g	49.85	7.73	Sponheim	https://www.sponheim.de/rss/blog
-g	49.85	7.81	Rüdesheim	https://ruedesheim-nahe.de/feed/
 g	49.85	8.32	Dexheim	https://www.dexheim.de/feed/
-g	49.85	9.17	Elsenfeld	https://www.elsenfeld.de/rathaus-verwaltung/aktuelles/aktuelle-meldungen/newsrss/
 g	49.85	9.60	Marktheidenfeld	https://www.stadt-marktheidenfeld.de/feed/
 g	49.86	10.69	Schönbrunn im Steigerwald	https://www.vg-burgebrach.de/verwaltungsgemeinschaft-burgebrachrss.xml
-g	49.86	8.36	Oppenheim	https://www.stadt-oppenheim.de/feed/
 g	49.87	8.93	Groß-Umstadt	https://www.gross-umstadt.de/amtliche-bekanntmachungen/rss.xml
-g	49.87	9.17	Kleinwallstadt	https://www.kleinwallstadt.de/kleinwallstadt/aktuelles/newsrss/
 g	49.87	9.21	Hausen	https://www.hausen-spessart.de/hausen/aktuelles/newsrss/
 g	49.88	10.08	Oberpleichfeld	https://vgem-bergtheim.de/feed/
 g	49.88	11.72	Seybothenreuth	https://seybothenreuth.de/rss.xml?destination=/haushaltssatzung-gemeinde-seybothenreuth-fuer-haushaltsjahr-2026&_exception_statuscode=403
@@ -742,36 +646,27 @@ g	49.89	11.51	Hummeltal	https://www.hummeltal.de/export/rss.php?id=1
 g	49.89	11.64	Emtmannsberg	https://www.emtmannsberg.de/rss.xml?destination=/&_exception_statuscode=404
 g	49.89	7.12	Longkamp	https://www.longkamp.de/rss/blog
 g	49.89	7.28	Krummenau	https://krummenau.de/feed/
-g	49.89	8.23	Zornheim	https://www.zornheim.de/home/feed.rss
 g	49.90	10.07	Bergtheim	https://vgem-bergtheim.de/feed/
 g	49.90	11.54	Gesees	https://www.gesees.de/export/rss.php?id=1
-g	49.90	7.42	Dickenschied	https://www.dickenschied.de/feed/
 g	49.90	7.76	Hergenfeld	https://www.hergenfeld.de/feed/
-g	49.90	8.09	Jugenheim in Rheinhessen	https://www.jugenheim-rheinhessen.de/home/feed.rss
 g	49.90	8.51	Büttelborn	https://www.buettelborn.de/feed/rss.xml
-g	49.91	6.58	Trimport	https://www.trimport.de/?feed=rss2
 g	49.91	6.99	Brauneberg	https://www.brauneberg.de/comments/feed/
 g	49.91	7.92	Grolsheim	https://grolsheim.gemeinde.plus/Newsfeed
-g	49.91	8.13	Stadecken-Elsheim	https://www.stadecken-elsheim.de/home/feed.rss
 g	49.91	8.20	Nieder-Olm	https://www.nieder-olm.de/home/feed.rss
-g	49.92	10.62	Oberaurach	https://www.oberaurach.de/comments/feed/
 g	49.92	11.52	Mistelbach	https://www.mistelbach.de/export/rss.php?id=1
 g	49.92	11.79	Kirchenpingarten	https://www.kirchenpingarten.de/rss.xml
 g	49.92	12.52	Mähring	https://www.maehring.de/blog-feed.xml
 g	49.92	7.35	Dill	https://dill-hunsrueck.de/comments/feed/
 g	49.92	7.88	Laubenheim	https://www.laubenheim.de/blog-feed.xml
 g	49.92	9.13	Niedernberg	https://www.niedernberg.de/gemeinde-buerger/aktuelles-zahlen-daten-fakten/aktuelles/newsrss/
-g	49.92	9.80	Himmelstadt	https://himmelstadt.de/feed/
 g	49.93	6.85	Salmtal	https://www.salmtal.de/feed/
 g	49.93	7.00	Maring-Noviand	https://www.maring-noviand.de/feed/
 g	49.93	8.09	Schwabenheim an der Selz	https://schwabenheim.com/feed/
 g	49.93	8.16	Essenheim	https://www.essenheim.de/index.php?format=feed&type=rss
 g	49.93	9.57	Neustadt am Main	https://www.neustadt-erlach.de/feed/
 g	49.94	8.19	Ober-Olm	https://www.ober-olm.de/?format=feed&type=rss
-g	49.94	8.21	Klein-Winternheim	https://www.klein-winternheim.de/home/feed.rss
 g	49.94	9.86	Thüngen	https://thuengen.vgem-zellingen.de/feed/
 g	49.95	11.58	Bayreuth	https://www.bayreuth.de/feed/
-g	49.95	7.78	Stromberg	https://stadt-stromberg.de/feed/
 g	49.95	8.63	Erzhausen	https://www.erzhausen.de/amtliche-bekanntmachungen/rss.xml
 g	49.95	8.85	Eppertshausen	https://eppertshausen.de/feed/
 g	49.96	7.87	Weiler bei Bingen	https://www.weiler-bei-bingen.de/feed/
@@ -781,6 +676,7 @@ g	49.97	7.75	Daxweiler	https://www.gemeinde-daxweiler.de/?format=feed&type=rss
 g	49.97	8.06	Ingelheim am Rhein	https://www.ingelheim.de/rss-stellenausschreibungen/rss.xml
 g	49.98	10.55	Knetzgau	https://knetzgau.de/feed/
 g	49.98	11.03	Hallstadt	https://www.hallstadt.de/rss.xml
+g	49.98	11.86	Mehlmeisel	https://www.mehlmeisel.de/feed/
 g	49.98	12.07	Waldershof	https://www.waldershof.de/feed/
 g	49.98	6.39	Baustert	https://www.baustert.de/?format=feed&type=rss
 g	49.98	7.40	Reckershausen	https://reckershausen.de/feed/
@@ -795,20 +691,13 @@ g	50.01	7.12	Burg	https://burg-mosel.de/feed/
 g	50.01	8.43	Flörsheim am Main	https://www.floersheim-main.de/media/rss/MitteilungenderStadtFloersheimamMain_1.xml
 g	50.01	8.78	Dietzenbach	https://www.dietzenbach.de/media/rss/Pressemitteilungen.xml
 g	50.02	10.60	Zeil am Main	https://www.zeil-am-main.de/cosmema-app/rss.xml
-g	50.02	6.93	Flußbach	https://flussbach.de/feed/
 g	50.02	7.12	Reil	https://www.reil-mosel.de/feed/
 g	50.02	8.70	Dreieich	https://www.dreieich.de/pressemitteilung-stadt-dreieich/rss.xml
-g	50.03	6.58	Wilsecker	https://wilsecker.de/feed/
-g	50.03	6.88	Plein	https://gemeinde-plein.de/feed/
 g	50.03	7.25	Tellig	https://www.zell-mosel.de/social-media/rss.xml
-g	50.03	9.13	Johannesberg	https://www.johannesberg.de/feed/
-g	50.04	6.34	Berkoth	https://www.berkoth.de/feed/
 g	50.04	6.59	Kyllburg	https://stadt-kyllburg.de/feed/
-g	50.04	6.68	Oberkail	https://www.oberkail.de/?format=feed&type=rss
 g	50.04	7.13	Pünderich	https://www.puenderich.de/feed/
 g	50.04	7.33	Haserich	https://www.zell-mosel.de/social-media/rss.xml
 g	50.05	10.32	Schonungen	https://schonungen.de/feed/
-g	50.05	11.80	Bischofsgrün	https://bischofsgruen.de/comments/feed/
 g	50.05	6.58	Malberg	https://de.wikipedia.org/w/api.php?hidebots=1&hidecategorization=1&hideWikibase=1&hideWikibaseOtherSiteLinks=1&urlversion=1&days=1&limit=50&action=feedrecentchanges&feedformat=atom
 g	50.05	7.14	Bullay	https://bullay.de/feed/
 g	50.05	9.02	Karlstein am Main	https://www.karlstein.de/feed/
@@ -819,11 +708,9 @@ g	50.07	7.70	Perscheid	https://perscheid.info/feed/
 g	50.07	8.49	Hattersheim am Main	https://www.hattersheim.de/portal/rss.xml
 g	50.07	8.53	Kelsterbach	https://kelsterbach.de/media/rss/RSSMitteilungen_1.xml
 g	50.07	9.35	Heinrichsthal	https://www.heinrichsthal.de/rss/blog
-g	50.08	12.23	Schirnding	https://markt-schirnding.de/index.php/feed/
 g	50.08	7.32	Forst	https://www.zell-mosel.de/social-media/rss.xml
 g	50.08	7.34	Sosberg	https://sosberg.de/feed
 g	50.08	8.24	Wiesbaden	https://www.wiesbaden.de/?sp%3Aout=rss
-g	50.09	6.36	Waxweiler	https://waxweiler.com/feed/
 g	50.09	7.28	Mittelstrimmig	https://www.zell-mosel.de/social-media/rss.xml
 g	50.09	7.29	Altstrimmig	https://www.zell-mosel.de/social-media/rss.xml
 g	50.09	7.52	Braunshorn	https://braunshorn.de/feed/
@@ -831,21 +718,10 @@ g	50.09	8.44	Hofheim am Taunus	https://www.hofheim.de/rss.xml
 g	50.10	10.43	Riedbach	https://riedbach.de/feed/
 g	50.10	11.74	Gefrees	https://gefrees.de/feed/
 g	50.10	11.88	Bad Weißenstadt	https://www.weissenstadt.de/feed/
-g	50.10	12.22	Hohenberg an der Eger	https://stadt-hohenberg.de/index.php/feed/
-g	50.10	6.73	Deudesfeld	https://deudesfeld.de/feed/
-g	50.10	7.57	Lingerhahn	https://lingerhahn.orts.app/Newsfeed
-g	50.11	6.97	Strotzbüsch	https://strotzbuesch.de/index.php/feed/
 g	50.11	7.58	Pfalzfeld	https://pfalzfeld.de/feed/
-g	50.11	7.73	Oberwesel	https://oberwesel.de/feed/
 g	50.12	7.70	Niederburg	https://www.niederburg.de/feed/
 g	50.13	11.82	Zell im Fichtelgebirge	https://www.markt-zell.de/aktuelles/aktuelle-meldungen/newsrss/
-g	50.13	6.43	Heisdorf	https://www.pruem.de/news-vgv-pruem/rss.xml
-g	50.13	6.76	Schutz	https://www.schutz-vulkaneifel.de/feed/
-g	50.13	6.91	Gillenfeld	https://www.gillenfeld.de/feed/
 g	50.13	7.57	Leiningen	https://gemeinde-leiningen.de/feed
-g	50.13	7.72	Urbar	https://www.urbar-loreley.de/feed/
-g	50.14	6.35	Lünebach	https://luenebach.info/feed/
-g	50.14	7.23	Ernst	https://ernst-mosel.de/feed/
 g	50.14	7.35	Lieg	https://lieg.de/feed/
 g	50.14	8.16	Taunusstein	https://www.taunusstein.de/portal/rss.xml
 g	50.14	8.50	Bad Soden am Taunus	https://www.bad-soden.de/aktuelles/rss-feed-aktuelles-der-stadt-bad-soden-am-taunus/rss.xml
@@ -855,50 +731,34 @@ g	50.15	6.44	Dingdorf	https://www.pruem.de/news-vgv-pruem/rss.xml
 g	50.15	6.92	Ellscheid	https://ellscheid-vulkaneifel.de/feed/
 g	50.15	7.17	Cochem	https://cochem.de/feed/
 g	50.15	7.72	Sankt Goar	https://www.stadt-st-goar.de/de_de/feed/
-g	50.16	6.76	Niederstadtfeld	https://niederstadtfeld.de/feed/
 g	50.16	7.36	Lütz	https://www.luetz-hunsrueck.de/feed/
-g	50.17	6.86	Schalkenmehren	https://www.schalkenmehren-eifel.de/feed
 g	50.17	8.57	Steinbach (Taunus)	https://www.stadt-steinbach.de/bekanntmachungen/rss.xml
-g	50.18	6.77	Oberstadtfeld	https://oberstadtfeld.de/feed/
 g	50.18	9.46	Jossgrund	https://www.jossgrund.de/news-feed/rss.xml
 g	50.19	8.10	Hohenstein	https://hohenstein-hessen.de/feed/
 g	50.20	12.08	Schönwald	https://stadtschoenwald.de/feed/
 g	50.20	6.83	Daun	https://stadt-daun.de/feed/
 g	50.20	8.58	Oberursel	https://www.oberursel.de/de/news/rss.xml
 g	50.20	9.97	Oberthulba	https://oberthulba.de/feed/
-g	50.21	6.89	Darscheid	https://www.darscheid.de/feed/
-g	50.21	6.98	Ulmen	https://stadt-ulmen.de/feed/
-g	50.21	7.69	Dahlheim	https://dahlheim.eu/feed/
-g	50.21	7.79	Kasdorf	https://gemeinde-kasdorf.de/feed/
+g	50.21	6.42	Prüm	https://www.pruem.de/news-vgv-pruem/rss.xml
 g	50.21	8.00	Heidenrod	https://heidenrod.de/feed/
 g	50.22	11.12	Sonnefeld	https://sonnefeld.de/feed/
 g	50.22	11.93	Schwarzenbach an der Saale	https://www.schwarzenbach-saale.de/feed/
-g	50.22	6.55	Büdesheim	https://buedesheim-eifel.de/feed/
-g	50.22	6.95	Schönbach	https://schoenbach-eifel.de/feed/
-g	50.22	7.78	Hainau	https://hainau.de/?feed=rss2
-g	50.23	7.14	Kaisersesch	https://www.stadt-kaisersesch.de/index.php?format=feed&type=rss
 g	50.23	7.18	Hambuch	https://hambuch.info/feed/
-g	50.23	7.35	Wierschem	https://www.maifeld.de/feed-maifeld/rss.xml
-g	50.23	7.42	Hatzenport	https://hatzenport.de/feed/
 g	50.23	7.59	Boppard	https://www.boppard.de/rss-bekanntmachungen/rss.xml
 g	50.23	8.77	Karben	https://www.karben.de/portal/rss.xml
 g	50.24	6.29	Bleialf	https://www.bleialf.de/rss/blog
-g	50.24	6.88	Sarmersbach	https://www.sarmersbach.de/feed/
 g	50.24	6.91	Gefell	https://de.wikipedia.org/w/api.php?hidebots=1&hidecategorization=1&hideWikibase=1&hideWikibaseOtherSiteLinks=1&urlversion=1&days=1&limit=50&action=feedrecentchanges&feedformat=atom
 g	50.24	7.11	Masburg	https://www.masburg.de/?feed=rss2
 g	50.24	7.74	Winterwerb	https://reise-panorama.de/feed.xml
-g	50.25	11.39	Marktrodach	https://marktrodach.de/feed/
 g	50.25	12.04	Rehau	https://rehau.bayern/de/rss-feed/rss.xml
 g	50.25	6.26	Mützenich	https://www.pruem.de/news-vgv-pruem/rss.xml
-g	50.25	6.76	Betteldorf	https://betteldorf.de/feed/
-g	50.25	6.78	Dockweiler	https://dockweiler.info/feed
+g	50.25	7.32	Naunheim	https://www.maifeld.de/feed-maifeld/rss.xml
 g	50.25	7.36	Münstermaifeld	https://www.muenstermaifeld.de/?format=feed&type=rss
 g	50.25	8.31	Waldems	https://gemeinde-waldems.de/feed/
 g	50.26	11.93	Oberkotzau	https://oberkotzau.de/feed/
 g	50.26	6.60	Kalenborn-Scheuern	https://kalenborn-scheuern.de/feed/
 g	50.26	6.70	Rockeskyll	https://rockeskyll.de/feed/
 g	50.26	6.79	Dreis-Brück	https://www.dreis-brueck.de/rss-feed-og-dreis-brueck/rss.xml
-g	50.26	6.85	Kradenbach	https://kradenbach.de/feed/
 g	50.28	10.99	Dörfles-Esbach	https://doerfles-esbach.de/feed/
 g	50.28	12.23	Bad Elster	https://badelster.de/rss
 g	50.28	7.28	Einig	https://www.maifeld.de/feed-maifeld/rss.xml
@@ -913,7 +773,6 @@ g	50.32	10.91	Meeder	https://gemeinde-meeder.de/feed/
 g	50.32	11.25	Neuhaus-Schierschnitz	https://foeritztal.de/feed/
 g	50.32	6.91	Müllenbach	https://www.muellenbach.info/feed/
 g	50.32	7.07	Nachtsheim	https://www.nachtsheim.info/feed/
-g	50.32	7.92	Gutenacker	https://www.ortsgemeinde-gutenacker.de/feed/
 g	50.32	8.10	Netzbach	https://netzbach.de/feed
 g	50.33	7.69	Nievern	https://nievern.de/comments/feed/
 g	50.33	8.15	Hünfelden	https://www.huenfelden.de/huenfelden-news/rss.xml
@@ -932,7 +791,6 @@ g	50.36	7.28	Thür	https://www.mendig.de/news/rss.xml
 g	50.36	7.95	Langenscheid	https://gemeinde-langenscheid.de/feed/
 g	50.37	11.51	Nordhalben	https://www.nordhalben.de/rathaus/aktuelles-aus-nordhalben/newsrss/
 g	50.37	7.28	Mendig	https://stadt-mendig.de/feed/
-g	50.37	7.99	Altendiez	https://altendiez.de/feed/
 g	50.38	12.24	Mühlental	https://muehlental.com/feed/
 g	50.39	12.33	Schöneck/Vogtland	https://www.stadt-schoeneck.de/feed/
 g	50.39	7.23	Bell	https://www.bell-eifel.de/feed/
@@ -942,21 +800,17 @@ g	50.40	12.10	Bösenbrunn	https://boesenbrunn.de/feed/
 g	50.40	7.47	Kettig	https://kettig.org/feed/
 g	50.40	7.61	Niederwerth	https://www.niederwerth.de/feed/
 g	50.41	7.06	Hohenleimbach	https://hohenleimbach.de/feed/
-g	50.41	7.46	Weißenthurm	https://www.weissenthurm.de/index.php?format=feed&type=rss
 g	50.41	7.56	Sankt Sebastian	https://www.verbandsgemeindeweissenthurm.de/aktuelles/aktuelles-in-der-vg-weissenthurm/rss.xml
 g	50.41	7.60	Weitersburg	https://www.weitersburg.de/feed/
+g	50.41	7.70	Hillscheid	https://www.hoehr-grenzhausen.de/social-media/rss.xml
 g	50.42	11.41	Reichenbach	https://www.reichenbach-kronach.de/rss/blog
-g	50.42	6.81	Aremberg	https://aremberg.de/feed/
 g	50.43	6.81	Eichenbach	https://eichenbach.de/feed/
 g	50.43	8.37	Weilmünster	https://www.weilmuenster.de/?format=feed&type=rss
 g	50.44	12.46	Muldenhammer	https://muldenhammer.com/rss.xml
-g	50.44	6.81	Wershofen	https://wershofen-eifel.de/feed
 g	50.44	7.67	Höhr-Grenzhausen	https://www.hoehr-grenzhausen.de/social-media/rss.xml
-g	50.44	8.66	Butzbach	https://stadt-butzbach.de/feed/
 g	50.45	6.89	Schuld	https://schuld-ahr.de/feed/
-g	50.46	6.78	Hümmel	https://www.gemeinde-huemmel.de/feed/
 g	50.46	7.28	Burgbrohl	https://www.burgbrohl.de/index.php?format=feed&type=rss
-g	50.46	7.69	Hilgert	https://www.hoehr-grenzhausen.de/social-media/rss.xml
+g	50.46	7.95	Weroth	https://www.weroth.de/feed/
 g	50.47	12.37	Falkenstein/Vogtl.	https://stadt-falkenstein.de/rss.xml
 g	50.47	6.96	Hönningen	https://www.hoenningen-ahr.de/blog-feed.xml
 g	50.47	7.61	Caan	https://caan.de/feed/
@@ -974,11 +828,7 @@ g	50.52	10.15	Fladungen	https://www.fladungen-rhoen.de/feed/
 g	50.52	7.47	Ehlscheid	https://www.ehlscheid.de/blog-feed.xml
 g	50.52	7.97	Girkenroth	https://www.girkenroth.de/index.php?format=feed&type=rss
 g	50.53	7.95	Guckheim	https://guckheim.com/feed/
-g	50.54	10.07	Frankenheim/Rhön	https://www.frankenheim-rhoen.de/feed/
 g	50.54	7.41	Hausen (Wied)	https://hausen-wied.orts.app/Newsfeed
-g	50.54	7.52	Straßenhaus	https://strassenhaus.orts.app/Newsfeed
-g	50.54	8.99	Laubach	https://laubach-online.de/feed/
-g	50.55	10.14	Melpers	https://kaltennordheim.de/aktuelles/feed
 g	50.55	7.54	Oberraden	https://oberraden.orts.app/Newsfeed
 g	50.55	7.66	Dierdorf	https://dierdorf.de/feed/
 g	50.56	7.84	Freilingen	https://www.freilingen.de/feed
@@ -987,22 +837,17 @@ g	50.56	8.06	Irmtraut	https://irmtraut.de/feed/
 g	50.57	12.37	Lengenfeld	https://www.stadt-lengenfeld.de/feed/
 g	50.58	10.86	Frauenwald	https://www.frauenwald.de/feed/
 g	50.58	7.27	Ockenfels	https://gemeinde-ockenfels.de/feed/
-g	50.58	7.42	Roßbach	https://www.rossbach-wied.de/feed/
 g	50.58	7.74	Herschbach	https://www.herschbach.de/rss/blog
 g	50.58	8.67	Gießen	https://www.giessen.de/media/rss/Presse.xml
 g	50.59	7.99	Stahlhofen am Wiesensee	https://www.stahlhofen-am-wiesensee.de/feed
-g	50.60	10.20	Aschenhausen	https://kaltennordheim.de/aktuelles/feed
-g	50.60	10.23	Oberkatz	https://kaltennordheim.de/aktuelles/feed
 g	50.60	11.82	Oettersdorf	https://oettersdorf.de/feed/
 g	50.60	7.52	Bürdenbach	https://buerdenbach.de/feed/
 g	50.60	7.61	Puderbach	https://gemeinde-puderbach.de/feed
 g	50.60	8.95	Grünberg	https://www.gruenberg.de/news/rss.xml
 g	50.61	10.06	Unterweid	https://kaltennordheim.de/aktuelles/feed
-g	50.61	10.12	Kaltenwestheim	https://kaltennordheim.de/aktuelles/feed
 g	50.61	10.69	Suhl	https://www.suhl.eu/blog-feed.xml
 g	50.61	7.73	Mündersbach	https://www.muendersbach.de/blog-feed.xml
 g	50.62	10.17	Kaltensundheim	https://kaltennordheim.de/aktuelles/feed
-g	50.62	12.27	Mylau	https://www.mylau.de/feed/
 g	50.62	12.37	Heinsdorfergrund	https://www.heinsdorfergrund-vogtland.de/feed/
 g	50.62	12.53	Kirchberg	https://www.kirchberg.de/feed/
 g	50.62	13.02	Thermalbad Wiesenbad	https://wiesenbad.de/feed/
@@ -1012,9 +857,6 @@ g	50.63	7.56	Seifen	https://www.seifen-westerwald.de/feed/
 g	50.64	10.19	Kaltenlengsfeld	https://kaltennordheim.de/aktuelles/feed
 g	50.64	11.96	Langenwolschendorf	https://langenwolschendorf.de/feed/
 g	50.64	7.51	Rott	https://www.rott-westerwald.de/feed/
-g	50.64	7.57	Seelbach	https://www.seelbach-wied.de/feed/
-g	50.65	10.12	Klings	https://kaltennordheim.de/aktuelles/feed
-g	50.65	10.14	Fischbach/Rhön	https://kaltennordheim.de/aktuelles/feed
 g	50.66	7.57	Berzhausen	https://berzhausen.de/feed/
 g	50.67	10.08	Andenhausen	https://kaltennordheim.de/aktuelles/feed
 g	50.67	12.27	Mohlsdorf-Teichwolframsdorf	https://www.mohlsdorf-teichwolframsdorf.de/feed/
@@ -1029,10 +871,8 @@ g	50.70	13.22	Pockau	https://pockau-lengefeld.de/feed/
 g	50.70	7.50	Fiersbach	https://ortsgemeinde-fiersbach.de/feed/
 g	50.70	8.38	Mittenaar	https://www.mittenaar.de/rss-feed/rss.xml
 g	50.70	8.69	Fronhausen	https://barrierefrei.fronhausen.de/feed/
-g	50.71	10.73	Oberhof	https://www.stadt-oberhof.de/feed/
 g	50.71	12.78	Stollberg/Erzgeb.	https://www.stollberg-erzgebirge.de/feed/
 g	50.71	12.88	Gornsdorf	https://www.gornsdorf-erzgebirge.de/?format=feed&type=rss
-g	50.71	7.46	Kircheib	https://kircheib.de/feed/
 g	50.72	10.45	Schmalkalden	https://www.schmalkalden.de/feed/
 g	50.72	10.85	Geraberg	https://www.gemeinde-geratal.de/feed/
 g	50.72	13.18	Lengefeld	https://pockau-lengefeld.de/feed/
@@ -1042,7 +882,6 @@ g	50.72	9.90	Rasdorf	https://www.rasdorf.de/feed/
 g	50.73	10.83	Geschwenda	https://www.gemeinde-geratal.de/feed/
 g	50.74	7.78	Fensdorf	https://fensdorf.de/feed
 g	50.74	8.09	Burbach	https://www.burbach-siegerland.de/media/rss/Pressemitteilungen.xml
-g	50.75	10.48	Floh-Seligenthal	https://www.floh-seligenthal.de/feed/
 g	50.75	10.81	Geratal	https://www.gemeinde-geratal.de/feed/
 g	50.75	10.81	Gräfenroda	https://www.gemeinde-geratal.de/feed/
 g	50.75	9.27	Alsfeld	https://www.alsfeld.de/feed/
@@ -1060,7 +899,6 @@ g	50.80	10.85	Gossel	https://www.gemeinde-geratal.de/feed/
 g	50.80	7.57	Windeck	https://gemeinde-windeck.de/feed/
 g	50.81	10.78	Wölfis	https://www.ohrdruf.de/portal/rss.xml
 g	50.82	10.70	Gräfenhain	https://www.ohrdruf.de/portal/rss.xml
-g	50.82	12.46	Dennheritz	https://www.gemeinde-dennheritz.de/feed/
 g	50.82	7.16	Troisdorf	https://www.troisdorf.de/de/rss-rathaus-service/rss.xml
 g	50.82	8.37	Eschenburg	https://www.gemeinde-eschenburg.de/feed/
 g	50.82	8.77	Marburg	https://www.marburg.de/portal/rss.xml
@@ -1076,7 +914,6 @@ g	50.86	7.88	Niederfischbach	https://www.niederfischbach.de/feed/
 g	50.87	11.67	Laasdorf	https://www.gemeinde-laasdorf.de/rss/blog
 g	50.87	13.32	Brand-Erbisdorf	https://www.brand-erbisdorf.de/feed/
 g	50.88	10.13	Frauensee	https://frauensee.de//rss.xml
-g	50.88	11.16	Hohenfelden	https://vg-kranichfeld.de/feed/
 g	50.88	12.29	Nöbdenitz	https://noebdenitz.de/feed/
 g	50.88	7.62	Waldbröl	https://www.waldbroel.de/feed/
 g	50.88	8.72	Wetter	https://www.wetter-hessen.de/media/rss/Aktuelles.xml
@@ -1095,12 +932,9 @@ g	50.95	12.26	Lumpzig	https://gemeinde-lumpzig.jimdoweb.com/rss/blog
 g	50.95	7.53	Wiehl	https://www.wiehl.de/daten/rss/neuigkeiten.php
 g	50.96	12.75	Lunzenau	https://www.lunzenau.de/portal/rss.xml
 g	50.97	12.37	Göhren	https://www.goehren-thueringen.de/feed/
-g	50.97	13.63	Rabenau	https://rabenau.net/feed/
-g	50.99	14.00	Lohmen	https://www.lohmen-sachsen.de/feed/
 g	50.99	8.26	Erndtebrück	https://www.erndtebrueck.de/feed/
 g	51.00	13.07	Rossau	https://www.gemeinde-rossau.de/index.php/feed/
 g	51.02	5.92	Selfkant	https://selfkant.de/feed/
-g	51.03	6.69	Rommerskirchen	https://www.rommerskirchen.de/feed/
 g	51.03	7.84	Olpe	https://olpe.de/media/rss/Newsfeed.xml
 g	51.05	10.24	Amt Creuzburg	https://amt-creuzburg.de/feed/
 g	51.05	10.24	Creuzburg	https://amt-creuzburg.de/feed/
@@ -1142,7 +976,6 @@ g	51.19	10.68	Neunheilingen	https://www.nottertal-heilingerhoehen.de/category/ak
 g	51.20	10.65	Issersheilingen	https://www.nottertal-heilingerhoehen.de/category/aktuelles/feed/
 g	51.20	11.97	Weißenfels	https://www.weissenfels.de/media/rss/aktuelles.xml
 g	51.20	7.35	Radevormwald	https://www.radevormwald.de/feed/
-g	51.20	9.48	Guxhagen	https://guxhagen.de/feed/
 g	51.21	11.51	Finneland	https://www.vgem-finne.de/rss/invenis_rss_de.xml
 g	51.21	11.58	Bad Bibra	https://www.vgem-finne.de/rss/invenis_rss_de.xml
 g	51.22	11.43	Finne	https://www.vgem-finne.de/rss/invenis_rss_de.xml
@@ -1163,10 +996,8 @@ g	51.26	12.64	Parthenstein	https://parthenstein.net/feed/
 g	51.27	10.60	Obermehler	https://www.nottertal-heilingerhoehen.de/category/aktuelles/feed/
 g	51.27	14.10	Kamenz	https://www.kamenz.de/share/atkmnews.xml
 g	51.28	10.28	Küllstedt	https://www.westerwald-obereichsfeld.de/feed/
-g	51.28	11.07	Bilzingsleben	https://bilzingsleben.de/?feed=rss2
 g	51.28	12.75	Trebsen/Mulde	https://www.trebsen.de/portal/rss.xml
 g	51.29	10.25	Wachstedt	https://www.westerwald-obereichsfeld.de/feed/
-g	51.29	13.98	Neukirch	https://gemeindeneukirch.de/feed/
 g	51.30	10.15	Bernterode	https://www.heilbad-heiligenstadt.de/portal/rss.xml
 g	51.30	13.11	Oschatz	https://oschatz.org/feed/
 g	51.30	13.75	Thiendorf	https://www.thiendorf.de/rss.xml
@@ -1190,7 +1021,6 @@ g	51.37	8.40	Bestwig	https://bestwig.de/news.rss
 g	51.37	8.80	Diemelsee	https://gemeinde-diemelsee.de/feed/
 g	51.38	10.13	Heilbad Heiligenstadt	https://www.heilbad-heiligenstadt.de/portal/rss.xml
 g	51.38	10.38	Hausen	https://www.gemeinde-niederorschel.de/blog-feed.xml
-g	51.38	14.24	Wittichenau	https://wittichenau.de/feed/
 g	51.38	7.39	Wetter (Ruhr)	https://www.stadt-wetter.de/feed/
 g	51.40	12.22	Schkeuditz	https://www.schkeuditz.de/portal/rss.xml
 g	51.40	12.87	Lossatal	https://www.lossatal.eu/portal/rss.xml
@@ -1198,15 +1028,14 @@ g	51.40	14.00	Grünewald	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.
 g	51.40	7.43	Herdecke	https://www.herdecke.de/portal/rss.xml
 g	51.41	10.43	Breitenworbis	https://www.eichsfeld-wipperaue.de/feed/
 g	51.42	13.90	Hermsdorf	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.xml
+g	51.42	13.93	Guteborn	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.xml
 g	51.43	11.03	Kelbra	https://www.kelbra.de/de/?option=com_matukio&view=rss&format=raw
 g	51.43	12.38	Rackwitz	https://www.gemeinde-rackwitz.de/portal/rss.xml
 g	51.43	14.00	Hohenbocka	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.xml
 g	51.43	14.25	Hoyerswerda	https://www.hoyerswerda.de/feed/
-g	51.43	7.80	Menden (Sauerland)	https://www.menden.de/feed.xml
 g	51.44	10.15	Glasehausen	https://www.heilbad-heiligenstadt.de/portal/rss.xml
 g	51.44	10.49	Buhla	https://www.eichsfeld-wipperaue.de/feed/
 g	51.45	10.44	Haynrode	https://www.eichsfeld-wipperaue.de/feed/
-g	51.46	12.45	Krostitz	https://krostitz.de/feed/
 g	51.46	12.64	Eilenburg	https://www.eilenburg.de/portal/rss.xml
 g	51.46	13.86	Ruhland	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.xml
 g	51.47	14.23	Elsterheide	https://elsterheide.de/feed/
@@ -1214,7 +1043,6 @@ g	51.50	12.80	Mockrehna	https://www.mockrehna.de/portal/rss.xml
 g	51.50	9.90	Rosdorf	https://www.rosdorf.de/portal/rss.xml
 g	51.51	10.26	Duderstadt	https://www.duderstadt.de/portal/rss.xml
 g	51.53	12.34	Delitzsch	https://www.delitzsch.de/portal/rss.xml
-g	51.53	13.13	Arzberg	https://www.gemeinde-arzberg.de/feed/
 g	51.53	9.94	Göttingen	https://www.goettingen.de/portal/rss.xml
 g	51.55	8.57	Büren	https://www.bueren.de/de/aktuelles/rss.php
 g	51.56	10.06	Waake	https://waake.de/feed/
@@ -1230,7 +1058,6 @@ g	51.58	10.30	Rhumspringe	https://www.rhumspringe.de/portal/rss.xml
 g	51.58	6.25	Kevelaer	https://www.kevelaer.de/test/rss.xml
 g	51.59	10.12	Krebeck	https://www.gemeinde-krebeck.de/portal/rss.xml
 g	51.59	9.92	Bovenden	https://www.bovenden.de/portal/rss.xml
-g	51.60	10.13	Bodensee	https://bodensee-eichsfeld.de/feed/
 g	51.60	10.25	Wollershausen	https://www.wollershausen.de/portal/rss.xml
 g	51.60	10.55	Bad Sachsa	https://www.bad-sachsa.com/portal/rss.xml
 g	51.60	12.47	Löbnitz	https://loebnitz-am-see.de/feed/
@@ -1269,10 +1096,10 @@ g	51.83	9.45	Holzminden	https://www.holzminden.de/portal/rss.xml
 g	51.84	8.03	Ennigerloh	https://www.ennigerloh.de/portal/rss.xml
 g	51.87	10.03	Bad Gandersheim	https://www.bad-gandersheim.de/portal/rss.xml
 g	51.87	12.65	Lutherstadt Wittenberg	https://www.wittenberg.de/portal/rss.xml
+g	51.87	9.57	Arholzen	https://eschershausen-stadtoldendorf.de/feed/
+g	51.87	9.68	Wangelnstedt	https://eschershausen-stadtoldendorf.de/feed/
 g	51.88	9.44	Heinsen	https://www.muenchhausenland.de/portal/rss.xml
-g	51.88	9.78	Eimen	https://eschershausen-stadtoldendorf.de/feed/
 g	51.90	9.40	Polle	https://www.polle-weser.de/feed/
-g	51.90	9.68	Lenne	https://eschershausen-stadtoldendorf.de/feed/
 g	51.92	9.42	Brevörde	https://www.muenchhausenland.de/portal/rss.xml
 g	51.95	14.71	Guben	https://www.guben.de/de/?format=feed
 g	51.95	7.99	Warendorf	https://www.warendorf.de/de/pressemeldungen/rss.xml
@@ -1289,7 +1116,6 @@ g	52.01	9.70	Duingen	https://www.nolis.de/portal/rss.xml
 g	52.02	10.43	Liebenburg	https://www.liebenburg.de/portal/rss.xml
 g	52.03	7.10	Legden	https://www.legden.de/portal/rss.xml
 g	52.04	9.69	Marienhagen	https://www.nolis.de/portal/rss.xml
-g	52.06	10.77	Winnigstedt	https://www.winnigstedt.info/feed/
 g	52.07	9.58	Salzhemmendorf	https://www.salzhemmendorf.de/feed/
 g	52.07	9.72	Eime	https://www.sg-leinebergland.de/portal/rss.xml
 g	52.08	10.90	Jerxheim	https://jerxheim.orts.app/Newsfeed
@@ -1298,7 +1124,6 @@ g	52.08	9.78	Gronau (Leine)	https://www.sg-leinebergland.de/portal/rss.xml
 g	52.09	10.16	Holle	https://www.holle.de/media/rss/Aktuelles.xml
 g	52.10	10.57	Dorstadt	https://www.dorstadt.de/feed/
 g	52.10	7.23	Schöppingen	https://www.schoeppingen.de/portal/rss.xml
-g	52.10	9.82	Despetal	https://www.sg-leinebergland.de/portal/rss.xml
 g	52.11	10.45	Cramme	https://www.cramme.de/rss/blog
 g	52.12	12.68	Planetal	https://amt-niemegk.de/feed/
 g	52.12	7.10	Heek	https://www.heek.de/portal/rss.xml
@@ -1310,7 +1135,6 @@ g	52.14	7.21	Metelen	https://www.metelen.de/portal/rss.xml
 g	52.15	14.63	Eisenhüttenstadt	https://www.eisenhuettenstadt.de/media/rss/Pressemitteilungen.xml
 g	52.15	9.95	Hildesheim	https://www.stadt-hildesheim.de/portal/rss.xml
 g	52.16	10.54	Wolfenbüttel	https://www.wolfenbuettel.de/media/rss/Pressemitteilungen.xml
-g	52.17	14.25	Beeskow	https://www.beeskow.de/rss-feed-nachrichten-artikel-in-app/rss.xml
 g	52.17	9.25	Hessisch Oldendorf	https://www.hessisch-oldendorf.de/portal/rss.xml
 g	52.19	10.10	Schellerten	https://www.schellerten.info/media/rss/AktuellesSchellerten.xml
 g	52.20	10.31	Lengede	https://www.lengede.de/portal/rss.xml
@@ -1355,7 +1179,6 @@ g	52.33	9.10	Hespe	https://www.gemeinde-hespe.de/portal/rss.xml
 g	52.34	14.55	Frankfurt (Oder)	https://www.frankfurt-oder.de/media/rss/Pressemtteilungen.xml
 g	52.34	9.15	Meerbeck	https://www.sg-niedernwoehren.de/portal/rss.xml
 g	52.35	13.63	Zeuthen	https://www.zeuthen.de/RSS-Feed-681294.rss
-g	52.35	7.15	Isterberg	https://www.isterberg.de/feed/
 g	52.35	8.23	Ostercappeln	https://www.ostercappeln.de/portal/rss.xml
 g	52.35	9.15	Niedernwöhren	https://www.sg-niedernwoehren.de/portal/rss.xml
 g	52.36	9.21	Lauenhagen	https://www.sg-niedernwoehren.de/portal/rss.xml
@@ -1394,10 +1217,10 @@ g	52.51	9.46	Neustadt am Rübenberge	https://www.neustadt-a-rbge.de/newsfeed/rss
 g	52.52	12.72	Päwesin	https://paewesin.orts.app/Newsfeed
 g	52.52	8.07	Neuenkirchen-Vörden	https://www.neuenkirchen-voerden.de/portal/rss.xml
 g	52.52	9.07	Stolzenau	https://www.sg-mittelweser.de/portal/rss.xml
-g	52.53	10.15	Wathlingen	https://gemeinde-wathlingen.de/?feed=rss2
 g	52.53	8.35	Lembruch	https://www.lemfoerde.de/portal/rss.xml
 g	52.53	9.72	Wedemark	https://www.wedemark.de/portal/rss.xml
 g	52.54	6.86	Wilsum	https://www.gemeinde-wilsum.de/feed/
+g	52.55	10.18	Eicklingen	https://www.flotwedel.de/portal/rss.xml
 g	52.55	10.28	Langlingen	https://www.flotwedel.de/portal/rss.xml
 g	52.55	12.95	Wustermark	https://www.wustermark.de/media/rss/MeldungenWustermark.xml
 g	52.55	7.53	Lengerich	https://www.lengerich-emsland.de/news-startseite/rss.xml
@@ -1409,7 +1232,6 @@ g	52.57	8.81	Bahrenborstel	https://www.kirchdorf.de/portal/rss.xml
 g	52.57	9.02	Steyerberg	https://www.steyerberg.de/portal/rss.xml
 g	52.57	9.13	Landesbergen	https://www.sg-mittelweser.de/portal/rss.xml
 g	52.57	9.25	Husum	https://www.sg-mittelweser.de/portal/rss.xml
-g	52.58	10.18	Wienhausen	https://www.flotwedel.de/portal/rss.xml
 g	52.58	13.58	Ahrensfelde	https://www.ahrensfelde.de/portal/rss.xml
 g	52.58	6.95	Hoogstede	https://www.hoogstede.de/wp-gemeinde/feed/
 g	52.58	7.83	Kettenkamp	https://sgbsb.de/feed/
@@ -1421,18 +1243,17 @@ g	52.59	9.14	Estorf	https://www.sg-mittelweser.de/portal/rss.xml
 g	52.60	10.95	Brome	https://www.samtgemeinde-brome.de/feed/
 g	52.60	7.41	Bawinkel	https://www.lengerich-emsland.de/news-startseite/rss.xml
 g	52.60	7.88	Nortrup	https://www.artland.de/portal/rss.xml
-g	52.60	8.52	Hemsloh	https://www.rehden.de/portal/rss.xml
 g	52.60	9.10	Liebenau	https://www.weser-aue.de/portal/rss.xml
 g	52.61	8.37	Diepholz	https://www.stadt-diepholz.de/portal/rss.xml
 g	52.62	8.45	Wetschen	https://www.rehden.de/portal/rss.xml
 g	52.62	8.48	Rehden	https://www.rehden.de/portal/rss.xml
+g	52.62	8.60	Barver	https://www.rehden.de/portal/rss.xml
 g	52.62	8.65	Freistatt	https://www.kirchdorf.de/portal/rss.xml
 g	52.62	8.80	Barenburg	https://www.kirchdorf.de/portal/rss.xml
 g	52.63	11.93	Hassel	https://www.arneburg-goldbeck.de/feed/
 g	52.63	13.32	Glienicke/Nordbahn	https://www.glienicke.eu/portal/rss.xml
 g	52.63	13.73	Werneuchen	https://www.werneuchen-barnim.de/portal/rss.xml
 g	52.63	7.98	Badbergen	https://www.artland.de/portal/rss.xml
-g	52.64	14.36	Letschin	https://letschin.de/feed/
 g	52.64	9.21	Nienburg/Weser	https://www.nienburg.de/portal/rss.xml
 g	52.65	10.48	Groß Oesingen	https://www.gemeinde-oesingen.de/feed/
 g	52.65	12.45	Stechow-Ferchesar	https://www.stechow-ferchesar.info/rss/blog
@@ -1440,6 +1261,7 @@ g	52.66	9.40	Steimbke	https://www.steimbke.de/portal/rss.xml
 g	52.67	13.28	Hohen Neuendorf	https://hohen-neuendorf.de/de/rss-feed.xml
 g	52.67	7.47	Haselünne	https://www.haseluenne.de/dorf-app-feed/rss.xml
 g	52.67	8.80	Sulingen	https://www.sulingen.de/portal/rss.xml
+g	52.67	9.17	Marklohe	https://www.weser-aue.de/portal/rss.xml
 g	52.67	9.48	Rodewald	https://www.steimbke.de/portal/rss.xml
 g	52.68	11.85	Eichstedt	https://www.arneburg-goldbeck.de/feed/
 g	52.68	12.71	Paulinenaue	https://paulinenaue.info/index.php/feed/
@@ -1450,7 +1272,6 @@ g	52.69	7.29	Meppen	https://www.meppen.de/portal/rss.xml
 g	52.69	9.21	Drakenburg	https://www.heemsen.de/portal/rss.xml
 g	52.70	10.50	Dedelstorf	https://www.sg-hankensbuettel.de/portal/rss.xml
 g	52.71	11.75	Rochau	https://www.arneburg-goldbeck.de/feed/
-g	52.71	9.07	Wietzen	https://www.weser-aue.de/portal/rss.xml
 g	52.71	9.57	Gilten	https://www.schwarmstedt.de/portal/rss.xml
 g	52.72	11.86	Goldbeck	https://www.arneburg-goldbeck.de/feed/
 g	52.72	7.94	Essen	https://www.essen-oldb.de/feed/
@@ -1486,7 +1307,6 @@ g	52.83	13.93	Niederfinow	https://niederfinow.de/feed/
 g	52.83	8.32	Visbek	https://www.visbek.de/blog-feed.xml
 g	52.83	9.00	Bruchhausen-Vilsen	https://www.bruchhausen-vilsen.de/portal/rss.xml
 g	52.84	7.78	Lindern	https://www.lindern.de/portal/rss.xml
-g	52.84	9.16	Hilgermissen	https://hilgermissen.eu/joomla/?format=feed&type=rss
 g	52.85	10.29	Unterlüß	https://www.gemeinde-suedheide.de/portal/rss.xml
 g	52.85	11.15	Salzwedel	https://www.salzwedel.de/media/rss/Aktuelles.xml
 g	52.85	7.68	Werlte	https://www.sgwerlte.de/portal/rss.xml
@@ -1498,13 +1318,11 @@ g	52.87	7.32	Lathen	https://www.lathen.de/feed/
 g	52.87	7.93	Molbergen	https://www.molbergen.de/portal/rss.xml
 g	52.88	10.17	Faßberg	https://www.fassberg.de/portal/rss.xml
 g	52.88	10.88	Schnega	https://www.luechow-wendland.de/portal/rss.xml
-g	52.88	10.97	Bergen an der Dumme	https://www.luechow-wendland.de/portal/rss.xml
 g	52.89	7.77	Vrees	https://www.sgwerlte.de/portal/rss.xml
 g	52.89	8.43	Wildeshausen	https://www.wildeshausen.de/portal/rss.xml
 g	52.90	7.70	Rastdorf	https://www.sgwerlte.de/portal/rss.xml
 g	52.92	11.28	Lemgow	https://www.luechow-wendland.de/portal/rss.xml
 g	52.92	7.27	Sustrum	https://www.lathen.de/feed/
-g	52.92	7.42	Wippingen	https://www.hallo-wippingen.de/wp/feed/
 g	52.92	8.82	Syke	https://www.syke.de/portal/rss.xml
 g	52.92	9.13	Blender	https://www.thedinghausen.de/portal/rss.xml
 g	52.92	9.23	Verden (Aller)	https://www.verden.de/portal/rss.xml
@@ -1526,7 +1344,6 @@ g	52.98	9.58	Visselhövede	https://www.visselhoevede.de/portal/rss.xml
 g	52.99	7.63	Esterwegen	https://sg-nordhuemmling.de/feed/
 g	52.99	8.87	Weyhe	https://www.weyhe.de/portal/rss.xml
 g	53.01	9.03	Achim	https://www.achim.de/portal/rss.xml
-g	53.02	10.57	Emmendorf	https://www.emmendorf.de/feed/
 g	53.02	11.46	Gartow	https://www.gartow.de/portal/rss.xml
 g	53.02	7.86	Friesoythe	https://www.friesoythe.de/portal/rss.xml
 g	53.02	8.75	Stuhr	https://www.stuhr.de/portal/rss.xml
@@ -1541,50 +1358,40 @@ g	53.07	11.87	Perleberg	https://www.stadt-perleberg.de/portal/rss.xml
 g	53.08	10.47	Natendorf	https://natendorf.de/feed/
 g	53.08	11.02	Karwitz	https://www.elbtalaue.de/portal/rss.xml
 g	53.08	11.22	Gusborn	https://www.elbtalaue.de/portal/rss.xml
-g	53.10	10.52	Jelmstorf	https://gemeinde-jelmstorf.de/feed/
 g	53.10	11.25	Langendorf	https://www.elbtalaue.de/portal/rss.xml
 g	53.10	9.15	Ottersberg	https://www.flecken-ottersberg.de/portal/rss.xml
 g	53.11	8.46	Hude	https://www.hude.de/portal/rss.xml
-g	53.11	9.28	Hassendorf	https://www.gemeinde-hassendorf.de/feed/
 g	53.12	13.51	Templin	https://www.templin.de/feed/
 g	53.12	9.22	Sottrum	https://www.sottrum.de/portal/rss.xml
 g	53.13	9.21	Reeßum	https://www.sottrum.de/portal/rss.xml
 g	53.13	9.32	Bötersen	https://boetersen.orts.app/Newsfeed
-g	53.14	11.26	Dömitz	https://doemitz.de/feed/
 g	53.14	8.21	Oldenburg	https://www.oldenburg.de/startseite/rss.xml
 g	53.14	8.91	Lilienthal	https://www.lilienthal.de/portal/rss.xml
 g	53.15	10.88	Göhrde	https://www.elbtalaue.de/portal/rss.xml
 g	53.15	11.04	Hitzacker	https://www.elbtalaue.de/portal/rss.xml
 g	53.15	7.47	Westoverledingen	https://www.westoverledingen.de/?type=9818
-g	53.17	11.28	Neu Kaliß	https://www.amtdoemitz-malliss.de/portal/rss.xml
 g	53.17	7.75	Barßel	https://barssel.de/feed/
 g	53.17	8.62	Lemwerder	https://www.lemwerder.de/portal/rss.xml
 g	53.17	9.67	Fintel	https://fintel.de/rss/news
 g	53.18	9.23	Horstedt	https://www.sottrum.de/portal/rss.xml
 g	53.19	8.76	Ritterhude	https://www.ritterhude.de/portal/rss.xml
-g	53.22	10.12	Gödenstorf	https://goedenstorf.salzhausen.de/portal/rss.xml
 g	53.22	10.82	Tosterglope	https://www.tosterglope.de/feed/
-g	53.22	11.37	Malk Göhren	https://www.amtdoemitz-malliss.de/portal/rss.xml
 g	53.22	8.93	Worpswede	https://www.gemeinde-worpswede.de/portal/rss.xml
 g	53.22	9.55	Stemmen	https://fintel.de/rss/news
-g	53.23	11.42	Eldena	https://www.grabow.de/feed/
+g	53.23	11.34	Karenz	https://www.amtdoemitz-malliss.de/portal/rss.xml
 g	53.23	8.60	Schwanewede	https://www.schwanewede.de/portal/rss.xml
 g	53.23	8.79	Osterholz-Scharmbeck	https://www.osterholz-scharmbeck.de/portal/rss.xml
+g	53.25	11.30	Grebs-Niendorf	https://www.amtdoemitz-malliss.de/portal/rss.xml
 g	53.25	7.92	Westerstede	https://www.westerstede.de/portal/rss.xml
 g	53.25	8.20	Rastede	https://www.rastede.de/feed/
-g	53.26	9.48	Hamersen	https://sittensen.de/feed/
 g	53.27	10.02	Hanstedt	https://www.hanstedt.de/portal/rss.xml
-g	53.27	10.22	Vierhöfen	https://www.salzhausen.de/portal/rss.xml
-g	53.27	14.35	Tantow	https://tantower.wordpress.com/feed/
+g	53.27	10.10	Toppenstedt	https://www.salzhausen.de/portal/rss.xml
 g	53.28	10.32	Mechtersen	https://mechtersen.de/feed/
 g	53.28	10.45	Adendorf	https://www.adendorf.de/1/feed/
 g	53.28	10.53	Rullstorf	https://www.rullstorf.de/feed/
-g	53.28	11.56	Grabow	https://www.grabow.de/feed/
-g	53.28	11.69	Zierzow	https://www.grabow.de/feed/
 g	53.28	12.97	Wesenberg	https://wesenberg-mecklenburg.de/feed/
 g	53.29	9.98	Asendorf	https://www.hanstedt.de/portal/rss.xml
 g	53.30	10.03	Brackel	https://www.hanstedt.de/portal/rss.xml
-g	53.30	10.52	Scharnebeck	https://gemeinde-scharnebeck.de/feed/
 g	53.30	11.08	Lübtheen	https://www.luebtheen.de/portal/rss.xml
 g	53.31	13.86	Prenzlau	https://www.prenzlau.eu/cms/detail.php/land_bb_boa_01.c.363065.de/pz_rss_presse
 g	53.31	9.95	Jesteburg	https://www.jesteburg.de/portal/rss.xml
@@ -1595,16 +1402,12 @@ g	53.34	10.54	Echem	https://echem.de/feed/
 g	53.34	13.44	Feldberger Seenlandschaft	https://gemeinde.feldberger-seenlandschaft.de/portal/rss.xml
 g	53.34	8.24	Jade	https://www.gemeinde-jade.de/portal/rss.xml
 g	53.34	9.98	Bendestorf	https://www.jesteburg.de/portal/rss.xml
-g	53.35	10.41	Barum	https://www.gemeinde-barum.de/feed/
 g	53.35	8.40	Ovelgönne	https://www.ovelgoenne.de/portal/rss.xml
-g	53.35	9.53	Wohnste	https://sittensen.de/feed/
 g	53.35	9.77	Wenzendorf	https://www.hollenstedt.de/portal/rss.xml
 g	53.35	9.98	Harmstorf	https://www.jesteburg.de/portal/rss.xml
 g	53.37	10.72	Boizenburg/Elbe	https://www.boizenburg.de/portal/rss.xml
-g	53.37	9.22	Selsingen	https://www.selsingen.de/?format=feed&type=rss
 g	53.37	9.72	Hollenstedt	https://www.hollenstedt.de/portal/rss.xml
 g	53.38	10.03	Seevetal	https://www.seevetal.de/portal/rss.xml
-g	53.38	11.30	Strohkirchen	https://www.amt-hagenow-land.de/portal/rss.xml
 g	53.38	7.58	Großefehn	https://www.grossefehn.de/portal/rss.xml
 g	53.38	9.60	Sauensiek	https://www.apensen.de/portal/rss.xml
 g	53.38	9.65	Regesbostel	https://www.hollenstedt.de/portal/rss.xml
@@ -1613,12 +1416,10 @@ g	53.39	10.42	Tespe	https://gemeinde-tespe.de/feed/
 g	53.39	9.01	Gnarrenburg	https://www.gnarrenburg.de/portal/rss.xml
 g	53.40	8.02	Bockhorn	https://www.bockhorn.de/portal/rss.xml
 g	53.40	8.14	Varel	https://www.varel.de/portal/rss.xml
-g	53.41	9.13	Sandbostel	https://www.selsingen.de/?format=feed&type=rss
 g	53.41	9.45	Ahlerstedt	https://www.harsefeld.de/portal/rss.xml
 g	53.41	9.61	Beckdorf	https://www.apensen.de/portal/rss.xml
 g	53.42	10.48	Krukow	https://krukow.de/feed/
 g	53.42	7.97	Zetel	https://www.zetel.de/portal/rss.xml
-g	53.43	9.32	Farven	https://www.selsingen.de/?format=feed&type=rss
 g	53.44	10.37	Geesthacht	https://www.geesthacht.de/media/rss/Aktuelles.xml
 g	53.44	13.92	Nieden	https://www.pasewalk.de/feed/
 g	53.44	9.62	Apensen	https://www.apensen.de/portal/rss.xml
@@ -1629,9 +1430,10 @@ g	53.45	9.50	Harsefeld	https://www.harsefeld.de/portal/rss.xml
 g	53.46	9.45	Bargstedt	https://www.harsefeld.de/portal/rss.xml
 g	53.46	9.80	Neu Wulmstorf	https://www.neu-wulmstorf.de/portal/rss.xml
 g	53.48	11.33	Alt Zachun	https://www.amt-hagenow-land.de/portal/rss.xml
+g	53.48	11.36	Hoort	https://www.amt-hagenow-land.de/portal/rss.xml
+g	53.48	9.60	Nottensdorf	https://www.horneburg.de/portal/rss.xml
 g	53.48	9.70	Buxtehude	https://www.buxtehude.de/portal/rss.xml
 g	53.51	13.99	Pasewalk	https://www.pasewalk.de/feed/
-g	53.51	9.57	Horneburg	https://www.horneburg.de/portal/rss.xml
 g	53.52	10.58	Klein Pampau	https://klein-pampau.de/feed/
 g	53.52	14.08	Krugsdorf	https://www.pasewalk.de/feed/
 g	53.53	14.13	Koblentz	https://www.pasewalk.de/feed/
@@ -1648,15 +1450,15 @@ g	53.57	9.33	Heinbockel	https://www.oldendorf-himmelpforten.de/portal/rss.xml
 g	53.58	11.65	Crivitz	https://www.stadt-crivitz.de/feed/
 g	53.58	9.21	Estorf	https://www.oldendorf-himmelpforten.de/portal/rss.xml
 g	53.59	10.27	Brunsbek	https://www.amtsiek.de/portal/rss.xml
-g	53.59	10.40	Kuddewörde	https://kuddewoerde.orts.app/Newsfeed
 g	53.59	9.25	Oldendorf	https://www.oldendorf-himmelpforten.de/portal/rss.xml
 g	53.60	10.22	Stapelfeld	https://www.amtsiek.de/portal/rss.xml
+g	53.60	13.30	Trollenhagen	https://amtneverin.de/feed/
+g	53.60	7.28	Hage	https://www.sg-hage.de/rss-neuigkeiten/rss.xml
 g	53.60	9.07	Armstorf	https://www.boerde-lamstedt.de/portal/rss.xml
 g	53.60	9.82	Schenefeld	https://www.stadt-schenefeld.de/nachrichten-der-stadt-schenefeld/rss.xml
 g	53.61	10.25	Braak	https://www.amtsiek.de/portal/rss.xml
 g	53.62	11.02	Rögnitz	https://www.gadebusch.de/portal/rss.xml
 g	53.62	11.32	Wittenförden	https://www.wittenfoerden.de/feed/
-g	53.62	13.40	Staven	https://amtneverin.de/feed/
 g	53.63	10.30	Siek	https://siek.orts.app/Newsfeed
 g	53.63	11.07	Krembz	https://www.gadebusch.de/portal/rss.xml
 g	53.63	9.10	Lamstedt	https://www.boerde-lamstedt.de/portal/rss.xml
@@ -1682,9 +1484,7 @@ g	53.70	11.12	Gadebusch	https://www.gadebusch.de/portal/rss.xml
 g	53.70	11.22	Dragun	https://www.gadebusch.de/portal/rss.xml
 g	53.70	12.67	Basedow	https://www.amt-malchin-am-kummerower-see.de/news/rss.xml?
 g	53.71	10.25	Delingsdorf	https://www.delingsdorf.de/news.xml
-g	53.71	10.78	Bäk	https://www.auf-der-baek.de/feed/
 g	53.72	10.63	Göldenitz	https://berkenthin-amt.de/feed/
-g	53.72	10.73	Einhaus	https://gemeinde-einhaus.de/feed/
 g	53.72	14.18	Vogelsang-Warsin	https://vogelsang-warsin.orts.app/Newsfeed
 g	53.73	10.26	Bargteheide	https://www.bargteheide.de/media/rss/Bargteheideaktuell.xml
 g	53.73	10.60	Sierksrade	https://sierksrade.orts.app/Newsfeed
@@ -1703,6 +1503,7 @@ g	53.77	11.62	Bibow	https://www.stadt-neukloster.de/portal/rss.xml
 g	53.77	12.83	Kummerow	https://www.amt-malchin-am-kummerower-see.de/news/rss.xml?
 g	53.78	10.44	Rethwisch	https://www.gemeinde-rethwisch.de/nachrichten/rss
 g	53.78	10.64	Krummesse	https://krummesse.de/feed/
+g	53.78	11.51	Hohen Viecheln	https://www.amt-dorfmecklenburg-badkleinen.de/feed/
 g	53.78	8.61	Wurster Nordseeküste	https://www.gwnk.de/portal/rss.xml
 g	53.80	11.60	Jesendorf	https://www.stadt-neukloster.de/portal/rss.xml
 g	53.81	10.16	Itzstedt	https://www.amt-itzstedt.de/test-feed/rss.xml
@@ -1711,29 +1512,22 @@ g	53.83	11.57	Schimm	https://www.amt-dorfmecklenburg-badkleinen.de/feed/
 g	53.83	9.43	Borsfleth	https://www.borsfleth.com/feed/
 g	53.84	10.03	Kattendorf	https://www.kattendorf.de/www1/?feed=rss2
 g	53.85	10.17	Seth	https://www.gemeinde-seth.de/blog-feed.xml
-g	53.85	11.43	Metelsdorf	https://www.amt-dorfmecklenburg-badkleinen.de/feed/
 g	53.86	11.61	Zurow	https://www.stadt-neukloster.de/portal/rss.xml
 g	53.86	9.33	Brokdorf	https://www.brokdorf-elbe.de/rss.xml
-g	53.87	10.25	Leezen	https://leezen-sh.de/feed/
 g	53.87	11.37	Barnekow	https://www.amt-dorfmecklenburg-badkleinen.de/feed/
 g	53.87	11.68	Neukloster	https://www.stadt-neukloster.de/portal/rss.xml
 g	53.87	11.72	Lübberstorf	https://www.stadt-neukloster.de/portal/rss.xml
-g	53.87	14.00	Stolpe auf Usedom	https://www.amtusedom.de/?feed=rss2
-g	53.88	14.07	Dargen	https://www.amtusedom.de/?feed=rss2
-g	53.88	14.17	Garz	https://www.amtusedom.de/?feed=rss2
 g	53.90	9.83	Weddelbrook	https://www.weddelbrook.de/feed/
-g	53.92	10.22	Wittenborn	https://wittenborn.de/feed/
 g	53.92	11.67	Züsow	https://www.stadt-neukloster.de/portal/rss.xml
 g	53.92	11.73	Glasin	https://www.stadt-neukloster.de/portal/rss.xml
-g	53.92	14.17	Korswandt	https://www.amtusedom.de/?feed=rss2
 g	53.92	9.88	Bad Bramstedt	https://www.bad-bramstedt.de/media/rss/presse_bad_bramstedt_1.xml
-g	53.93	14.07	Benz	https://www.amtusedom.de/?feed=rss2
 g	53.93	9.75	Wrist	https://wrist.de/?feed=rss2
 g	53.95	11.52	Krusenhagen	https://www.amt-neuburg.de/portal/rss.xml
 g	53.95	11.58	Neuburg	https://www.amt-neuburg.de/portal/rss.xml
 g	53.95	11.68	Kirch Mulsow	https://www.neubukow-salzhaff.de/portal/rss.xml
 g	53.95	9.15	Eddelak	https://eddelak.de/feed/
 g	53.95	9.83	Hagen	https://www.hagen-sh.de/feed/
+g	53.97	11.07	Kalkhorst	https://ostseemagazin.net/feed/
 g	53.97	11.77	Passee	https://www.stadt-neukloster.de/portal/rss.xml
 g	53.97	9.97	Großenaspe	https://www.grossenaspe.de/feed
 g	53.98	11.73	Carinerland	https://www.neubukow-salzhaff.de/portal/rss.xml
@@ -1742,24 +1536,20 @@ g	53.98	9.47	Kaaks	https://kaaks.de/feed/
 g	53.99	11.54	Blowatz	https://www.amt-neuburg.de/portal/rss.xml
 g	53.99	9.82	Brokstedt	https://www.gemeinde-brokstedt.de/feed/
 g	54.00	9.43	Mehlbek	https://www.mehlbek.de/?format=feed&type=rss
-g	54.00	9.77	Fitzbek	https://www.fitzbek.de/feed/
-g	54.03	11.68	Neubukow	https://www.neubukow.de/feed/
 g	54.05	10.52	Glasau	https://www.glasau.info/news/rss.xml?
-g	54.05	13.30	Dersekow	https://www.landhagen.de/feed/
-g	54.05	14.00	Koserow	https://www.amtusedom.de/?feed=rss2
 g	54.07	10.17	Rendswühren	https://amt-bokhorst-wankendorf.de/feed/
 g	54.07	11.78	Kröpelin	https://www.stadt-kroepelin.de/feed/
+g	54.07	13.32	Hinrichshagen	https://www.landhagen.de/feed/
 g	54.08	10.72	Süsel	https://www.vg-eutin-suesel.de/media/rss/presseeutin.xml
-g	54.08	11.85	Reddelich	https://www.reddelich.de/feed/
 g	54.08	12.38	Sanitz	https://gemeindesanitz.de/feed/
 g	54.08	13.13	Süderholz	https://www.suederholz.de/portal/rss.xml
 g	54.08	13.38	Greifswald	https://www.greifswald.de/de/news.rss
+g	54.09	13.27	Levenhagen	https://www.landhagen.de/feed/
 g	54.10	10.03	Tasdorf	https://amt-bokhorst-wankendorf.de/feed/
 g	54.10	10.27	Belau	https://amt-bokhorst-wankendorf.de/feed/
 g	54.10	11.83	Steffenshagen	https://www.amt-doberan-land.de/feed/
 g	54.10	12.02	Lambrechtshagen	https://gemeinde-lambrechtshagen.de/feed/
 g	54.11	13.04	Grimmen	https://www.grimmen.de/feed/
-g	54.11	9.53	Beringstedt	https://www.beringstedt.de/index.php?format=feed&type=rss
 g	54.12	10.05	Großharrie	https://amt-bokhorst-wankendorf.de/feed/
 g	54.12	10.12	Schillsdorf	https://amt-bokhorst-wankendorf.de/feed/
 g	54.12	10.21	Wankendorf	https://wankendorf.de/feed/
@@ -1771,15 +1561,12 @@ g	54.13	8.85	Büsum	https://www.amt-buesum-wesselburen.de/portal/rss.xml
 g	54.14	10.62	Eutin	https://www.vg-eutin-suesel.de/media/rss/presseeutin.xml
 g	54.14	8.89	Büsumer Deichhausen	https://www.amt-buesum-wesselburen.de/portal/rss.xml
 g	54.14	8.92	Warwerort	https://www.amt-buesum-wesselburen.de/portal/rss.xml
-g	54.15	13.32	Mesekenhagen	https://www.landhagen.de/feed/
 g	54.16	8.86	Westerdeichstrich	https://www.amt-buesum-wesselburen.de/portal/rss.xml
 g	54.16	8.90	Oesterdeichstrich	https://www.amt-buesum-wesselburen.de/portal/rss.xml
 g	54.16	8.94	Friedrichsgabekoog	https://www.amt-buesum-wesselburen.de/portal/rss.xml
-g	54.18	10.17	Warnau	https://www.gemeinde-warnau.de/feed
 g	54.18	8.83	Hedwigenkoog	https://www.amt-buesum-wesselburen.de/portal/rss.xml
 g	54.18	8.92	Reinsbüttel	https://www.amt-buesum-wesselburen.de/portal/rss.xml
 g	54.18	8.94	Wesselburener Deichhausen	https://www.amt-buesum-wesselburen.de/portal/rss.xml
-g	54.19	10.76	Schönwalde am Bungsberg	https://www.schoenwalde-am-bungsberg.com/index.php?format=feed&type=rss
 g	54.20	8.90	Süderdeich	https://www.amt-buesum-wesselburen.de/portal/rss.xml
 g	54.22	8.87	Hillgroven	https://www.amt-buesum-wesselburen.de/portal/rss.xml
 g	54.22	8.98	Oesterwurth	https://www.amt-buesum-wesselburen.de/portal/rss.xml
@@ -1793,7 +1580,6 @@ g	54.29	9.33	Tielen	https://kropp.de/feed/
 g	54.30	12.97	Pantelitz	https://www.gemeinde-pantelitz.de/feed/
 g	54.30	9.66	Rendsburg	https://www.rendsburg.de/aktuelles?type=9818
 g	54.31	13.08	Stralsund	https://www.stralsund.de/shared/feed.rss
-g	54.32	10.67	Hohwacht	https://gemeinde-hohwacht.de/feed/
 g	54.34	10.35	Stoltenberg	https://gemeindestoltenberg.de/feed/
 g	54.34	10.51	Tröndel	https://gemeinde-troendel.de/feed/
 g	54.35	9.40	Meggerdorf	https://kropp.de/feed/
@@ -1809,14 +1595,11 @@ g	54.37	9.82	Sehestedt	https://www.sehestedt.de/feed/
 g	54.38	9.43	Alt Bennebek	https://kropp.de/feed/
 g	54.38	9.71	Holzbunge	https://www.amt-huettener-berge.de/aktuelles?type=9818
 g	54.39	9.73	Klein Wittensee	https://www.amt-huettener-berge.de/aktuelles?type=9818
-g	54.40	10.13	Altenholz	https://www.altenholz.de/?format=feed&type=rss
-g	54.40	10.32	Barsbek	https://barsbek.de/feed/
 g	54.40	9.67	Ahlefeld-Bistensee	https://www.amt-huettener-berge.de/aktuelles?type=9818
 g	54.40	9.82	Haby	https://www.amt-huettener-berge.de/aktuelles?type=9818
 g	54.41	9.30	Wohlde	https://kropp.de/feed/
 g	54.41	9.51	Kropp	https://kropp.de/feed/
 g	54.43	10.02	Osdorf	https://osdorf.de/feed/
-g	54.43	9.70	Ascheffel	https://www.gemeinde-ascheffel.de/?format=feed&type=rss
 g	54.43	9.74	Damendorf	https://www.amt-huettener-berge.de/aktuelles?type=9818
 g	54.44	9.35	Dörpstedt	https://kropp.de/feed/
 g	54.44	9.72	Hütten	https://www.amt-huettener-berge.de/aktuelles?type=9818
@@ -1824,11 +1607,9 @@ g	54.45	9.48	Klein Rheide	https://kropp.de/feed/
 g	54.52	8.64	Pellworm	https://www.gemeinde-pellworm.de/rss/blog
 g	54.52	9.02	Hattstedt	https://hattstedt.de/feed/
 g	54.53	9.21	Ahrenviöl	https://ahrenvioel.de/feed/
-g	54.54	9.16	Immenstedt	https://www.immenstedt.de/de/?format=feed&type=rss
 g	54.57	9.75	Ulsnis	https://www.ulsnis.de/feed/
 g	54.58	9.04	Bohmstedt	https://bohmstedt.de/feed/
 g	54.58	9.13	Norstedt	https://norstedt.de/feed/
-g	54.60	8.98	Breklum	https://breklum.de/?format=feed&type=rss
 g	54.63	8.99	Sönnebüll	https://www.soennebuell.de/index.php?format=feed&type=rss
 g	54.63	9.93	Arnis	https://arnis.de/feed/
 g	54.64	9.92	Grödersby	https://groedersby.de/feed/
@@ -1839,8 +1620,6 @@ g	54.77	8.75	Galmsbüll	https://www.galmsbuell.de/rss/blog
 g	54.77	8.97	Leck	https://www.leck.de/feed/
 g	54.77	9.32	Handewitt	https://www.gemeinde-handewitt.de/de/fb-rss-feed/rss.xml
 g	54.77	9.58	Husby	https://husby.de/aktuelles/nachrichten.rss
-g	54.77	9.65	Grundhof	https://gemeinde-grundhof.de/feed/
-g	54.78	9.68	Dollerup	https://www.dollerup.de/feed/
 g	54.80	9.39	Harrislee	https://www.harrislee.de/media/rss/aktuelles.xml
 g	54.80	9.57	Munkbrarup	https://wp.munkbrarup.de/feed/
 g	54.84	9.03	Ladelund	https://www.ladelund.de/?format=feed&type=rss
@@ -3293,29 +3072,21 @@ u	48.82	8.14	Fastnachtsumzug / Narrendorf	Iffezheim	1801990800	1802037600
 u	48.86	9.19	Fasnetsumzug	Kornwestheim	1800781200	1800828000
 u	48.87	10.72	Faschingsumzug "Gaudiwurm"	Wemding	1802176200	1802192400
 u	49.11	8.24	Hatzebehler Faschingsumzug 2027	Hatzenbühl	1801847460	1801861860
-u	49.25	11.40	Kinder-Faschingsumzug	Berngau	1802178000	1802185200
 u	49.65	9.87	Faschingszug	Kirchheim	1802005200	1802023200
 u	49.68	6.88	Karnevalsumzug	Reinsfeld	1801314000	1801349940
-u	49.78	9.38	Faschingszug zum Dorfplatz	Dorfprozelten	1802001600	1802016000
 u	49.80	11.03	Faschingsumzug	Buttenheim	1802178000	1802192400
-u	49.85	9.17	Faschingsumzug	Elsenfeld	1802005200	1802019600
 u	49.92	9.13	Kreiskarnevalszug des NCV	Niedernberg	1802178000	1802192400
 u	49.92	9.13	NCV-Kinderfaschingszug	Niedernberg	1801917180	1801931580
 u	49.94	9.86	Faschingszug	Thüngen	1801919460	1801927800
 u	49.97	10.89	Faschingsumzug	Breitengüßbach	1802178000	1802192400
 u	50.02	7.00	Fastnachtsumzug 2027	Bausendorf	1801990800	1802037600
 u	50.02	7.00	Fastnachtsumzug 2027	Bausendorf	1801990800	1802037659
-u	50.16	6.76	FastNACHTumzug	Niederstadtfeld	1801933860	1801948260
 u	50.20	9.97	Faschingsumzug	Oberthulba	1801314000	1801324800
-u	50.32	7.84	Fastnachtsumzug	Weinähr	1802005860	1802020260
 u	50.35	8.18	Kinder-Fastnachtsumzug	Brechen	1801402380	1801436340
-u	50.53	7.42	Karnevalszug	Niederbreitbach	1802005200	1802019600
 u	50.72	9.90	Rosenmontagsumzug	Rasdorf	1802089800	1802127540
 u	50.88	7.62	Karnevalszug Schönenbach	Waldbröl	1800713460	1800727860
 u	50.88	7.62	Karnevalszug der WKG durch Waldbröl	Waldbröl	1801401060	1801416600
 u	51.38	10.33	Großer Karnevalsumzug	Leinefelde-Worbis	1802005200	1802023200
-u	51.38	14.24	Großer Rosenmontagsumzug	Wittichenau	1802089800	1802102400
-u	51.38	14.24	Weiberfaschingsumzug	Wittichenau	1801917000	1801929600
 u	52.31	13.03	Fastnachten - Umzug und Zempern	Michendorf	1801904400	1801951200
 u	53.50	13.75	Karnevalsumzug	Strasburg	1800104400	1800118800
 z	47.57	10.70	Füssen aktuell	https://www.fuessenaktuell.de/index.php/feed/
@@ -3328,7 +3099,7 @@ z	51.27	7.18	Westdeutsche Zeitung	https://www.wz.de/feed.rss
 z	51.36	7.47	Westfalenpost	https://www.wp.de/rss
 z	51.45	7.01	Westdeutsche Allgemeine Zeitung	https://www.waz.de/rss
 z	51.51	7.47	Ruhr Nachrichten	https://www.ruhrnachrichten.de/feed/
-z	51.73	10.25	Harz Kurier	https://www.harzkurier.de/rss
+z	51.63	10.47	Harz Kurier	https://www.harzkurier.de/rss
 z	51.76	14.33	Der Märkische Bote	https://maerkischer-bote.de/feed
 z	52.26	9.76	LeineBlitz	https://www.leineblitz.de/feed/
 z	52.27	10.52	Braunschweiger Zeitung	https://www.braunschweiger-zeitung.de/rss
@@ -3336,7 +3107,3 @@ z	52.52	13.38	Berliner Morgenpost	https://www.morgenpost.de/rss
 z	53.08	8.81	Bremer Tageszeitungen	https://www.weser-kurier.de/?view=rss
 z	53.55	10.00	Hamburger Abendblatt	https://www.abendblatt.de/rss
 z	53.63	11.41	Schwerin lokal	https://schwerin-lokal.de/feed/
-z	54.30	9.66	Rendsburger News	https://rendsburger.news/feed/
-z	54.32	10.14	Kieler News	https://kieler.news/feed/
-z	54.33	10.08	Kronshagen News	https://kronshagen.news/feed/
-z	54.47	9.84	Eckernförder News	https://eckernfoerder.news/feed/

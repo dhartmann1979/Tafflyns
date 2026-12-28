@@ -14,13 +14,15 @@ Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firm
 | <img src="bilder/geraete/ohne-display.png" width="40" alt=""> | [Board ohne Display](#tafflyn-ohne-display) | Tafflyn | nur Firmware | ungetestet |
 |  | [Sprachstation](#sprachstation) | Tafflyn mit Ohren und Stimme | elf Kabel | ungetestet |
 | <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | nur Firmware | **läuft auf echter Hardware** |
+|  | [Mini-Basis mit Display und Sprache](#mini-basis-mit-display-und-sprache) | Basis mit Gesicht, Ohren und Stimme | bis zu 24 Kabel, Stiftleisten löten | ungetestet |
 | <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS-Haus](#tafflynos-haus-raspberry-pi) | Zentrale auf dem Raspberry Pi | drucken, stecken | TafflynOS **läuft** auf dem Pi 4, Gehäuse noch nie gedruckt |
 |  | [Funkbrücke](#funkbrücke) | verbindet TafflynOS mit den Tafflyns | nur Firmware | **läuft auf echter Hardware** (D1 mini ESP32, ESP32-S3) |
 | <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | drucken, stecken, klemmen | ungetestet, Gehäuse noch nie gedruckt |
 | <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle (Modul)](#poststelle-heltec-e290) | Briefe über LoRa | drucken, stecken | Gehäuse noch nie gedruckt, noch kein Brief über echtes LoRa |
 | <img src="bilder/geraete/postkasten.png" width="40" alt=""> | [Postkasten](#postkasten) | leuchtet bei Post | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
 | <img src="bilder/geraete/speicherbasis.png" width="40" alt=""> | [Speicherbasis (Modul)](#speicherbasis) | Lager auf microSD | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
-
+|  | [Kopf auf dem Haus](#kopf-auf-dem-haus) | Gehäuse für Hauptbasis und Mini-Basis | drucken, stecken, Display löten | noch nie gedruckt |
+|  | [Sprach-Brücke](#sprach-brücke) | Funkbrücke mit Ohren, Stimme und Gesicht | drucken, stecken, Display löten | ungetestet, Gehäuse noch nie gedruckt |
 |  | [Nest-Sockel](#nest-sockel) | hält zwei runde Geräte | drucken | noch nie gedruckt |
 
 **Ungetestet** heißt: am PC und zum Teil im Emulator geprüft, aber noch nie auf diesem Gerät gelaufen. **Noch nie gedruckt** heißt: am PC konstruiert und auf Überschneidungen geprüft. Rechne dort mit Nacharbeit, drucke zuerst das genannte Probeteil und bestelle nicht gleich mehrere Sätze.
@@ -191,7 +193,11 @@ Das Tafflyn für die Hand: Waveshare ESP32-S3-Touch-AMOLED-1.75 im gedruckten Ge
 
 > **Ungetestet.** Das Gehäuse wurde noch nie gedruckt, die Firmware lief noch auf keinem runden Board. Drucke zuerst den **Testring** (Schritt 2).
 
-![Explosionsansicht](bilder/gehaeuse/explosion.png)
+![Die runde Kapsel von vorne, von der Seite und von hinten](bilder/gehaeuse/kapsel.jpg)
+
+*Gezeichnet aus den Druckdateien. Die Farben sind ein Vorschlag, passend zu den neuen Basen: Front lila, Rückschale creme, Aufsätze und Taste gold.*
+
+![Die Teile der Kapsel hintereinander: Rückschale, Lautsprecher, Akku, Board mit Display, Frontschale](bilder/gehaeuse/innenleben.jpg)
 
 ### Teile und Druck
 
@@ -201,8 +207,8 @@ Das Tafflyn für die Hand: Waveshare ESP32-S3-Touch-AMOLED-1.75 im gedruckten Ge
 | Datei | Material | Ausrichtung | Stützen | Zeit (ca.) |
 |---|---|---|---|---|
 | `testring.stl` | PETG | wie exportiert | nein | 25 min |
-| `front.stl` | PETG, Farbe 1 | Display-Seite aufs Bett (so exportiert) | nein | 1,5 h |
-| `rueck.stl` | PETG, Farbe 2 | Öffnung nach oben (so exportiert) | **ja: Baumstützen nur vom Bett**, Brim | 3 h |
+| `front.stl` | PETG, Farbe 1 (im Bild lila) | Display-Seite aufs Bett (so exportiert) | nein | 1,5 h |
+| `rueck.stl` | PETG, Farbe 2 (im Bild creme) | Öffnung nach oben (so exportiert) | **ja: Baumstützen nur vom Bett**, Brim | 3 h |
 | `taster.stl` | PETG | stehend, Bund unten | nein | 5 min |
 | `oeffner.stl` aus dem Ordner „gemeinsam“ | PETG | flach | nein | 20 min |
 | `aufsatz_*.stl` | PLA, Akzentfarbe | Zapfen nach unten | Horn: evtl. | je 5 min |
@@ -273,6 +279,44 @@ Ein ESP32-S3-Entwicklerboard N16R8 mit zwei USB-C-Buchsen und einer LED. **Läuf
 **Mit einem ESP32-Entwicklerboard (WROOM-32) oder MINI D1 ESP32 (D1 mini32)** geht es genauso, Board **ESP32-Entwicklerboard oder D1 mini32 (WROOM-32)**. Der D1 mini32 hat keine BOOT-Taste, dort verbindest du IO0 mit GND. Als Basis ist er noch ungetestet. Dort fehlt nur Tafflyns Welt, und die Adresse ist <http://tafflyns-buero.local>.
 
 **Es läuft, wenn** <http://tafflyns.local> im Browser das Webinterface zeigt. Was die LED bedeutet, steht im [Handbuch](handbuch.md#die-led-der-basis).
+
+## Mini-Basis mit Display und Sprache
+
+Die [einfache Basis](#einfache-basis) auf dem ESP32-S3 N16R8, dazu Display, Lautsprecher, LED-Streifen und Mikrofon. Jedes Teil darf fehlen, die Firmware bleibt dieselbe. **Ungetestet.** [Teile](bestellliste.md#mini-basis-mit-display-und-sprache)
+
+![Verdrahtung der Mini-Basis mit Mikrofon, Display, LED-Streifen und Lautsprecher](bilder/verdrahtung/mini-basis.png)
+
+1. [Firmware aufspielen](#firmware-aufspielen): Modul **Basis**, Board **ESP32-S3-Entwicklerboard N16R8**. Läuft die Basis schon, genügt das Update. Dann das Board vom Strom trennen.
+2. Das **Mikrofon** anschließen. Es verträgt nur 3,3 Volt:
+
+   | INMP441 | VDD | GND | L/R | SCK | WS | SD |
+   |---|---|---|---|---|---|---|
+   | **ESP32-S3** | 3V3 | GND | GND | 4 | 5 | 6 |
+
+3. Den **Verstärker** anschließen, **GAIN** und **SD** bleiben frei. Den Lautsprecher an **+** und **−**, nie an GND:
+
+   | MAX98357A | VIN | GND | LRC | BCLK | DIN |
+   |---|---|---|---|---|---|
+   | **ESP32-S3** | 5V | GND | 12 | 13 | 14 |
+
+4. Das **Display** quer anschließen, ebenfalls an 3,3 Volt:
+
+   | Display | GND | VCC | SCL | SDA | RES | DC | CS | BLK |
+   |---|---|---|---|---|---|---|---|---|
+   | **ESP32-S3** | GND | 3V3 | 7 | 15 | 16 | 17 | 18 | 8 |
+
+5. Den **LED-Streifen** anschließen, höchstens acht LEDs. Der Pfeil auf dem Streifen zeigt vom Eingang DIN weg:
+
+   | WS2812 | DIN | 5V | GND |
+   |---|---|---|---|
+   | **wohin** | GPIO 11 über 330 Ohm | eigenes 5-V-Netzteil | GND des Netzteils **und** GND des Boards |
+
+6. Alles noch einmal mit dem Bild vergleichen, dann einstecken.
+7. Weiter geht es im Handbuch: [Display, Ton und Sprache an der Basis](handbuch.md#display-ton-und-sprache-an-der-basis).
+
+Ein passendes Gehäuse, mit Display oder mit Leuchtaugen: [Kopf auf dem Haus](#kopf-auf-dem-haus).
+
+**Es läuft, wenn** das Display Himmel und Uhrzeit zeigt und **Ton testen** in den Einstellungen zu hören ist. Bleibt es stumm, miss nach, ob am Anschluss 5V wirklich 5 Volt ankommen. Auf manchen Boards fehlt dafür eine Lötbrücke, dann nimm 3V3 für VIN. Steht das Bild auf dem Kopf, stell **Lage des Displays** um.
 
 ## Display-Basis (3,5 Zoll)
 
@@ -374,7 +418,7 @@ Das Haus für die Zentrale. Es passt für Zero W, Zero 2 W, 3A+, 3B, 3B+, 4B und
 
 ### 1. Drucken
 
- PETG, 0,2 mm, 4 Wände, 15 % Füllung, ohne Stützen, so wie die Dateien liegen. Bei den Hörnern einen Rand (Brim) einschalten.
+Die Dateien liegen im Ordner [„tafflynos-haus“](../druck/tafflynos-haus). PETG, 0,2 mm, 4 Wände, 15 % Füllung, ohne Stützen, so wie die Dateien liegen. Bei den Hörnern einen Rand (Brim) einschalten.
 
 1. **Zuerst das [Klips-Teststück](#zuerst-das-klips-teststück)**, falls noch nicht geschehen.
 2. **Dann die Blenden** deines Pi, zum Beispiel `blende_hinten_4b.stl` und `blende_links_4b.stl`. Sie sind in wenigen Minuten fertig. Steck sie von außen auf die Buchsen: Jede Buchse muss durch ihre Öffnung passen.
@@ -427,6 +471,39 @@ Der Raspberry Pi versteht den Funk der Tafflyns nicht. Ein kleines ESP32-Board �
 3. An ein USB-Netzteil stecken, nicht an einen schwachen USB-Hub. Beim Einschalten braucht der Funk kurz viel Strom. Stell sie nicht hinter Metall.
 
 **Es läuft, wenn** auf der Startseite von TafflynOS oben in der Leiste bei der Funkbrücke eine Zahl statt **fehlt** steht. Am ESP32-S3 leuchtet die LED dann grün.
+
+### Gehäuse für den ESP32-S3
+
+![Gehäuse der Funkbrücke](bilder/bruecke-s3/oben.png)
+
+> **Noch nie gedruckt.** Darum zuerst die Passprobe.
+
+Für das Board N16R8 mit zwei USB-C-Buchsen und angelöteten Stiftleisten, 72 × 44 × 26 mm, nur geklipst. Im Deckel sitzt ein Tafflyn, dahinter leuchtet die LED des Boards.
+
+1. Aus dem Ordner [„bruecke-s3“](../druck/bruecke-s3) `passprobe.stl` drucken und das Board mit den Stiften nach unten einlegen. Beide Buchsen müssen in ihren Mulden liegen.
+2. `unterteil.stl` und `deckel.stl` drucken, den Deckel dunkel, dann leuchtet nur das Gesicht. `gesicht.stl` und `blende.stl` in Weiß. Alles ohne Stützen.
+3. Gesicht von innen in den Deckel legen, die Hörner zeigen zur USB-Seite. Blende mit den vier Stiften voran darauf drücken, bis sie einrastet. Das viereckige Loch liegt bei der USB-Seite.
+4. Board ins Unterteil legen, Stifte nach unten, USB in die Mulden.
+5. Deckel auf der Seite ohne Schlitze einhängen und gegenüber herunterdrücken, bis es zweimal klickt.
+
+BOOT und RST erreichst du mit einer Büroklammer durch die zwei Glanzpunkte im linken Auge, oben BOOT. Öffnen: beide breiten Zapfen des Öffners in die Schlitze an der langen Seite drücken und den Deckel anheben. Bleibt das Gesicht dunkel, ist auf manchen Boards die Lötbrücke „RGB“ noch offen.
+
+### Kleine Basis: Pi Zero und Funkbrücke in einem Gehäuse
+
+![Kleine Basis](bilder/pi-zero-basis/vorne.png)
+
+> **Noch nie gedruckt.** Vorher das [Klips-Teststück](#zuerst-das-klips-teststück) drucken.
+
+Für Raspberry Pi Zero W oder Zero 2 W und einen D1 mini ESP32 ohne Stiftleisten, 107 × 51 × 24 mm. Der Kühlkörper des Pi darf bis 7 mm hoch sein.
+
+1. Aus dem Ordner [„pi-zero-basis“](../druck/pi-zero-basis) `unterteil.stl` drucken, dazu `deckel_offen.stl` (die 40 Stifte bleiben erreichbar) oder `deckel_zu.stl`. Ohne Stützen.
+2. microSD-Karte aus dem Pi nehmen. Pi mit den Buchsen nach vorn auf die vier Zapfen setzen.
+3. D1 mini **umdrehen**, Bauteile nach unten, USB nach vorn. Der Eckausschnitt mit dem Reset-Taster liegt dann rechts vorn. Zwischen die Leisten legen.
+4. Deckel vorn einhängen, hinten herunterdrücken, bis es zweimal klickt. microSD-Karte links einstecken.
+
+**Ein Netzteil für beide:** Der D1 mini bekommt seinen Strom auf Wunsch vom Pi, über zwei Kabel von Stift 2 (5 V) an `VCC` und von Stift 6 (GND) an `GND`. Das Netzteil sollte 5 V und 2,5 A liefern. **Dann nie zugleich ein USB-Kabel am D1 mini anschließen.**
+
+Öffnen: beide breiten Zapfen des Öffners hinten in die Schlitze drücken und den Deckel anheben.
 
 # Module
 
@@ -620,6 +697,121 @@ Kabel nach oben in den freien Raum legen, nichts einklemmen. Front gerade ansetz
 ### 7. Karte wechseln
 
 Netzteil und Netzwerkkabel abziehen. Kiste von der Palette nehmen. Die zwei breiten Zapfen des Öffners oben in die Fenster drücken und die Front dort ein Stück herausziehen, dann unten genauso. Die Karte steckt links am Ende der Platine und lässt sich dort zur Seite herausziehen. **Nie im Betrieb herausziehen.**
+
+## Kopf auf dem Haus
+
+Eine Gehäusefamilie für alle Basen. Die **Hauptbasis** ist ein flaches Haus mit dem Raspberry Pi, darauf sitzt der Kopf mit der Funkbrücke. Die **Mini-Basis** ist derselbe Kopf allein, mit Display oder mit Leuchtaugen.
+
+| Hauptbasis | Mini-Basen |
+|---|---|
+| ![Haus mit Kopf](bilder/basis-familie/1-hauptbasis-vorne.png) | ![Kopf mit Display und Kopf mit Leuchtaugen](bilder/basis-familie/3-mini-basen.png) |
+
+> **Noch nie gedruckt.** Drucke zuerst das [Klips-Teststück](#zuerst-das-klips-teststück) und die zwei Passproben der [Sprach-Brücke](#sprach-brücke). Der Platz für den Lautsprecher (40 mm rund, höchstens 20 mm hoch), Verstärker und Mikrofon ist angenommen, nicht an echten Teilen gemessen.
+
+Die Hauptbasis ist mit Pi 3B, 4B oder 5 etwa 101 × 90 mm groß und mit Hörnern 130 mm hoch. Der Kopf misst 78 × 83 × 85 mm. Darin steckt ein ESP32-S3 N16R8 mit den Teilen der [Mini-Basis mit Display und Sprache](#mini-basis-mit-display-und-sprache).
+
+### 1. Drucken
+
+PETG, 0,2 mm Schichten, 3 Wände, 20 % Füllung, ohne Stützen. Alle Dateien liegen richtig auf dem Druckbett. Teile mit `haus_` und `kopf_` liegen im Ordner [„basis-familie“](../druck/basis-familie), das Gehäuse des Kopfes in [„bruecke-sprache“](../druck/bruecke-sprache), Füße und Öffner in [„gemeinsam“](../druck/gemeinsam).
+
+| Für | Teile |
+|---|---|
+| **Haus** (nur Hauptbasis) | `haus_unterteil_…`, `haus_dach_…` und `haus_blende_…` passend zu deinem Pi, `haus_tuer`, 2 × `haus_fensterrahmen`, 4 × `haus_klemmhuelse`, 4 × `fuss` |
+| **Kopf, immer** | `gehaeuse`, `leuchttaste`, `lautsprecherschlitten_40`, `kopf_horn_links`, `kopf_horn_rechts`, 4 × `fuss`, `oeffner` |
+| **Kopf mit Display** | `kopf_front_display`, `kopf_traeger_display`, `kopf_lichtscheibe_display` |
+| **Kopf mit Leuchtaugen** | `kopf_front_augen`, `kopf_traeger_augen`, `kopf_lichtscheibe_augen`, `kopf_auge_links`, `kopf_auge_rechts`, 2 × `kopf_pupille` |
+
+Der Pi 3B+ nimmt die Teile mit `3b`. Farben wie im Bild: Dach, Fensterrahmen und Front lila, Unterteil, Blenden und Gehäuse creme, Tür und Hörner gold, Füße und Pupillen dunkel. **Lichtscheibe, Träger, Augen und Leuchttaste müssen weiß sein**, dort leuchten die LEDs hindurch.
+
+### 2. Haus zusammenstecken
+
+![Einzelteile des Hauses](bilder/basis-familie/4-haus-einzelteile.png)
+
+1. Netzteil abziehen, microSD-Karte herausnehmen.
+2. Tür und Fensterrahmen von vorn eindrücken, die Füße von unten.
+3. Blenden an die Buchsen des Pi halten und zusammen mit der Platine von oben einsetzen, bis sie auf den vier Säulen liegt.
+4. Auf jeden Zapfen eine Klemmhülse drücken. Nur auf die Hülse drücken, nie auf Bauteile.
+5. Dach vorn mit den zwei Zungen einhängen, hinten herunterdrücken, bis es zweimal klickt.
+
+Öffnen: die breiten Zapfen des Öffners hinten in die zwei Schlitze drücken und das Dach hinten anheben.
+
+### 3. Kopf zusammenstecken
+
+![Einzelteile des Kopfes mit Display](bilder/basis-familie/5-kopf-display-einzelteile.png)
+
+Alles ohne Strom.
+
+1. Hörner auf die Laschen der Front schieben, bis sie anliegen.
+2. **Mit Display:** dünne Kabel ans Display löten. Display, Mikrofon mit einem Ring aus Schaumstoff und Lichtscheibe von hinten in die Front legen.
+   **Mit Leuchtaugen:** Pupillen in die Augen drücken. Augen, Mikrofon und Lichtscheibe von hinten einlegen.
+3. Den LED-Streifen in die Nut des Trägers kleben. Für die Augen kommt ein zweites Stück mit 44 mm in die obere Nut, je eine LED möglichst hinter ein Auge. Es wird hinter dem ersten Stück angeschlossen, DOUT an DIN.
+4. Den Träger auf die drei Säulen drücken.
+5. Weiter wie bei der [Sprach-Brücke](#sprach-brücke), Abschnitt 3, ab Schritt 4. Die Anschlüsse zeigt der Schaltplan der [Mini-Basis](#mini-basis-mit-display-und-sprache).
+6. Bei der Hauptbasis den Kopf mit seinen Füßen in die Mulden im Dach stellen. Er lässt sich einfach abheben.
+
+![Einzelteile des Kopfes mit Leuchtaugen](bilder/basis-familie/6-kopf-augen-einzelteile.png)
+
+### 4. Firmware
+
+- **Kopf auf der Hauptbasis:** [Funkbrücke](#funkbrücke), Board ESP32-S3.
+- **Mini-Basis:** Modul **Basis**, Board **ESP32-S3-Entwicklerboard N16R8**.
+
+## Sprach-Brücke
+
+Ein Gehäuse für die Funkbrücke auf dem ESP32-S3 N16R8 mit Display, Mikrofon, Lautsprecher und acht LEDs. Die LEDs leuchten als Mund, der Tafflyn oben ist die Taste BOOT. 78 mm breit, 82 mm tief, 83 mm hoch, rund 115 g PETG.
+
+> **Noch nie gedruckt.** Die Firmware für Ton, Display und Streifen ist fertig, lief aber noch nie auf echter Hardware. Drucke zuerst nur die zwei Passproben.
+
+![Ansicht](bilder/bruecke-sprache/1-ansicht.png)
+
+**Du brauchst** die Teile aus der [Bestellliste](bestellliste.md#sprach-brücke), dünnen Schaumstoff, doppelseitiges Klebeband und einen Kabelbinder.
+
+### 1. Passproben
+
+Ordner [„bruecke-sprache“](../druck/bruecke-sprache): `passprobe_usb.stl` und `passprobe_front.stl`, zusammen rund 12 g. Alle Dateien liegen richtig auf dem Druckbett, Stützen sind nicht nötig.
+
+1. Board von vorn mit den USB-Buchsen in die erste Probe schieben, Stifte nach unten. Beide Buchsen müssen in ihren Öffnungen sitzen, beide Stecker müssen ganz hineingehen.
+2. Display in den Rahmen der zweiten Probe legen, Stiftleiste oben. Das Bild muss im Fenster ganz zu sehen sein.
+3. Mikrofon in den runden Ring legen. Das Schallloch muss hinter den sieben Löchern liegen.
+
+Passt etwas nicht, melde das Maß, bevor du den Rest druckst.
+
+### 2. Drucken
+
+`gehaeuse.stl`, `front.stl`, `traeger.stl`, `lautsprecherschlitten_40.stl`, viermal `fuss.stl`, dazu `lichtscheibe.stl` und `leuchttaste.stl` in Weiß. Der Schlitten passt zu runden Lautsprechern mit 40 mm Durchmesser und höchstens 20 mm Höhe.
+
+### 3. Zusammenbau
+
+![Einzelteile](bilder/bruecke-sprache/3-einzelteile.png)
+
+Alles ohne Strom.
+
+1. Dünne Kabel ans Display löten. Für Stecker ist dahinter kein Platz.
+2. Lichtscheibe, Display und Mikrofon von hinten in die Front legen. Zwischen Mikrofon und Front kommt ein Ring aus Schaumstoff.
+3. Den Streifen mit acht LEDs in die Nut des Trägers kleben, die Kabel gehen durch die Schlitze nach hinten. Schaumstoff auf die Stützen für Display und Mikrofon kleben, dann den Träger auf die drei Säulen drücken.
+4. Den Verstärker in den Rahmen an der Rückwand kleben.
+5. Das Gehäuse auf den Kopf stellen und die Leuchttaste von innen einlegen.
+6. Die Kabel auf die Stifte des Boards stecken und das Board mit den USB-Buchsen voran einschieben, bis die Zunge einrastet.
+7. Den Lautsprecher mit der Schallseite nach unten in den Schlitten legen und einschieben.
+8. Das 5-V-Kabel für den Streifen durch das runde Loch führen und mit dem Kabelbinder sichern.
+9. Die Front aufdrücken, bis beide Seiten klicken. Füße einstecken.
+
+### 4. Anschlüsse
+
+![Verdrahtung der Sprach-Brücke](bilder/verdrahtung/sprach-bruecke.png)
+
+| Teil | Anschlüsse am ESP32-S3 |
+|---|---|
+| Mikrofon INMP441 | VDD 3V3, GND und L/R an GND, SCK 4, WS 5, SD 6 |
+| Verstärker MAX98357A | VIN 5V, GND, LRC 12, BCLK 13, DIN 14 |
+| Display | VCC 3V3, GND, SCL 7, SDA 15, RES 16, DC 17, CS 18, BLK 8 |
+| LED-Streifen | DIN 11 über 330 Ohm |
+
+Der Streifen bekommt seine 5 Volt vom eigenen Netzteil. **GND von Netzteil und Board verbinden, die 5 Volt nicht.**
+
+### 5. Öffnen
+
+Haken durch die Schlitze links und rechts eindrücken und die Front unten an der Kerbe mit dem Öffner abheben. Vor dem Herausziehen des Boards die Zunge vorn nach unten drücken.
 
 # Zubehör
 

@@ -13,6 +13,7 @@
 | <img src="bilder/geraete/rundes-geraet.png" width="40" alt=""> | [Rundes Gerät mit Gehäuse](#rundes-gerät-mit-gehäuse) | Tafflyn | 50 bis 65 € | ungetestet |
 |  | [Sprachstation](#sprachstation) | Tafflyn mit Ohren und Stimme | Board und rund 25 € | ungetestet |
 | <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | Board, Kabel und Netzteil | **läuft** |
+|  | [Mini-Basis mit Display und Sprache](#mini-basis-mit-display-und-sprache) | Basis mit Gesicht, Ohren und Stimme | einfache Basis und Zubehör | ungetestet |
 | <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | 98 € | ungetestet |
 | <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS mit Funkbrücke](#tafflynos-mit-funkbrücke) | Basis auf dem Raspberry Pi | wechselt | **läuft** auf dem Pi 4 |
 | <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle](#poststelle-heltec-e290) | Modul: Briefe über LoRa | 45 bis 81 € | als Modul ungetestet |
@@ -65,6 +66,17 @@ Dasselbe Board wie bei der [einfachen Basis](#einfache-basis), N16R8 oder N8R8.
 | Lautsprecher, 4 oder 8 Ohm, 2 bis 3 W | [BerryBase, 3 W mit Gehäuse](https://www.berrybase.de/en/mono-cabinet-speaker-3w-4-ohm) (zuletzt ausverkauft) | 5,50 € | jeder andere mit diesen Werten geht auch |
 | Steckbrett und Kabel | | | rund 15 Kabel |
 
+## Sprach-Brücke
+
+Board, Mikrofon, Verstärker und Lautsprecher wie bei der [Sprachstation](#sprachstation), aber nur mit **N16R8**, zwei USB-C-Buchsen und angelöteten Stiftleisten. Der Lautsprecher muss rund sein, 40 mm Durchmesser und höchstens 20 mm hoch. Dazu:
+
+| Teil | Worauf achten |
+|---|---|
+| Display 1,14 Zoll, 135 × 240, ST7789V, 8 Anschlüsse | Platine ZJY_114_IPS_LCD_8P, rund 31 × 28 mm |
+| LED-Streifen WS2812, 5 V, 5 mm breit, 166 LEDs je Meter | gebraucht werden 8 LEDs, ohne Silikonhülle |
+| Widerstand 330 Ohm | in die Datenleitung des Streifens |
+| 5-V-Netzteil mit Kabel, höchstens 6 mm dick | nur für den Streifen, 1 A genügt |
+
 ## Rundes Gerät mit Gehäuse
 
 <img src="bilder/geraete/rundes-geraet.png" width="88" align="right" alt="">
@@ -114,6 +126,21 @@ Das gilt für jedes Gerät mit Akku, hier am Beispiel des runden Boards:
 Hast du schon ein **ESP32-Entwicklerboard mit WROOM-32** oder einen **MINI D1 ESP32** (D1 mini32, 4 MB), geht das auch, nur ohne Tafflyns Welt. Neu kaufen lohnt sich nur das ESP32-S3.
 
 Kein Akku, kein Löten, kein Gehäuse nötig.
+
+## Mini-Basis mit Display und Sprache
+
+Zur [einfachen Basis](#einfache-basis) mit **N16R8** kommt dazu, was du davon möchtest. Mikrofon, Verstärker und Lautsprecher sind dieselben wie bei der [Sprachstation](#sprachstation), dort stehen Händler und Preise.
+
+| Teil | Worauf achten |
+|---|---|
+| Mikrofon **INMP441** | nur für Sprachbefehle, dazu brauchst du TafflynOS |
+| Verstärker **MAX98357A** und Lautsprecher, 4 oder 8 Ohm, 2 bis 3 W | für Klänge, Stundengong und Antworten |
+| Display 1,14 Zoll, 135 × 240, ST7789V, 8 Anschlüsse | SPI, für 3,3 Volt |
+| LED-Streifen WS2812, 5 V | höchstens 8 LEDs |
+| Widerstand 330 Ohm | in die Datenleitung des Streifens |
+| 5-V-Netzteil, 1 A | nur für den Streifen |
+
+Soll alles ins [gedruckte Gehäuse](bauanleitung.md#kopf-auf-dem-haus), muss der Lautsprecher rund sein, 40 mm Durchmesser und höchstens 20 mm hoch. Es gibt Platz für acht LEDs auf 5 mm breitem Streifen mit 166 LEDs je Meter.
 
 ## Display-Basis (3,5 Zoll)
 

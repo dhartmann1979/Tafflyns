@@ -235,7 +235,9 @@ Es gibt 10 Muster, 12 Anhänge und viele stufenlose Gene.
 
 **Passenden Aufsatz drucken:** Unter **Status** steht der **Aufsatz-Code** (5 Zeichen, z. B. `6B781`). Für jede der 12 Grundformen liegt ein Beispiel im [Ordner „aufsaetze“](../druck/gehaeuse/aufsaetze), nimm das ähnlichste. Jede Datei enthält beide Aufsätze (links und rechts) auf einer Platte. Stehend drucken, Zapfen nach unten, ohne Stützen, und oben in die zwei Buchsen stecken.
 
-*Die 12 Grundformen:*
+![Sechs Kapseln mit verschiedenen Aufsätzen: Hörner, Fühler, Ohren, Spiralen, Kristalle, Pilzkappe](bilder/gehaeuse/aufsaetze.jpg)
+
+*Alle 12 Grundformen:*
 
 <img src="bilder/gehaeuse/aufsaetze_galerie.png" width="100%">
 
@@ -1038,12 +1040,26 @@ Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards 
 | Mainmodul | [LilyGO T-Deck oder T-Deck Plus](#bedienung-am-t-deck) | Tastatur, Rollkugel, Touch | läuft auf echter Hardware (T-Deck Plus) |
 | Mainmodul [ohne Display](#tafflyn-ohne-display) | ESP32-S3-Entwicklerboard N16R8 oder N8R8 mit WS2812 | über Basis und Webinterface; am Board BOOT-Taste, Status-LED | gebaut, am Gerät noch ungeprüft |
 | Mainmodul mit Mikrofon und Lautsprecher | ESP32-S3-Entwicklerboard N16R8 oder N8R8, INMP441, MAX98357A | mit der Stimme, sonst wie oben | Versuch, am Gerät noch ungeprüft |
-| Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812 | BOOT-Taste, Status-LED | läuft auf echter Hardware |
+| Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812, auf Wunsch mit [Display, Ton und Mikrofon](#display-ton-und-sprache-an-der-basis) | BOOT-Taste, Status-LED | Board läuft auf echter Hardware, Display, Ton und Mikrofon ungeprüft |
 | Basis, ohne Tafflyns Welt | ESP32-Entwicklerboard mit WROOM-32 oder MINI D1 ESP32 (4 MB) | BOOT-Taste (am D1 mini IO0 mit GND verbinden), blaue LED | Entwicklerboard läuft auf echter Hardware, D1 mini als Basis ungetestet |
 | [Display-Basis](#display-basis) | Waveshare ESP32-S3-Touch-LCD-3.5 | Touch, zwei Tasten | gebaut, noch nicht eingeschaltet |
 | [Poststelle (Modul)](#poststelle) | Heltec Vision Master E290, WiFi LoRa 32 V3, V4, Vision Master T190 | Tasten USER und BOOT | als Modul noch nicht am Gerät geprüft |
 | [Postkasten, Postamt (Modul)](#postkasten-und-postamt) | M5Stack AtomS3 Lite | eine Taste | gebaut, noch nicht eingeschaltet |
 | [Speicherbasis (Modul)](#speicherbasis) | Waveshare ESP32-S3-ETH mit microSD | Status-LED | gebaut, noch nicht eingeschaltet |
+
+### Das runde Gerät im Gehäuse
+
+So sieht das runde Gerät in seinem gedruckten Gehäuse aus. Die Bilder sind gezeichnet, gedruckt wurde das Gehäuse noch nicht.
+
+![Die runde Kapsel von vorne, von der Seite und von hinten](bilder/gehaeuse/kapsel.jpg)
+
+Links ist die USB-C-Buchse zum Laden, oben rechts die goldene PWR-Taste, hinten das Gitter für den Lautsprecher. Eigene Lichter hat das Gerät nicht, abends leuchtet nur das Display (im Bild etwas verstärkt):
+
+![Drei Kapseln am Abend mit Vollmond, Traum und Polarlicht auf dem Display](bilder/gehaeuse/abends.jpg)
+
+Neben der Hauptbasis und der Mini-Basis, deren Gehäuse noch Entwürfe sind:
+
+![Hauptbasis, Mini-Basis und zwei Kapseln im gleichen Maßstab](bilder/gehaeuse/familie.jpg)
 
 ### Firmware aufspielen
 
@@ -1309,6 +1325,35 @@ Das Menü steht oben, auf dem Handy unten. Hat ein Bereich mehrere Seiten, stehe
 - **Sonne:** Auf- und Untergang, höchster Stand, Tageslänge. **Mond:** Phase, beleuchteter Teil, nächster Voll- und Neumond. **Planeten:** welche heute Abend zu sehen sind und wo. Das rechnet dein Browser selbst, die Basis braucht dafür nur ihren Standort.
 - **Flugzeuge** im Umkreis von 50 km, mit Rufzeichen, Typ, Höhe, Tempo und Richtung. Ab Werk ist das aus, denn der Dienst **adsb.fi** erfährt dabei den Standort der Basis auf etwa einen Kilometer genau. Schalte es auf der Seite **Himmel** ein. Geholt wird nur, solange jemand hinsieht.
 - Nicht jedes Flugzeug ist dabei: Der Dienst lebt von Freiwilligen mit Empfängern.
+
+### Display, Ton und Sprache an der Basis
+
+Eine Basis mit dem **ESP32-S3 N16R8** kann mehr als funken: Schließ ein kleines Display, einen Lautsprecher, einen LED-Streifen und ein Mikrofon an, ganz wie du magst. Jedes Teil darf fehlen, die Firmware ist dieselbe. Teile und Anschlüsse stehen in der [Bauanleitung](bauanleitung.md#mini-basis-mit-display-und-sprache).
+
+![Was das Display der Mini-Basis zeigt](bilder/webinterface/mini-display.png)
+
+| Teil | Was es tut |
+|---|---|
+| **Display** | zeigt Himmel, Uhrzeit und wer da ist, dazu Meldungen, Kopplungszahl und den Weg ins WLAN |
+| **Lautsprecher** | spielt Klänge, auf Wunsch einen Stundengong, und spricht die Antworten von TafflynOS |
+| **LED-Streifen** | leuchtet wie die [LED der Basis](#die-led-der-basis). Weiß heißt: hört zu. Türkis heißt: TafflynOS arbeitet |
+| **Mikrofon** | hört auf den Namen, den du beibringst, und nimmt danach einen Satz auf |
+
+**Sprachbefehle einrichten:** Verstehen kann sie nur [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) auf dem Raspberry Pi. Die Mini-Basis reicht deine Worte dorthin weiter.
+
+1. In TafflynOS auf der Seite **Sprache** ein Gehör und eine Stimme einrichten.
+2. An der Mini-Basis **System → Einstellungen** öffnen und auf der Karte **Sprache** auf **Mit TafflynOS verbinden** tippen. Die Funkbrücke muss in Reichweite sein.
+3. Beide zeigen eine Zahl mit vier Ziffern. Ist es dieselbe, bestätige sie in TafflynOS und an der Mini-Basis, dort im Browser oder kurz mit **BOOT**.
+4. Auf **Namen beibringen** tippen und dreimal den Namen sagen, jeweils mit kurzer Pause.
+5. „Nemo, mach das Licht an“, mit oder ohne Pause hinter dem Namen.
+
+![Einstellungen mit Lautstärke, Lage des Displays und der Karte Sprache](bilder/webinterface/mini-sprache.png)
+
+- **Ohne den Namen verlässt kein Ton das Gerät.** Hast du noch keinen beigebracht, hört es gar nicht zu.
+- **Lautstärke, Stundengong und Helligkeit** stehen auf derselben Seite. Steht das Bild auf dem Kopf, hilft **Lage des Displays**.
+- Meldet die Karte **Kein Mikrofon gefunden**, prüfe die Kabel und starte die Basis neu.
+
+> Am PC geprüft, auf echter Hardware noch nicht. Teste zuerst nur ein Teil nach dem anderen.
 
 ### Tafflyns Welt auf der Basis
 

@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.10.1** und **TafflynOS 0.5.28** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.11.0** und **TafflynOS 0.5.29** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -189,9 +189,13 @@ Seit Version 1.5.0 steckt in vielen Eiern noch jemand anderes: Feuer-, Eis-, Was
 
 > **Ehrlicher Stand:** am PC geprüft, auf echten Geräten noch nicht. Ein Gerät mit älterer Version zeigt solche Besucher als gewöhnliches Tafflyn.
 
-### In der App sind sie räumlich
+### In 3D: in der App und auf den Geräten
 
-Ab Version 1.10.0 siehst du dein Tafflyn in der App als echten Körper mit Fell, Schuppen, Federn und Kleidung, am PC und auf dem Handy. Es ist dasselbe Tafflyn mit denselben Genen, Farben und Mustern. Auf den Geräten bleibt es vorerst gezeichnet. Ist dein Rechner oder Handy zu langsam, wird das Bild von selbst etwas weicher, damit es flüssig bleibt.
+Ab Version 1.10.0 siehst du dein Tafflyn in der App als echten Körper mit Fell, Schuppen, Federn und Kleidung, am PC und auf dem Handy. Es ist dasselbe Tafflyn mit denselben Genen, Farben und Mustern. Ist dein Rechner oder Handy zu langsam, wird das Bild von selbst etwas weicher, damit es flüssig bleibt.
+
+Ab Version 1.11.0 gilt das auch für das runde Gerät, das T-Deck und das T-Embed. Nach dem Einschalten siehst du dort erst kurz die gezeichnete Fassung, bis der Körper fertig gerechnet ist. Kleine Bilder und Eier bleiben gezeichnet, ebenso die Tafflyns auf allen anderen Boards. Stürzt das Gerät zweimal ab, zeigt es von selbst wieder die gezeichnete Fassung, bis du es ganz ausschaltest.
+
+> Auf echten Geräten ist die 3D-Fassung noch nicht erprobt.
 
 <img src="bilder/app/wesen-3d.jpg" width="100%">
 <img src="bilder/app/app-3d.jpg" width="100%">
@@ -449,6 +453,12 @@ Zurück geht es mit dem Kreuz, am PC auch mit **Esc**, am Handy mit der Zurück-
 Steht im selben Heimnetz ein Raspberry Pi mit TafflynOS, findet ihn die App von selbst. Oben am **Basis-Modus** steht dann **gefunden, zu Besuch**. Deine Tafflyns aus der App sind auf der Basis zu sehen und treffen über die Funkbrücke die Tafflyns auf den Geräten. Anmelden musst du dafür nichts. Zu Besuch sind sie in beiden Modi, auch dort leben sie weiter.
 
 Bewohner der Basis werden sie, wenn sie ausgewachsen sind und du sie ziehen lässt, siehe [Ausziehen in Tafflyns Welt](#ausziehen-in-tafflyns-welt).
+
+**Von der Basis aus bedienen:** Tipp auf der Startseite der Basis auf das runde Display eines Tafflyns aus der App. Dann füttern, spielen, erziehen, pflegen und die Werte ansehen wie bei einem Tafflyn auf einem Gerät. Die Antwort kommt nach etwa einer Sekunde, und was du tust, passiert in der App. Das geht mit TafflynOS ab 0.5.29 und der Tafflyns-App ab 1.11.0, solange das Tafflyn zu Besuch ist. Name, Einstellungen, Sicherungen und Updates bleiben in der App.
+
+![Ein Tafflyn aus der App, bedient auf der Startseite der Basis](bilder/tafflynos/app-tafflyn.png)
+
+Im Heimnetz weist sich die Basis gegenüber der App nicht aus. Darum lässt die App nur diese Handgriffe zu und erzählt der Basis nicht, welche Menschen dein Tafflyn kennt.
 
 - **Am PC** gilt das, solange die App läuft, auch mit geschlossenem Fenster. Im Zeitraffer funken sie nicht mit.
 - **Am Handy** gilt das bei offener App. Mit **Einstellungen → Bescheid sagen und Besuch → Immer zu Besuch** bleiben sie auch bei geschlossener App dort. Das braucht mehr Akku und ist ab Werk aus. Android zeigt solange eine Mitteilung.
@@ -2300,7 +2310,7 @@ War dein Nerdminer TV bisher selbst die Basis, lade vorher im Webinterface unter
 ![Startseite mit neuem Funkmodem und einer Anfrage](bilder/tafflynos/anfragen.png)
 
 - **Tafflyns auf Geräten:** Wähl am Tafflyn **Menü**, **Basis**, **Bekannt machen**. Auf der Startseite erscheint **… möchte dich kennenlernen**. Steht am Tafflyn dieselbe Zahl, drück **Ja**.
-- **Tafflyns aus der App** kommen im selben Heimnetz von selbst [zu Besuch](#zu-besuch-auf-der-basis).
+- **Tafflyns aus der App** kommen im selben Heimnetz von selbst [zu Besuch](#zu-besuch-auf-der-basis) und lassen sich hier genauso bedienen.
 - **Funkmodem, Postkasten und andere Module** ohne WLAN melden sich, sobald sie Strom haben. Drück **Aufnehmen**, dann bekommen sie dein WLAN verschlüsselt über die Brücke.
 
 **Mehr zu einem Tafflyn:** Tipp auf seine Karte, dann öffnet sich sein Display groß. Mit einem Rechtsklick oder langem Drücken öffnest du ein kleines Menü. Das gibt es auch bei Sendern, im Funkland und an vielen anderen Stellen.

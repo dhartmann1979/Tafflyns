@@ -1,0 +1,21 @@
+/* Die Galaxiekarte. Der Himmel ist immer dunkel, auch in der hellen Fassung */
+#galaxie{position:relative;height:calc(100svh - 94px);min-height:680px;max-height:1100px;border-radius:24px;overflow:hidden;background:#0a0620;color:#fff}
+#himmel{position:absolute;inset:0;width:100%;height:100%;cursor:default}#himmel.hand{cursor:pointer}
+#gkopf{position:absolute;left:36px;top:32px;width:330px;pointer-events:none;text-shadow:0 2px 16px #0a0620}#gkopf h1{font-size:46px}#gkopf p{margin-top:12px;color:#ddd2f5}
+#gfuss{position:absolute;left:36px;bottom:26px;width:320px;font-size:15px;color:#cfc2ec;pointer-events:none;text-shadow:0 1px 8px #0a0620}#gfuss time{display:block;margin-top:6px}
+.gegend{all:unset;box-sizing:border-box;position:absolute;transform:translate(-50%,0);padding:2px 8px 4px;border-radius:10px;text-align:center;font-weight:700;font-size:16px;line-height:1.15;white-space:pre;text-shadow:0 0 5px #0a0620,0 0 9px #0a0620,0 1px 3px #0a0620}
+.gegend small{display:block;font-size:14px;font-weight:600;color:#d9ccf7}button.gegend{cursor:pointer}button.gegend:hover{background:rgba(27,18,56,.6)}.gegend:focus-visible{outline:3px solid #ffc857}
+#ring{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border:3.5px solid #ffc857;border-radius:50%;pointer-events:none}
+#blatt{position:absolute;right:20px;bottom:20px;width:330px;background:rgba(27,18,56,.94);border:1px solid #55408a;border-radius:20px;padding:20px 22px}
+#blatt canvas{width:150px;height:150px;display:block;margin:-78px auto 2px}#blatt h2{font-size:25px;text-align:center}
+#blatt dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:12px 0 0;font-size:16px}#blatt dt{color:#b9a9dc}#blatt dd{margin:0;text-align:right;font-weight:650}
+#blatt ul{list-style:none;margin:12px -8px 0;padding:0;max-height:min(330px,40vh);overflow:auto;scrollbar-width:thin;scrollbar-color:#55408a transparent}
+#blatt li button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:42px;padding:9px 10px;border-radius:12px;font-weight:650;cursor:pointer}#blatt li button:hover{background:#3a2a6c}
+#blatt :focus-visible{outline:3px solid #ffc857;outline-offset:-2px}
+#zu{all:unset;position:absolute;right:8px;top:8px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;cursor:pointer}#zu:hover{background:#3a2a6c}#zu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+[hidden]{display:none!important}
+#mit{padding-bottom:40px}#mit .karte{padding:22px 26px}#mit ul{margin:10px 0 0;padding-left:20px}#mit li{margin:4px 0}
+@media(max-width:760px){#galaxie{height:960px;max-height:none;margin-top:10px}#gkopf{left:20px;right:20px;top:20px;width:auto}#gkopf h1{font-size:34px}#gfuss{left:20px;right:20px;width:auto;bottom:16px;font-size:14px}
+.gegend{font-size:14px;padding:1px 4px}.gegend small{font-size:14px;line-height:1.1}
+#galaxie:has(#blatt:not([hidden])) #gfuss{visibility:hidden}
+#blatt{left:12px;right:12px;bottom:14px;width:auto;padding:14px 18px}#blatt canvas{position:absolute;left:4px;top:-52px;width:120px;height:120px;margin:0}#blatt h2{font-size:21px;text-align:left;padding:0 40px 0 112px}#blatt.liste h2{padding-left:0}#blatt dl{margin-top:30px}#blatt.liste ul{max-height:260px}}

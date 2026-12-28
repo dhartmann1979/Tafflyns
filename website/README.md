@@ -36,15 +36,29 @@ Gedacht für Debian und Ubuntu. Läuft ein Panel wie Plesk, ein anderer Webserve
 | `sudo tafflyns-website zertifikat` | Let's Encrypt noch einmal versuchen, zum Beispiel nach einer DNS-Änderung |
 | `sudo tafflyns-website zurueck` | zur vorigen Fassung wechseln |
 | `sudo tafflyns-website status` | zeigen, was läuft |
+| `sudo tafflyns-website galaxie an` | die Galaxiekarte einschalten, siehe unten |
 | `sudo tafflyns-website entfernen` | alles wieder löschen, Webserver und certbot bleiben |
 
 ## Was gespeichert wird
 
 Aufrufe werden nicht protokolliert. Fehler stehen mit IP-Adresse in `/var/log/tafflyns-website/error.log` und werden nach spätestens 7 Tagen gelöscht. Genau das sagt auch die Datenschutzerklärung. Wer das ändert, muss den Text anpassen.
 
+## Galaxiekarte
+
+Auf der Karte leuchtet für jede Basis, deren Besitzer das in TafflynOS einschaltet, ein Stern. Sie ist nach dem Einrichten aus.
+
+| Befehl | Wirkung |
+|---|---|
+| `sudo tafflyns-website galaxie an` | Seite, Dienst und den Abschnitt in der Datenschutzerklärung einschalten |
+| `sudo tafflyns-website galaxie stand` | zeigen, wie viele Sterne es je Gegend gibt |
+| `sudo tafflyns-website galaxie sperren NAME` | einen Stern löschen und für ein Jahr aussperren |
+| `sudo tafflyns-website galaxie aus` | alles abschalten und **alle Sterne löschen** |
+
+Der Dienst ist ein kleines Programm in Python (`dienst/galaxie.py`). Er läuft unter einem eigenen Benutzer ohne Rechte am übrigen Server, hört nur auf dem Server selbst und wird allein über den Webserver erreicht. Ein weiterer Port wird nicht geöffnet. Die Sterne liegen in `/var/lib/tafflyns-galaxie`. Gespeichert wird genau das, was in der Datenschutzerklärung unter „Galaxiekarte“ steht. Wer daran etwas ändert, muss den Text anpassen.
+
 ## Sicherheit
 
-Die Seite besteht nur aus fertigen Dateien. Es gibt keine Anmeldung, keine Datenbank und kein Programm, das Eingaben von Besuchern verarbeitet. Der Installer setzt aktuelle Verschlüsselung (TLS 1.2 und 1.3) und strenge Regeln für den Browser. Das solltest du selbst tun:
+Die Seite besteht nur aus fertigen Dateien. Ohne Galaxiekarte gibt es keine Anmeldung, keine Datenbank und kein Programm, das Eingaben von außen verarbeitet. Der Installer setzt aktuelle Verschlüsselung (TLS 1.2 und 1.3) und strenge Regeln für den Browser. Das solltest du selbst tun:
 
 - **GitHub-Konto** mit Zwei-Faktor-Anmeldung schützen. Wer dort schreiben darf, bestimmt, was beim nächsten Aktualisieren auf den Server kommt.
 - **Server** nur mit SSH-Schlüssel statt Passwort erreichbar machen und Sicherheitsupdates automatisch einspielen: `sudo apt install unattended-upgrades`.

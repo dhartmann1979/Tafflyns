@@ -15,7 +15,9 @@ LOGS=/var/log/tafflyns-website
 BEFEHL=/usr/local/sbin/tafflyns-website
 CERT=/etc/letsencrypt/live/tafflyns-website
 TAGE=7                             # so lange bleiben Fehlereinträge, steht auch in der Datenschutzerklärung
-FELDER="DOMAIN NEBEN ART VORNAME_NAME STRASSE ORT_PLZ EMAIL TELEFON FIRMA UST WIRTSCHAFT REGISTER HOSTER"
+GAL=tafflyns-galaxie               # Dienst und Benutzer der Galaxiekarte, ab Werk aus
+GAL_DIENST=/usr/local/lib/tafflyns-galaxie.py
+FELDER="DOMAIN NEBEN ART VORNAME_NAME STRASSE ORT_PLZ EMAIL TELEFON FIRMA UST WIRTSCHAFT REGISTER HOSTER GALAXIE"
 
 sag() { printf '%s\n' "$*"; }
 titel() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -29,6 +31,10 @@ tafflyns-website angaben        Angaben für Impressum und Datenschutz ändern
 tafflyns-website zertifikat     Let's Encrypt noch einmal versuchen, zum Beispiel nach einer DNS-Änderung
 tafflyns-website zurueck        zur vorigen Fassung der Seite wechseln
 tafflyns-website status         zeigen, was läuft
+tafflyns-website galaxie an     Galaxiekarte einschalten, ab Werk ist sie aus
+tafflyns-website galaxie aus    Galaxiekarte ausschalten und alle Sterne löschen
+tafflyns-website galaxie stand  zeigen, wie viele Sterne es gibt
+tafflyns-website galaxie sperren NAME   einen Stern herunternehmen und nicht wieder zulassen
 tafflyns-website entfernen      Website wieder vom Server nehmen
 Beim Einrichten möglich: --nur-dateien   nur die Seite ablegen, den Webserver nicht anfassen
 TEXT
@@ -105,9 +111,13 @@ fuellen() {   # fuellen <Vorlagen> <Ziel>
   [ -z "$REGISTER" ] || ges+="<h2>Register</h2><p>$(html "$REGISTER")</p>"
   [ -z "$UST" ] || ges+="<h2>Umsatzsteuer-ID</h2><p>$(html "$UST")</p>"
   [ -z "$WIRTSCHAFT" ] || ges+="<h2>Wirtschafts-ID</h2><p>$(html "$WIRTSCHAFT")</p>"
-  for v in impressum datenschutz; do
+  [ -n "$GALAXIE" ] || rm -f "$2/galaxie.html"
+  for v in "$1"/*.html; do
+    v=$(basename "$v" .html); [ -n "$GALAXIE" ] || [ "$v" != galaxie ] || continue
     f=$(mktemp "$2/.$v.XXXXXX")
     s=$(cat "$1/$v.html")
+    if [ -z "$GALAXIE" ]; then while [[ $s == *'{{GALAXIE_AN}}'* ]]; do s=${s%%'{{GALAXIE_AN}}'*}${s#*'{{GALAXIE_AUS}}'}; done; fi
+    s=${s//'{{GALAXIE_AN}}'/}; s=${s//'{{GALAXIE_AUS}}'/}
     s=${s//'{{STAND}}'/"$(date +%d.%m.%Y)"}; s=${s//'{{TAGE}}'/"$TAGE"}
     s=${s//'{{GESCHAEFT}}'/"$ges"}; s=${s//'{{ANBIETER_SERVER}}'/"$(html "$HOSTER")"}
     s=${s//'{{ANBIETER}}'/"$anb"}; s=${s//'{{KONTAKT}}'/"$kon"}
@@ -121,7 +131,7 @@ ablegen() {   # ablegen <Paketordner>
   install -d -m 755 "$ORT" "$ORT/versionen" "$ORT/acme"
   alt=$(readlink "$ORT/aktuell" 2>/dev/null || true)
   neu=$(mktemp -d "$ORT/versionen/.neu.XXXXXX")
-  cp -R "$1/seite" "$1/vorlagen" "$1/VERSION" "$neu/"
+  cp -R "$1/seite" "$1/vorlagen" "$1/dienst" "$1/VERSION" "$neu/"
   fuellen "$neu/vorlagen" "$neu/seite"
   chown -R root:root "$neu"; chmod -R u=rwX,go=rX "$neu"
   rm -rf "/var/www/tafflyns-website/versionen/${nr:?}"
@@ -250,6 +260,22 @@ nginx_seite() {
     location ~ \.wasm\$ { types { } default_type application/wasm; expires 10m; }
     location ~ /\. { return 404; }
 TEXT
+  [ -z "$GALAXIE" ] || [ -z "${1:-}" ] || cat <<TEXT
+    location = /galaxie.json { alias $ORT/galaxie/galaxie.json; disable_symlinks on from=$ORT/galaxie; expires 10m; }
+    location = /galaxie/v1 {
+        # Nur Basen, keine Browser: Die schicken immer „Origin“ mit
+        if (\$http_origin) { return 403; }
+        if (\$request_method != POST) { return 405; }
+        limit_req zone=tafflyns_galaxie burst=10 nodelay;
+        limit_req_status 429;
+        limit_req_log_level info;
+        proxy_pass http://127.0.0.1:8438;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$remote_addr;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 15s;
+    }
+TEXT
 }
 nginx_datei() {
   local v6= h2= namen=$DOMAIN
@@ -261,6 +287,7 @@ nginx_datei() {
   sag "# Grenzen für den Roaming-Server, ohne dessen Einstellung ohne Wirkung"
   sag 'limit_req_zone $binary_remote_addr zone=tafflyns_roaming_neu:1m rate=6r/m;'
   sag 'limit_conn_zone $binary_remote_addr zone=tafflyns_roaming_offen:1m;'
+  [ -z "$GALAXIE" ] || sag 'limit_req_zone $binary_remote_addr zone=tafflyns_galaxie:1m rate=10r/m;'
   sag "server {"; sag "    listen 80;"
   [ -z "$v6" ] || sag "    listen [::]:80;"
   cat <<TEXT
@@ -274,7 +301,7 @@ TEXT
   sag "    location / { return 301 https://$DOMAIN\$request_uri; }"; sag "}"
   if im_zertifikat "$NEBEN"; then nginx_tls "$NEBEN" "$v6" "$h2"; sag "    return 301 https://$DOMAIN\$request_uri;"; sag "}"; fi
   nginx_tls "$DOMAIN" "$v6" "$h2"
-  nginx_seite
+  nginx_seite mit
   sag "    # Platz für den Roaming-Server: $EINST/nginx.d/roaming.conf.vorlage"
   sag "    include $EINST/nginx.d/*.conf;"; sag "}"
 }
@@ -301,7 +328,7 @@ apache_seite() {
     DocumentRoot $ORT/aktuell/seite
     DirectoryIndex index.html
     LogLevel error core:crit autoindex:crit
-    AliasMatch ^/(impressum|datenschutz|rechte)\$ $ORT/aktuell/seite/\$1.html
+    AliasMatch ^/(impressum|datenschutz|rechte${GALAXIE:+|galaxie})\$ $ORT/aktuell/seite/\$1.html
     AddDefaultCharset utf-8
     AddType application/wasm .wasm
     AddType font/woff2 .woff2
@@ -315,6 +342,17 @@ apache_seite() {
     LimitRequestBody 1024
     Header set Cache-Control "max-age=600"
     AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/wasm
+TEXT
+  [ -z "$GALAXIE" ] || [ -z "${1:-}" ] || cat <<TEXT
+    Alias /galaxie.json $ORT/galaxie/galaxie.json
+    <Directory $ORT/galaxie>
+        Options None
+    </Directory>
+    # Nur Basen, keine Browser: Die schicken immer „Origin“ mit
+    <Location "/galaxie/v1">
+        Require expr "%{HTTP:Origin} == '' && %{REQUEST_METHOD} == 'POST'"
+    </Location>
+    ProxyPass "/galaxie/v1" "http://127.0.0.1:8438/galaxie/v1" timeout=15
 TEXT
 }
 apache_datei() {
@@ -338,7 +376,7 @@ TEXT
   sag "    RedirectMatch 301 ^/(?!\\.well-known/acme-challenge/)(.*)\$ https://$DOMAIN/\$1"; sag "</VirtualHost>"
   if im_zertifikat "$NEBEN"; then apache_tls "$NEBEN"; sag "    Redirect 301 / https://$DOMAIN/"; sag "</VirtualHost>"; fi
   apache_tls "$DOMAIN"
-  apache_seite
+  apache_seite mit
   sag "    # Platz für den Roaming-Server: $EINST/apache.d/roaming.conf.vorlage"
   sag "    IncludeOptional $EINST/apache.d/*.conf"; sag "</VirtualHost>"
 }
@@ -348,7 +386,7 @@ schreiben() {   # Einstellung des Webservers schreiben. Lehnt er sie ab, kommt d
   z=$(ziel_datei)
   install -d -m 750 "$LOGS"; chgrp adm "$LOGS" 2>/dev/null || true
   pruefen_ws >/dev/null 2>&1 || { pruefen_ws || true; ende "Die vorhandene Einstellung von $WS hat schon ohne die neue Seite einen Fehler (siehe oben). Bitte erst den beheben."; }
-  [ "$WS" != apache ] || a2enmod -q ssl headers alias deflate mime >/dev/null
+  [ "$WS" != apache ] || a2enmod -q ssl headers alias deflate mime ${GALAXIE:+proxy proxy_http} >/dev/null
   neu=$(mktemp); "${WS}_datei" > "$neu"
   if [ -f "$z" ]; then alt=$(mktemp); cp "$z" "$alt"; fi
   install -m 644 "$neu" "$z"; rm -f "${neu:?}"
@@ -454,6 +492,97 @@ zertifikat() {
   fi
 }
 
+# ---- Galaxiekarte: ein kleiner Dienst mit eigenem Benutzer, von außen nur über den Webserver zu erreichen
+galaxie_dienst() {   # galaxie_dienst <Paketordner>: Programm und Einstellung ablegen und (neu) starten
+  id "$GAL" >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$GAL"
+  install -d -m 755 -o "$GAL" -g "$GAL" "$ORT/galaxie"
+  install -m 644 "$1/dienst/galaxie.py" "$GAL_DIENST"
+  cat > /etc/systemd/system/$GAL.service <<TEXT
+# Von tafflyns-website geschrieben
+[Unit]
+Description=Galaxiekarte der Tafflyns
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I $GAL_DIENST
+User=$GAL
+Group=$GAL
+StateDirectory=$GAL
+StateDirectoryMode=0700
+ReadWritePaths=$ORT/galaxie
+Restart=on-failure
+RestartSec=5
+UMask=0027
+MemoryMax=256M
+TasksMax=64
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target
+TEXT
+  systemctl daemon-reload
+  systemctl enable --quiet "$GAL"; systemctl restart "$GAL"
+}
+galaxie_weg() {   # Dienst, Benutzer und alle Sterne
+  systemctl disable --now --quiet "$GAL" 2>/dev/null || true
+  rm -f /etc/systemd/system/tafflyns-galaxie.service /usr/local/lib/tafflyns-galaxie.py
+  [ ! -d /run/systemd/system ] || systemctl daemon-reload
+  rm -rf /var/lib/tafflyns-galaxie /var/www/tafflyns-website/galaxie
+  if id "$GAL" >/dev/null 2>&1; then userdel "$GAL" || true; fi
+}
+galaxie() {
+  local v=$ORT/aktuell _
+  eingerichtet
+  case "${1:-}" in
+    an)
+      terminal
+      mit_webserver || ende "Den Webserver hast du selbst eingerichtet. Die Galaxiekarte geht nur, wenn ich ihn einrichten darf."
+      im_zertifikat "$DOMAIN" || ende "Erst braucht die Website ein Zertifikat: sudo tafflyns-website zertifikat"
+      [ -d /run/systemd/system ] || ende "Die Galaxiekarte braucht systemd."
+      [ -f "$v/dienst/galaxie.py" ] || ende "Diese Fassung der Website hat noch keine Galaxiekarte: sudo tafflyns-website aktualisieren"
+      sag "Basen können sich dann bei $DOMAIN melden und erscheinen auf der Karte, wenn ihre Besitzer das einschalten."
+      sag "Die Datenschutzerklärung bekommt einen Abschnitt dazu, das Menü den Punkt „Galaxie“."
+      ja "Galaxiekarte einschalten?" || ende "Nichts geändert."
+      python3 -c 'import cryptography' 2>/dev/null || apt_holen python3 python3-cryptography
+      galaxie_dienst "$v"
+      for _ in 1 2 3 4 5 6 7 8 9 10; do [ ! -s "$ORT/galaxie/galaxie.json" ] || break; sleep 1; done
+      [ -s "$ORT/galaxie/galaxie.json" ] || { galaxie_weg; ende "Der Dienst startet nicht, ich habe ihn wieder entfernt."; }
+      GALAXIE=an; speichern; fuellen "$v/vorlagen" "$v/seite"; schreiben
+      sag "Die Galaxiekarte ist an: https://$DOMAIN/galaxie";;
+    aus)
+      terminal; [ -n "$GALAXIE" ] || ende "Die Galaxiekarte ist nicht an."
+      ja "Galaxiekarte ausschalten und alle Sterne löschen?" || ende "Nichts geändert."
+      mit_webserver || true
+      GALAXIE=; speichern; fuellen "$v/vorlagen" "$v/seite"; [ -z "$WS" ] || schreiben
+      galaxie_weg; sag "Die Galaxiekarte ist aus, die Sterne sind gelöscht.";;
+    stand|sperren) [ -n "$GALAXIE" ] || ende "Die Galaxiekarte ist nicht an."; cd /; runuser -u "$GAL" -- /usr/bin/python3 -I "$GAL_DIENST" "$@";;
+    *) hilfe;;
+  esac
+}
+
 # ---- Befehle
 einrichten() {   # läuft aus dem Paket heraus
   local z
@@ -492,6 +621,7 @@ einrichten() {   # läuft aus dem Paket heraus
   command -v openssl >/dev/null || apt_holen openssl
   command -v logrotate >/dev/null || apt_holen logrotate
   ablegen "$PAKET"
+  [ -z "$GALAXIE" ] || galaxie_dienst "$ORT/aktuell"
   beiwerk
   schreiben
   if zertifikat; then titel "Fertig: https://$DOMAIN"; else titel "Die Seite liegt bereit, noch ohne Verschlüsselung: http://$DOMAIN"; fi
@@ -506,6 +636,7 @@ mit_webserver() {
 }
 einspielen() {
   eingerichtet; ablegen "$PAKET"
+  [ -z "$GALAXIE" ] || galaxie_dienst "$ORT/aktuell"
   if mit_webserver; then beiwerk; schreiben; fi
   sag "Die Website ist auf Fassung $(cat "$ORT/aktuell/VERSION")."
 }
@@ -513,6 +644,8 @@ angaben() { eingerichtet; terminal; fragen_person; speichern; fuellen "$ORT/aktu
 zurueck() {
   local v; eingerichtet; v=$(cat "$ORT/vorige" 2>/dev/null || true)
   [ -n "$v" ] && [ -d "$ORT/$v" ] || ende "Es gibt keine vorige Fassung."
+  # Sonst nähme der Dienst weiter Meldungen an, ohne dass es in der Datenschutzerklärung steht
+  [ -z "$GALAXIE" ] || [ -f "$ORT/$v/vorlagen/galaxie.html" ] || ende "Die vorige Fassung kennt die Galaxiekarte noch nicht. Schalte sie zuerst aus: sudo tafflyns-website galaxie aus"
   readlink "$ORT/aktuell" > "$ORT/vorige"; umschalten "$v"; fuellen "$ORT/aktuell/vorlagen" "$ORT/aktuell/seite"
   sag "Die Website ist auf Fassung $(cat "$ORT/aktuell/VERSION")."
 }
@@ -523,6 +656,7 @@ status() {
   sag "Webserver:   ${WS:-von Hand eingerichtet}"
   if [ -s "$CERT/fullchain.pem" ]; then sag "Zertifikat:  gültig bis $(openssl x509 -in "$CERT/fullchain.pem" -noout -enddate | cut -d= -f2)"; else sag "Zertifikat:  keins"; fi
   sag "Fehler:      $LOGS/error.log"
+  if [ -z "$GALAXIE" ]; then sag "Galaxie:     aus"; else sag "Galaxie:     an, Dienst $(systemctl is-active "$GAL" || true)"; fi
 }
 entfernen() {
   eingerichtet; terminal; mit_webserver || true
@@ -530,6 +664,7 @@ entfernen() {
   if [ "$WS" = apache ]; then a2dissite -q zz-$NAME >/dev/null; rm -f /etc/apache2/sites-available/zz-tafflyns-website.conf
   elif [ "$WS" = nginx ]; then rm -f /etc/nginx/sites-enabled/zz-tafflyns-website.conf /etc/nginx/conf.d/zz-tafflyns-website.conf; fi
   if [ -n "$WS" ]; then if pruefen_ws >/dev/null 2>&1; then laden_ws; fi; fi
+  galaxie_weg
   if [ -d "$CERT" ] && command -v certbot >/dev/null; then certbot delete --cert-name $NAME --non-interactive >/dev/null 2>&1 || sag "Das Zertifikat ließ sich nicht löschen: certbot delete --cert-name $NAME"; fi
   rm -rf /var/www/tafflyns-website /etc/tafflyns-website /var/log/tafflyns-website
   rm -f /etc/logrotate.d/tafflyns-website /usr/local/sbin/tafflyns-website
@@ -549,6 +684,7 @@ haupt() {
     _einspielen) PAKET=$(cd "$(dirname "$0")" && pwd); einspielen;;
     zertifikat) eingerichtet; terminal; mit_webserver || ende "Den Webserver hast du selbst eingerichtet, das Zertifikat gehört dort dazu."; if zertifikat; then sag "Fertig: https://$DOMAIN"; else exit 1; fi;;
     angaben|zurueck|status|entfernen) "$was";;
+    galaxie) galaxie "$@";;
     *) hilfe; exit 2;;
   esac
 }

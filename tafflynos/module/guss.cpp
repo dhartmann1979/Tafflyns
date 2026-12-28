@@ -229,6 +229,28 @@ bool Guss::sender(const char* ip, const char* name, const char* url, const char*
   return teil("}}") && frage(kMedien, weg_, "\"type\":\"LOAD\",\"autoplay\":true,\"media\":%s}", p_);
 }
 
+bool Guss::ansage(const char* ip, const char* url, unsigned dauer, int v) {
+  if (!verbinde(ip) || !empfaenger()) return false;
+  const int war = laut_;
+  const bool still = stumm_;
+  if (v) laut(ip, v);
+  if (still) stumm(ip, false);
+  bool gut = starte() && frage(kMedien, weg_, "\"type\":\"LOAD\",\"autoplay\":true,\"media\":{\"streamType\":\"BUFFERED\",\"contentType\":\"audio/wav\",\"contentId\":\"%s\",\"metadata\":{\"metadataType\":0,\"title\":\"Ansage\"}}}", url);
+  gut = gut && !strstr(t_, "LOAD_FAILED") && !strstr(t_, "LOAD_CANCELLED");
+  bool an = false;
+  for (const unsigned long ab = plattform::ms(); gut && plattform::ms() - ab < dauer + 8000;) {
+    plattform::warte(400);
+    if (!medien() && !offen_) break;
+    char z[24] = "";
+    if (sitzung_) Json(t_)["status"][0]["playerState"].text(z, sizeof z);
+    if (!strcmp(z, "PLAYING")) an = true;
+    else if ((!z[0] || !strcmp(z, "IDLE")) && (an || plattform::ms() - ab > 5000)) break;
+  }
+  if (v && war >= 0) laut(ip, war);
+  if (still) stumm(ip, true);
+  return gut;
+}
+
 // ---------------------------------------------------------------- Suche
 // Eine Frage: _googlecast._tcp.local, Art PTR, Antwort bitte an den Frager
 const uint8_t Guss::kFrage[40] = {0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 11, '_', 'g', 'o', 'o', 'g', 'l', 'e', 'c', 'a', 's', 't', 4, '_', 't', 'c', 'p', 5, 'l', 'o', 'c', 'a', 'l', 0, 0, 12, 0x80, 1};

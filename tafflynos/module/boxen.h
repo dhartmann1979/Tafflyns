@@ -4,14 +4,15 @@
 #pragma once
 #include "wetter.h"
 
-struct Box { enum { kSonos, kGoogle, kEcho }; char ip[24] = "", id[72] = "", name[48] = "", chef[72] = ""; char typ = kSonos; int laut = -1; bool stumm = false; int bass = 99, hoehen = 99; bool fuelle = false; };  // 99: noch nicht gelesen  // ip: mit Port. chef: wer die Gruppe führt
+struct Box { enum { kSonos, kGoogle, kDlna, kHaus, kEcho }; char ip[24] = "", id[72] = "", name[48] = "", chef[72] = ""; char typ = kSonos; int laut = -1; bool stumm = false; int bass = 99, hoehen = 99; bool fuelle = false; char marke[40] = "", sender[64] = ""; uint32_t senderAb = 0; bool ruft = false; };  // 99: noch nicht gelesen. marke: Hersteller und Modell. sender: den haben wir dort gestartet, senderAb: wann. ruft: unterbricht für Ansagen selbst
+   // ip: mit Port. chef: wer die Gruppe führt
 struct BoxStand {
   enum class Lage : uint8_t { Unbekannt, Aus, Pause, Laedt, Spielt } lage = Lage::Unbekannt;
   char titel[120] = "", kuenstler[100] = "", album[100] = "", bild[200] = "", quelle[160] = "", lied[12] = "";
   int stelle = 0, dauer = 0, nr = 0, von = 0;  // s, Platz in der Warteschlange
   bool schlange = false, zufall = false, wieder = false;
 };
-struct BoxTitel { char url[96], bild[96], titel[80], kuenstler[64], album[64]; const char* art; };
+struct BoxTitel { char url[96], bild[96], titel[80], kuenstler[64], album[64]; const char* art; int dauer; };
 
 void lied(char* z, const char* url);  // „00c0ffee“ oder „n00c0ffee“, wenn die Adresse auf ein eigenes Lied zeigt, sonst leer
 

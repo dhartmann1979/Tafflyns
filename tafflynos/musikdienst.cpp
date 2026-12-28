@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "musikdienst.h"
+#include "bruecke.h"
 #include "kernel.h"
 #include "datenbank.h"
 #include "nasdienst.h"
@@ -15,6 +16,7 @@
 #define MUSIK SD "/musik"
 #define GEMERKT SD "/module/musik.txt"
 #define GEMERKT_GOOGLE SD "/module/cast.txt"
+#define GEMERKT_DLNA SD "/module/dlna.txt"
 #define GEMERKT_KLANG SD "/module/klang.txt"
 #define GEMERKT_BAND SD "/module/kassetten.txt"
 #define PORT_MUSIK 8091
@@ -23,7 +25,7 @@ static const char Von[] = "musik";
 CMusikDienst *CMusikDienst::s_pIch = 0;
 CNetSubSystem *CMusikDienst::s_pNetz = 0;
 
-void CMusikDienst::Nachstarten (void) { if (!s_pIch && s_pNetz && modul::An (modul::Musik)) s_pIch = new CMusikDienst (s_pNetz); }
+void CMusikDienst::Nachstarten (void) { if (!s_pIch && s_pNetz && (modul::An (modul::Musik) || modul::An (modul::Radio) || modul::An (modul::Ansage))) s_pIch = new CMusikDienst (s_pNetz); }
 
 static const struct { const char *pEndung, *pArt; } Arten[] = {{"mp3", "audio/mpeg"}, {"m4a", "audio/mp4"}, {"flac", "audio/flac"}, {"aac", "audio/aac"}, {"wav", "audio/wav"}, {"ogg", "application/ogg"}};
 static const char *Letztes (const char *p, char c) { const char *l = 0; for (; *p; p++) if (*p == c) l = p; return l; }
@@ -242,8 +244,9 @@ private:
 		{
 			CString R;
 			if (bTeil) R.Format ("Content-Range: bytes %u-%u/%u\r\n", nAb, nBis, nAlle);
-			K.Format ("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nAccept-Ranges: bytes\r\n%s%sConnection: close\r\n\r\n", bTeil ? "206 Partial Content" : "200 OK", pArt, nBis - nAb + 1,
-				  bTeil ? (const char *) R : "", bBild ? "Cache-Control: max-age=86400\r\n" : "");
+			K.Format ("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nAccept-Ranges: bytes\r\n%s%s%sConnection: close\r\n\r\n", bTeil ? "206 Partial Content" : "200 OK", pArt, nBis - nAb + 1,
+				  bTeil ? (const char *) R : "", bBild ? "Cache-Control: max-age=86400\r\n" : "",
+				  !bBild && Kopfzeile (b, "getcontentfeatures.dlna.org:") ? "transferMode.dlna.org: Streaming\r\ncontentFeatures.dlna.org: DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000\r\n" : "");
 			if (!Sende ((const char *) K, K.GetLength ()) || bKopf) return;
 			const unsigned STUECK = 16384;
 			u8 *q = new u8[STUECK];
@@ -263,11 +266,12 @@ unsigned CMusikServer::s_nOffen = 0;
 
 // ---------------------------------------------------------------- Sammlung
 CMusikDienst::CMusikDienst (CNetSubSystem *pNetz)
-:	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_Http (m_Leitung), m_pPuffer (new char[PUFFER]), m_Boxen (m_Http, m_pPuffer, PUFFER), m_Radio (m_Http, m_pPuffer, PUFFER), m_GussLeitung (pNetz), m_Guss (m_GussLeitung), m_Echo (m_Http, m_pPuffer, PUFFER), m_nFremd (0),
+:	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_Http (m_Leitung), m_pPuffer (new char[PUFFER]), m_Boxen (m_Http, m_pPuffer, PUFFER), m_Radio (m_Http, m_pPuffer, PUFFER), m_GussLeitung (pNetz), m_Guss (m_GussLeitung), m_Echo (m_Http, m_pPuffer, PUFFER), m_Dlna (m_Http, m_pPuffer, PUFFER), m_nOrt (0), m_pReihe (new TReihe[Reihen]), m_Ansage (), m_nFremd (0),
 	m_nLieder (0), m_Klang (), m_nKlang (1), m_nBaender (0), m_nLaeuft (-1), m_LaeuftBox (), m_nFav (0), m_nFavAb (0), m_bFavHolen (FALSE),
 	m_pTitel (new TTitel[Hoechstens]), m_nTitel (0), m_bLiest (TRUE), m_bSucht (FALSE), m_bGesucht (FALSE), m_bNeuLesen (TRUE), m_bNeuSuchen (FALSE), m_nFassung (1), m_nEin (0), m_nAus (0),
 	m_nGesehen (0), m_IP (), m_Hand (), m_Fehler ()
 {
+	memset (m_pReihe, 0, Reihen * sizeof *m_pReihe);
 	SetName (Von);
 }
 int CMusikDienst::Finde (u32 nMarke) const { for (unsigned i = 0; i < m_nTitel; i++) if (m_pTitel[i].nMarke == nMarke) return i; return -1; }
@@ -419,7 +423,12 @@ boolean CMusikDienst::SuchenSonos (const char *pHand)
 	CSprachDienst *pS = CSprachDienst::Get ();
 	if (pHand[0] && m_Boxen.lies (pHand)) return strcpy (m_IP, pHand), Merken (), TRUE;
 	if (m_IP[0] && m_Boxen.lies (m_IP)) return FALSE;
-	if (pS && pS->Sonos ()[0] && m_Boxen.lies (pS->Sonos ())) { strcpy (m_IP, pS->Sonos ()), Merken (); return FALSE; }
+	if (pS && pS->Sonos ()[0] && !IstFremd (pS->Sonos ()))
+	{
+		CString T (pS->Sonos ());
+		T.Append (":1400");
+		if (m_Boxen.lies (T)) { strcpy (m_IP, T), Merken (); return FALSE; }
+	}
 	CSocket S (m_pNetz, IPPROTO_UDP);
 	if (S.Bind (1902) >= 0 && S.SetOptionBroadcast (TRUE) >= 0)
 	{
@@ -453,8 +462,11 @@ void CMusikDienst::Suchen (void)
 	m_bSucht = TRUE;
 	char Hand[sizeof m_Hand];
 	strcpy (Hand, m_Hand), m_Hand[0] = 0;	// Während der Suche kann schon die nächste kommen
+	const boolean bHand = Hand[0];
 	if (SuchenSonos (Hand)) Hand[0] = 0;
-	SuchenGoogle (Hand);
+	if (SuchenGoogle (Hand)) Hand[0] = 0;
+	if (SuchenDlna (Hand)) Hand[0] = 0;
+	if (bHand && Hand[0]) kopiere (m_Fehler, sizeof m_Fehler, "Unter dieser Adresse antwortet kein Lautsprecher, den ich kenne.");
 	Echos ();
 	m_bSucht = FALSE;
 	m_bGesucht = TRUE;
@@ -478,13 +490,15 @@ void CMusikDienst::Eintragen (const Box *p, int n, char nTyp)
 		for (; j > 0 && (B[j - 1].typ > nTyp || (B[j - 1].typ == nTyp && strcmp (B[j - 1].name, p[i].name) > 0)); j--) B[j] = B[j - 1], S[j] = S[j - 1];
 		const int v = Welcher (p[i].id) - AbFremd;
 		B[j] = p[i], S[j] = v >= 0 ? m_FremdStand[v] : BoxStand ();
+		if (v >= 0) strcpy (B[j].sender, m_Fremd[v].sender), B[j].senderAb = m_Fremd[v].senderAb;
 		if (v >= 0 && nTyp == Box::kGoogle) B[j].laut = m_Fremd[v].laut, B[j].stumm = m_Fremd[v].stumm;
 	}
 	for (int i = 0; i < k; i++) m_Fremd[i] = B[i], m_FremdStand[i] = S[i];
 	m_nFremd = k;
 }
-void CMusikDienst::SuchenGoogle (const char *pHand)
+boolean CMusikDienst::SuchenGoogle (const char *pHand)
 {
+	boolean bHand = FALSE;
 	static Box B[12];
 	int n = 0;
 	if (pHand[0])		// von Hand eingetragen und kein Sonos: Der Lautsprecher nennt seinen Namen selbst
@@ -504,12 +518,11 @@ void CMusikDienst::SuchenGoogle (const char *pHand)
 			*z++ = 'g', *z++ = '-';
 			for (const char *q = Kennung; *q; q++) if ((*q >= '0' && *q <= '9') || (*q >= 'a' && *q <= 'z')) *z++ = *q;
 			*z = 0;
-			strcpy (B[0].ip, IP), strcat (B[0].ip, ":8009"), strcpy (B[0].chef, B[0].id), B[0].typ = Box::kGoogle, n = 1;
+			strcpy (B[0].ip, IP), strcat (B[0].ip, ":8009"), strcpy (B[0].chef, B[0].id), B[0].typ = Box::kGoogle, n = 1, bHand = TRUE;
 		}
-		else kopiere (m_Fehler, sizeof m_Fehler, "Unter dieser Adresse antwortet weder ein Sonos noch ein Google-Lautsprecher.");
 	}
 	CSocket S (m_pNetz, IPPROTO_UDP);
-	if (S.Bind (1904) < 0) return;
+	if (S.Bind (1904) < 0) return bHand;
 	static const u8 Gruppe[] = {224, 0, 0, 251};
 	static u8 b[FRAME_BUFFER_SIZE];
 	for (unsigned i = 0; i < 60; i++)
@@ -543,18 +556,223 @@ void CMusikDienst::SuchenGoogle (const char *pHand)
 	CString Z, L;
 	for (int i = 0; i < n; i++) L.Format ("%s\t%s\t%s\n", B[i].ip, B[i].id, B[i].name), Z.Append (L);
 	DateiSchreiben (GEMERKT_GOOGLE, (const char *) Z, Z.GetLength ());
+	return bHand;
 }
-void CMusikDienst::Echos (void)
+static boolean GleicherWirt (const char *a, const char *b) 	// zwei Adressen, mit oder ohne Port und Pfad
 {
-	static Box B[12];
-	static BoxStand S[12];
+	const auto Ende = [] (char c) { return !c || c == ':' || c == '/'; };
+	unsigned i = 0;
+	while (!Ende (a[i]) && a[i] == b[i]) i++;
+	return i && Ende (a[i]) && Ende (b[i]);
+}
+boolean CMusikDienst::SuchenDlna (const char *pHand)
+{
+	enum { Max = 24 };
+	static char O[Max][sizeof m_Ort[0]];
+	unsigned n = 0;
+	boolean bHand = FALSE;
+	if (!m_bGesucht) for (; n < m_nOrt; n++) strcpy (O[n], m_Ort[n]);	// die vom letzten Mal, falls das WLAN Rufe an alle verschluckt
+	CSocket S (m_pNetz, IPPROTO_UDP);
+	if (S.Bind (1905) >= 0 && S.SetOptionBroadcast (TRUE) >= 0)
+	{
+		static const u8 Gruppe[] = {239, 255, 255, 250};
+		static char b[FRAME_BUFFER_SIZE + 1];
+		const char *pRuf = Dlna::ruf ();
+		u8 IP[4];
+		char Hand[sizeof m_Hand];
+		strcpy (Hand, pHand);
+		if (char *d = strchr (Hand, ':')) *d = 0;
+		const boolean bGilt = Hand[0] && IPLesen (Hand, IP);
+		CIPAddress Alle;
+		Alle.SetBroadcast ();
+		for (unsigned i = 0; i < 70; i++)
+		{
+			if (i % 20 == 0 && i < 60)
+			{
+				S.SendTo (pRuf, strlen (pRuf), MSG_DONTWAIT, CIPAddress (Gruppe), 1900), S.SendTo (pRuf, strlen (pRuf), MSG_DONTWAIT, Alle, 1900);
+				if (bGilt) S.SendTo (pRuf, strlen (pRuf), MSG_DONTWAIT, CIPAddress (IP), 1900);
+			}
+			CScheduler::Get ()->MsSleep (50);
+			CIPAddress Von2;
+			u16 nPort;
+			for (int k; (k = S.ReceiveFrom (b, FRAME_BUFFER_SIZE, MSG_DONTWAIT, &Von2, &nPort)) > 0;)
+			{
+				static char Ort[sizeof O[0]];
+				b[k] = 0;
+				unsigned j = 0;
+				if (!Dlna::antwort (b, Ort, sizeof Ort)) continue;
+				if (bGilt && GleicherWirt (Ort + 7, Hand)) bHand = TRUE;
+				while (j < n && strcmp (O[j], Ort)) j++;
+				if (j == n && n < Max) strcpy (O[n++], Ort);
+			}
+		}
+	}
+	for (unsigned i = 0; i < n; i++)
+	{
+		boolean bGoogle = FALSE;	// Viele können beides. Über Google Cast führt der Lautsprecher die Reihenfolge selbst, das ist besser
+		for (int k = 0; k < m_nFremd; k++) if (m_Fremd[k].typ == Box::kGoogle && GleicherWirt (m_Fremd[k].ip, O[i] + 7)) bGoogle = TRUE;
+		if (!bGoogle) m_Dlna.kennen (O[i]);
+	}
+	static Box B[Dlna::kGeraete];
+	for (int i = 0; i < m_Dlna.n; i++) B[i] = m_Dlna.g[i].b;
+	Eintragen (B, m_Dlna.n, Box::kDlna);
+	// Merken, auch wer gerade aus ist. Meldet er sich unter neuer Adresse, gilt die
+	static char Alt[Dlna::kGeraete][sizeof m_Ort[0]];
+	const unsigned nAlt = m_nOrt;
+	memcpy (Alt, m_Ort, sizeof Alt);
+	m_nOrt = 0;
+	for (int i = 0; i < m_Dlna.n; i++) strcpy (m_Ort[m_nOrt++], m_Dlna.g[i].ort);
+	for (unsigned i = 0; i < nAlt && m_nOrt < Dlna::kGeraete; i++)
+	{
+		unsigned j = 0;
+		while (j < m_nOrt && !GleicherWirt (m_Ort[j] + 7, Alt[i] + 7)) j++;
+		if (j == m_nOrt) strcpy (m_Ort[m_nOrt++], Alt[i]);
+	}
+	CString Z;
+	for (unsigned i = 0; i < m_nOrt; i++) Z.Append (m_Ort[i]), Z.Append ("\n");
+	DateiSchreiben (GEMERKT_DLNA, (const char *) Z, Z.GetLength ());
+	return bHand;
+}
+void CMusikDienst::Echos (void)		// alles aus Home Assistant
+{
+	enum { Max = 20 };
+	static Box B[Max];
+	static BoxStand S[Max];
 	const char *pHaus, *pSchluessel;
 	CSprachDienst *pS = CSprachDienst::Get ();
-	if (!pS || !pS->Haus (&pHaus, &pSchluessel)) return Eintragen (B, 0, Box::kEcho);
-	const int n = m_Echo.liste (pHaus, pSchluessel, B, S, 12);
-	if (n < 0) return;
-	Eintragen (B, n, Box::kEcho);
-	for (int i = 0; i < n; i++) { const int k = Welcher (B[i].id) - AbFremd; if (k >= 0) m_FremdStand[k] = S[i]; }
+	const boolean bHaus = pS && pS->Haus (&pHaus, &pSchluessel);
+	const int nAlle = bHaus ? m_Echo.liste (pHaus, pSchluessel, B, S, Max) : 0;
+	if (nAlle < 0) return;
+	int n = 0;
+	for (int i = 0; i < nAlle; i++)		// was TafflynOS schon selbst erreicht, steht nicht noch einmal da
+	{
+		boolean bDa = FALSE;
+		if (B[i].typ == Box::kHaus)
+		{
+			for (int k = 0; k < m_Boxen.n; k++) if (!strcasecmp (m_Boxen.b[k].name, B[i].name)) bDa = TRUE;
+			for (int k = 0; k < m_nFremd; k++) if ((m_Fremd[k].typ == Box::kGoogle || m_Fremd[k].typ == Box::kDlna) && !strcasecmp (m_Fremd[k].name, B[i].name)) bDa = TRUE;
+		}
+		if (!bDa) { if (n != i) B[n] = B[i], S[n] = S[i]; n++; }
+	}
+	static Box T[Max];
+	for (unsigned nTyp = Box::kHaus; nTyp <= Box::kEcho; nTyp++)
+	{
+		int z = 0;
+		for (int i = 0; i < n; i++) if ((unsigned) B[i].typ == nTyp) T[z++] = B[i];
+		Eintragen (T, z, nTyp);
+	}
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	for (int i = 0; i < n; i++)
+	{
+		const int k = Welcher (B[i].id) - AbFremd;
+		if (k < 0) continue;
+		Box &b = m_Fremd[k];
+		BoxStand &s = m_FremdStand[k];
+		s = S[i];
+		if (s.lied[0] || (s.lage == BoxStand::Lage::Aus && t > b.senderAb + 20)) b.sender[0] = 0;
+		if (b.sender[0] && s.lage != BoxStand::Lage::Aus) { strcpy (s.quelle, b.sender), s.dauer = 0, s.schlange = false; if (!strcmp (s.titel, s.quelle)) s.titel[0] = 0; }
+		if (TReihe *r = Reihe (b.id)) ReihePruefen (*r, k, FALSE);
+	}
+}
+
+// ---------------------------------------------------------------- Ein Lied nach dem anderen, für Lautsprecher ohne eigene Warteschlange
+CMusikDienst::TReihe *CMusikDienst::Reihe (const char *pBox, boolean bNeu)
+{
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	TReihe *f = 0;
+	for (unsigned i = 0; i < Reihen; i++)
+	{
+		TReihe &r = m_pReihe[i];
+		if (r.n && !strcmp (r.Box, pBox)) { f = &r; break; }
+	}
+	if (!bNeu) return f;
+	for (unsigned i = 0; !f && i < Reihen; i++) if (!m_pReihe[i].n) f = &m_pReihe[i];
+	if (!f) { f = m_pReihe; for (unsigned i = 1; i < Reihen; i++) if (m_pReihe[i].bAn < f->bAn || (m_pReihe[i].bAn == f->bAn && m_pReihe[i].nGenutzt < f->nGenutzt)) f = &m_pReihe[i]; }
+	const boolean bZufall = f->n && !strcmp (f->Box, pBox) && f->bZufall, bWieder = f->n && !strcmp (f->Box, pBox) && f->bWieder;
+	memset (f, 0, sizeof *f);
+	strcpy (f->Box, pBox);
+	f->bZufall = bZufall, f->bWieder = bWieder, f->nGenutzt = t;
+	return f;
+}
+void CMusikDienst::ReiheMischen (TReihe &r)	// alles nach dem laufenden Lied
+{
+	for (unsigned i = r.n; i > r.nNr + 2; i--)
+	{
+		u32 z;
+		ZufallsBytes ((u8 *) &z, 4);
+		const unsigned j = r.nNr + 1 + z % (i - r.nNr - 1);
+		const TLied l = r.L[i - 1];
+		r.L[i - 1] = r.L[j], r.L[j] = l;
+	}
+}
+void CMusikDienst::ReiheSpiele (TReihe &r, int nStelle)
+{
+	const int k = Welcher (r.Box) - AbFremd;
+	r.bAn = FALSE;
+	if (k < 0) return;
+	const boolean bDlna = m_Fremd[k].typ == Box::kDlna;
+	const int d = bDlna ? m_Dlna.finde (r.Box) : -1;
+	for (unsigned v = 0; v < 5 && r.nNr < r.n; v++, r.nNr++)	// Was der Lautsprecher nicht mag, wird übersprungen
+	{
+		static BoxTitel T;
+		if (!Karte (r.L[r.nNr], &T)) continue;
+		const unsigned t = CTimer::Get ()->GetUptime ();
+		if (bDlna ? d >= 0 && m_Dlna.lade (d, T) : m_Echo.spiele (r.Box, T.url))
+		{
+			r.bAn = TRUE, r.bLief = FALSE, r.nSeit = r.nGesehen = r.nGenutzt = t, r.nRuhe = t + 3, r.nStelle = 0, r.nDauer = T.dauer;
+			m_Fremd[k].sender[0] = 0;
+			BoxStand &s = m_FremdStand[k];		// gleich zeigen, nicht erst nach der nächsten Frage
+			s = BoxStand (), s.lage = BoxStand::Lage::Laedt;
+			ReihePruefen (r, k, FALSE);
+			if (nStelle > 1) { CScheduler::Get ()->MsSleep (800); if (bDlna ? m_Dlna.springe (d, nStelle) : m_Echo.springe (r.Box, nStelle)) r.nStelle = nStelle; }
+			return;
+		}
+		if (bDlna && !m_Dlna.schaue (d, m_Fremd[k], m_FremdStand[k], &r.bLief)) break;	// gar nicht mehr da
+	}
+	kopiere (m_Fehler, sizeof m_Fehler, bDlna ? "Der Lautsprecher nimmt das Lied nicht an. Am sichersten geht MP3." : "Home Assistant konnte das Lied dort nicht abspielen.");
+}
+// Nach jedem Blick auf den Lautsprecher: Läuft es noch, ist es zu Ende, oder hat dort jemand etwas anderes angemacht?
+void CMusikDienst::ReihePruefen (TReihe &r, int k, boolean bAnderes)
+{
+	using L = BoxStand::Lage;
+	BoxStand &s = m_FremdStand[k];
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	CString Lied;
+	Lied.Format ("%s%08x", r.L[r.nNr] & AufNas ? "n" : "", (unsigned) (u32) r.L[r.nNr]);
+	const boolean bSpielt = s.lage == L::Spielt || s.lage == L::Laedt, bRuhe = t < r.nRuhe;
+	if ((bSpielt || s.lage == L::Pause) && !bRuhe && (bAnderes || s.quelle[0] || (s.lied[0] && strcmp (s.lied, Lied)))) { r.n = 0, r.bAn = FALSE; return; }
+	if (!r.bAn && s.lage == L::Spielt && !bRuhe && !strcmp (s.lied, Lied)) r.bAn = r.bLief = TRUE;	// am Lautsprecher selbst weitergedrückt
+	if (s.lage == L::Spielt && r.bAn && !bRuhe) r.bLief = TRUE, r.nFehler = 0, r.nGesehen = t, r.nStelle = s.stelle ? s.stelle : r.nStelle ? r.nStelle : (int) (t - r.nSeit);
+	if (s.lage == L::Pause) r.nGesehen = t, r.nStelle = s.stelle ? s.stelle : r.nStelle;
+	if (s.lage == L::Aus && r.bAn && !bRuhe)
+	{
+		const int nDauer = r.nDauer ? r.nDauer : s.dauer, nWohl = r.nStelle + (int) (t - r.nGesehen);
+		if (r.bLief ? !nDauer || nWohl >= nDauer - 6 : t > r.nSeit + 12)
+		{
+			if (!r.bLief && ++r.nFehler > 3) { r.bAn = FALSE, kopiere (m_Fehler, sizeof m_Fehler, "Der Lautsprecher fängt nicht an zu spielen."); return; }
+			if (++r.nNr >= r.n) { r.nNr = 0; if (!r.bWieder) { r.bAn = FALSE; return; } if (r.bZufall) ReiheMischen (r); }
+			return ReiheSpiele (r);
+		}
+		if (r.bLief) r.bAn = FALSE;		// dort angehalten
+	}
+	if (s.lage == L::Unbekannt || (s.lage == L::Aus && !r.bAn)) return;
+	static BoxTitel T;
+	if (!Karte (r.L[r.nNr], &T)) return;
+	strcpy (s.lied, Lied), s.quelle[0] = 0, s.schlange = true, s.nr = r.nNr + 1, s.von = r.n, s.zufall = r.bZufall, s.wieder = r.bWieder;
+	strcpy (s.titel, T.titel), strcpy (s.kuenstler, T.kuenstler), strcpy (s.album, T.album), strcpy (s.bild, T.bild);
+	if (T.dauer) s.dauer = T.dauer;
+	if (!s.stelle && r.nStelle) s.stelle = r.nStelle;
+	if (s.dauer && s.stelle > s.dauer) s.stelle = s.dauer;
+}
+void CMusikDienst::Schauen (int k)
+{
+	Box &b = m_Fremd[k];
+	if (b.typ == Box::kGoogle) m_Guss.schaue (b.ip, b, m_FremdStand[k]);
+	if (b.typ != Box::kDlna) return;
+	bool bAnderes = false;
+	const int d = m_Dlna.finde (b.id);
+	if (d < 0 || !m_Dlna.schaue (d, b, m_FremdStand[k], &bAnderes)) return;
+	if (TReihe *r = Reihe (b.id)) ReihePruefen (*r, k, bAnderes);
 }
 
 boolean CMusikDienst::Karte (TLied nLied, BoxTitel *pZiel) const
@@ -569,7 +787,7 @@ boolean CMusikDienst::Karte (TLied nLied, BoxTitel *pZiel) const
 		static Sammlung::Lied L;
 		if (!CNasDienst::Get () || !CNasDienst::Get ()->Lied (m, &L) || (nArt = Art (L.pfad)) < 0) return FALSE;
 		if (L.bild) U.Format ("http://%s:%u/c/%08x", g_Zustand.IP, PORT_MUSIK, L.album), strcpy (pZiel->bild, U);
-		strcpy (pZiel->titel, L.titel), strcpy (pZiel->kuenstler, L.kuenstler), strcpy (pZiel->album, L.name);
+		strcpy (pZiel->titel, L.titel), strcpy (pZiel->kuenstler, L.kuenstler), strcpy (pZiel->album, L.name), pZiel->dauer = L.dauer;
 	}
 	else
 	{
@@ -578,7 +796,7 @@ boolean CMusikDienst::Karte (TLied nLied, BoxTitel *pZiel) const
 		const TTitel &T = m_pTitel[t];
 		nArt = Art (T.Pfad);
 		if (T.nBildLen) U.Format ("http://%s:%u/b/%08x", g_Zustand.IP, PORT_MUSIK, m), strcpy (pZiel->bild, U);
-		strcpy (pZiel->titel, T.Titel), strcpy (pZiel->kuenstler, T.Kuenstler), strcpy (pZiel->album, T.Album);
+		strcpy (pZiel->titel, T.Titel), strcpy (pZiel->kuenstler, T.Kuenstler), strcpy (pZiel->album, T.Album), pZiel->dauer = T.nDauer;
 	}
 	const boolean bKlang = !Flach () && !nArt;	// nur MP3
 	U.Format ("http://%s:%u/%s%c/%08x.%s", g_Zustand.IP, PORT_MUSIK, bKlang ? "e/" : "", bNas ? 'n' : 'm', m, bKlang ? "wav" : Arten[nArt].pEndung);
@@ -658,20 +876,77 @@ void CMusikDienst::Fremd (const TAuftrag &a, int i)
 	const auto ist = [&] (const char *p) { return !strcmp (a.Was, p); };
 	Box &b = m_Fremd[i];
 	BoxStand &s = m_FremdStand[i];
-	const boolean bEcho = b.typ == Box::kEcho, bAn = s.lage == BoxStand::Lage::Spielt || s.lage == BoxStand::Lage::Laedt;
+	const boolean bGoogle = b.typ == Box::kGoogle, bDlna = b.typ == Box::kDlna, bEcho = b.typ == Box::kEcho;	// sonst: aus Home Assistant
+	const boolean bAn = s.lage == BoxStand::Lage::Spielt || s.lage == BoxStand::Lage::Laedt;
 	const Radio *pR = CModulDienst::Get () ? &CModulDienst::Get ()->DasRadio () : 0;
+	const int d = bDlna ? m_Dlna.finde (b.id) : -1;
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	TReihe *r = Reihe (b.id);
 	boolean bGut = FALSE;
+	if (bDlna && d < 0) return;
 	if ((ist ("spiele") || ist ("sender")) && !strcmp (m_LaeuftBox, b.id)) m_nLaeuft = -1;
 	if (ist ("spiele") && !bEcho && !strcmp (a.Text, "band")) m_nLaeuft = a.nWert, strcpy (m_LaeuftBox, b.id);
-	if (ist ("laut")) { bGut = bEcho ? m_Echo.laut (b.id, a.nWert) : m_Guss.laut (b.ip, a.nWert) && (!b.stumm || !a.nWert || m_Guss.stumm (b.ip, false)); if (bGut) b.laut = a.nWert; }
-	else if (ist ("stumm")) { bGut = bEcho ? m_Echo.stumm (b.id, a.nWert) : m_Guss.stumm (b.ip, a.nWert); if (bGut) b.stumm = a.nWert; }
-	else if (ist ("pause")) bGut = bEcho ? m_Echo.tu (b.id, bAn ? "media_pause" : "media_play") : m_Guss.tu (b.ip, bAn ? s.quelle[0] ? "STOP" : "PAUSE" : "PLAY");
-	else if (ist ("weiter")) bGut = bEcho ? m_Echo.tu (b.id, a.nWert < 0 ? "media_previous_track" : "media_next_track") : m_Guss.weiter (b.ip, a.nWert);
-	else if (ist ("stelle") && !bEcho) bGut = m_Guss.springe (b.ip, a.nWert);
-	else if (ist ("modus")) bGut = bEcho ? m_Echo.modus (b.id, a.nWert & 1, a.nWert & 2) : m_Guss.modus (b.ip, a.nWert & 1, a.nWert & 2);
-	else if (ist ("sender") && pR && a.nWert < pR->n) { static Radio::Sender r; r = pR->sender[a.nWert]; bGut = bEcho ? m_Echo.sender (b.id, r.name) : m_Guss.sender (b.ip, r.name, r.url, r.logo); }
+	const auto still = [&] (boolean bStill) { return bGoogle ? m_Guss.stumm (b.ip, bStill) : bDlna ? m_Dlna.stumm (d, bStill) : m_Echo.stumm (b.id, bStill); };
+	if (ist ("laut"))
+	{
+		bGut = bGoogle ? m_Guss.laut (b.ip, a.nWert) : bDlna ? m_Dlna.laut (d, a.nWert) : m_Echo.laut (b.id, a.nWert);
+		if (bGut) b.laut = a.nWert;
+		if (bGut && b.stumm && a.nWert && still (FALSE)) b.stumm = false;
+	}
+	else if (ist ("stumm")) { bGut = still (a.nWert); if (bGut) b.stumm = a.nWert; }
+	else if (ist ("pause"))
+	{
+		if (bGoogle) bGut = m_Guss.tu (b.ip, bAn ? s.quelle[0] ? "STOP" : "PAUSE" : "PLAY");
+		else if (bAn)
+		{
+			if (r) r->bAn = FALSE, r->nRuhe = t + 5, r->nStelle = s.stelle;
+			bGut = bDlna ? (!s.quelle[0] && m_Dlna.tu (d, "Pause")) || m_Dlna.tu (d, "Stop") : m_Echo.tu (b.id, "media_pause") || (!bEcho && m_Echo.tu (b.id, "media_stop"));
+		}
+		else if (s.lage == BoxStand::Lage::Pause && (bDlna ? m_Dlna.tu (d, "Play") : m_Echo.tu (b.id, "media_play"))) { bGut = TRUE; if (r) r->bAn = r->bLief = TRUE, r->nGesehen = t, r->nRuhe = t + 3; }
+		else if (r) return ReiheSpiele (*r, r->nStelle);
+		else bGut = bDlna ? m_Dlna.tu (d, "Play") : m_Echo.tu (b.id, "media_play");
+	}
+	else if (ist ("weiter"))
+	{
+		if (r) { r->nNr = a.nWert < 0 ? r->nNr ? r->nNr - 1 : 0 : r->nNr + 1 < r->n ? r->nNr + 1 : 0; return ReiheSpiele (*r); }
+		bGut = bGoogle ? m_Guss.weiter (b.ip, a.nWert) : bDlna ? TRUE : m_Echo.tu (b.id, a.nWert < 0 ? "media_previous_track" : "media_next_track");
+	}
+	else if (ist ("stelle") && !bEcho)
+	{
+		bGut = bGoogle ? m_Guss.springe (b.ip, a.nWert) : bDlna ? m_Dlna.springe (d, a.nWert) : m_Echo.springe (b.id, a.nWert);
+		if (bGut && r) r->nStelle = a.nWert, r->nGesehen = t;
+	}
+	else if (ist ("modus"))
+	{
+		if (r) { const boolean bNeu = (a.nWert & 1) && !r->bZufall; r->bZufall = a.nWert & 1, r->bWieder = (a.nWert & 2) != 0; if (bNeu) ReiheMischen (*r); s.zufall = r->bZufall, s.wieder = r->bWieder; return; }
+		bGut = bGoogle ? m_Guss.modus (b.ip, a.nWert & 1, a.nWert & 2) : bDlna ? TRUE : m_Echo.modus (b.id, a.nWert & 1, a.nWert & 2);
+	}
+	else if (ist ("sender") && pR && a.nWert < pR->n)
+	{
+		static Radio::Sender x;
+		x = pR->sender[a.nWert];
+		if (r) r->n = 0, r->bAn = FALSE;
+		bGut = bGoogle ? m_Guss.sender (b.ip, x.name, x.url, x.logo) : bDlna ? m_Dlna.sender (d, x.name, x.url, x.logo) : m_Echo.sender (b.id, x.name, x.url);
+		if (bGut && !bGoogle) { strcpy (b.sender, x.name), b.senderAb = t; if (!bEcho) s = BoxStand (), s.lage = BoxStand::Lage::Laedt, strcpy (s.quelle, x.name); }
+	}
 	else if (ist ("neu") && bEcho) return;
 	else if ((ist ("spiele") || ist ("dahinter")) && bEcho) { kopiere (m_Fehler, sizeof m_Fehler, "Echo-Lautsprecher nehmen keine eigenen Dateien an. Radiosender gehen."); return; }
+	else if (!bGoogle && ist ("neu")) { if (r && r->bAn) ReiheSpiele (*r, s.stelle); return; }
+	else if (!bGoogle && (ist ("spiele") || ist ("dahinter")))
+	{
+		unsigned nErster = 0;
+		const unsigned n = Sammeln (a, &nErster);
+		m_nLieder = 0;
+		if (!n) return;
+		const boolean bDazu = ist ("dahinter") && r;
+		if (!bDazu) r = Reihe (b.id, TRUE);
+		const unsigned nMax = sizeof r->L / sizeof r->L[0];
+		for (unsigned k = 0; k < n && r->n < nMax; k++) r->L[r->n++] = m_Lieder[k];
+		if (bDazu && (r->bAn || s.lage == BoxStand::Lage::Pause)) return;
+		if (!bDazu) r->nNr = nErster;
+		if (!bDazu && r->bZufall) ReiheMischen (*r);
+		return ReiheSpiele (*r);
+	}
 	else if (ist ("spiele") || ist ("dahinter") || ist ("neu"))
 	{
 		enum { Happen = 40 };
@@ -679,6 +954,7 @@ void CMusikDienst::Fremd (const TAuftrag &a, int i)
 		unsigned nErster = 0, n = 0;
 		if (!ist ("neu")) n = Sammeln (a, &nErster);
 		else if (!bAn || !AbHier (s.lied, &n)) return;
+		const int nStelle = ist ("neu") ? s.stelle : 0;
 		m_nLieder = ist ("dahinter") ? 0 : n;
 		if (!n) return;
 		boolean bNeu = !ist ("dahinter");
@@ -691,13 +967,124 @@ void CMusikDienst::Fremd (const TAuftrag &a, int i)
 			for (; k < n && z < Happen; k++) { if (k == nErster) nStart = z; z += Karte (m_Lieder[k], &T[z]); }
 			if (!z) break;
 			bGut = bNeu ? m_Guss.lade (IP, T, z, nStart < z ? nStart : 0) : m_Guss.dahinter (IP, T, z);
+			if (bNeu && bGut && nStelle > 1) m_Guss.springe (IP, nStelle);
 			bNeu = FALSE;
 			if (!bGut) break;
 			for (unsigned q = m_nAus; m_nEin != nEin && q != m_nEin; q++) if (!strcmp (m_Auftrag[q % Schlange].Was, "spiele")) return;	// etwas Neues ist gewünscht
 		}
 	}
 	else return;
-	if (!bGut) kopiere (m_Fehler, sizeof m_Fehler, bEcho ? "Home Assistant konnte das am Echo nicht ausführen." : "Der Google-Lautsprecher hat nicht mitgemacht. Ist er eingeschaltet?");
+	if (!bGut) kopiere (m_Fehler, sizeof m_Fehler, bGoogle ? "Der Google-Lautsprecher hat nicht mitgemacht. Ist er eingeschaltet?" : bDlna ? "Der Lautsprecher hat nicht mitgemacht. Ist er eingeschaltet?" : "Home Assistant konnte das dort nicht ausführen.");
+}
+
+// ---------------------------------------------------------------- Ansagen und Radio von anderswo
+void CMusikDienst::Fern (const char *pWas, const char *pBox, int nWert)
+{
+	if (m_nEin - m_nAus >= Schlange || strlen (pBox) >= sizeof Box::id) return;
+	TAuftrag a = {};
+	strcpy (a.Was, pWas), strcpy (a.Box, pBox), a.nWert = nWert;
+	m_Auftrag[m_nEin % Schlange] = a;
+	m_nEin++;
+}
+boolean CMusikDienst::Zeige (const char *pBox, Box *pZiel, BoxStand *pStand)
+{
+	m_nGesehen = CTimer::Get ()->GetUptime ();
+	const int k = Welcher (pBox) - AbFremd;
+	if (k < 0) return FALSE;
+	return *pZiel = m_Fremd[k], *pStand = m_FremdStand[k], TRUE;
+}
+void CMusikDienst::Funde (CString *pZiel, boolean bKomma, boolean bSuche)
+{
+	static const char *const Art[] = {"Sonos", "Google", "", "", "Echo"};
+	if (bSuche && !m_bSucht) { static unsigned nWieder = 0; const unsigned t = CTimer::Get ()->GetUptime (); if (t >= nWieder && (!m_bGesucht || t > 60)) nWieder = t + 60, m_bNeuSuchen = TRUE; }
+	for (int i = 0; i < m_nFremd; i++)
+	{
+		const Box &b = m_Fremd[i];
+		pZiel->Append (bKomma || i ? ",{\"ip\":" : "{\"ip\":");
+		JsonText (pZiel, b.id), pZiel->Append (",\"name\":"), JsonText (pZiel, b.name), pZiel->Append (",\"art\":"), JsonText (pZiel, Art[(int) b.typ][0] ? Art[(int) b.typ] : b.marke), pZiel->Append ("}");
+	}
+}
+const char *CMusikDienst::Ansage (const char *pBox, const char *pUrl, const char *pText, unsigned nDauer, unsigned nLaut)
+{
+	auto &A = m_Ansage;
+	if (A.nLage != A.Frei) return "Der Lautsprecher ist noch beschäftigt.";
+	kopiere (A.Box, sizeof A.Box, pBox), kopiere (A.Url, sizeof A.Url, pUrl);
+	A.pText = pText, A.nDauer = nDauer, A.nLaut = nLaut, A.bGut = FALSE;
+	A.nLage = A.Wartet;
+	for (unsigned i = 0; A.nLage != A.Frei; i++)
+	{
+		if (A.nLage == A.Wartet && i > 1500) { A.nLage = A.Frei; return "Die Lautsprecher sind noch beschäftigt."; }	// 30 s
+		CScheduler::Get ()->MsSleep (20);
+	}
+	return A.bGut ? "" : "Der Lautsprecher hat die Ansage nicht angenommen. Ist er eingeschaltet?";
+}
+void CMusikDienst::Wieder (int k, const BoxStand &alt)	// nach einer Ansage: weiter, wo es war. Was nicht von hier kam, lässt sich nicht zurückholen
+{
+	using L = BoxStand::Lage;
+	if (alt.lage != L::Spielt && alt.lage != L::Laedt) return;
+	TAuftrag a = {};
+	strcpy (a.Box, m_Fremd[k].id);
+	const Radio *pR = CModulDienst::Get () ? &CModulDienst::Get ()->DasRadio () : 0;
+	for (int i = 0; pR && alt.quelle[0] && i < pR->n; i++) if (!strcmp (pR->sender[i].name, alt.quelle)) { strcpy (a.Was, "sender"), a.nWert = i; return Fremd (a, k); }
+	TReihe *r = Reihe (a.Box);
+	if (r) return ReiheSpiele (*r, alt.stelle);
+	if (m_Fremd[k].typ != Box::kGoogle || !alt.lied[0]) return;
+	m_FremdStand[k] = alt;
+	strcpy (a.Was, "neu");
+	Fremd (a, k);
+}
+void CMusikDienst::AnsageLauf (void)
+{
+	auto &A = m_Ansage;
+	A.nLage = A.Laeuft;
+	int k = Welcher (A.Box) - AbFremd;
+	if (k < 0) Suchen (), k = Welcher (A.Box) - AbFremd;
+	if (k >= 0)
+	{
+		static BoxStand alt;
+		Box &b = m_Fremd[k];
+		TReihe *r = Reihe (b.id);
+		if (b.typ == Box::kEcho) A.bGut = m_Echo.sage (b.id, A.pText);
+		else if (b.typ == Box::kDlna)
+		{
+			const int d = m_Dlna.finde (b.id);
+			A.bGut = d >= 0 && m_Dlna.ansage (d, A.Url, A.nDauer, A.nLaut);
+			if (r) r->nGesehen = CTimer::Get ()->GetUptime (), r->nRuhe = r->nGesehen + 4;
+		}
+		else if (b.typ == Box::kGoogle)
+		{
+			m_Guss.schaue (b.ip, b, m_FremdStand[k]);
+			alt = m_FremdStand[k];
+			A.bGut = m_Guss.ansage (b.ip, A.Url, A.nDauer, A.nLaut);
+			Wieder (k, alt);
+		}
+		else
+		{
+			const boolean bLief = r && r->bAn;
+			if (r) r->bAn = FALSE, r->nRuhe = ~0u;	// die Ansage gehört nicht in die Reihe
+			Echos ();
+			if ((k = Welcher (A.Box) - AbFremd) >= 0)
+			{
+				alt = m_FremdStand[k];
+				const int nWar = m_Fremd[k].laut;
+				const boolean bRuft = m_Fremd[k].ruft;
+				if (A.nLaut && nWar >= 0) m_Echo.laut (A.Box, A.nLaut);
+				A.bGut = m_Echo.ansage (A.Box, A.Url);
+				CScheduler::Get ()->MsSleep (A.nDauer + 1500);
+				for (unsigned i = 0; i < 8 && !bRuft; i++)
+				{
+					Echos ();
+					if ((k = Welcher (A.Box) - AbFremd) < 0 || m_FremdStand[k].lage != BoxStand::Lage::Spielt) break;
+					CScheduler::Get ()->MsSleep (1000);
+				}
+				if (A.nLaut && nWar >= 0) m_Echo.laut (A.Box, nWar);
+				if (r) r->bAn = bLief, r->nGesehen = CTimer::Get ()->GetUptime (), r->nRuhe = r->nGesehen + 4;
+				if (k >= 0 && !bRuft) Wieder (k, alt);
+			}
+			else if (r) r->nRuhe = 0;
+		}
+	}
+	A.nLage = A.Frei;
 }
 
 void CMusikDienst::Spielen (int nChef, const TAuftrag &a)
@@ -873,17 +1260,33 @@ void CMusikDienst::Run (void)
 		t[DateiLesen (GEMERKT_KLANG, t, sizeof t - 1)] = 0;
 		KlangLesen (t, m_Klang);
 	}
+	{
+		static char t[Dlna::kGeraete * sizeof m_Ort[0] + 1];
+		t[DateiLesen (GEMERKT_DLNA, t, sizeof t - 1)] = 0;
+		for (char *p = t; *p && m_nOrt < Dlna::kGeraete;)
+		{
+			char *z = p;
+			while (*p && *p != '\n') p++;
+			if (*p) *p++ = 0;
+			if (!strncmp (z, "http://", 7) && strlen (z) < sizeof m_Ort[0]) strcpy (m_Ort[m_nOrt++], z);
+		}
+	}
 	BaenderLesen ();
-	new CNasDienst (m_pNetz);
-	new CStromDienst (m_pNetz);
-	new CMusikServer (this);
+	boolean bAuf = FALSE;
+	unsigned nReihe = 0;
 	unsigned nRaum = 0, nSchau = 0, nWieder = 0, nDran = 0, nPause = 60;
 	while (1)
 	{
 		CScheduler::Get ()->MsSleep (40);
-		if (!modul::An (modul::Musik)) { m_nAus = m_nEin; CScheduler::Get ()->MsSleep (500); continue; }
+		if (m_Ansage.nLage == m_Ansage.Wartet) { AnsageLauf (); continue; }
+		// Ansagen und das Modul Radio brauchen von hier nur die Lautsprecher, und auch das nur, wenn es kein Sonos ist
+		CSprachDienst *pS = CSprachDienst::Get ();
+		const boolean bMusik = modul::An (modul::Musik), bHilft = m_nAus != m_nEin || ((modul::An (modul::Radio) || modul::An (modul::Ansage)) && (m_bNeuSuchen || (pS && IstFremd (pS->Sonos ()))));
+		if (!bMusik) for (unsigned i = 0; i < Reihen; i++) m_pReihe[i].n = 0, m_pReihe[i].bAn = FALSE;
+		if (!bMusik && !bHilft) { CScheduler::Get ()->MsSleep (100); continue; }
+		if (bMusik && !bAuf) bAuf = TRUE, new CNasDienst (m_pNetz), new CStromDienst (m_pNetz), new CMusikServer (this);
 		const unsigned t = CTimer::Get ()->GetUptime ();
-		if (m_bNeuLesen)
+		if (bMusik && m_bNeuLesen)
 		{
 			m_bNeuLesen = FALSE;
 			m_bLiest = TRUE;
@@ -894,7 +1297,6 @@ void CMusikDienst::Run (void)
 			CLogger::Get ()->Write (Von, LogNotice, "%u Lieder", m_nTitel);
 			continue;
 		}
-		CSprachDienst *pS = CSprachDienst::Get ();
 		if (pS && !pS->Frei ()) continue;	// Erst zu Ende sprechen
 		m_Guss.ruhe ();
 		// Findet sich nichts, wird die Suche seltener: Wer keinen Sonos hat, soll nicht jede Minute gesucht werden
@@ -909,6 +1311,21 @@ void CMusikDienst::Run (void)
 			continue;
 		}
 		if (m_bFavHolen) { Favoriten (); continue; }
+		if (t >= nReihe)	// Lieder nachlegen, auch wenn niemand die Seite offen hat
+		{
+			boolean bHaus = FALSE;
+			nReihe = t + 4;
+			for (unsigned i = 0; i < Reihen; i++)
+			{
+				TReihe &r = m_pReihe[i];
+				const int k = r.n && r.bAn ? Welcher (r.Box) - AbFremd : -1;
+				if (k < 0) continue;
+				if (m_Fremd[k].typ == Box::kDlna) Schauen (k); else bHaus = TRUE;
+			}
+			if (bHaus) Echos ();
+			for (unsigned i = 0; i < Reihen; i++) { const TReihe &r = m_pReihe[i]; if (r.n && r.bAn && (!r.bLief || !r.nDauer || r.nStelle > r.nDauer - 12)) nReihe = t + 1; }	// kurz vor dem Ende genauer hinsehen
+			continue;
+		}
 		if ((!m_Boxen.n && !m_nFremd) || !bSchaut) continue;
 		if (t >= nRaum) { nRaum = t + 20; if (m_Boxen.n && !m_Boxen.lies (m_IP) && t >= nWieder) nWieder = t + 60, Suchen (); else if (!m_Boxen.n) Echos (); continue; }
 		if (t < nSchau) continue;
@@ -916,14 +1333,13 @@ void CMusikDienst::Run (void)
 		if (nDran >= (unsigned) (m_Boxen.n + m_nFremd))
 		{
 			nDran = 0, nSchau = t + 2;
-			for (int k = 0; k < m_nFremd; k++) if (m_Fremd[k].typ == Box::kEcho) { Echos (); break; }	// alle Echos in einer Antwort
+			for (int k = 0; k < m_nFremd; k++) if (m_Fremd[k].typ >= Box::kHaus) { Echos (); break; }	// alle in einer Antwort
 			continue;
 		}
 		const int i = nDran++;
 		if (i >= m_Boxen.n)
 		{
-			const int k = i - m_Boxen.n;
-			if (m_Fremd[k].typ == Box::kGoogle) m_Guss.schaue (m_Fremd[k].ip, m_Fremd[k], m_FremdStand[k]);
+			Schauen (i - m_Boxen.n);
 			continue;
 		}
 		m_Boxen.lautLesen (i);
@@ -949,7 +1365,7 @@ const char *CMusikDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		m_nKlang++;
 		if (!DateiSchreiben (GEMERKT_KLANG, w, strlen (w))) return "Die SD-Karte nimmt nichts an.";
 		TAuftrag n = {};
-		if (!bVorher || Flach () || !m_nLieder || !pFeld (pForm, "box", n.Box, sizeof n.Box) || Welcher (n.Box) < 0 || m_nEin - m_nAus >= Schlange) return "";
+		if (!bVorher || Flach () || !pFeld (pForm, "box", n.Box, sizeof n.Box) || (!m_nLieder && !Reihe (n.Box)) || Welcher (n.Box) < 0 || m_nEin - m_nAus >= Schlange) return "";
 		strcpy (n.Was, "neu");
 		m_Auftrag[m_nEin % Schlange] = n;
 		m_nEin++;
@@ -1018,12 +1434,13 @@ unsigned CMusikDienst::Stand (char *pZiel, unsigned nMax)
 	s.f ("{\"an\":%s,\"sucht\":%s,\"gesucht\":%s,\"liest\":%s,\"lieder\":%u,\"fassung\":%u,\"port\":%u,\"fehler\":", modul::An (modul::Musik) ? "true" : "false", m_bSucht || m_bNeuSuchen ? "true" : "false", m_bGesucht ? "true" : "false",
 	     m_bLiest ? "true" : "false", m_nTitel, m_nFassung, PORT_MUSIK), s.text (m_Fehler);
 	s.f (",\"boxen\":[");
-	static const char *const Typ[] = {"sonos", "google", "echo"};
+	static const char *const Typ[] = {"sonos", "google", "dlna", "haus", "echo"};
 	for (int i = 0; i < m_Boxen.n + m_nFremd; i++)
 	{
 		const int k = i - m_Boxen.n;
 		const Box &b = k < 0 ? m_Boxen.b[i] : m_Fremd[k];
 		s.f ("%s{\"id\":", i ? "," : ""), s.text (b.id), s.f (",\"name\":"), s.text (b.name), s.f (",\"chef\":"), s.text (k < 0 ? m_Boxen.b[m_Boxen.chefVon (i)].id : b.id), s.f (",\"typ\":\"%s\",\"laut\":%d,\"stumm\":%s", Typ[(int) b.typ], b.laut, b.stumm ? "true" : "false");
+		if (b.marke[0]) s.f (",\"marke\":"), s.text (b.marke);
 		if (b.bass < 99) s.f (",\"bass\":%d,\"hoehen\":%d,\"fuelle\":%s", b.bass, b.hoehen < 99 ? b.hoehen : 0, b.fuelle ? "true" : "false");
 		if (k >= 0 || m_Boxen.chefVon (i) == i)
 		{

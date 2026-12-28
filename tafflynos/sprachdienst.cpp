@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "sprachdienst.h"
+#include "musikdienst.h"
 #include "bruecke.h"
 #include "sprache/ton.h"
 #include "tafflyn/crypto.hpp"
@@ -345,7 +346,7 @@ const char *CSprachDienst::Setzen (const char *pTeil, const char *pUrl, const ch
 	else if (!strcmp (pTeil, "sonos"))
 	{
 		u8 IP[4];
-		if (*pUrl && !IPLesen (pUrl, IP)) return "Die IP-Adresse stimmt nicht.";
+		if (*pUrl && !IPLesen (pUrl, IP) && (!CMusikDienst::IstFremd (pUrl) || strlen (pUrl) >= sizeof w.sonos || strchr (pUrl, '\t') || strchr (pUrl, '\n') || strchr (pUrl, '\r'))) return "Den Lautsprecher kenne ich nicht.";
 		strcpy (w.sonos, pUrl);
 		unsigned v = 0;
 		for (const char *p = pModell; *p >= '0' && *p <= '9' && v < 100; p++) v = v * 10 + *p - '0';
@@ -405,7 +406,7 @@ boolean CSprachDienst::Fertig (modul::TModul m) const
 	case modul::Google: return m_pS->google.da ();
 	case modul::Haus: return w.haus[0] != 0;
 	case modul::Radio: return w.sonos[0] != 0;
-	case modul::Ansage: return w.sonos[0] && w.sprechen.da ();
+	case modul::Ansage: return w.sonos[0] && (w.sprechen.da () || !strncmp (w.sonos, "e-", 2));	// Echos sprechen selbst
 	case modul::Mikro: return m_bMikroDa && w.hoeren.da ();
 	default: return w.hoeren.da () && (m_pS->mitHaus () || m_pS->mitDenken () || m_pS->mitGoogle ());
 	}
@@ -482,7 +483,16 @@ void CSprachDienst::Bearbeiten (void)
 	if (bGut) bGut = m_pS->antworte (m_Frage, a, sizeof a);
 	strcpy (m_Antwort, bGut ? a : "");
 	m_nNr++;
-	if (bGut && m_bLaut && modul::An (modul::Ansage) && m_pS->wahl.sprechen.da () && m_pS->wahl.sonos[0])
+	const char *pBox = m_pS->wahl.sonos;
+	const boolean bFremd = CMusikDienst::IstFremd (pBox);
+	const auto fremd = [&] (const char *pUrl, unsigned nDauer)
+	{
+		m_pS->lage = Sprache::Lage::Spricht;
+		const char *p = CMusikDienst::Get () ? CMusikDienst::Get ()->Ansage (pBox, pUrl, m_Antwort, nDauer, m_pS->wahl.laut) : "Der Dienst für die Lautsprecher läuft nicht. Starte TafflynOS neu.";
+		m_pS->melde (*p ? p : 0);
+	};
+	if (bGut && m_bLaut && modul::An (modul::Ansage) && !strncmp (pBox, "e-", 2)) fremd ("", 0);
+	else if (bGut && m_bLaut && modul::An (modul::Ansage) && m_pS->wahl.sprechen.da () && pBox[0])
 	{
 		m_Pfad[0] = 0;
 		size_t n = 0;
@@ -496,7 +506,8 @@ void CSprachDienst::Bearbeiten (void)
 			strcpy (m_Pfad, P);
 			P.Format ("http://%s:%u%s", g_Zustand.IP, PORT_ANSAGE, m_Pfad);
 			const u32 nJeSekunde = m_pAnsage[28] | m_pAnsage[29] << 8 | m_pAnsage[30] << 16;
-			m_pS->sonosSpiele (P, nJeSekunde ? n * 1000 / nJeSekunde : 5000);
+			const unsigned nDauer = nJeSekunde ? n * 1000 / nJeSekunde : 5000;
+			if (bFremd) fremd (P, nDauer); else m_pS->sonosSpiele (P, nDauer);
 			CScheduler::Get ()->MsSleep (300);
 			m_Pfad[0] = 0;
 		}
@@ -676,7 +687,8 @@ void CSprachDienst::Json (CString *pZiel, boolean bSuche)
 		pZiel->Append (m_Sonos[i].IP);
 		pZiel->Append ("\",\"name\":");
 		JsonText (pZiel, m_Sonos[i].Name);
-		pZiel->Append ("}");
+		pZiel->Append (",\"art\":\"Sonos\"}");
 	}
+	if (CMusikDienst::Get ()) CMusikDienst::Get ()->Funde (pZiel, m_nSonos > 0, bSuche);
 	pZiel->Append ("]}");
 }

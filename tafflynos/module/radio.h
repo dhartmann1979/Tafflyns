@@ -15,7 +15,7 @@ class Radio {
   Radio(Http& h, char* p, size_t max) : http_(h), p_(p), max_(max) {}
   Sender sender[kSender];
   int n = 0;
-  char sonos[24] = "";  // auch mit Port
+  char sonos[72] = "";  // auch mit Port, oder die Kennung eines anderen Lautsprechers
   static bool taugt(const char* name, const char* url);
 
   // Alle warten auf das Netz
@@ -24,6 +24,9 @@ class Radio {
   bool naechster(int schritt = 1);
   bool laut(int v);
   bool schaue();    // was läuft gerade?
+  // Auf anderen Lautsprechern spielt CMusikDienst, hier steht dann nur, was dort läuft. quelle: Name des Senders
+  void zeige(Lage lage, const char* quelle, const char* titel, const char* name, int laut, const char* fehler);
+  int nr() const { return nr_; }
   // Leerer Name: was in Deutschland am meisten gehört wird
   static bool suche(Http& h, const char* name, char* p, size_t max, Fund* funde, int* n, int hoechstens, char* fehler, size_t fmax);
   void json(Schreiber& s) const;
@@ -42,5 +45,5 @@ class Radio {
   size_t max_;
   Lage lage_ = Lage::Unbekannt;
   int nr_ = -1, laut_ = -1;
-  char titel_[160] = "", name_[40] = "", nameVon_[24] = "", fehler_[160] = "";
+  char titel_[160] = "", name_[40] = "", nameVon_[72] = "", fehler_[160] = "";
 };

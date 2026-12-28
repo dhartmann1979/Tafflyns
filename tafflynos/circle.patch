@@ -257,6 +257,26 @@ index 566e6eb..10524a7 100644
  // TASK_STACK_SIZE is the stack size for each task.
 diff --git a/lib/net/netdevlayer.cpp b/lib/net/netdevlayer.cpp
 index b706b83..8ab97f0 100644
+--- a/lib/net/httpdaemon.cpp
++++ b/lib/net/httpdaemon.cpp
+@@ -546,7 +546,7 @@
+ 		return HTTPBadRequest;
+ 	}
+ 
+-	if (strcmp (pToken, "Content-Type") == 0)
++	if (strcasecmp (pToken, "Content-Type") == 0)	// RFC 9110: Groß und klein zählen hier nicht, manche Programme schicken alles klein
+ 	{
+ 		if ((pToken = strtok_r (0, " ;", &pSavePtr)) == 0)
+ 		{
+@@ -572,7 +572,7 @@
+ 			strcpy (m_MultipartBoundary, pToken);
+ 		}
+ 	}
+-	else if (strcmp (pToken, "Content-Length") == 0)
++	else if (strcasecmp (pToken, "Content-Length") == 0)
+ 	{
+ 		if ((pToken = strtok_r (0, " ", &pSavePtr)) == 0)
+ 		{
 --- a/lib/net/netdevlayer.cpp
 +++ b/lib/net/netdevlayer.cpp
 @@ -27,6 +27,7 @@

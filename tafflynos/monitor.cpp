@@ -9,6 +9,8 @@
 #include <circle/memory.h>
 #include <circle/sched/scheduler.h>
 #include <circle/timer.h>
+#include <circle/interrupt.h>
+#include <circle/usertimer.h>
 #include <circle/util.h>
 
 // Diese drei stehen in circle.patch
@@ -31,16 +33,19 @@ struct TAnteil { CTask *p; u64 nZeit; char Name[20]; };
 static TAnteil s_Anteil[64];
 static u64 s_nSeit, s_nPause, s_nArbeit;
 static unsigned s_nBytes;
+static boolean s_bRuhe;
+static u64 s_nVerkehr;		// zuletzt kam oder ging etwas über das Netz
 static boolean s_bAndere;	// seit dem letzten Mal „net“ war noch jemand dran
 
 #if AARCH == 64
 static inline u64 Uhr (void) { u64 t; asm volatile ("mrs %0, cntpct_el0" : "=r" (t)); return t; }
 static u64 Frequenz (void) { u64 f; asm volatile ("mrs %0, cntfrq_el0" : "=r" (f)); return f; }
 // Die Uhr des Prozessors weckt ihn regelmäßig (Event Stream): jedes Mal, wenn Bit n seines Zählers auf 1 springt
-static void Weckruf (void)
+// Kommt gerade etwas an, alle 70 bis 140 Mikrosekunden, in Ruhe nur alle 280 bis 560: Jedes Wecken kostet Strom
+static void Weckruf (boolean bRuhe)
 {
-	unsigned n = 0;
-	while (Frequenz () >> (n + 1) > 14000) n++;		// alle 70 bis 140 Mikrosekunden
+	unsigned n = bRuhe ? 2 : 0;
+	while (Frequenz () >> (n + 1) > (bRuhe ? 3500u : 14000u)) n++;
 	u64 c;
 	asm volatile ("mrs %0, cntkctl_el1" : "=r" (c));
 	c = (c & ~(u64) 0xFC) | n << 4 | 1 << 2;
@@ -50,8 +55,26 @@ static inline void Doesen (void) { asm volatile ("wfe"); }
 #else
 static inline u64 Uhr (void) { return CTimer::GetClockTicks64 (); }
 static u64 Frequenz (void) { return CLOCKHZ; }
-static void Weckruf (void) {}
+#if RASPPI == 1
+// Der Prozessor des Pi Zero W kennt keine solchen Weckrufe. Er schläft bis zur nächsten Unterbrechung, dafür sorgt ein eigener Wecker
+static CUserTimer *s_pWecker = 0;
+static void Geweckt (CUserTimer *, void *) {}
+static void Weckruf (boolean)
+{
+	if (s_pWecker) return;
+	CUserTimer *p = new CUserTimer (CInterruptSystem::Get (), Geweckt, 0);
+	if (p->Initialize ()) s_pWecker = p; else delete p;
+}
+static inline void Doesen (void)
+{
+	if (!s_pWecker) return;
+	s_pWecker->Start (400);
+	asm volatile ("mcr p15, 0, %0, c7, c10, 4\n mcr p15, 0, %0, c7, c0, 4" : : "r" (0));
+}
+#else
+static void Weckruf (boolean) {}
 static inline void Doesen (void) {}
+#endif
 #endif
 
 static void Takt (CTask *pTask, boolean bBeginnt)
@@ -74,6 +97,9 @@ static void Takt (CTask *pTask, boolean bBeginnt)
 	else a->nZeit += d, s_nArbeit += d;
 	if (!bNetz) { s_bAndere = TRUE; return; }
 	// Niemand hat etwas zu tun: Der Kern schläft bis zum nächsten Weckruf, höchstens etwa eine Zehntel Millisekunde
+	if (nBytes != s_nBytes) s_nVerkehr = t;
+	const boolean bRuhe = t - s_nVerkehr > Frequenz () / 4;
+	if (bRuhe != s_bRuhe) Weckruf (s_bRuhe = bRuhe);
 	if (nBytes == s_nBytes && !s_bAndere) Doesen ();
 	s_bAndere = FALSE;
 }
@@ -106,7 +132,7 @@ void CMonitor::Starten (CNetSubSystem *pNetz, boolean bWLAN)
 	if (s_pIch) return;
 	s_nSeit = Uhr ();
 	s_pIch = new CMonitor (pNetz, bWLAN);
-	Weckruf ();
+	Weckruf (FALSE);
 	g_pTafflynTakt = Takt;
 }
 

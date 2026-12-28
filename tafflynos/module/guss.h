@@ -19,6 +19,7 @@ class Guss {
   bool lade(const char* ip, const BoxTitel* t, int n, int start);
   bool dahinter(const char* ip, const BoxTitel* t, int n);
   bool sender(const char* ip, const char* name, const char* url, const char* logo);
+  bool ansage(const char* ip, const char* url, unsigned dauerMs, int laut);  // stellt nur die Lautstärke wieder her
   // Antwort auf kFrage lesen (mDNS, Gruppe 224.0.0.251, Port 5353). Gibt die Zahl der Lautsprecher darin zurück, Gruppen zählen mit
   static const uint8_t kFrage[40];
   static int finde(const uint8_t* p, size_t n, const char* ip, Box* z, int hoechstens);

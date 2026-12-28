@@ -22,7 +22,7 @@ public:
 	const char *Lernen (void);			// die nächsten drei Sätze sind der Name
 	boolean NimmtBefehle (void) const { return modul::An (modul::Ruf) && m_pS->wahl.hoeren.da () && (m_pS->mitHaus () || m_pS->mitDenken () || m_pS->mitGoogle ()); }
 	boolean Haus (const char **ppAdresse, const char **ppSchluessel) const { *ppAdresse = m_pS->wahl.haus, *ppSchluessel = m_pS->wahl.hausSchluessel; return m_pS->mitHaus (); }
-	const char *Sonos (void) const { return m_pS->wahl.sonos; }	// IP, leer = keiner gewählt
+	const char *Sonos (void) const { return m_pS->wahl.sonos; }	// der gewählte Lautsprecher: IP eines Sonos oder Kennung aus CMusikDienst, leer = keiner
 	boolean Fertig (modul::TModul m) const;	// eingerichtet?
 	boolean Frei (void) const { return !m_bNeu && !m_bTon && !m_pGast && (m_pS->lage == Sprache::Lage::Ruhe || m_pS->lage == Sprache::Lage::Fehler); }
 	void Gast (class CTafflynRuf *p) { m_pGast = p; }	// Befehl eines Tafflyns: Ton holen, Antwort zurückgeben

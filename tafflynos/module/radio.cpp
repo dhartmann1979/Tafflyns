@@ -183,9 +183,14 @@ bool Radio::suche(Http& h, const char* name, char* p, size_t max, Fund* funde, i
   return true;
 }
 
+void Radio::zeige(Lage lage, const char* quelle, const char* titel, const char* name, int laut, const char* fehler) {
+  lage_ = lage, laut_ = laut, nr_ = -1;
+  for (int i = 0; *quelle && i < n; ++i) if (!strcmp(sender[i].name, quelle)) nr_ = i;
+  snprintf(titel_, sizeof titel_, "%s", titel), snprintf(name_, sizeof name_, "%s", name), snprintf(nameVon_, sizeof nameVon_, "%s", sonos), snprintf(fehler_, sizeof fehler_, "%s", fehler);
+}
 void Radio::json(Schreiber& s) const {
   static const char* const kLage[] = {"unbekannt", "aus", "pause", "laedt", "spielt"};
-  s.f("{\"lautsprecher\":"), s.text(!sonos[0] ? "" : !strcmp(nameVon_, sonos) ? name_ : "Sonos");
+  s.f("{\"lautsprecher\":"), s.text(!sonos[0] ? "" : !strcmp(nameVon_, sonos) ? name_ : sonos[1] == '-' ? "Lautsprecher" : "Sonos");
   s.f(",\"lage\":\"%s\",\"nr\":%d,\"laut\":%d,\"titel\":", kLage[static_cast<int>(lage_)], nr_, laut_), s.text(titel_);
   s.f(",\"fehler\":"), s.text(fehler_), s.f(",\"sender\":[");
   for (int i = 0; i < n; ++i) s.f("%s{\"name\":", i ? "," : ""), s.text(sender[i].name), s.f(",\"url\":"), s.text(sender[i].url), s.f(","), bild(s, i), s.f("}");

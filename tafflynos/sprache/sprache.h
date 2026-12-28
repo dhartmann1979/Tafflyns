@@ -21,7 +21,7 @@ struct Dienst {
 struct SpracheWahl {
   Dienst hoeren, denken, sprechen, ersatz[3];  // ersatz in derselben Reihenfolge
   char haus[128] = "", hausSchluessel[256] = "";  // Home Assistant, zum Beispiel http://192.168.178.20:8123
-  char sonos[16] = "";
+  char sonos[72] = "";  // IP-Adresse eines Sonos oder Kennung eines anderen Lautsprechers („g-…“, siehe musikdienst.h)
   char name[25] = "";       // wer antwortet
   uint8_t laut = 30;        // Lautstärke für Ansagen, 0 = nicht ändern
 };

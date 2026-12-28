@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Musik im ganzen Haus ohne Cloud: Die Lieder liegen auf der SD-Karte im Ordner musik, die Sonos-Lautsprecher holen sie sich dort ab.
-// Google-Lautsprecher spielen sie über Google Cast, Echos bedient Home Assistant. Lieder von der NAS (nasdienst) reicht TafflynOS durch,
+// Google-Lautsprecher spielen sie über Google Cast, Denon, Yamaha, WiiM, Samsung und viele andere über DLNA, den Rest wie HomePods und Echos bedient Home Assistant.
+// Wer keine eigene Warteschlange hat (DLNA und Home Assistant), bekommt von hier ein Lied nach dem anderen. Lieder von der NAS (nasdienst) reicht TafflynOS durch,
 // ein Equalizer rechnet eigene MP3 beim Abspielen um. Spotify und YouTube Music: stromdienst.
 // Seite /musik, Stand /musik-stand, Listen und Befehle /musik-…
 #pragma once
+#include "module/dlna.h"
 #include "module/echo.h"
 #include "module/guss.h"
 #include "module/klangwerk.h"
@@ -24,18 +26,44 @@ public:
 	unsigned Auskunft (const char *pWas, const char *pParams, TFeld *pFeld, char *pZiel, unsigned nMax);	// 0 = kenne ich nicht
 	boolean Fertig (void) const { return m_Boxen.n || m_nFremd; }
 
+	// Für Ansagen und das Modul Radio. Ein Lautsprecher heißt dort entweder wie seine IP-Adresse (Sonos) oder „g-…“, „u-…“, „h-…“, „e-…“
+	static boolean IstFremd (const char *pBox) { return pBox[0] && pBox[1] == '-' && strchr ("guhe", pBox[0]); }
+	void Fern (const char *pWas, const char *pBox, int nWert);
+	boolean Zeige (const char *pBox, Box *pZiel, BoxStand *pStand);
+	boolean Sucht (void) const { return m_bSucht || !m_bGesucht; }
+	const char *Fehler (void) const { return m_Fehler; }
+	void Funde (CString *pZiel, boolean bKomma, boolean bSuche);	// alle außer Sonos als JSON
+	const char *Ansage (const char *pBox, const char *pUrl, const char *pText, unsigned nDauer, unsigned nLaut);	// wartet, bis er ausgeredet hat. Leer = gut
+
 private:
 	friend class CMusikServer;
 	CMusikDienst (CNetSubSystem *pNetz);
 	struct TTitel { char Pfad[140], Titel[80], Kuenstler[64], Album[64]; u32 nMarke, nOrdner, nBildAb, nBildLen, nGroesse; u16 nNr, nDauer; boolean bPng; u8 nStand; };	// Pfad: ab dem Ordner musik
-	enum { Hoechstens = 2000, Schlange = 8, Fremde = 24, AbFremd = 100, Baender = 12, Bandlang = 60, FavMax = 60 };
+	enum { Hoechstens = 2000, Schlange = 8, Fremde = 40, Reihen = 6, AbFremd = 100, Baender = 12, Bandlang = 60, FavMax = 60 };
 	typedef u64 TLied;			// Marke, dazu AufNas
 	static const TLied AufNas = 1ull << 32;
 	struct TBand { char Name[64]; unsigned n; TLied L[Bandlang]; };	// eine Kassette
 	struct TAuftrag { char Was[12], Box[sizeof ::Box::id], Ziel[sizeof ::Box::id], Text[16]; int nWert; TLied nLied; };
+	struct TReihe	// Warteschlange für einen Lautsprecher, der selbst keine hat
+	{
+		char Box[sizeof ::Box::id];
+		TLied L[500];
+		unsigned n, nNr, nFehler;
+		boolean bAn, bLief, bZufall, bWieder;	// bAn: Es soll laufen. bLief: Dieses Lied war schon zu hören
+		unsigned nSeit, nGesehen, nRuhe, nGenutzt;	// Uptime: gestartet, zuletzt gehört, bis dahin nichts daraus schließen
+		int nStelle, nDauer;
+	};
 	void Suchen (void);
 	boolean SuchenSonos (const char *pHand);	// pHand: von Hand eingetragen oder leer. TRUE = das war ein Sonos
-	void SuchenGoogle (const char *pHand);
+	boolean SuchenGoogle (const char *pHand);
+	boolean SuchenDlna (const char *pHand);
+	TReihe *Reihe (const char *pBox, boolean bNeu = FALSE);
+	void ReiheSpiele (TReihe &r, int nStelle = 0);
+	void ReihePruefen (TReihe &r, int k, boolean bAnderes);
+	void ReiheMischen (TReihe &r);
+	void Schauen (int k);
+	void Wieder (int k, const BoxStand &alt);
+	void AnsageLauf (void);
 	void Echos (void);
 	void Eintragen (const Box *p, int n, char nTyp);	// Lautsprecher einer Art austauschen, ihr Stand bleibt
 	int Welcher (const char *pId) const;		// Sonos ab 0, die anderen ab AbFremd, -1 = weg
@@ -67,6 +95,11 @@ private:
 	CModemLeitung m_GussLeitung;
 	Guss m_Guss;
 	Echo m_Echo;
+	Dlna m_Dlna;
+	char m_Ort[Dlna::kGeraete][sizeof Dlna::Geraet::ort];	// gemerkte Beschreibungen, auch von Geräten, die gerade aus sind
+	unsigned m_nOrt;
+	TReihe *m_pReihe;
+	struct { enum : unsigned { Frei, Wartet, Laeuft }; volatile unsigned nLage; char Box[sizeof ::Box::id], Url[96]; const char *pText; unsigned nDauer, nLaut; boolean bGut; } m_Ansage;
 	Box m_Fremd[Fremde];
 	BoxStand m_FremdStand[Fremde];
 	int m_nFremd;

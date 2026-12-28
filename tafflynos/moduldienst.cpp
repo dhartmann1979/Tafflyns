@@ -317,6 +317,37 @@ void CModulDienst::Radiolauf (void)
 		const unsigned t = CTimer::Get ()->GetUptime ();
 		CSprachDienst *pS = CSprachDienst::Get ();
 		if (pS && strcmp (m_Radio.sonos, pS->Sonos ())) strcpy (m_Radio.sonos, pS->Sonos ()), nSchau = 0;
+		CMusikDienst *pM = CMusikDienst::Get ();
+		if (CMusikDienst::IstFremd (m_Radio.sonos))	// kein Sonos: Das macht der Musikdienst
+		{
+			const auto zeige = [&]
+			{
+				static Box b;
+				static BoxStand s;
+				using L = BoxStand::Lage;
+				if (!pM || !pM->Zeige (m_Radio.sonos, &b, &s)) return m_Radio.zeige (Radio::Lage::Unbekannt, "", "", "Lautsprecher", -1, pM && pM->Sucht () ? "" : "Der Lautsprecher ist gerade nicht zu finden. Ist er eingeschaltet?");
+				m_Radio.zeige (s.lage == L::Spielt ? Radio::Lage::Spielt : s.lage == L::Laedt ? Radio::Lage::Laedt : s.lage == L::Pause ? Radio::Lage::Pause : s.lage == L::Aus ? Radio::Lage::Aus : Radio::Lage::Unbekannt,
+					       s.quelle, s.titel, b.name, b.laut, pM->Fehler ());
+			};
+			if (!modul::An (modul::Radio))
+			{
+				if (m_Radio.spielt () && pM) pM->Fern ("pause", m_Radio.sonos, 0), m_Radio.zeige (Radio::Lage::Aus, "", "", "", -1, "");
+				m_Taste = Keine, m_nLaut = -1;
+				continue;
+			}
+			const int nLaut = m_nLaut, nNr = m_nTaste;
+			const TTaste w = m_Taste;
+			m_nLaut = -1, m_Taste = Keine;
+			if (!pM || (w == Keine && nLaut < 0 && (t < nSchau || t > m_nGesehen + 15))) continue;
+			nSchau = t + 1;
+			const int nAlt = m_Radio.nr ();
+			if (nLaut >= 0) pM->Fern ("laut", m_Radio.sonos, nLaut);
+			if (w == Spiele) pM->Fern ("sender", m_Radio.sonos, nNr);
+			else if (w == Pause) pM->Fern ("pause", m_Radio.sonos, 0);
+			else if (w == Weiter && m_Radio.n) pM->Fern ("sender", m_Radio.sonos, nAlt < 0 ? 0 : (nAlt + nNr + m_Radio.n) % m_Radio.n);
+			else zeige ();
+			continue;
+		}
 		if (!modul::An (modul::Radio))
 		{
 			if (m_Radio.spielt () && (!pS || pS->Frei ())) m_Radio.pause (), m_Radio.schaue ();

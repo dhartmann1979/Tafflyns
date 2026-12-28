@@ -466,6 +466,18 @@ Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Sei
 
 ![Der Bildschirmschoner](bilder/app/bildschirmschoner.jpg)
 
+**Bewegter Hintergrund:** Tafflyns Welt kann hinter deinen Fenstern und Symbolen laufen, mit deinen Tafflyns, Tag und Nacht und langsamer Kamerafahrt. Eier sind dort noch nicht zu sehen.
+
+![Tafflyns Welt auf dem Schreibtisch](bilder/app/bewegter-hintergrund.jpg)
+
+- **Am PC** schaltest du ihn unter **Technik → App → Bewegter Hintergrund** ein. **Sparsam**, **Normal** und **Flüssig** heißt 15, 30 oder 60 Bilder in der Sekunde. Verdeckt ein Fenster den ganzen Bildschirm, steht die Welt still und braucht fast keine Leistung. Zu sehen ist sie, solange die App läuft, auch als Symbol in der Leiste.
+- **KDE Plasma:** Hier läuft der Hintergrund auch ohne die App weiter. Er braucht das Paket Qt WebEngine (`qt6-webengine`), fehlt es, sagt die App Bescheid. Beim Ausschalten kommt dein altes Bild zurück.
+- **GNOME:** Die App richtet beim Einschalten eine kleine Erweiterung ein. Melde dich danach einmal ab und wieder an und öffne die App.
+- **Andere Linux-Desktops:** Unter X11 geht es, dort kann die Welt aber über den Symbolen auf dem Schreibtisch liegen. Unter Wayland geht es nur mit KDE und GNOME.
+- **Am Handy** öffnest du **Handy → App → Einstellungen → Bewegter Hintergrund** und tippst auf **Ansehen und einstellen**. Android fragt, ob er auf den Startbildschirm, den Sperrbildschirm oder beide soll. Bei ausgeschaltetem Bildschirm und hinter Apps steht er still. Zum Abschalten wählst du in Android ein anderes Hintergrundbild.
+
+Wetter und Sterne wie bei dir gibt es am PC, wenn beim Bildschirmschoner **Echter Himmel** mit Ort eingeschaltet ist.
+
 Über der Wiese steht der Himmel zur aktuellen Uhrzeit: Sonne, Mond mit seiner Phase, Planeten, Sterne und Sternbilder, auch Finsternisse. Sonne und Mond sind größer gezeichnet, als sie sind. Zwischendurch schwenkt die Kamera zu dem, was gerade zu sehen ist.
 
 **Echter Himmel** holt dazu Wetter, Flugzeuge, Raumstation und andere Satelliten, Polarlicht und Kometen aus dem Internet. Schalte ihn an derselben Stelle ein und suche deinen Ort. Die Dienste erfahren den Ort nur auf etwa zehn Kilometer genau. Ohne den Schalter fragt niemand etwas ab, dann gilt der Himmel über der Mitte Deutschlands. Die einzelnen Sternschnuppen sind gewürfelt, aber so häufig und aus der Richtung, wie es für die Nacht zu erwarten ist. **Sternbilder zeigen** blendet Linien und Namen ein oder aus.
@@ -2131,6 +2143,40 @@ Eine vollwertige Basis mit 3,5-Zoll-Bildschirm zum Antippen, Lichtleiste und Akk
 - **Ist der Akku fast leer,** sichert die Basis alles und schaltet sich aus.
 - **Kartenleser:** noch ohne Funktion.
 
+### Tafflyns Welt auf dem Raspberry Pi
+
+Ab TafflynOS 0.5.14 ist **Tafflyns Welt** weitläufiger und abends beleuchtet. Die Bilder zeigen erfundene Bewohner und Zeitungen im Harz.
+
+![Tafflyns Welt am Abend](bilder/welt/abend.jpg)
+
+**Umsehen:** Ziehen dreht, zwei Finger oder das Mausrad zoomen. Tipp auf ein Schild, um hinzugehen, dort auf einen Raum oder ein Tafflyn. Während du zuschaust, bleibt der Blick, wo er ist.
+
+**Wohnen:** Junge Tafflyns haben jedes eine eigene Kapsel. Erwachsene wohnen im Hochhaus, danach in Eigenheimen. Mit jedem Bewohner wächst die Welt, und jede Woche entsteht etwas Neues aus der Erfinderwerkstatt.
+
+**Deine Heimat am Horizont:** Mit einem Ort im Modul **Wetter** fragt die Welt einmal, ob sie aussehen soll wie bei dir zu Hause.
+
+1. Drück **Landschaft holen**. Dein Browser lädt Berge, Wälder, Gewässer und Orte deiner Gegend. OpenFreeMap und Amazon sehen dabei, welche Gegend du abrufst.
+2. Danach liegt sie auf deiner Basis und gilt für alle Geräte. Änderst du den Ort, wirst du neu gefragt.
+
+![Am Himmel mit Mond, Jupiter und Mars](bilder/welt/himmel.jpg)
+
+**Am Himmel:** Tipp nachts auf **Sternenhügel**. Mond, Planeten und Sternbilder stehen dort wie bei dir draußen. Die Pfeile führen von einem zum nächsten.
+
+![Module Zeitung und Himmel](bilder/welt/module.jpg)
+
+**Zwei neue Module** findest du unter **System**, **Module**. Ab Werk sind sie aus.
+
+| Modul | Was es bringt |
+|---|---|
+| **Himmel** | Polarlicht bei Sonnenstürmen, Raumstation und helle Satelliten zur richtigen Zeit. Braucht deinen Ort im Modul **Wetter**. NOAA und CelesTrak erfahren davon nichts |
+| **Zeitung** | Schlagzeilen aus deiner Region. Trag bis zu drei Zeitungen, Rathäuser oder Vereine ein, oft genügt die Startseite. Sie brauchen einen RSS-Feed |
+
+![Der Tafflyn-Bote](bilder/welt/bote.jpg)
+
+**Zeitung lesen:** Geh zu **Zeitung und Fernsehen** und drück **Zeitung lesen**. Ein Tipp auf eine Überschrift öffnet den Artikel bei der Zeitung. Meldungen, die nichts für Kinder sind, lässt die Basis weg, so gut sie das an der Überschrift erkennt. Auf dem Dorfplatz laufen Nachrichten und Wetter auf Tafflyn TV.
+
+> Im Browser und im Emulator geprüft, am echten Pi und auf echten Handys noch nicht. Ruckelt es bei dir, sag bitte Bescheid.
+
 ### Stammbaum auf dem Raspberry Pi
 
 Ab TafflynOS 0.5.12 zeigt die Seite **Stammbaum**, woher deine Tafflyns kommen. Die Familie auf den Bildern ist erfunden.
@@ -2150,6 +2196,59 @@ Ab TafflynOS 0.5.12 zeigt die Seite **Stammbaum**, woher deine Tafflyns kommen. 
 > **Eltern und Großeltern** erzählen die Tafflyns selbst. Das können sie erst mit der Version nach 1.5.0. Bis dahin zeigt die Seite dein Tafflyn allein und das Glossar. Geräte melden sich über die Funkbrücke, die Tafflyns der App bei jedem Besuch.
 >
 > Am PC und im Emulator geprüft, am echten Pi noch nicht.
+
+### Musikanlage auf dem Raspberry Pi
+
+Ab TafflynOS 0.5.14 ist die Seite **Musik** eine Hi-Fi-Anlage aus einzelnen Bausteinen. Musik, Namen und Cover auf den Bildern sind erfunden.
+
+![Musikanlage mit Tuner, MP3-Spieler, Kassettendeck, Equalizer und Verstärker, daneben die Sammlung](bilder/musik/anlage.png)
+
+| Baustein | Was er macht |
+|---|---|
+| **Tuner** | Stationstasten für deine Radiosender, das Display zeigt Sender und Titel |
+| **MP3-Spieler** | deine eigenen Lieder von der SD-Karte und von der NAS, mit Cover |
+| **Streamer** | Spotify, YouTube Music und Favoriten aus der Sonos-App |
+| **Doppel-Kassettendeck** | selbst zusammengestellte Playlists |
+| **Equalizer** | zehn Bänder von 31 Hz bis 16 kHz und fünf fertige Einstellungen |
+| **Verstärker** | Lautstärke, Bass, Höhen, Loudness und die Wahl der Räume |
+
+Rechts, am Handy darunter, suchst du aus, was laufen soll. Die Musik kommt aus deinen Lautsprechern im Heimnetz, zum Beispiel Sonos.
+
+**Musik von der NAS**
+
+![Fenster, in dem du den Ordner auf der NAS einträgst](bilder/musik/nas.png)
+
+1. Drück in der **Sammlung** auf **NAS verbinden**.
+2. Trag den Ordner ein, zum Beispiel `//192.168.178.20/musik`, dazu Benutzer und Passwort. Für einen offenen Ordner bleibt beides leer.
+3. Die Basis liest Titel, Alben und Cover ein. Bei vielen Liedern dauert das beim ersten Mal, du kannst dabei schon hören.
+
+Die Lieder bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jede Nacht sieht sie nach Neuem. Die NAS muss SMB 2 oder 3 können. Verlangt sie Verschlüsselung, geht es nicht.
+
+> **Tipp:** Leg auf der NAS einen eigenen Benutzer an, der nur die Musik lesen darf. Das Passwort steht auf der SD-Karte der Basis und in ihrer nächtlichen Sicherung.
+
+**Kassetten**
+
+1. Drück bei **Deck B** auf Auswerfen und beschrifte eine leere Kassette.
+2. Läuft ein Lied, das darauf soll, drück auf den roten Punkt. Aufgenommen wird das ganze Lied, nicht nur der Rest.
+3. Zum Abspielen drück an einem der Decks auf Wiedergabe.
+
+Es passen 60 Lieder auf eine Kassette und zwölf Kassetten ins Regal. Aufnehmen lassen sich deine eigenen Lieder, nicht Radio und Streaming.
+
+**Equalizer:** Er wirkt auf deine eigenen MP3-Dateien. Radio, Streaming und andere Formate laufen unverändert. Bass und Höhen am Verstärker stellt dagegen der Sonos selbst ein, sie gelten für alles.
+
+**Streaming**
+
+![Spotify, Favoriten und YouTube Music](bilder/musik/streaming.png)
+
+- **Favoriten aus der Sonos-App:** Der einfachste Weg. Speichere eine Playlist von Spotify oder YouTube Music in der Sonos-App als Favorit, dann steht sie hier und spielt direkt auf Sonos.
+- **Spotify:** Die Basis steuert Spotify fern. Du brauchst Spotify Premium und eine eigene Client ID aus dem Spotify-Dashboard. Das Fenster **Spotify verbinden** führt dich durch die Schritte. Am Ende landet dein Browser auf einer Seite, die nicht lädt. Das ist richtig so: Kopiere ihre Adresse und füge sie ein.
+- **YouTube Music:** Füg einen geteilten Link ein. Er spielt im Browser auf deinem Handy oder PC, nicht auf den Lautsprechern.
+
+<img src="bilder/musik/handy.png" width="260" alt="Musikanlage am Handy">
+
+> Die Zeiger am Verstärker folgen Lautstärke und Takt. Den echten Pegel verraten die Lautsprecher nicht.
+>
+> Am PC und im Emulator geprüft, mit einer echten SMB-Freigabe (Samba) und nachgebautem Sonos und Spotify. Am echten Pi, mit einer gekauften NAS und mit echtem Spotify noch nicht.
 
 ### Funkland auf dem Raspberry Pi
 

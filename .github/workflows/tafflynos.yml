@@ -107,7 +107,8 @@ jobs:
             "- \`…-update.bin\` und \`…-kernel….img\`: holen sich die Geräte selbst." \
             "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." "" \
             "Quelltext von TafflynOS: [tafflynos/](https://github.com/$GITHUB_REPOSITORY/tree/tafflynos-v$VERSION/tafflynos), GNU GPL 3 oder später." > text.md
-          gh release create "tafflynos-v$VERSION" release/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "TafflynOS $VERSION" --notes-file text.md
+          # Ohne --target zeigt der Tag auf main: Hat sich ein Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab
+          gh release create "tafflynos-v$VERSION" release/* -R "$GITHUB_REPOSITORY" --draft --prerelease --latest=false --title "TafflynOS $VERSION" --notes-file text.md
           gh release edit "tafflynos-v$VERSION" -R "$GITHUB_REPOSITORY" --draft=false --prerelease
       # Erst jetzt, wenn alle Dateien liegen, erfahren die Geräte davon
       - name: Kanal umstellen

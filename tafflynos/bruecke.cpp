@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bruecke.h"
 #include "besuch.h"
+#include "brueckensuche.h"
 #include "einzug.h"
 #include "kernel.h"
 #include "funkradio.h"
@@ -52,7 +53,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 }
 
 CBruecke::CBruecke (CNetSubSystem *pNetz)
-:	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_nKopplungSeit (0),
+:	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_Holen (HolenNicht), m_nHolenSeit (0), m_nBestaetigt (0), m_bZiel (FALSE), m_Ziel (), m_pHolenText (""), m_HolenName (), m_HolenWort (), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
 	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_bWerte (FALSE), m_nVerbunden (0), m_nKanal (0), m_nNachbarn (0), m_nGemeldet (0), m_bListeDa (FALSE), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen ()
 {
@@ -66,6 +67,12 @@ CBruecke::CBruecke (CNetSubSystem *pNetz)
 		memcpy (m_PartnerName, g.Name, sizeof m_PartnerName - 1);
 		memcpy (m_Schluessel.k, g.Schluessel, 32);
 		m_Sitzung.setze (m_Schluessel, true);
+	}
+	brueckensuche::TErgebnis E;
+	if (brueckensuche::Ergebnis (&E))
+	{
+		if (E.nLage < brueckensuche::Uebergeben) m_pHolenText = brueckensuche::Text (E.nLage);
+		else memcpy (m_Ziel, E.ID, 6), m_bZiel = TRUE, m_Holen = HolenVerbinden, m_nHolenSeit = CTimer::Get ()->GetUptime ();
 	}
 }
 
@@ -93,6 +100,7 @@ void CBruecke::Takt (unsigned t)
 	m_nLetzterTakt = t;
 	u8 z[d::kPaketMax];
 	if (m_Sitzung.offen () && t - m_nGehoert > 20) { m_Sitzung.schliesse (); m_nGemeldet = 0; CLogger::Get ()->Write (Von, LogNotice, "Bruecke antwortet nicht mehr"); }
+	if (m_Holen != HolenNicht) HolenTakt (t);
 	NachbarnAltern (t);
 	// Lebenszeichen: Daran merkt die Brücke, dass wir noch da sind
 	if (m_Sitzung.offen () && t % 5 == 0) { u8 r[d::kPaketMax]; Senden (r, m_Sitzung.sende (r, m_ID, d::Inhalt::Stand, "", 0), m_IP); }
@@ -536,20 +544,97 @@ boolean CBruecke::Koppeln (const char *pKennung)
 	{
 		Hex (h, m_Fund[i].ID, 6);
 		if (strcmp (h, pKennung)) continue;
-		memcpy (m_NeuID, m_Fund[i].ID, 6);
-		m_NeuIP = m_Fund[i].IP;
-		ZufallsBytes (m_Geheim, 32);
-		x25519Basis (m_Pub, m_Geheim);
-		m_Kopplung = WartetPubB;
-		m_nKopplungSeit = CTimer::Get ()->GetUptime ();
-		m_bMenschJa = m_bBrueckeJa = FALSE;
-		m_pHinweis = "";
-		u8 f[32], z[d::kPaketMax];
-		d::festlegung (f, m_Pub);
-		Senden (z, d::baue (z, d::Art::Fest, m_ID, f, 32), m_NeuIP);
+		if (m_Holen != HolenNicht) HolenEnde ("");	// der Mensch macht es selbst
+		m_pHolenText = "";
+		Verknuepfen (m_Fund[i]);
 		return TRUE;
 	}
 	return FALSE;
+}
+void CBruecke::Verknuepfen (const TFund &F)
+{
+	memcpy (m_NeuID, F.ID, 6);
+	m_NeuIP = F.IP;
+	ZufallsBytes (m_Geheim, 32);
+	x25519Basis (m_Pub, m_Geheim);
+	m_Kopplung = WartetPubB;
+	m_nKopplungSeit = CTimer::Get ()->GetUptime ();
+	m_bMenschJa = m_bBrueckeJa = FALSE;
+	m_pHinweis = "";
+	u8 f[32], z[d::kPaketMax];
+	d::festlegung (f, m_Pub);
+	Senden (z, d::baue (z, d::Art::Fest, m_ID, f, 32), m_NeuIP);
+}
+
+// ---------------------------------------------------------------- Suchen und einrichten, alles nach einem Druck auf den Knopf
+const char *CBruecke::Holen (const char *pName, const char *pPasswort)
+{
+	if (m_Sitzung.offen ()) return "Die Funkbrücke ist schon verbunden.";
+	if (m_Holen != HolenNicht) return "";
+	if (m_Kopplung != Ruhe) return "Gerade verbinde ich mich schon mit einer Funkbrücke.";
+	strncpy (m_HolenName, pName, sizeof m_HolenName - 1), strncpy (m_HolenWort, pPasswort, sizeof m_HolenWort - 1);
+	m_Holen = HolenHeim, m_bZiel = FALSE, m_pHolenText = m_pHinweis = "";
+	m_nHolenSeit = CTimer::Get ()->GetUptime ();
+	m_nLetzteSuche = 0;			// gleich rufen
+	return "";
+}
+void CBruecke::HolenEnde (const char *pText)
+{
+	m_Holen = HolenNicht, m_bZiel = FALSE, m_pHolenText = pText;
+	memset (m_HolenWort, 0, sizeof m_HolenWort);
+	if (*pText) CLogger::Get ()->Write (Von, LogNotice, "Keine Funkbruecke geholt");
+}
+// Die Brücke, mit der wir uns ohne Rückfrage verbinden: die eben geholte, sonst nur eine, die noch zu niemandem gehört
+const CBruecke::TFund *CBruecke::Holbar (unsigned *pn) const
+{
+	const TFund *F = 0;
+	*pn = 0;
+	for (unsigned i = 0; i < m_nFunde; i++)
+	{
+		if (m_bZiel ? memcmp (m_Fund[i].ID, m_Ziel, 6) != 0 : m_Fund[i].Hier.gekoppelt || m_Fund[i].nGesehen < m_nHolenSeit) continue;
+		if (!F || (m_bGekoppelt && !memcmp (m_Fund[i].ID, m_Partner, 6))) F = &m_Fund[i];
+		++*pn;
+	}
+	return F;
+}
+void CBruecke::HolenTakt (unsigned t)
+{
+	const unsigned s = t - m_nHolenSeit;
+	unsigned n;
+	if (m_Sitzung.offen ()) return HolenEnde ("");
+	const TFund *F = Holbar (&n);
+	switch (m_Holen)
+	{
+	case HolenHeim:
+		if (s < 3) return;
+		if (n > 1 && !m_bGekoppelt) return HolenEnde ("");	// dann zeigt die Seite sie alle zur Auswahl
+		if (F) { m_Holen = HolenVerbinden, m_nHolenSeit = t, m_nBestaetigt = 0, Verknuepfen (*F); return; }
+		if (s < 9) return;
+		if (!brueckensuche::Kann ()) return HolenEnde ("Ich habe im Heimnetz keine neue Funkbrücke gefunden.");
+		if (const char *pFehler = brueckensuche::Beauftragen (m_HolenName, m_HolenWort); *pFehler) return HolenEnde (pFehler);
+		memset (m_HolenWort, 0, sizeof m_HolenWort);
+		m_Holen = HolenWeg, m_nHolenSeit = t;
+		break;
+	case HolenWeg:
+		if (s >= 4) g_Zustand.bNeustart = TRUE;		// so lange kann die Seite noch sehen, wie es weitergeht
+		break;
+	case HolenVerbinden:
+		if (m_Kopplung == Vergleich && !m_bMenschJa)
+		{
+			// Statt des Menschen vergleichen wir selbst: Die Brücke zeigt die Zahl auch auf ihrer Seite
+			u8 IP[4];
+			m_NeuIP.CopyTo (IP);
+			if (brueckensuche::Bestaetigen (IP, d::zahl (m_Neu))) { m_bMenschJa = TRUE; PruefeFertig (); }
+			else if (++m_nBestaetigt >= 4) HolenEnde ("");	// eine ältere Brücke: Jetzt fragt die Seite den Menschen
+			return;
+		}
+		if (m_Kopplung != Ruhe) return;
+		if (*m_pHinweis) return HolenEnde (m_pHinweis);
+		if (m_bZiel && F && !(m_bGekoppelt && !memcmp (m_Ziel, m_Partner, 6))) { m_nBestaetigt = 0, Verknuepfen (*F), m_bZiel = FALSE; return; }
+		if (s > 100) HolenEnde (brueckensuche::Text (brueckensuche::Uebergeben));
+		break;
+	default: break;
+	}
 }
 
 boolean CBruecke::Bestaetigen (void)
@@ -583,6 +668,7 @@ void CBruecke::PruefeFertig (void)
 
 void CBruecke::Trennen (void)
 {
+	if (m_Holen == HolenVerbinden) HolenEnde ("");
 	if (m_Kopplung != Ruhe)
 	{
 		u8 z[d::kKopf];
@@ -859,7 +945,14 @@ void CBruecke::Json (CString *pZiel)
 	T.Format (",\"koppelt\":%u,\"zahl\":\"%06u\",\"ich\":%s,\"hinweis\":", (unsigned) m_Kopplung, m_Kopplung == Vergleich ? (unsigned) d::zahl (m_Neu) : 0u, m_bMenschJa ? "true" : "false");
 	pZiel->Append (T);
 	JsonText (pZiel, m_pHinweis);
-	T.Format (",\"gekoppelt\":%s,\"verbunden\":%s,\"partner\":", m_bGekoppelt ? "true" : "false", m_Sitzung.offen () ? "true" : "false");
+	char WLAN[33] = "";
+	if (!m_Sitzung.offen ()) brueckensuche::WlanName (WLAN);
+	T.Format (",\"einrichtung\":{\"lage\":%u,\"kann\":%s,\"wlan\":", (unsigned) m_Holen, brueckensuche::Kann () ? "true" : "false");
+	pZiel->Append (T);
+	JsonText (pZiel, WLAN);
+	pZiel->Append (",\"text\":");
+	JsonText (pZiel, m_pHolenText);
+	T.Format ("},\"gekoppelt\":%s,\"verbunden\":%s,\"partner\":", m_bGekoppelt ? "true" : "false", m_Sitzung.offen () ? "true" : "false");
 	pZiel->Append (T);
 	JsonText (pZiel, m_PartnerName);
 	pZiel->Append (",\"brueckenversion\":");

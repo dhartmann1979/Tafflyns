@@ -5,6 +5,7 @@
 #include "uhrdienst.h"
 #include "besuch.h"
 #include "bruecke.h"
+#include "brueckensuche.h"
 #include "einzug.h"
 #include "datenbank.h"
 #include "einstellung.h"
@@ -220,6 +221,13 @@ boolean CKernel::Initialize (void)
 	new CProtokoll;
 	einstellung::Laden ();
 	sicherung::Vollenden ();
+	if (brueckensuche::Faellig ())
+	{
+		BrueckeHolen ();
+		CProtokoll::Schreiben ();
+		f_unmount (SD);
+		reboot ();
+	}
 	m_bOhneKabel = DateiDa (KABEL_MERKER);
 	if (m_bOhneKabel) DateiWeg (KABEL_MERKER);
 	m_bKabel = KabelSteckt () && !m_bOhneKabel;
@@ -307,6 +315,20 @@ static void WlanAufwecken (void)
 #endif
 }
 #endif
+
+// Als Gast ins Einrichtungs-WLAN einer neuen Funkbrücke. Das Heimnetz startet dabei gar nicht erst, auch nicht über das Kabel
+void CKernel::BrueckeHolen (void)
+{
+	m_Logger.Write (Von, LogNotice, "Hole eine Funkbruecke ins WLAN");
+	LandLesen ();
+#ifdef TAFFLYN_EMULATOR
+	KabelSteckt ();
+	brueckensuche::Ausfuehren (0);
+#else
+	WlanAufwecken ();
+	brueckensuche::Ausfuehren (m_WLAN.Initialize () && m_WLAN.Control ("country %s", g_Zustand.Land) ? &m_WLAN : 0);
+#endif
+}
 
 boolean CKernel::NetzStarten (void)
 {

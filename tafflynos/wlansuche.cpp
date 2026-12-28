@@ -133,6 +133,12 @@ boolean Dabei (const char *pName)
 	return FALSE;
 }
 
+int ArtVon (const char *pName)
+{
+	for (unsigned i = 0; i < s_n; i++) if (!strcmp (s_Netz[i].Name, pName)) return s_Netz[i].Art;
+	return -1;
+}
+
 void Json (CString *pZiel)
 {
 	pZiel->Append ("[");

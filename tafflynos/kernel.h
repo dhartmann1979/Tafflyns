@@ -21,7 +21,7 @@
 #include <wlan/hostap/wpa_supplicant/wpasupplicant.h>
 #endif
 
-#define TAFFLYN_VERSION "0.5.32"
+#define TAFFLYN_VERSION "0.5.33"
 #define SD "SD:"
 #include "zustand.h"
 
@@ -36,6 +36,7 @@ private:
 	boolean KabelSteckt (void);		// startet die Buchse und wartet einen Moment
 	boolean Verbunden (void);
 	boolean NetzStarten (void);
+	void BrueckeHolen (void);		// danach neu starten
 	void Heimnetz (void);
 	void Einrichten (void);
 	void Blinken (unsigned nAn, unsigned nAus);

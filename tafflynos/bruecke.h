@@ -32,6 +32,7 @@ public:
 	unsigned Wer (tafflyn::ChronikWer *pZiel, unsigned nMax);	// alle auf ihren Geräten, für die Chronik
 	boolean Koppeln (const char *pKennung);		// 12 Hexziffern aus Json()
 	boolean Bestaetigen (void);			// der Mensch sagt: beide Zahlen sind gleich
+	const char *Holen (const char *pName, const char *pPasswort);	// eine Funkbrücke suchen, notfalls ins WLAN holen, und verbinden. Leerer Name: das eigene WLAN
 	void Trennen (void);				// bricht auch ein laufendes Koppeln ab
 	void Bekannt (u32 nTafflyn, unsigned nZahl, boolean bJa);	// Antwort für ein Tafflyn, das sich bekannt machen möchte
 	// Fernwartung (NestFern in nest.hpp): Nummer des Auftrags, 0 = geht gerade nicht. FernJson: Lage und Antwort dazu
@@ -82,6 +83,17 @@ private:
 	tafflyn::draht::Schluessel m_Schluessel;
 
 	TKopplung m_Kopplung;
+	// „Funkbrücke suchen und einrichten“. Die Zahlen kennt seite.html (HOLT)
+	enum THolen { HolenNicht, HolenHeim, HolenWeg, HolenVerbinden } m_Holen;
+	unsigned m_nHolenSeit, m_nBestaetigt;
+	boolean m_bZiel;
+	u8 m_Ziel[6];				// diese haben wir gerade ins WLAN geholt
+	const char *m_pHolenText;		// warum es nicht ging
+	char m_HolenName[33], m_HolenWort[64];
+	void HolenTakt (unsigned t);
+	void HolenEnde (const char *pText);
+	const TFund *Holbar (unsigned *pn) const;
+	void Verknuepfen (const TFund &F);
 	unsigned m_nKopplungSeit;
 	const char *m_pHinweis;
 	u8 m_NeuID[6];

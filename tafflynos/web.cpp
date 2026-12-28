@@ -251,6 +251,12 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	if (!pB) return Nicht;
 	char t[161];
 	if (!strcmp (pPfad, "/koppeln")) return Feld (pForm, "id", t, sizeof t) && pB->Koppeln (t) ? "" : "Diese Brücke antwortet nicht mehr.";
+	if (!strcmp (pPfad, "/bruecke-holen"))
+	{
+		char Name[33] = "", Wort[64] = "";
+		if (strstr (pForm, "ssid=") && (!Feld (pForm, "ssid", Name, sizeof Name) || !Name[0] || !Feld (pForm, "passwort", Wort, sizeof Wort))) return "Name oder Passwort des WLANs sind zu lang oder fehlen.";
+		return pB->Holen (Name, Wort);
+	}
 	if (!strcmp (pPfad, "/gleich")) return pB->Bestaetigen () ? "" : Nicht;
 	if (!strcmp (pPfad, "/bekannt"))
 	{

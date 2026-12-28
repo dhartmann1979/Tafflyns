@@ -13,5 +13,6 @@ enum TArt { Offen, WPA2, NurWPA3, Alt, Firma };	// nur mit WPA2 und Passwort kom
 void Suchen (CBcm4343Device *pFunk);		// dauert knapp fünf Sekunden
 void Auswerten (const u8 *p, unsigned n);	// eine Meldung des Funkchips
 boolean Dabei (const char *pName);
+int ArtVon (const char *pName);		// TArt, -1 = nicht in der Nähe
 void Json (CString *pZiel);			// [{"name":"…","stark":-50,"art":1}, …], das stärkste zuerst
 }

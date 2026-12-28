@@ -22,7 +22,7 @@ CFLAGS += -ffreestanding
 # Das unveränderte Circle: Aufgaben, Netzwerk, Dateisystem, Texte
 VONCIRCLE += $(addprefix lib/,string.cpp logger.cpp device.cpp devicenameservice.cpp nulldevice.cpp koptions.cpp time.cpp ptrarray.cpp ptrlist.cpp numberpool.cpp classallocator.cpp macaddress.cpp netdevice.cpp new.cpp \
 	$(addprefix sched/,scheduler.cpp synchronizationevent.cpp mutex.cpp semaphore.cpp) \
-	$(addprefix net/,arphandler.cpp checksumcalculator.cpp dhcpclient.cpp dnsclient.cpp httpdaemon.cpp icmphandler.cpp igmphandler.cpp ipaddress.cpp linklayer.cpp mdnsdaemon.cpp netbuffer.cpp netbufferqueue.cpp netconfig.cpp netconnection.cpp \
+	$(addprefix net/,arphandler.cpp checksumcalculator.cpp dhcpclient.cpp dnsclient.cpp httpclient.cpp httpdaemon.cpp icmphandler.cpp igmphandler.cpp ipaddress.cpp linklayer.cpp mdnsdaemon.cpp netbuffer.cpp netbufferqueue.cpp netconfig.cpp netconnection.cpp \
 	netqueue.cpp netsocket.cpp netsubsystem.cpp networklayer.cpp ntpclient.cpp phytask.cpp reassemblyqueue.cpp retranstimeoutcalc.cpp routecache.cpp socket.cpp tcpconnection.cpp tcprejector.cpp transportlayer.cpp udpconnection.cpp)) \
 	addon/fatfs/diskio.cpp addon/fatfs/ffsystem.cpp addon/fatfs/ff.c addon/fatfs/ffunicode.c
 KREIS = $(addprefix linux/o/,$(addsuffix .o,$(subst /,_,$(basename $(VONCIRCLE)))) netdevlayer.o $(if $(H3),,aufgabe.o system.o) geraet.o ruhe.o wechsel.o)

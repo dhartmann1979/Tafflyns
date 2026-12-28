@@ -234,7 +234,7 @@ nginx_seite() {
     add_header Content-Security-Policy "$CSP" always;
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy no-referrer always;
-    location / { try_files \$uri \$uri/ =404; expires 10m; }
+    location / { try_files \$uri \$uri/ \$uri.html =404; expires 10m; }
     location ~ \.wasm\$ { types { } default_type application/wasm; expires 10m; }
     location ~ /\. { deny all; }
 TEXT
@@ -279,6 +279,7 @@ TEXT
 apache_seite() {
   cat <<TEXT
     DocumentRoot $ORT/aktuell/seite
+    AliasMatch ^/(impressum|datenschutz|rechte)\$ $ORT/aktuell/seite/\$1.html
     AddDefaultCharset utf-8
     AddType application/wasm .wasm
     AddType font/woff2 .woff2

@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.9.0** und **TafflynOS 0.5.26** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.10.0** und **TafflynOS 0.5.26** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -189,6 +189,13 @@ Seit Version 1.5.0 steckt in vielen Eiern noch jemand anderes: Feuer-, Eis-, Was
 
 > **Ehrlicher Stand:** am PC geprüft, auf echten Geräten noch nicht. Ein Gerät mit älterer Version zeigt solche Besucher als gewöhnliches Tafflyn.
 
+### In der App sind sie räumlich
+
+Ab Version 1.10.0 siehst du dein Tafflyn in der App als echten Körper mit Fell, Schuppen, Federn und Kleidung, am PC und auf dem Handy. Es ist dasselbe Tafflyn mit denselben Genen, Farben und Mustern. Auf den Geräten bleibt es vorerst gezeichnet. Ist dein Rechner oder Handy zu langsam, wird das Bild von selbst etwas weicher, damit es flüssig bleibt.
+
+<img src="bilder/app/wesen-3d.jpg" width="100%">
+<img src="bilder/app/app-3d.jpg" width="100%">
+
 ### So sieht dein Tafflyn aus
 
 <img src="bilder/firmware/aussehen_animation.gif" width="220" align="right">
@@ -276,7 +283,7 @@ Tafflyns aus der Ei-Auswahl beim ersten Start haben keine Eltern. Eier aus der Z
 | T-Embed, CYD | Menü → **Einstellungen** |
 | Basis | Webinterface → **HomeStation** ([Kapitel 18](#18-webinterface-der-basis)), am bekannten Tafflyn unter Basis → Einstellungen oder per USB in der Tafflyns-App unter **HomeStation** |
 | Tafflyn aus der Ferne | Webinterface → Tafflyn oben auswählen → **Einstellungen** |
-| Handy | Tafflyns-App → **Handy → App → Ändern** |
+| Handy | Tafflyns-App → **Einstellungen → Ton und Mikrofon** |
 
 - **Jede Änderung wirkt sofort** und ist kurz nach dem Loslassen gespeichert. Du musst nichts bestätigen, und sie bleibt auch nach dem Ausschalten.
 - **Lautstärke:** Danach sagt dein Tafflyn „Hallo“, damit du hörst, wie laut das ist. Die TV-Basis spielt einen Klang.
@@ -381,7 +388,7 @@ Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe 
 1. App starten. Ein neues Tafflyn beginnt mit der **Ei-Auswahl** auf dem runden Display: links oder rechts tippen zum Blättern, das Ei in der Mitte **lange drücken** (Maus gedrückt halten).
 2. Bedienen wie am Gerät: Maus oder Finger auf dem Display, **PWR** am Rand (kurz = Bildschirm an/aus, lang = speichern und Power-Menü; „Ausschalten“ macht in der App nur den Bildschirm dunkel).
 3. Unter dem Gerät: **Ladekabel** anstecken, **bewegen** (Schütteln, Hochheben, Herumtragen …) und **sprechen** (Knopf halten, oder ein Wort „Vorsprechen“ lassen).
-4. Oben: Tafflyn auswählen, **Zeitraffer** bis 1 Stunde pro Sekunde, **Vorspulen** um 1 h, 1 Tag oder 1 Woche. Das Menü mit den drei Punkten überträgt Tafflyns auf ein Gerät, speichert, lädt und entfernt sie.
+4. Oben: Tafflyn auswählen. Ein Klick auf die **Uhr** öffnet den **Zeitraffer** bis 1 Stunde pro Sekunde und das **Vorspulen** um 1 h, 1 Tag oder 1 Woche. Das Menü mit den drei Punkten überträgt Tafflyns auf ein Gerät, speichert, lädt und entfernt sie.
 5. **Ei legen** bringt weitere Tafflyns dazu. In derselben Wohnung treffen sie sich per Funk, tauschen Erlebnisse und Wörter und bekommen Sammelkarten.
 
 | | |
@@ -395,9 +402,17 @@ Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe 
 Beim ersten Start fragt die App, womit du anfangen möchtest. Wechseln kannst du jederzeit oben auf jeder Seite, verloren geht dabei nichts:
 
 - **App-Modus:** Dein Tafflyn lebt in der App oder auf einem Gerät am USB-Kabel.
-- **Basis-Modus:** Die App zeigt deine Basis, einen Raspberry Pi mit TafflynOS, mit allen Seiten und Funktionen: Übersicht, Tafflyns Welt, Funkland, Musik und System. [Mehr dazu](#der-basis-modus). Für die bisherige Basis mit ESP32 gibt es weiter **Andere Basen** und **HomeStation** unter **Technik**.
+- **Basis-Modus:** Die App zeigt deine Basis, einen Raspberry Pi mit TafflynOS, mit allen Seiten und Funktionen: Übersicht, Tafflyns Welt, Funkland, Musik und System. [Mehr dazu](#der-basis-modus). Für die bisherige Basis mit ESP32 gibt es weiter **Andere Basen** und **HomeStation** in den **Einstellungen**.
 
-Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Pflege** (Zustand, Charakter) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Familie, Entdeckungen, Lebensraum) · **Gerät** (Einstellungen, Protokoll, Umziehen) · **Technik** (HomeStation, Andere Basen, Flashen, App). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst.
+Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Pflege** (Zustand, Charakter) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Familie, Entdeckungen, Lebensraum). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst. Am Handy blätterst du auch mit einem Wisch zur Seite durch die Reiter.
+
+**Alles Übrige steht unter Einstellungen in einer Liste.** Oben suchst du, zum Beispiel nach „Hunger“ oder „Kanal“. Unter jedem Punkt steht klein, was gerade gilt, und ein farbiger Punkt zeigt, wo etwas auf dich wartet, zum Beispiel ein Update.
+
+| Gruppe | Was dort ist |
+|---|---|
+| **Name deines Tafflyns** | Schlaf und Tempo. Am PC auch Ton und Mikrofon, Bildschirm, Funk, Entwicklungstempo zum Ausprobieren, Übertragen und Zurücksetzen. Bei mehreren Tafflyns wählst du daneben, um wessen Einstellungen es geht |
+| **App** | Aussehen, mit oder ohne Basis, Updates, Über die App. Am PC auch Im Hintergrund, Bildschirmschoner, Bewegter Hintergrund und Berechtigungen, am Handy Ton und Mikrofon sowie Bescheid sagen und Besuch |
+| **Geräte und Technik** | Umziehen, Andere Basen, Protokoll. Am PC auch Flashen und HomeStation, am Handy die Uhr |
 
 | | |
 |---|---|
@@ -406,9 +421,9 @@ Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du
 | ![Lebensraum](bilder/app/karte.png) **Lebensraum:** Zimmer anklicken oder Tafflyn ziehen, um es dorthin zu tragen. Zeigt, wer wen hört und welche Orte es kennt. | ![Freunde](bilder/app/freunde.png) **Freunde:** Artgenossen, Bindung, Sammelkarten. Hören sich zwei nicht, steht der Grund dabei. |
 | ![Spielen](bilder/app/spielen.png) **Spielen:** Partien gegen dein Tafflyn ([Kapitel 16](#spiel-gegen-dein-tafflyn)). | ![Vier in Reihe](bilder/app/spielen-vier.png) **Vier in Reihe:** eins von vier Spielen. Mit jeder Partie wird es besser. |
 | ![Stil](bilder/app/stil.png) **Stil:** Haare, Kleidung, Schmuck und Make-up vorschlagen ([Kapitel 16](#stylen-haare-kleidung-und-make-up)). | ![Hobbys](bilder/app/hobbys.png) **Hobbys:** Können, Werke, Schätze und Wissen ([Kapitel 16](#hobbys-schätze-und-wissen)). |
-| ![Einstellungen](bilder/app/einstellungen.png) **Einstellungen:** genau die der Firmware, wirken sofort. Geänderte Werte sind markiert und einzeln zurücksetzbar. | ![Protokoll](bilder/app/protokoll.png) **Protokoll:** alles, was passiert, mit Suche und Filter, als Textdatei speicherbar. |
-| ![Tagebuch](bilder/app/tagebuch.png) **Tagebuch:** jeder Tag als Forschungsprotokoll, siehe [Das Tagebuch lesen](#das-tagebuch-lesen). | ![HomeStation](bilder/app/station.png) **HomeStation:** die Basis mit ESP32 am USB-Kabel, zu finden unter **Technik**. Einstellungen lesen und senden, sichern, Firmware schicken. |
-| ![App](bilder/app/system.png) **App:** Aussehen (hell, dunkel, wie das System), Updates, Berechtigungen. | ![Familie](bilder/familie/dunkel.png) **Familie:** der Stammbaum mit Eltern, Geschwistern und Kindern ([Kapitel 9](#nachwuchs-und-familie)). |
+| ![Einstellungen](bilder/app/einstellungen.png) **Einstellungen:** alles in einer Liste mit Suche, Änderungen wirken sofort. Geänderte Werte sind markiert und einzeln zurücksetzbar. | ![Protokoll](bilder/app/protokoll.png) **Protokoll:** alles, was passiert, mit Suche und Filter, als Textdatei speicherbar. |
+| ![Tagebuch](bilder/app/tagebuch.png) **Tagebuch:** jeder Tag als Forschungsprotokoll, siehe [Das Tagebuch lesen](#das-tagebuch-lesen). | ![HomeStation](bilder/app/station.png) **HomeStation:** die Basis mit ESP32 am USB-Kabel, zu finden in den **Einstellungen**. Werte lesen und senden, sichern, Firmware schicken. |
+| ![Zeitraffer](bilder/app/zeit.png) **Zeit:** Zeitraffer und Vorspulen öffnen sich mit einem Klick auf die Uhr. | ![Familie](bilder/familie/dunkel.png) **Familie:** der Stammbaum mit Eltern, Geschwistern und Kindern ([Kapitel 9](#nachwuchs-und-familie)). |
 
 <img src="bilder/app/zustand-handy.png" width="240"> <img src="bilder/app/station-handy.png" width="240"> <img src="bilder/app/spielen-tictactoe-handy.png" width="240">
 
@@ -434,7 +449,7 @@ Steht im selben Heimnetz ein Raspberry Pi mit TafflynOS, findet ihn die App von 
 Bewohner der Basis werden sie, wenn sie ausgewachsen sind und du sie ziehen lässt, siehe [Ausziehen in Tafflyns Welt](#ausziehen-in-tafflyns-welt).
 
 - **Am PC** gilt das, solange die App läuft, auch mit geschlossenem Fenster. Im Zeitraffer funken sie nicht mit.
-- **Am Handy** gilt das bei offener App. Mit **Handy → App → Immer zu Besuch** bleiben sie auch bei geschlossener App dort. Das braucht mehr Akku und ist ab Werk aus. Android zeigt solange eine Mitteilung.
+- **Am Handy** gilt das bei offener App. Mit **Einstellungen → Bescheid sagen und Besuch → Immer zu Besuch** bleiben sie auch bei geschlossener App dort. Das braucht mehr Akku und ist ab Werk aus. Android zeigt solange eine Mitteilung.
 
 ### Der Basis-Modus
 
@@ -466,11 +481,11 @@ Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Sei
 
 **Ist die App am PC ganz beendet, steht die Zeit still.** Dein Tafflyn wartet genau so, wie du es verlassen hast. Das Fenster zu schließen beendet sie noch nicht:
 
-**Im Hintergrund:** Schließt du am PC das Fenster, leben deine Tafflyns weiter. Zurück kommst du über das Symbol in der Leiste neben der Uhr oder indem du die App noch einmal startest. Hat eines Hunger, ist es krank oder vermisst es dich, meldet es sich, höchstens alle drei Stunden und nie nachts. Unter **Technik → App → Im Hintergrund** schaltest du beides ab, dort und im Menü des Symbols beendest du die App auch ganz. Dann steht die Zeit still. Manche Linux-Oberflächen zeigen solche Symbole nicht an, etwa GNOME ohne Erweiterung.
+**Im Hintergrund:** Schließt du am PC das Fenster, leben deine Tafflyns weiter. Zurück kommst du über das Symbol in der Leiste neben der Uhr oder indem du die App noch einmal startest. Hat eines Hunger, ist es krank oder vermisst es dich, meldet es sich, höchstens alle drei Stunden und nie nachts. Unter **Einstellungen → Im Hintergrund** schaltest du beides ab, dort und im Menü des Symbols beendest du die App auch ganz. Dann steht die Zeit still. Manche Linux-Oberflächen zeigen solche Symbole nicht an, etwa GNOME ohne Erweiterung.
 
 ![Im Hintergrund](bilder/app/hintergrund.png)
 
-**Bildschirmschoner:** Läuft die App in der Leiste und du bist eine Weile nicht am PC, spazieren deine Tafflyns über den Bildschirm. Unter **Technik → App → Im Hintergrund** wählst du **Aus**, 5, 10, 20 oder 30 Minuten, **Jetzt ansehen** zeigt ihn gleich. Jede Taste und jede Mausbewegung beendet ihn. Bei Filmen und Vorträgen bleibt er weg. Manche Linux-Oberflächen verraten der App nicht, wann du weg bist, dann sagt sie es dir dort.
+**Bildschirmschoner:** Läuft die App in der Leiste und du bist eine Weile nicht am PC, spazieren deine Tafflyns über den Bildschirm. Unter **Einstellungen → Bildschirmschoner** wählst du **Aus**, 5, 10, 20 oder 30 Minuten, **Jetzt ansehen** zeigt ihn gleich. Jede Taste und jede Mausbewegung beendet ihn. Bei Filmen und Vorträgen bleibt er weg. Manche Linux-Oberflächen verraten der App nicht, wann du weg bist, dann sagt sie es dir dort.
 
 ![Der Bildschirmschoner](bilder/app/bildschirmschoner.jpg)
 
@@ -478,11 +493,11 @@ Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Sei
 
 ![Tafflyns Welt auf dem Schreibtisch](bilder/app/bewegter-hintergrund.jpg)
 
-- **Am PC** schaltest du ihn unter **Technik → App → Bewegter Hintergrund** ein. **Sparsam**, **Normal** und **Flüssig** heißt 15, 30 oder 60 Bilder in der Sekunde. Verdeckt ein Fenster den ganzen Bildschirm, steht die Welt still und braucht fast keine Leistung. Zu sehen ist sie, solange die App läuft, auch als Symbol in der Leiste.
+- **Am PC** schaltest du ihn unter **Einstellungen → Bewegter Hintergrund** ein. **Sparsam**, **Normal** und **Flüssig** heißt 15, 30 oder 60 Bilder in der Sekunde. Verdeckt ein Fenster den ganzen Bildschirm, steht die Welt still und braucht fast keine Leistung. Zu sehen ist sie, solange die App läuft, auch als Symbol in der Leiste.
 - **KDE Plasma:** Hier läuft der Hintergrund auch ohne die App weiter. Er braucht das Paket Qt WebEngine (`qt6-webengine`), fehlt es, sagt die App Bescheid. Beim Ausschalten kommt dein altes Bild zurück.
 - **GNOME:** Die App richtet beim Einschalten eine kleine Erweiterung ein. Melde dich danach einmal ab und wieder an und öffne die App.
 - **Andere Linux-Desktops:** Unter X11 geht es, dort kann die Welt aber über den Symbolen auf dem Schreibtisch liegen. Unter Wayland geht es nur mit KDE und GNOME.
-- **Am Handy** öffnest du **Handy → App → Einstellungen → Bewegter Hintergrund** und tippst auf **Ansehen und einstellen**. Android fragt, ob er auf den Startbildschirm, den Sperrbildschirm oder beide soll. Bei ausgeschaltetem Bildschirm und hinter Apps steht er still. Zum Abschalten wählst du in Android ein anderes Hintergrundbild.
+- **Am Handy** öffnest du **Einstellungen → Aussehen** und tippst bei **Bewegter Hintergrund** auf **Ansehen und einstellen**. Android fragt, ob er auf den Startbildschirm, den Sperrbildschirm oder beide soll. Bei ausgeschaltetem Bildschirm und hinter Apps steht er still. Zum Abschalten wählst du in Android ein anderes Hintergrundbild.
 
 Wetter und Sterne wie bei dir gibt es am PC, wenn beim Bildschirmschoner **Echter Himmel** mit Ort eingeschaltet ist.
 
@@ -526,7 +541,7 @@ Ein Tafflyn aus der PC-App zieht per **USB-Kabel** auf ein Mainmodul um und lebt
 
 ### Tafflyns auf deinen Geräten ansehen
 
-Die Seite **Andere Basen** (Bereich **Technik**) sucht die bisherigen Basen in deinem Heimnetz. Drücke auf **Tafflyns ansehen**, dann öffnet sich das Webinterface der Basis in einem eigenen Fenster: welche Tafflyns da sind, was sie gerade tun, denken und träumen ([Kapitel 18](#mitlesen-was-es-tut-denkt-und-träumt)). Beim ersten Mal fragt die Basis nach ihrem Passwort.
+Der Punkt **Andere Basen** in den **Einstellungen** sucht die bisherigen Basen in deinem Heimnetz. Drücke auf **Tafflyns ansehen**, dann öffnet sich das Webinterface der Basis in einem eigenen Fenster: welche Tafflyns da sind, was sie gerade tun, denken und träumen ([Kapitel 18](#mitlesen-was-es-tut-denkt-und-träumt)). Beim ersten Mal fragt die Basis nach ihrem Passwort.
 
 ![Andere Basen in der Tafflyns-App](bilder/app/zuhause.png)
 
@@ -544,7 +559,7 @@ derselben Seite unter **Name ändern**.
 
 Damit ein Tafflyn Updates von der Basis holen und ihre Einstellungen ändern darf, machen sich beide einmal bekannt. So kann kein fremdes Gerät dazwischenfunken.
 
-1. Die Basis per USB anstecken, in der App unter **Technik** auf der Seite **HomeStation** auf **Verbinden** klicken.
+1. Die Basis per USB anstecken, in der App unter **Einstellungen → HomeStation** auf **Verbinden** klicken.
 2. Am Tafflyn im Menü die Basis und dort „Bekannt machen“ wählen.
 3. Vergleiche die vierstellige Zahl auf beiden Seiten. Nur wenn sie gleich ist, **Ja, dieselbe Zahl** wählen.
 
@@ -562,7 +577,7 @@ Eine Übertragung per USB dauert gut vier Minuten, die Karte zeigt die Restzeit.
 
 Beim Start prüft die App, ob sie alles darf, was sie braucht: **Mikrofon**, **Bewegungssensor** (Handy),
 **USB** zur HomeStation, **Internet** für Updates und **Speicher** für Spielstände. Fehlt etwas,
-erscheint oben eine Leiste. Auf der Seite **App** steht dann, wofür es gebraucht wird, mit einem Knopf zum
+erscheint oben eine Leiste. Unter **Einstellungen → Berechtigungen** steht dann, wofür es gebraucht wird, mit einem Knopf zum
 Erlauben oder einer Anleitung (z. B. unter Linux `sudo usermod -aG dialout $USER` für USB-Geräte).
 
 **Updates** sucht die App selbst in den GitHub-Releases. Unter Linux ersetzt sich das AppImage selbst, `.deb`
@@ -1032,7 +1047,7 @@ Nach dem Flashen der Basis kannst du dort gleich Name, Funkkanal, WLAN und das P
 
 ![Basis einrichten](bilder/flasher/basis_einrichten.png)
 
-Keine Verbindung unter Linux? Dein Benutzer muss in der Gruppe `dialout` (Debian, Ubuntu) oder `uucp` (Arch, CachyOS) sein. Die Seite **App** prüft das.
+Keine Verbindung unter Linux? Dein Benutzer muss in der Gruppe `dialout` (Debian, Ubuntu) oder `uucp` (Arch, CachyOS) sein. Der Punkt **Berechtigungen** in den **Einstellungen** prüft das.
 
 ### Bedienung am T-Embed
 
@@ -1215,7 +1230,7 @@ Ein Modul, das beim Wechsel ausgeschaltet war, fragt später selbst nach. Findet
 
 ### Einrichten am PC
 
-Geht genauso über USB: In der Tafflyns-App unter **Technik** auf der Seite **HomeStation** auf **Verbinden** klicken und die Karte **WLAN und Webinterface** ausfüllen.
+Geht genauso über USB: In der Tafflyns-App unter **Einstellungen → HomeStation** auf **Verbinden** klicken und die Karte **WLAN und Webinterface** ausfüllen.
 
 ![Einrichten in der Tafflyns-App](bilder/webinterface/einrichten.png)
 
@@ -1935,7 +1950,7 @@ In einem leeren Gerät kannst du statt dessen auch ein neues Ei aussuchen.
 
 ### Leben auf dem Handy
 
-Das runde Bild auf der Seite **Zustand** bedienst du wie das Gerät: streicheln, lang drücken oder vom Rand zur Mitte wischen fürs Menü. Darunter schaltest du **Ton** und **Zuhören** ein und aus. Zuhören geht nur, solange die App offen ist. Lautstärke und Mikrofontest findest du unter **Handy → App → Ändern**, die Helligkeit regelt das Handy selbst.
+Das runde Bild auf der Seite **Zustand** bedienst du wie das Gerät: streicheln, lang drücken oder vom Rand zur Mitte wischen fürs Menü. Darunter schaltest du **Ton** und **Zuhören** ein und aus. Zuhören geht nur, solange die App offen ist. Lautstärke und Mikrofontest findest du unter **Einstellungen → Ton und Mikrofon**, die Helligkeit regelt das Handy selbst.
 
 Sonst sieht alles aus wie in der Tafflyns-App am PC. Unten wechselst du den Bereich:
 
@@ -1945,8 +1960,9 @@ Sonst sieht alles aus wie in der Tafflyns-App am PC. Unten wechselst du den Bere
 | **Lernen** | Lernkurve, Köpfchen, Künste, Wörter und Sätze üben, Tagebuch |
 | **Freizeit** | Spielen, Stil, Hobbys |
 | **Welt** | Menschen, Freunde, Familie, Entdeckungen, Lebensraum |
-| **Gerät** | Nachtruhe und Bedürfnis-Tempo, Protokoll |
-| **Handy** | Umziehen, neues Ei, Dateien, Uhr, App (Updates, hell oder dunkel, Ton, andere Basen) |
+| **Einstellungen** | Eine Liste mit Suche: Schlaf und Tempo, Ton, Bescheid sagen und Besuch, Aussehen, Updates, Umziehen und sichern, Uhr, andere Basen, Protokoll |
+
+Innerhalb eines Bereichs wischst du zur Seite, um zum nächsten Reiter zu kommen. In den Einstellungen führt der Pfeil oben oder **Zurück** wieder zur Liste.
 
 ![Charakter, Üben, Menschen und Umziehen](bilder/handy/seiten.png)
 
@@ -1960,25 +1976,25 @@ Bei geschlossener App vergeht die Zeit weiter. Hat jemand Hunger, ist krank oder
 
 **Stil:** Hier ist der Kleiderschrank ([Kapitel 16](#stylen-haare-kleidung-und-make-up)).
 
-**Hell oder dunkel:** Die App richtet sich nach dem Handy. Unter **Handy → App** legst du es fest.
+**Hell oder dunkel:** Die App richtet sich nach dem Handy. Unter **Einstellungen → Aussehen** legst du es fest.
 
-![Hell, und die Seite App](bilder/handy/aussehen.png)
+![Hell, und das Aussehen in den Einstellungen](bilder/handy/aussehen.png)
 
 <br clear="right">
 
 ### Neues Ei
 
-Du brauchst kein Gerät, um anzufangen. Tippe oben auf das **Ei** oder unter **Handy → Umziehen** auf **Neues Ei** und such dir auf der Seite **Zustand** eins aus. Bis dahin steht für dieses Tafflyn die Zeit still. Auch Nachwuchs, den ein Tafflyn unter **Familie** anbietet, kann hier schlüpfen.
+Du brauchst kein Gerät, um anzufangen. Tippe oben auf das **Ei** oder unter **Einstellungen → Umziehen und sichern** auf **Neues Ei** und such dir auf der Seite **Zustand** eins aus. Bis dahin steht für dieses Tafflyn die Zeit still. Auch Nachwuchs, den ein Tafflyn unter **Familie** anbietet, kann hier schlüpfen.
 
 ![Neues Ei, Umziehen und Einstellungen](bilder/handy/neues-ei.png)
 
-Wohnen mehrere Tafflyns auf dem Handy, leben alle gleichzeitig und lernen sich kennen. Nachtruhe und Bedürfnis-Tempo stellst du für jedes einzeln unter **Gerät → Einstellungen** ein ([mehr zum Tempo](#einstellungen-ton-und-dateien)), unter **Protokoll** steht, was es zuletzt gesagt und getan hat.
+Wohnen mehrere Tafflyns auf dem Handy, leben alle gleichzeitig und lernen sich kennen. Nachtruhe und Bedürfnis-Tempo stellst du für jedes einzeln unter **Einstellungen → Schlaf und Tempo** ein ([mehr zum Tempo](#einstellungen-ton-und-dateien)), unter **Einstellungen → Protokoll** steht, was es zuletzt gesagt und getan hat.
 
 ### Als Datei sichern und zurückholen
 
 <img src="bilder/handy/testkopie.png" width="240" align="right">
 
-Unter **Handy → Umziehen** legt **Als Datei sichern** das ausgewählte Tafflyn in **Downloads/Tafflyns** ab. Die Datei endet auf `.tafflyn` und passt auch in die Tafflyns-App am PC.
+Unter **Einstellungen → Umziehen und sichern** legt **Als Datei sichern** das ausgewählte Tafflyn in **Downloads/Tafflyns** ab. Die Datei endet auf `.tafflyn` und passt auch in die Tafflyns-App am PC.
 
 **Aus Datei holen** bringt es zurück. Jedes Tafflyn gibt es nur einmal, darum fragt die App, ob es noch woanders lebt:
 
@@ -2000,7 +2016,7 @@ Oben auf jeder Seite wechselst du zwischen beiden:
 
 ### Zu Hause nachsehen
 
-Ist das Handy im selben WLAN wie deine Basis, zeigt dir bei einer Basis mit ESP32 die Karte **Andere Basen** unter **Handy → App**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Die App sucht die Basis selbst und öffnet ihr Webinterface ([Kapitel 18](#18-webinterface-der-basis)), beim ersten Mal mit dem Passwort der Basis. Gibt es mehrere, suchst du dir eine aus. Lange drücken nimmt eine Basis aus der Liste.
+Ist das Handy im selben WLAN wie deine Basis, zeigt dir bei einer Basis mit ESP32 der Punkt **Andere Basen** in den **Einstellungen**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Die App sucht die Basis selbst und öffnet ihr Webinterface ([Kapitel 18](#18-webinterface-der-basis)), beim ersten Mal mit dem Passwort der Basis. Gibt es mehrere, suchst du dir eine aus. Lange drücken nimmt eine Basis aus der Liste.
 
 <img src="bilder/handy/basis.png" width="260">
 
@@ -2021,7 +2037,7 @@ Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie
 1. Installiere **Notify for Xiaomi** aus dem Play Store und verbinde die Uhr damit. Mi Fitness darf nicht gleichzeitig verbunden sein: Beende es und nimm ihm in Android die Erlaubnis „Geräte in der Nähe“, oder deinstalliere es. Entkopple die Uhr dort **nicht** vorher.
 2. Lade aus demselben Release `Tafflyns.apk` und `Tafflyn-Uhr-v….rpk`.
 3. Wähle in Notify **Device → Third party app** und die `.rpk`-Datei. Lass die Uhr dabei am Handy.
-4. Öffne in der Tafflyns-App auf dem Handy **Handy → Uhr → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
+4. Öffne in der Tafflyns-App auf dem Handy **Einstellungen → Uhr → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
 5. Öffne **Tafflyn** auf der Uhr.
 
 **Neue Version auf die Uhr bringen.** Die Tafflyns-App meldet sich, wenn es eine neue Uhren-App gibt. Tippe auf der Seite „Uhr“ auf **Laden und installieren**. Dann geht Notify auf, dort bestätigst du die Installation. Öffnet Notify die Datei nicht, liegt sie in Downloads/Tafflyns: in Notify **Device → Third party app** wählen. Öffne danach „Tafflyn“ auf der Uhr, dann zeigt die App die neue Version an.
@@ -2050,7 +2066,7 @@ Ein Auftrag wie Füttern braucht bis gut eine Minute, weil das Tafflyn nur ab un
 
 Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, **Tafflyns**, **Zusammen** und **Verbindung**. Nach rechts wischen schließt die App.
 
-**Was es von dir wissen darf:** Unter **Handy → Uhr** gibst du einzeln frei, was dein Tafflyn mitbekommt. Am Anfang ist alles aus.
+**Was es von dir wissen darf:** Unter **Einstellungen → Uhr** gibst du einzeln frei, was dein Tafflyn mitbekommt. Am Anfang ist alles aus.
 
 | Freigabe | Was passiert |
 |---|---|
@@ -2216,7 +2232,7 @@ Plane die Funkbrücke gleich mit ein: Solange keine gekoppelt ist, zeigt die Sta
 
 ![SD-Karte schreiben in der Tafflyns-App](bilder/flasher/sdkarte.png)
 
-1. Steck die Karte in den Kartenleser und öffne **Technik**, **Flashen**, **SD-Karte**.
+1. Steck die Karte in den Kartenleser und öffne **Einstellungen**, **Flashen**, **SD-Karte**.
 2. Wähle **Raspberry Pi** und deine Karte. Festplatten zeigt die App hier nie an.
 3. Trag dein WLAN gleich ein, dann entfällt das Einrichten am Handy. Oder schalte **WLAN gleich eintragen** aus.
 4. Drück **Schreiben**. Die App lädt TafflynOS, schreibt es und liest zur Kontrolle alles zurück. Fragt dein Computer nach dem Passwort, ist das richtig so.
@@ -2256,7 +2272,7 @@ Als Brücke geht eines dieser Boards:
 | Nerdminer TV (NM-TV-154), mit Display | `…-bruecke-tv-154-v….bin` |
 
 1. Lade die Datei **ohne** `update` im Namen aus dem Release von TafflynOS und schließ das Board per USB an den PC an.
-2. Öffne in der Tafflyns-App **Technik**, **Flashen**, **Board per USB**. Wähle dein Board, unter **Welche Firmware?** dann **Eigene Datei** und **An Adresse schreiben**, die Adresse bleibt `0x0`. **Alles, was vorher auf dem Board war, ist danach weg.**
+2. Öffne in der Tafflyns-App **Einstellungen**, **Flashen**, **Board per USB**. Wähle dein Board, unter **Welche Firmware?** dann **Eigene Datei** und **An Adresse schreiben**, die Adresse bleibt `0x0`. **Alles, was vorher auf dem Board war, ist danach weg.**
 3. Steck die Brücke an ein Netzteil. Sie öffnet das WLAN **Tafflyns-Bruecke**, ohne Passwort. Bring sie damit in dasselbe WLAN wie den Pi, die Schritte sind dieselben wie oben.
 4. Öffne TafflynOS. Es findet die Brücke von selbst, drück **Verbinden**.
 5. Vergleiche die vierstellige Zahl und bestätige. An einer Brücke ohne Display drückst du dafür kurz **BOOT** oder öffnest ihre Seite. Mit Display berührst du ihre Taste.

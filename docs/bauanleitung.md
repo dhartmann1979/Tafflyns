@@ -82,7 +82,7 @@ Alle Druckdateien (STL) liegen nach Gerät sortiert im Ordner [„gehaeuse“](.
 Das geht bei jedem Board gleich, am besten **vor** dem Zusammenbau:
 
 1. Board mit dem Datenkabel an den PC stecken. Bei Geräten mit LoRa vorher die Antenne anstecken, einen Akku noch nicht.
-2. In der Tafflyns-App **Technik**, **Flashen** öffnen. **Modul** und **Board** wählen, die Namen stehen unten bei jedem Gerät.
+2. In der Tafflyns-App **Einstellungen**, **Flashen** öffnen. **Modul** und **Board** wählen, die Namen stehen unten bei jedem Gerät.
 3. **Board erkennen** drücken. Findet die App nichts, den Boot-Modus von Hand starten, siehe Tabelle.
 4. Beim ersten Mal **Komplett neu** wählen und die Sicherung angeschaltet lassen. Das löscht, was vorher auf dem Board war.
 5. **Flashen** drücken und warten, bis das Board von selbst neu startet.

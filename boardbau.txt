@@ -1,1 +1,1 @@
-c9843786a3706fff8596a55d51674160dd34af10 waveshare-amoled-175 t-deck t-embed-cc1101 cyd-28 nm-tv-154 esp32-devkit
+214ffe351135b5aeb9d876eea9cea295889dce53 waveshare-amoled-175 t-deck t-embed-cc1101 cyd-28

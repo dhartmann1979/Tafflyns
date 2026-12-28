@@ -19,6 +19,7 @@
 #define SEITE 0x180000				// so groß darf die Webseite eines Senders oder einer Zeitung sein
 #define SATELLITEN SD "/wesen/satelliten.csv"	// davor eine Zeile mit der Uhrzeit. Nicht bei den Einstellungen, damit sie in keine Sicherung kommen
 #define HEIMAT SD "/wesen/heimat.json"
+#define GEFUNDEN ORDNER "/zeitung-gefunden.txt"	// Feeds, die die Basis schon einmal selbst eingetragen hat, je Zeile eine Adresse
 static const char Von[] = "module";
 CModulDienst *CModulDienst::s_pIch = 0;
 
@@ -104,7 +105,7 @@ private:
 
 CModulDienst::CModulDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_Netz (pNetz), m_Heim (pNetz), m_HttpNetz (m_Netz), m_HttpHeim (m_Heim), m_pNetzPuffer (new char[PUFFER]), m_pHeimPuffer (new char[PUFFER]),
-	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
+	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nUmgebung (0), m_bFeeds (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
 	m_Taste (Keine), m_nLaut (-1), m_nTaste (0), m_nGesehen (0)
 {
 	SetName ("module");
@@ -169,6 +170,48 @@ void CModulDienst::Zeitungslauf (unsigned t)
 		if (bGut && i < m_Zeitung.n && !strcmp (Url, m_Zeitung.quelle[i].url)) m_nZeitung[i] = t + 3600;
 		return;
 	}
+}
+// Märkte, Feste und Feeds rund um den Ort. Einmal in der Woche die ganze Liste, gesucht wird erst hier
+void CModulDienst::Umgebungslauf (unsigned t)
+{
+	if (t >= m_nUmgebung)
+	{
+		m_nUmgebung = t + 6 * 3600;
+		char *p = new char[SEITE];
+		if (!p) return;
+		size_t l;
+		const Wetter::Ort Ort = m_Wetter.ort;
+		const int s = m_HttpNetz.hole (Umgebung::kListe, "", p, SEITE, &l, 60000);
+		if (strcmp (Ort.breite, m_Wetter.ort.breite) || strcmp (Ort.laenge, m_Wetter.ort.laenge)) m_nUmgebung = 0;	// inzwischen umgezogen
+		else if (s == 200 && m_Umgebung.lies (p, Ort, plattform::uhrzeit ())) m_nUmgebung = t + 7 * 86400, m_bFeeds = TRUE;
+		delete [] p;
+	}
+	if (m_bFeeds && modul::An (modul::Zeitung)) m_bFeeds = FALSE, FeedsEintragen ();
+}
+// Jeder Feed kommt höchstens einmal von selbst hinein. Wer ihn entfernt, hat Ruhe davor
+void CModulDienst::FeedsEintragen (void)
+{
+	static char z[4096];
+	unsigned n = DateiLesen (GEFUNDEN, z, sizeof z - 1);
+	z[n] = 0;
+	const unsigned nVorher = n;
+	boolean bNeu = FALSE;
+	const Umgebung::Feed *const Feeds[] = {&m_Umgebung.zeitung, &m_Umgebung.gemeinde};
+	for (const Umgebung::Feed *f : Feeds)
+	{
+		if (!f->url[0]) continue;
+		char Zeile[Zeitung::kUrl + 2];
+		strcpy (Zeile, f->url), strcat (Zeile, "\n");
+		const unsigned l = strlen (Zeile);
+		boolean bDa = FALSE;
+		for (const char *p = z; (p = strstr (p, Zeile)); p++) if (p == z || p[-1] == '\n') bDa = TRUE;
+		if (bDa || n + l >= sizeof z) continue;
+		const int i = m_Zeitung.neu (f->url);
+		if (i == -1) continue;			// voll. Wird ein Platz frei, fragt die nächste Liste wieder
+		if (i >= 0) kopiere (m_Zeitung.quelle[i].name, sizeof m_Zeitung.quelle[i].name, f->name), m_Zeitung.quelle[i].gefunden = TRUE, m_nZeitung[i] = 0, bNeu = TRUE;
+		memcpy (z + n, Zeile, l + 1), n += l;
+	}
+	if (n != nVorher && DateiSchreiben (GEFUNDEN, z, n) && bNeu) ZeitungSichern ();
 }
 // Kp-Wert alle halbe Stunde. Bahnen alle sechs Stunden: CelesTrak sperrt aus, wer öfter als alle zwei Stunden fragt, darum gilt das auch nach einem Neustart
 void CModulDienst::Himmelslauf (unsigned t)
@@ -243,6 +286,10 @@ void CModulDienst::Run (void)
 		char Url[Zeitung::kUrl];
 		z[DateiLesen (ORDNER "/zeitung.txt", z, sizeof z - 1)] = 0;
 		for (char *p = z, *e; (e = strchr (p, '\n')); p = e + 1) if (*e = 0, Zeitung::adresse (p, Url, sizeof Url)) m_Zeitung.neu (Url);
+		static char g[4096];
+		g[DateiLesen (GEFUNDEN, g, sizeof g - 1)] = 0;
+		for (char *p = g, *e; (e = strchr (p, '\n')); p = e + 1)
+			if (*e = 0, TRUE) for (int i = 0; i < m_Zeitung.n; i++) if (!strcmp (m_Zeitung.quelle[i].url, p)) m_Zeitung.quelle[i].gefunden = TRUE;
 	}
 	new CRadioDienst (this);
 	unsigned nWetter = 0, nSuche = 0, nBild = 0;
@@ -302,6 +349,7 @@ void CModulDienst::Run (void)
 			m_bWetterNeu = FALSE;
 			nWetter = t + (m_Wetter.hole (m_HttpNetz, m_pNetzPuffer, PUFFER, plattform::uhrzeit ()) || m_Wetter.ohneDaten () ? 1800 : 300);
 		}
+		if (modul::An (modul::Wetter) && m_Wetter.ort.da () && plattform::uhrzeit ()) Umgebungslauf (t);
 		if (modul::An (modul::Zeitung) && plattform::uhrzeit ()) Zeitungslauf (t);
 		if (modul::An (modul::Himmel) && plattform::uhrzeit ()) Himmelslauf (t);
 		CScheduler::Get ()->MsSleep (50);
@@ -430,7 +478,7 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		CString T;
 		if (o.name[0]) T.Append (o.name), T.Append ("\t"), T.Append (o.land), T.Append ("\t"), T.Append (o.breite), T.Append ("\t"), T.Append (o.laenge), T.Append ("\n");
 		if (!DateiSchreiben (ORDNER "/wetter.txt", (const char *) T, T.GetLength ())) return Voll;
-		if (strcmp (o.breite, m_Wetter.ort.breite) || strcmp (o.laenge, m_Wetter.ort.laenge)) DateiWeg (HEIMAT);	// die Landschaft in Tafflyns Welt gehört zum alten Ort
+		if (strcmp (o.breite, m_Wetter.ort.breite) || strcmp (o.laenge, m_Wetter.ort.laenge)) DateiWeg (HEIMAT), m_Umgebung = Umgebung (), m_nUmgebung = 0;	// Landschaft, Märkte und Feste gehören zum alten Ort
 		m_Wetter.vergiss ();
 		m_Wetter.ort = o;
 		m_bWetterNeu = TRUE;
@@ -526,6 +574,7 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 	});
 	s.f ("{\"uhr\":%u,\"module\":%s,\"wetter\":", (unsigned) plattform::uhrzeit (), (const char *) An);
 	m_Wetter.json (s);
+	if (modul::An (modul::Wetter) && (m_Umgebung.maerkte || m_Umgebung.feste)) s.f (",\"umgebung\":{"), m_Umgebung.json (s), s.f ("}");
 	if (modul::An (modul::Zeitung)) s.f (",\"zeitung\":"), m_Zeitung.json (s, plattform::uhrzeit ());
 	s.f (",\"radio\":");
 	m_Radio.json (s);

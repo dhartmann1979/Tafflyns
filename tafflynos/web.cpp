@@ -799,7 +799,11 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 			const Wetter::Ort &o = CModulDienst::Get ()->DerOrt ();
 			char b[16], l[16];
 			Wetter::grob (b, sizeof b, o.breite), Wetter::grob (l, sizeof l, o.laenge);
-			A.Append (",\"ort\":{\"breite\":"), A.Append (b), A.Append (",\"laenge\":"), A.Append (l), A.Append ("}");
+			A.Append (",\"ort\":{\"breite\":"), A.Append (b), A.Append (",\"laenge\":"), A.Append (l), A.Append ("},");
+			static char u[6000];
+			Schreiber U = {u, sizeof u};
+			CModulDienst::Get ()->DieUmgebung ().json (U);
+			A.Append (U.passt () ? u : "\"maerkte\":[],\"feste\":[]");
 		}
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);

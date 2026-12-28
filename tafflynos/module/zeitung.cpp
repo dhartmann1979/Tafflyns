@@ -324,7 +324,7 @@ void Zeitung::json(Schreiber& s, uint32_t jetzt) const {
   s.f("{\"quellen\":[");
   for (int i = 0; i < n; ++i) {
     const Quelle& q = quelle[i];
-    s.f("%s{\"url\":", i ? "," : ""), s.text(q.url), s.f(",\"name\":"), s.text(q.name), s.f(",\"fehler\":"), s.text(q.fehler), s.f(",\"stand\":%u,\"meldungen\":%d,\"ausgelassen\":%d}", static_cast<unsigned>(q.stand), q.n, q.ausgelassen);
+    s.f("%s{\"url\":", i ? "," : ""), s.text(q.url), s.f(",\"name\":"), s.text(q.name), s.f(",\"fehler\":"), s.text(q.fehler), s.f(",\"gefunden\":%s", q.gefunden ? "true" : "false"), s.f(",\"stand\":%u,\"meldungen\":%d,\"ausgelassen\":%d}", static_cast<unsigned>(q.stand), q.n, q.ausgelassen);
   }
   s.f("],\"meldungen\":[");
   // Reihum aus allen Quellen, damit keine die andere verdrängt

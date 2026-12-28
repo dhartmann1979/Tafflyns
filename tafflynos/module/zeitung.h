@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
-// Zeitungen aus der Region: RSS oder Atom von Seiten, die jemand selbst einträgt. Behalten werden nur Überschrift, Uhrzeit und Link (§ 87g UrhG),
-// dazu der Name der Zeitung. Vorspann, Text und Bilder liest die Basis nicht. Ab Werk ist nichts eingetragen, dann wird nichts abgerufen
+// Zeitungen aus der Region: RSS oder Atom von Seiten, die jemand einträgt oder die die Basis in der Nähe findet (umgebung.h). Behalten werden nur Überschrift, Uhrzeit und Link (§ 87g UrhG),
+// dazu der Name der Zeitung. Vorspann, Text und Bilder liest die Basis nicht. Ab Werk ist das Modul aus, dann wird nichts abgerufen
 #pragma once
 #include "wetter.h"
 
@@ -11,6 +11,7 @@ class Zeitung {
   struct Meldung { char titel[kTitel] = "", link[kUrl] = ""; uint32_t zeit = 0; };
   struct Quelle {
     char url[kUrl] = "", name[kName] = "", fehler[120] = "";
+    bool gefunden = false;  // hat die Basis selbst eingetragen
     uint32_t stand = 0;  // zuletzt gelesen, 0 = nie
     int n = 0, ausgelassen = 0;
     Meldung m[kJe];

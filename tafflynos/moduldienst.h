@@ -4,6 +4,7 @@
 #include "meshdienst.h"
 #include "module/radio.h"
 #include "module/tresor.h"
+#include "module/umgebung.h"
 #include "module/zeitung.h"
 
 typedef boolean TFeld (const char *pForm, const char *pName, char *pZiel, unsigned nMax);
@@ -27,6 +28,7 @@ public:
 	unsigned Json (char *pZiel, unsigned nMax);				// 0 = passt nicht
 	unsigned HimmelJson (char *pZiel, unsigned nMax) const;			// {"kp":"2.33","zeit":"2026-…","satelliten":"…"}, 0 = passt nicht
 	const Wetter::Ort &DerOrt (void) const { return m_Wetter.ort; }
+	const Umgebung &DieUmgebung (void) const { return m_Umgebung; }		// Märkte und Feste rund um den Ort
 	unsigned Himmel (u8 *pZiel) const;					// für die Tafflyns, tafflyn::Himmel::packe. 0 = nichts da
 
 private:
@@ -36,6 +38,8 @@ private:
 	boolean SenderSichern (void);
 	void Zeitungslauf (unsigned t);
 	void Himmelslauf (unsigned t);
+	void Umgebungslauf (unsigned t);
+	void FeedsEintragen (void);
 	boolean ZeitungSichern (void);
 	void Radiolauf (void);			// eigene Aufgabe, damit Tasten nicht auf das Internet warten
 	static CModulDienst *s_pIch;
@@ -46,6 +50,9 @@ private:
 	Radio m_Radio;
 	boolean m_bWetterNeu;
 	Zeitung m_Zeitung;
+	Umgebung m_Umgebung;
+	unsigned m_nUmgebung;			// Laufzeit, wann die Liste wieder dran ist
+	boolean m_bFeeds;			// Vorschläge aus der Umgebung noch nicht geprüft
 	unsigned m_nZeitung[Zeitung::kQuellen];	// wann die Quelle wieder dran ist, Laufzeit in s
 	char *m_pSat;				// Satellitenbahnen von CelesTrak als CSV, 0 = keine
 	unsigned m_nSat, m_nKp;			// Sat: Uhrzeit des Abrufs. Kp: Laufzeit, wann er wieder dran ist

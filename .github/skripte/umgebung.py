@@ -197,7 +197,7 @@ def verweise(seite):
 
 FEST = re.compile(r"(stadt|altstadt|dorf|volks|schützen|straßen|strassen|stadtteil|wein|hafen|bürger|heimat|frühlings|herbst|markt|brunnen|park|orts|gemeinde|see|ufer|lichter)fest(e|es|tage|woche)?\b|\bkirmes|kirmes\b|kirchweih|\bkerwe|\bkerb\b|\bkärwa|\bkirtag|jahrmarkt|\brummel\b|schützen- und volksfest|\bdult\b|freimarkt|krammarkt", re.I)
 ZUG = re.compile(r"(karneval|fasching|fastnacht|fasnacht|fasnet|rosenmontag|narren|tulpensonntag|nelkendienstag|veilchendienstag|kinderkarneval)[\w -]*(um)?zug\b|\bnarrensprung", re.I)
-KEIN = re.compile(r"abgesagt|entfällt|sitzung|versammlung|anmeld|helfer|vorverkauf|ausschuss|sperrung|gesperrt|verkehr|rückblick|fotos|bilder|vorbereitung|treffen|ausstellung|vortrag|führung|gottesdienst|senioren|bewerb|ausschreibung|probe|workshop|absag|verschoben|ausflug|\bfahrt|planung|aufruf|auftritt|ratsch|schießen|gottesdienst|frühschoppen|gasthof|gasthaus|gaststätte|verein\b|vereins\b|kirchengemeinde|\bev\.|teilnahme|auf- und abbau|aufbau|abbau", re.I)
+KEIN = re.compile(r"abgesagt|entfällt|sitzung|versammlung|anmeld|helfer|vorverkauf|ausschuss|sperrung|gesperrt|verkehr|rückblick|fotos|bilder|vorbereitung|treffen|ausstellung|vortrag|führung|gottesdienst|senioren|bewerb|ausschreibung|probe|workshop|absag|verschoben|ausflug|\bfahrt|planung|aufruf|auftritt|ratsch|schießen|gottesdienst|frühschoppen|gasthof|gasthaus|gaststätte|verein\b|vereins\b|kirchengemeinde|\bev\.|teilnahme|übung|andacht|\bspiel|spiel\b|spiele\b|feuerwehr|\bffw?\b|verkaufsoffen|auf- und abbau|aufbau|abbau", re.I)
 
 
 def fest(name, von, bis, ganztags):

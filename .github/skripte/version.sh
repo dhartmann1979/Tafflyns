@@ -10,7 +10,8 @@ version=$(tr -d ' \r\n' < quelle/VERSION)
 if gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft | not) | .tag_name' > veroeffentlicht.txt; then :; else
   echo "::error::Die Liste der Releases ließ sich nicht lesen"; exit 1
 fi
-if grep -qxF "v$version" veroeffentlicht.txt; then
+# Ein Probebau veröffentlicht nichts und darf darum auch den Stand einer erschienenen Version prüfen
+if [ "${PROBE:-}" != ja ] && grep -qxF "v$version" veroeffentlicht.txt; then
   if [ "${VON_SELBST:-}" = ja ]; then echo "Version $version ist schon veröffentlicht, nichts zu tun."; raus bauen=nein; exit 0; fi
   echo "::error::Version $version ist schon veröffentlicht. Erst VERSION im Quellcode erhöhen."; exit 1
 fi

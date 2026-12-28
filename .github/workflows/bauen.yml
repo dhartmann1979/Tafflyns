@@ -80,6 +80,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VON_SELBST: ${{ github.event_name == 'schedule' && 'ja' || '' }}
           ANGEFORDERT: ${{ github.event_name == 'push' && !inputs.probe && 'ja' || '' }}
+          PROBE: ${{ inputs.probe && 'ja' || '' }}
         run: bash .github/skripte/version.sh
       - id: b
         run: echo "boards=$(python3 -I -c 'import json; print(json.dumps([b["id"] for b in json.load(open("quelle/firmware/boards/boards.json"))["boards"]]))')" >> "$GITHUB_OUTPUT"

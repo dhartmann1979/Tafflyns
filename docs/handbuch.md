@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.10.0** und **TafflynOS 0.5.26** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.10.1** und **TafflynOS 0.5.28** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -316,6 +316,8 @@ Ist eine Basis in Reichweite, erscheint sie im Menü. Das gilt für das runde Ge
 3. Danach prüft dein Tafflyn die Datei, speichert und startet neu. Gedächtnis und Charakter bleiben erhalten.
 
 Der Akku braucht mindestens 50 %, sonst häng es ans Ladekabel. Geht unterwegs etwas schief, bleibt die alte Firmware. Startet die neue nicht richtig, kehrt das Gerät zur alten zurück. Während des Ladens fährt dein Tafflyn nicht. Das CYD hat für Updates per Funk zu wenig Speicher, dort geht es nur per USB.
+
+Auch die Basis kehrt zur alten Version zurück, wenn die neue in den ersten Minuten neu startet oder kein WLAN findet. Ab Version 1.10.1 steht unter **Updates** der Grund dabei, zum Beispiel „zu wenig Strom“. Dann hilft ein anderes Kabel oder ein Netzteil.
 
 > Mit echter Büro-Basis (ESP32-Entwicklerboard) und TV-Basis erprobt: Beide fanden die neue Version selbst. Die Tafflyns hatten sie nach ein bis zwei Minuten. Mit den anderen Basen steht das noch aus.
 

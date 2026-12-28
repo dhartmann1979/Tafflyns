@@ -2,6 +2,8 @@
 #include "kinodienst.h"
 #include "musikdienst.h"
 #include "moduldienst.h"
+#include "bruecke.h"
+#include "einzug.h"
 #include "funkradio.h"
 #include "datenbank.h"
 #include "kernel.h"
@@ -19,6 +21,7 @@
 #define SEITE 0x180000				// so groß darf die Webseite eines Senders oder einer Zeitung sein
 #define SATELLITEN SD "/wesen/satelliten.csv"	// davor eine Zeile mit der Uhrzeit. Nicht bei den Einstellungen, damit sie in keine Sicherung kommen
 #define HEIMAT SD "/wesen/heimat.json"
+#define GALAXIE ORDNER "/galaxie.txt"
 #define GEFUNDEN ORDNER "/zeitung-gefunden.txt"	// Feeds, die die Basis schon einmal selbst eingetragen hat, je Zeile eine Adresse
 static const char Von[] = "module";
 CModulDienst *CModulDienst::s_pIch = 0;
@@ -123,6 +126,8 @@ void CModulDienst::Laden (void)
 {
 	static char t[14000];
 	char *f[4];
+	t[DateiLesen (GALAXIE, t, 600)] = 0;
+	m_Galaxie.lies (t);
 	t[DateiLesen (ORDNER "/wetter.txt", t, 300)] = 0;
 	if (char *e = strchr (t, '\n')) *e = 0;
 	Wetter::Ort &o = m_Wetter.ort;
@@ -212,6 +217,22 @@ void CModulDienst::FeedsEintragen (void)
 		memcpy (z + n, Zeile, l + 1), n += l;
 	}
 	if (n != nVorher && DateiSchreiben (GEFUNDEN, z, n) && bNeu) ZeitungSichern ();
+}
+// Der Stern auf der Galaxiekarte meldet sich einmal am Tag. Gäste aus der App zählen nicht mit, sie wohnen woanders
+boolean CModulDienst::GalaxieSichern (void)
+{
+	char t[600];
+	if (!m_Galaxie.schreibe (t, sizeof t)) return FALSE;
+	return *t ? DateiSchreiben (GALAXIE, t, strlen (t)) : DateiWeg (GALAXIE);
+}
+void CModulDienst::Galaxielauf (void)
+{
+	if (!m_Galaxie.faellig (plattform::uhrzeit ())) return;
+	static tafflyn::ChronikWer Wer[64];
+	unsigned n = CBruecke::Get () ? CBruecke::Get ()->Wer (Wer, 64) : 0;
+	if (CEinzug::Get ()) n += CEinzug::Get ()->Wer (Wer, 64);
+	m_Galaxie.melde (m_HttpNetz, m_pNetzPuffer, PUFFER, plattform::uhrzeit (), n);
+	GalaxieSichern ();
 }
 // Kp-Wert alle halbe Stunde. Bahnen alle sechs Stunden: CelesTrak sperrt aus, wer öfter als alle zwei Stunden fragt, darum gilt das auch nach einem Neustart
 void CModulDienst::Himmelslauf (unsigned t)
@@ -350,6 +371,7 @@ void CModulDienst::Run (void)
 			nWetter = t + (m_Wetter.hole (m_HttpNetz, m_pNetzPuffer, PUFFER, plattform::uhrzeit ()) || m_Wetter.ohneDaten () ? 1800 : 300);
 		}
 		if (modul::An (modul::Wetter) && m_Wetter.ort.da () && plattform::uhrzeit ()) Umgebungslauf (t);
+		if (plattform::uhrzeit ()) Galaxielauf ();
 		if (modul::An (modul::Zeitung) && plattform::uhrzeit ()) Zeitungslauf (t);
 		if (modul::An (modul::Himmel) && plattform::uhrzeit ()) Himmelslauf (t);
 		CScheduler::Get ()->MsSleep (50);
@@ -488,6 +510,15 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		m_bSucht = FALSE;
 		return "";
 	}
+	if (!strcmp (pWas, "galaxie-an"))
+	{
+		if (!plattform::uhrzeit ()) return "Die Basis kennt die Uhrzeit noch nicht. Versuch es gleich noch einmal.";
+		if (!pFeld (pForm, "einverstanden", z, sizeof z) || strcmp (z, "1")) return "Setz zuerst das Häkchen.";
+		if (!pFeld (pForm, "gegend", a, sizeof a)) return Nicht;
+		const char *pFehler = m_Galaxie.anzuenden (a, plattform::uhrzeit ());
+		return *pFehler ? pFehler : GalaxieSichern () ? "" : Voll;
+	}
+	if (!strcmp (pWas, "galaxie-aus")) return m_Galaxie.loeschen (plattform::uhrzeit ()), GalaxieSichern () ? "" : Voll;
 	if (!strcmp (pWas, "zeitung-neu"))
 	{
 		char Url[Zeitung::kUrl];

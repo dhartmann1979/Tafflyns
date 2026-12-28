@@ -4,7 +4,7 @@ MESHCORE ?= ../build-pi/MeshCore
 CRYPTO ?= ../build-pi/arduinolibs/libraries/Crypto
 BEARSSL ?= ../build-pi/bearssl
 SQLITE ?= ../build-pi/sqlite
-MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o aprs.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o zeitung.o umgebung.o radio.o senderbild.o boxen.o guss.o echo.o dlna.o etikett.o smb.o sammlung.o nasleser.o filmbau.o filmliste.o filmleser.o highlights.o streaming.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
+MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o aprs.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o zeitung.o umgebung.o galaxie.o radio.o senderbild.o boxen.o guss.o echo.o dlna.o etikett.o smb.o sammlung.o nasleser.o filmbau.o filmliste.o filmleser.o highlights.o streaming.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 POST = $(addprefix mesh/o/post/,postwerk.o bibliothek.o postamt.o poststelle.o meshcore.o funkfreunde.o siegel.o umschlag.o util.o)
 CIRCLEHOME ?= ../build-pi/circle

@@ -2,6 +2,7 @@
 // Wetter, Radio und Sicherungen als Aufgaben in TafflynOS. Seite /module, Zustand /module-stand, Befehle /modul-…
 #pragma once
 #include "meshdienst.h"
+#include "module/galaxie.h"
 #include "module/radio.h"
 #include "module/tresor.h"
 #include "module/umgebung.h"
@@ -28,6 +29,7 @@ public:
 	unsigned Json (char *pZiel, unsigned nMax);				// 0 = passt nicht
 	unsigned HimmelJson (char *pZiel, unsigned nMax) const;			// {"kp":"2.33","zeit":"2026-…","satelliten":"…"}, 0 = passt nicht
 	const Wetter::Ort &DerOrt (void) const { return m_Wetter.ort; }
+	const Galaxie &DieGalaxie (void) const { return m_Galaxie; }
 	const Umgebung &DieUmgebung (void) const { return m_Umgebung; }		// Märkte und Feste rund um den Ort
 	unsigned Himmel (u8 *pZiel) const;					// für die Tafflyns, tafflyn::Himmel::packe. 0 = nichts da
 
@@ -40,6 +42,8 @@ private:
 	void Himmelslauf (unsigned t);
 	void Umgebungslauf (unsigned t);
 	void FeedsEintragen (void);
+	void Galaxielauf (void);
+	boolean GalaxieSichern (void);
 	boolean ZeitungSichern (void);
 	void Radiolauf (void);			// eigene Aufgabe, damit Tasten nicht auf das Internet warten
 	static CModulDienst *s_pIch;
@@ -51,6 +55,7 @@ private:
 	boolean m_bWetterNeu;
 	Zeitung m_Zeitung;
 	Umgebung m_Umgebung;
+	Galaxie m_Galaxie;			// Stern auf der Galaxiekarte, ab Werk aus
 	unsigned m_nUmgebung;			// Laufzeit, wann die Liste wieder dran ist
 	boolean m_bFeeds;			// Vorschläge aus der Umgebung noch nicht geprüft
 	unsigned m_nZeitung[Zeitung::kQuellen];	// wann die Quelle wieder dran ist, Laufzeit in s

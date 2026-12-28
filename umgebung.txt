@@ -1,4 +1,4 @@
-Umgebung 1 1798465481
+Umgebung 1 1798466753
 # Märkte: OpenStreetMap-Mitwirkende, ODbL 1.0, openstreetmap.org/copyright. Adressen: Wikidata, CC0
 f	47.77	11.32	2. Bayrisch-Bretonisches Dorffest	Iffeldorf	1814619600	1814634000
 f	47.87	12.70	Dorffest mit Vereinspreisplattln	Surberg	1817024400	1817038800
@@ -6,157 +6,79 @@ f	47.90	11.85	Volksfest	Feldkirchen-Westerham	1817650800	1818280800
 f	48.05	8.30	Frühlingsfest	Vöhrenbach	1808640000	1808686800
 f	48.05	8.30	Frühlingsfest	Vöhrenbach	1811404800	1811451600
 f	48.06	10.64	Weinfest	Türkheim	1824919200	1824933540
-f	48.06	10.64	Weinfest im Schlossgarten – Orchesterverein	Türkheim	1815843600	1815858000
+f	48.06	10.64	Weinfest im Schlossgarten	Türkheim	1815843600	1815858000
 f	48.18	12.20	Dorffest	Kirchdorf	1815903000	1815947940
 f	48.20	12.28	Weinfest Reischam	Reichertsheim	1816448400	1816462800
-f	48.33	10.32	Auftritt Stadtfest, Liederkranz Ichenhausen	Ellzee	1815814800	1815829200
-f	48.33	10.32	Frühschoppen Stadtfest, Sing-und Musikschule	Ellzee	1815811200	1815825600
-f	48.33	10.32	Gemeindefest, Ev. Kirchengemeinde Ichenhausen	Ellzee	1814688000	1814702400
 f	48.33	10.32	Schlossparkfest, Gesellige Vereinigung	Ellzee	1814601600	1814648400
-f	48.35	10.30	Auftritt Stadtfest, Liederkranz Ichenhausen	Waldstetten	1815814800	1815829200
-f	48.35	10.30	Frühschoppen Stadtfest, Sing-und Musikschule	Waldstetten	1815811200	1815825600
-f	48.35	10.30	Gemeindefest, Ev. Kirchengemeinde Ichenhausen	Waldstetten	1814688000	1814702400
 f	48.35	10.30	Schlossparkfest, Gesellige Vereinigung	Waldstetten	1814601600	1814648400
 f	48.35	12.08	Dorffest	Inning am Holz	1809853200	1809867600
 f	48.35	12.08	Dorffest Burgharting	Inning am Holz	1815296400	1815310800
-f	48.35	12.08	Dorffest Eldering	Inning am Holz	1814634000	1814648400
-f	48.35	12.08	Dorffest Eldering	Inning am Holz	1814691600	1814706000
+f	48.35	12.08	Dorffest Eldering	Inning am Holz	1814634000	1814706000
 f	48.35	12.08	Holzlandvolksfest in Hohenpolding	Inning am Holz	1810195200	1810501200
-f	48.35	12.08	Kirchenratsch zum Kirchweihfest	Inning am Holz	1823760000	1823774400
 f	48.35	12.08	Kirchweihfeier	Inning am Holz	1823707800	1823722200
 f	48.35	12.08	Weinfest	Inning am Holz	1809709200	1809723600
 f	48.35	12.08	Weinfest	Inning am Holz	1823707800	1823722200
-f	48.37	10.31	Auftritt Stadtfest, Liederkranz Ichenhausen	Ichenhausen	1815814800	1815829200
-f	48.37	10.31	Frühschoppen Stadtfest, Sing-und Musikschule	Ichenhausen	1815811200	1815825600
-f	48.37	10.31	Gemeindefest, Ev. Kirchengemeinde Ichenhausen	Ichenhausen	1814688000	1814702400
 f	48.37	10.31	Schlossparkfest, Gesellige Vereinigung	Ichenhausen	1814601600	1814648400
 f	48.38	12.08	Dorffest	Steinkirchen	1809853200	1809867600
 f	48.38	12.08	Dorffest Burgharting	Steinkirchen	1815296400	1815310800
-f	48.38	12.08	Dorffest Eldering	Steinkirchen	1814634000	1814648400
-f	48.38	12.08	Dorffest Eldering	Steinkirchen	1814691600	1814706000
+f	48.38	12.08	Dorffest Eldering	Steinkirchen	1814634000	1814706000
 f	48.38	12.08	Holzlandvolksfest in Hohenpolding	Steinkirchen	1810195200	1810501200
-f	48.38	12.08	Kirchenratsch zum Kirchweihfest	Steinkirchen	1823760000	1823774400
 f	48.38	12.08	Kirchweihfeier	Steinkirchen	1823707800	1823722200
 f	48.38	12.08	Weinfest	Steinkirchen	1809709200	1809723600
 f	48.38	12.08	Weinfest	Steinkirchen	1823707800	1823722200
 f	48.38	12.13	Dorffest	Hohenpolding	1809853200	1809867600
 f	48.38	12.13	Dorffest Burgharting	Hohenpolding	1815296400	1815310800
-f	48.38	12.13	Dorffest Eldering	Hohenpolding	1814634000	1814648400
-f	48.38	12.13	Dorffest Eldering	Hohenpolding	1814691600	1814706000
+f	48.38	12.13	Dorffest Eldering	Hohenpolding	1814634000	1814706000
 f	48.38	12.13	Holzlandvolksfest in Hohenpolding	Hohenpolding	1810195200	1810501200
-f	48.38	12.13	Kirchenratsch zum Kirchweihfest	Hohenpolding	1823760000	1823774400
 f	48.38	12.13	Kirchweihfeier	Hohenpolding	1823707800	1823722200
 f	48.38	12.13	Weinfest	Hohenpolding	1809709200	1809723600
 f	48.38	12.13	Weinfest	Hohenpolding	1823707800	1823722200
 f	48.40	12.05	Dorffest	Kirchberg	1809853200	1809867600
 f	48.40	12.05	Dorffest Burgharting	Kirchberg	1815296400	1815310800
-f	48.40	12.05	Dorffest Eldering	Kirchberg	1814634000	1814648400
-f	48.40	12.05	Dorffest Eldering	Kirchberg	1814691600	1814706000
+f	48.40	12.05	Dorffest Eldering	Kirchberg	1814634000	1814706000
 f	48.40	12.05	Holzlandvolksfest in Hohenpolding	Kirchberg	1810195200	1810501200
-f	48.40	12.05	Kirchenratsch zum Kirchweihfest	Kirchberg	1823760000	1823774400
 f	48.40	12.05	Kirchweihfeier	Kirchberg	1823707800	1823722200
 f	48.40	12.05	Weinfest	Kirchberg	1809709200	1809723600
 f	48.40	12.05	Weinfest	Kirchberg	1823707800	1823722200
-f	48.48	10.93	FFW Rehling - Dorffest (Ausweichtermin)	Rehling	1817712000	1817758800
+f	48.48	10.93	FFW Rehling - Dorffest	Rehling	1817712000	1817758800
 f	48.48	10.93	FFW Rehling - Dorffest in Rehling	Rehling	1817107200	1817154000
 f	48.50	11.62	Comedy Night am Pfingstvolksfest	Schweitenkirchen	1810224000	1810238400
 f	48.50	11.62	Dorffest Aufham	Schweitenkirchen	1815296400	1815310800
 f	48.50	11.62	Schweitenkirchener Pfingstvolksfest 2027	Schweitenkirchen	1810195200	1810501200
-f	48.62	10.97	Dorffest mit Kirchweih, FF Pessenburgheim	Holzheim	1814601600	1814734800
+f	48.62	10.97	Dorffest	Holzheim	1814601600	1814734800
 f	48.62	10.97	Dorffest, FF Bergendorf	Holzheim	1815811200	1815858000
 f	48.62	10.97	Straßenfest, DG Stadel	Holzheim	1817020800	1817067600
-f	48.80	12.64	Ausflug ins Appenzeller Heimatfest	Oberschneiding	1807826400	1807999200
-f	48.80	12.64	Dorffest	Oberschneiding	1815861600	1815876000
-f	48.82	10.58	Egerschützen Enkingen - Schützenfest zum	Möttingen	1817589600	1817676000
-f	48.82	10.70	Kirchweih Gasthaus zum Löwen	Huisheim	1824105600	1824152400
-f	48.82	10.70	Kirchweih Gasthaus zum Löwen	Huisheim	1824192000	1824238800
-f	48.82	10.70	Kirchweih Gasthaus zum Löwen	Huisheim	1824278400	1824325200
-f	48.82	10.70	Kirchweih Gasthaus zum Löwen	Huisheim	1824364800	1824411600
-f	48.82	10.70	Kirchweih Gasthaus zum Löwen	Huisheim	1824451200	1824498000
+f	48.80	12.64	Dorffest	Oberschneiding	1815897600	1815944400
 f	48.82	10.70	Kirchweihübung FFW Huisheim	Huisheim	1824224400	1824242340
-f	48.82	10.70	Schützenverein Almrausch, Weinfest	Huisheim	1822496400	1822514340
 f	48.82	8.14	Schützenfest	Iffezheim	1810972800	1811106000
-f	48.83	10.76	Angel- und Naturfreunde \"Hauskirchweih\"	Fünfstetten	1826701200	1826748000
-f	48.83	10.76	Kirchweih Landgasthof \"Zur Sonne\"	Fünfstetten	1822377600	1822424400
-f	48.83	10.76	Kirchweih Landgasthof \"Zur Sonne\"	Fünfstetten	1822464000	1822510800
-f	48.83	10.76	Kirchweih Landgasthof \"Zur Sonne\"	Fünfstetten	1822550400	1822597200
-f	48.83	10.76	Siedler- und Gartenbauverein Weinfest mit	Fünfstetten	1823673600	1823720400
-f	48.83	10.76	Sportverein Fünfstetten \"Kirchweih\"	Fünfstetten	1823846400	1823893200
+f	48.83	10.76	Angel- und Naturfreunde "Hauskirchweih"	Fünfstetten	1826701200	1826748000
 f	48.84	10.86	Dorffest 2027 in Itzing	Monheim	1817712000	1817726400
-f	48.84	10.86	Kappl-Kirchweih am Petersberg in Monheim	Monheim	1817640000	1817675940
-f	48.86	8.20	Stadtfest Rastatt	Rastatt	1816354800	1816362000
-f	48.86	8.20	Stadtfest Rastatt	Rastatt	1816419600	1816426800
+f	48.84	10.86	Kappl-Kirchweih	Monheim	1817640000	1817675940
+f	48.86	8.20	Stadtfest Rastatt	Rastatt	1816354800	1816426800
 f	48.86	8.20	Stadtfest Rastatt	Rastatt	1816527600	1816534800
 f	48.87	10.72	48. Amerbacher Dorffest	Wemding	1816446600	1816461000
-f	48.87	10.72	Evangelisches Gemeindefest ev.-luth.	Wemding	1815292800	1815307200
 f	48.87	10.72	Kirchweih des SC Amerbach	Wemding	1822982400	1823202000
-f	48.87	10.72	Weinfest der Freiwilligen Feuerwehr Amerbach	Wemding	1822464000	1822478400
-f	48.88	10.80	Dorffest	Otting	1818230400	1818277200
-f	48.88	10.80	Dorffest	Otting	1818316800	1818363600
-f	48.88	10.80	Kirchweih, Sportverein	Otting	1822377600	1822424400
-f	48.88	10.80	Kirchweih, Sportverein	Otting	1822464000	1822510800
-f	48.88	10.80	Kirchweih, Sportverein	Otting	1822550400	1822597200
-f	48.88	10.80	Kirchweihschießen, Schützenverein	Otting	1823760000	1823806800
+f	48.87	10.72	Weinfest	Wemding	1822464000	1822478400
+f	48.88	10.80	Dorffest	Otting	1818230400	1818363600
 f	48.88	10.80	Kirchweihübung, Feuerwehr	Otting	1823846400	1823893200
 f	48.88	10.80	Weinfest, Feuerwehr	Otting	1824278400	1824325200
-f	48.88	9.07	Gemeindefest rund um die Georgskirche	Schwieberdingen	1813480200	1813500000
-f	48.89	11.18	Eichstätter Altstadtfest	Eichstätt	1814515200	1814562000
-f	48.89	11.18	Eichstätter Altstadtfest	Eichstätt	1814601600	1814648400
-f	48.89	11.18	Eichstätter Altstadtfest	Eichstätt	1814688000	1814734800
-f	48.89	11.18	Kirchweihmarkt	Eichstätt	1822464000	1822489200
-f	48.89	11.18	Kirchweihmarkt	Eichstätt	1822550400	1822575600
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819353600	1819400400
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819440000	1819486800
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819526400	1819573200
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819612800	1819659600
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819699200	1819746000
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819785600	1819832400
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819872000	1819918800
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819958400	1820005200
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1820044800	1820091600
-f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1820131200	1820178000
-f	48.92	10.78	Kirchweih	Wolferstadt	1823526000	1823544000
-f	48.92	10.78	Kirchweih	Wolferstadt	1823612400	1823630400
-f	48.92	10.78	Kirchweih	Wolferstadt	1823698800	1823716800
-f	48.92	10.78	Kirchweih	Wolferstadt	1823763600	1823803200
-f	48.92	10.78	Kirchweih	Wolferstadt	1823850000	1823889600
+f	48.88	9.07	Gemeindefest rund	Schwieberdingen	1813480200	1813500000
+f	48.89	11.18	Eichstätter Altstadtfest	Eichstätt	1814515200	1814734800
+f	48.89	11.18	Kirchweihmarkt	Eichstätt	1822464000	1822575600
+f	48.89	11.18	Volksfest Eichstätt	Eichstätt	1819353600	1820178000
+f	48.92	10.78	Kirchweih	Wolferstadt	1823526000	1823889600
 f	49.01	11.13	Brunnenfest	Raitenbuch	1812875400	1812923940
-f	49.01	11.13	Kirchweih Raitenbuch	Raitenbuch	1823587200	1823634000
-f	49.01	11.13	Kirchweih Raitenbuch	Raitenbuch	1823673600	1823720400
-f	49.01	11.13	Kirchweih Raitenbuch	Raitenbuch	1823760000	1823806800
-f	49.01	11.13	Kirchweih Raitenbuch	Raitenbuch	1823846400	1823893200
+f	49.01	11.13	Kirchweih Raitenbuch	Raitenbuch	1823587200	1823893200
+f	49.01	11.13	Kirchweihsonntag	Raitenbuch	1823760000	1823810340
 f	49.01	11.13	Weinfest OGV Raitenbuch	Raitenbuch	1817658000	1817675940
 f	49.01	9.06	Glühweinfest	Freudental	1798711200	1798725600
 f	49.03	11.10	Andacht zur Indernbucher Kirchweih	Burgsalach	1823013000	1823032740
-f	49.03	11.10	Kirchweih Burgsalach	Burgsalach	1815033600	1815080400
-f	49.03	11.10	Kirchweih Burgsalach	Burgsalach	1815120000	1815166800
-f	49.03	11.10	Kirchweih Burgsalach	Burgsalach	1815206400	1815253200
-f	49.03	11.10	Kirchweih Burgsalach	Burgsalach	1815292800	1815339600
-f	49.03	11.10	Kirchweih Burgsalach	Burgsalach	1815379200	1815426000
-f	49.03	11.10	Kirchweih Indernbuch	Burgsalach	1822982400	1823029200
-f	49.03	11.10	Kirchweih Indernbuch	Burgsalach	1823068800	1823115600
-f	49.03	11.10	Kirchweih Indernbuch	Burgsalach	1823155200	1823202000
-f	49.03	11.10	Kirchweih Pfraunfeld	Burgsalach	1823500800	1823547600
-f	49.03	11.10	Kirchweih Pfraunfeld	Burgsalach	1823587200	1823634000
-f	49.03	11.10	Kirchweih Pfraunfeld	Burgsalach	1823673600	1823720400
-f	49.03	11.10	Kirchweih Pfraunfeld	Burgsalach	1823760000	1823806800
-f	49.03	11.10	Kirchweih Pfraunfeld	Burgsalach	1823846400	1823893200
-f	49.03	11.10	Kirchweihschießen	Burgsalach	1813910400	1813957200
-f	49.03	11.10	Kirchweihschießen	Burgsalach	1813996800	1814043600
-f	49.03	11.10	Kirchweihschießen	Burgsalach	1814083200	1814130000
+f	49.03	11.10	Kirchweih Burgsalach	Burgsalach	1815033600	1815426000
+f	49.03	11.10	Kirchweih Indernbuch	Burgsalach	1822982400	1823202000
+f	49.03	11.10	Kirchweih Pfraunfeld	Burgsalach	1823500800	1823893200
 f	49.03	11.10	Weinfest der ELJ Burgsalach	Burgsalach	1824917400	1824933540
-f	49.03	11.47	Beilngrieser Altstadtfest	Beilngries	1815840000	1815861540
-f	49.03	11.47	Beilngrieser Altstadtfest	Beilngries	1815904800	1815947940
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1819958400	1820005200
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820044800	1820091600
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820131200	1820178000
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820217600	1820264400
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820304000	1820350800
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820390400	1820437200
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820476800	1820523600
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820563200	1820610000
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820649600	1820696400
-f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1820736000	1820782800
+f	49.03	11.47	Beilngrieser Altstadtfest	Beilngries	1815840000	1815947940
+f	49.03	11.47	Beilngrieser Volksfest	Beilngries	1819958400	1820782800
 f	49.03	11.47	Großer Volksfest-Waren- und Krammarkt	Beilngries	1820296800	1820322000
 f	49.03	11.47	Kirchweihsonntag in der Gams	Beilngries	1823760000	1823806800
 f	49.03	11.47	Verkaufsoffener Sonntag zum Altstadtfest	Beilngries	1815906600	1815924600
@@ -183,61 +105,34 @@ f	49.03	11.47	Waren- und Krammarkt	Beilngries	1824537600	1824584400
 f	49.03	11.47	Waren- und Krammarkt	Beilngries	1825750800	1825797600
 f	49.03	11.47	Waren- und Krammarkt	Beilngries	1826960400	1827007200
 f	49.03	11.47	Waren- und Krammarkt	Beilngries	1828774800	1828821600
-f	49.05	11.13	Allgemeine Kirchweih in Biburg, Raitenbuch	Nennslingen	1823500800	1823547600
-f	49.05	11.13	Allgemeine Kirchweih in Biburg, Raitenbuch	Nennslingen	1823587200	1823634000
-f	49.05	11.13	Allgemeine Kirchweih in Biburg, Raitenbuch	Nennslingen	1823673600	1823720400
-f	49.05	11.13	Allgemeine Kirchweih in Biburg, Raitenbuch	Nennslingen	1823760000	1823806800
-f	49.05	11.13	Allgemeine Kirchweih in Biburg, Raitenbuch	Nennslingen	1823846400	1823893200
+f	49.05	11.13	Allgemeine Kirchweih	Nennslingen	1823500800	1823893200
 f	49.05	11.13	Kirchweih AH-Spiel	Nennslingen	1819292400	1819317540
-f	49.05	11.13	Kirchweih Gersdorf	Nennslingen	1810886400	1810933200
-f	49.05	11.13	Kirchweih Gersdorf	Nennslingen	1810972800	1811019600
-f	49.05	11.13	Kirchweih Gersdorf	Nennslingen	1811059200	1811106000
-f	49.05	11.13	Kirchweih Gersdorf	Nennslingen	1811145600	1811192400
-f	49.05	11.13	Kirchweih Nennslingen	Nennslingen	1819267200	1819314000
-f	49.05	11.13	Kirchweih Nennslingen	Nennslingen	1819353600	1819400400
-f	49.05	11.13	Kirchweih Nennslingen	Nennslingen	1819440000	1819486800
-f	49.05	11.13	Kirchweih Nennslingen	Nennslingen	1819526400	1819573200
-f	49.05	11.13	Kirchweih Nennslingen	Nennslingen	1819612800	1819659600
-f	49.05	11.13	Kirchweih Wengen	Nennslingen	1822982400	1823029200
-f	49.05	11.13	Kirchweih Wengen	Nennslingen	1823068800	1823115600
-f	49.05	11.13	Kirchweih-Schleifchenturnier – TC Nennslingen	Nennslingen	1819452600	1819490340
+f	49.05	11.13	Kirchweih Gersdorf	Nennslingen	1810886400	1811192400
+f	49.05	11.13	Kirchweih Nennslingen	Nennslingen	1819267200	1819659600
+f	49.05	11.13	Kirchweih Wengen	Nennslingen	1822982400	1823115600
+f	49.05	11.13	Kirchweih-Schleifchenturnier	Nennslingen	1819452600	1819490340
 f	49.05	11.13	Kirchweihspiel SVN	Nennslingen	1819440000	1819486800
 f	49.06	8.11	Glühweinfest	Freckenfeld	1800194400	1800208800
-f	49.07	11.11	Kirchweih Bergen	Bergen	1819872000	1819918800
-f	49.07	11.11	Kirchweih Bergen	Bergen	1819958400	1820005200
-f	49.07	11.11	Kirchweih Bergen	Bergen	1820044800	1820091600
-f	49.07	11.11	Kirchweih Bergen	Bergen	1820131200	1820178000
-f	49.07	11.11	Kirchweih Bergen	Bergen	1820217600	1820264400
+f	49.07	11.11	Kirchweih Bergen	Bergen	1819872000	1820264400
 f	49.07	11.11	Kirchweih Geyern	Bergen	1819958400	1820005200
 f	49.07	11.11	Kirchweih Geyern	Bergen	1820131200	1820178000
-f	49.07	11.11	Kirchweih Kaltenbuch	Bergen	1811491200	1811538000
-f	49.07	11.11	Kirchweih Kaltenbuch	Bergen	1811577600	1811624400
-f	49.07	11.11	Kirchweih Kaltenbuch	Bergen	1811664000	1811710800
-f	49.07	11.11	Kirchweih Kaltenbuch	Bergen	1811750400	1811797200
-f	49.07	11.11	Kirchweih Syburg	Bergen	1821168000	1821214800
-f	49.07	11.11	Kirchweih Syburg	Bergen	1821254400	1821301200
-f	49.07	11.11	Kirchweih Syburg	Bergen	1821340800	1821387600
-f	49.07	11.11	Kirchweih Syburg	Bergen	1821427200	1821474000
-f	49.07	11.11	Kirchweih Thalmannsfeld	Bergen	1821686400	1821733200
-f	49.07	11.11	Kirchweih Thalmannsfeld	Bergen	1821772800	1821819600
-f	49.07	11.11	Kirchweih Thalmannsfeld	Bergen	1821859200	1821906000
-f	49.07	11.11	Kirchweih Thalmannsfeld	Bergen	1821945600	1821992400
-f	49.07	11.11	Kirchweih Thalmannsfeld	Bergen	1822032000	1822078800
+f	49.07	11.11	Kirchweih Kaltenbuch	Bergen	1811491200	1811797200
+f	49.07	11.11	Kirchweih Syburg	Bergen	1821168000	1821474000
+f	49.07	11.11	Kirchweih Thalmannsfeld	Bergen	1821686400	1822078800
 f	49.11	8.24	Glühweinfest	Hatzenbühl	1803114000	1803160800
-f	49.21	12.04	Frühlingsfest am Bauern- und Wochenmarkt	Burglengenfeld	1807768800	1807783200
+f	49.21	12.04	Frühlingsfest	Burglengenfeld	1807768800	1807783200
 f	49.21	12.04	St. Georg-Jahrmarkt und verkaufsoffener Sonntag	Burglengenfeld	1808647200	1808665200
 f	49.21	12.04	St. Matthäus-Jahrmarkt und verkaufsoffener	Burglengenfeld	1821348000	1821366000
 f	49.21	12.04	St. Vitus-Jahrmarkt und verkaufsoffener Sonntag	Burglengenfeld	1812880800	1812898800
-f	49.21	12.04	Weinfest in der Freizeithalle Pilsheim	Burglengenfeld	1822494600	1822509000
+f	49.21	12.04	Weinfest	Burglengenfeld	1822494600	1822509000
 f	49.34	10.79	Heilsbronner Kirchweih	Heilsbronn	1822896000	1823288400
 f	49.34	10.79	Nachkirchweih der AWO Heilsbronn	Heilsbronn	1823688000	1823698800
-f	49.39	8.38	Gemeindefest Herz Jesu	Schifferstadt	1818230400	1818277200
-f	49.39	8.38	Gemeindefest Herz Jesu	Schifferstadt	1818316800	1818363600
+f	49.39	8.38	Gemeindefest Herz Jesu	Schifferstadt	1818230400	1818363600
 f	49.39	8.38	Gemeindefest St. Jakobus	Schifferstadt	1820131200	1820178000
-f	49.39	8.38	Glühweinfest - Förderverein Feuerwehr	Schifferstadt	1826722800	1826726400
+f	49.39	8.38	Glühweinfest	Schifferstadt	1826722800	1826737200
 f	49.39	8.38	Osterbrunnenfest	Schifferstadt	1805623200	1805637600
 f	49.39	8.38	Parkfest - Vogelpark	Schifferstadt	1812268800	1812297600
-f	49.42	7.99	Besuch Altstadtfest und Whiskys in	Weidenthal	1814479200	1814565599
+f	49.42	7.99	Besuch Altstadtfest und Whiskys	Weidenthal	1814515200	1814562059
 f	49.42	7.99	Herbstfest der Kita St. Elisabeth	Weidenthal	1824823800	1824838200
 f	49.53	10.86	Kirchweih Tuchenbach	Tuchenbach	1809590400	1809810000
 f	49.53	10.91	Dorffest Obermichelbach	Obermichelbach	1821254400	1821301200
@@ -260,12 +155,8 @@ f	49.57	8.82	Überwälder Heimatfest	Wald-Michelbach	1814515200	1814821200
 f	49.62	11.92	Weinfest	Freihung	1821254400	1821301200
 f	49.64	8.83	Frühlingsfest	Grasellenbach	1809162000	1809183600
 f	49.64	8.83	Kerwe Wahlen	Grasellenbach	1819990800	1820253600
-f	49.64	8.83	Kerweverein Bohnestegge	Grasellenbach	1800810000	1800817200
-f	49.65	9.87	2. Frühlingsfest Musikverein Gaubüttelbrunn	Kirchheim	1804946400	1804978740
 f	49.68	9.90	Erntedank- und Gemeindefest	Geroldshausen	1822550400	1822568400
 f	49.70	10.83	I. Bucher Weinfest	Gremsdorf	1821268800	1821283200
-f	49.71	8.69	Sommernachtsfest (ehemals Kerb) bei der SG	Lautertal	1815840000	1815854400
-f	49.72	12.27	Kaffee- und Kuchenstand am Bürgerfest	Floß	1817038800	1817049600
 f	49.75	8.48	Allmendfelder Kerb	Gernsheim	1813996800	1814216400
 f	49.75	8.48	Frühlingsfest beim OGV	Gernsheim	1811059200	1811106000
 f	49.75	8.48	Gernsheimer Kerb	Gernsheim	1809072000	1809378000
@@ -282,7 +173,7 @@ f	49.76	10.62	Kirchweih in Eckersbach	Schlüsselfeld	1826787600	1826802000
 f	49.76	10.62	Kirchweih in Heuchelheim	Schlüsselfeld	1826812800	1826830800
 f	49.76	10.62	Kirchweih in Possenfelden	Schlüsselfeld	1821340800	1821355200
 f	49.76	10.62	Martini-Kirchweih Schlüsselfeld 2027	Schlüsselfeld	1826182800	1826208000
-f	49.80	11.03	Dreuschendorfer Kirchweih	Buttenheim	1821909600	1821924000
+f	49.80	11.03	Dreuschendorfer Kirchweih	Buttenheim	1821945600	1821992400
 f	49.80	11.03	Gunzendorfer Kirchweih	Buttenheim	1821081600	1821387600
 f	49.80	11.03	Kirchweih Butteheim	Buttenheim	1818144000	1818363600
 f	49.80	11.03	Kirchweih Frankendorf	Buttenheim	1820044800	1820178000
@@ -290,65 +181,55 @@ f	49.80	11.03	Kirchweih Ketschendorf	Buttenheim	1810368000	1810501200
 f	49.80	11.03	Kirchweih Senftenberg	Buttenheim	1814601600	1814734800
 f	49.80	11.03	Kirchweih Stackendorf	Buttenheim	1815206400	1815339600
 f	49.80	11.03	Kirchweih Tiefenhöchstadt	Buttenheim	1809763200	1809896400
-f	49.87	9.21	Dorffest	Hausen	1820131200	1820134800
-f	49.87	9.21	Pfarrei: Kirchweihe	Hausen	1814688000	1814691600
+f	49.87	9.21	Dorffest	Hausen	1820131200	1820145600
+f	49.87	9.21	Pfarrei: Kirchweihe	Hausen	1814688000	1814702400
 f	49.90	10.43	Kirchweih Neuhausen	Michelau im Steigerwald	1812096000	1812315600
-f	49.90	10.43	Kirchweih Prüßberg - Dorfgemeinschaft	Michelau im Steigerwald	1810368000	1810501200
-f	49.92	9.13	Glühweinfest	Niedernberg	1798538400	1798542000
+f	49.90	10.43	Kirchweih Prüßberg	Michelau im Steigerwald	1810368000	1810501200
+f	49.92	9.13	Glühweinfest	Niedernberg	1798538400	1798552800
 f	49.94	9.86	Kirchweih 2027	Thüngen	1821772800	1822078800
-f	49.95	10.13	Weinfest Theilheim - MV-TSV Weinfest GbR	Waigolshausen	1817539200	1817586000
-f	49.95	10.13	Weinfest Theilheim - MV-TSV Weinfest GbR	Waigolshausen	1817625600	1817672400
-f	49.95	10.13	Weinfest Theilheim - MV-TSV Weinfest GbR	Waigolshausen	1817712000	1817758800
+f	49.95	10.13	Weinfest Theilheim	Waigolshausen	1817539200	1817758800
 f	49.97	10.89	Kirchweih Breitengüßbach	Breitengüßbach	1817539200	1817758800
 f	49.97	10.89	Kirchweih Hohengüßbach	Breitengüßbach	1814601600	1814734800
 f	49.97	10.89	Kirchweih Leimershof	Breitengüßbach	1810886400	1811409840
 f	49.97	10.89	Kirchweih Unteroberndorf	Breitengüßbach	1821772800	1821992400
 f	49.97	10.89	Kirchweih Zückshut	Breitengüßbach	1816934400	1817154000
-f	49.97	10.89	Kirchweihessen der Rentner- und Pensionisten	Breitengüßbach	1817459100	1817473500
-f	49.97	10.89	Schützenfest der Schützengesellschaft	Breitengüßbach	1812873600	1812920400
-f	50.12	11.25	Straßenfest Altenkunstadt	Altenkunstadt	1820653200	1820656800
-f	50.16	6.76	Niederstadtfelder Straßenfest	Niederstadtfeld	1821304800	1821391140
+f	49.97	10.89	Kirchweihessen	Breitengüßbach	1817459100	1817473500
+f	49.97	10.89	Schützenfest	Breitengüßbach	1812873600	1812920400
+f	50.12	11.25	Straßenfest Altenkunstadt	Altenkunstadt	1820653200	1820667600
+f	50.16	6.76	Niederstadtfelder Straßenfest	Niederstadtfeld	1821340800	1821387600
 f	50.18	6.77	Dorffest in Oberstadtfeld	Oberstadtfeld	1818230400	1818277200
 f	50.20	8.80	Frühlingsfest OGV	Niederdorfelden	1809158400	1809205200
-f	50.32	7.84	Kirmes [FvKS]	Weinähr	1812731400	1812751140
-f	50.32	7.84	Kirmes [FvKS]	Weinähr	1812803400	1812837540
-f	50.32	7.84	Kirmes [FvKS]	Weinähr	1812880800	1812923940
-f	50.34	6.76	Frühlingsfest 2027 des MV Leudersdorf	Üxheim	1808640000	1808686800
-f	50.34	6.76	Kirmes in Heyroth (2027)	Üxheim	1800090000	1800223200
+f	50.32	7.84	Kirmes	Weinähr	1812731400	1812923940
+f	50.34	6.76	Frühlingsfest 2027	Üxheim	1808640000	1808686800
+f	50.34	6.76	Kirmes in Heyroth	Üxheim	1800090000	1800223200
 f	50.34	6.76	Martinszug und Kirmes 2027	Üxheim	1825491600	1825711200
 f	50.35	8.18	Kirmes Niederbrechen	Brechen	1822982400	1823288400
 f	50.35	8.18	Kirmes Oberbrechen	Brechen	1818748800	1819054800
 f	50.35	8.18	Kirmes Werschau	Brechen	1821168000	1821474000
-f	50.35	8.18	Kirmeshochamt mit dem Kirchenchor	Brechen	1823155200	1823160600
+f	50.35	8.18	Kirmeshochamt mit dem Kirchenchor	Brechen	1823155200	1823169600
 f	50.35	8.18	Kirmesnachbesprechung	Brechen	1827082800	1827097140
 f	50.35	8.18	Weinfest Werschau	Brechen	1814630400	1814651940
 f	50.36	7.95	Kirmes	Langenscheid	1820563200	1820869200
 f	50.36	8.98	Kirmes Wochenende	Ranstadt	1821254400	1821474000
 f	50.37	11.51	Kirchweih Heinersberg	Nordhalben	1807948800	1807995600
-f	50.37	11.51	Straßenfest im Winterleitenweg	Nordhalben	1816347600	1816351200
-f	50.37	11.51	Weinfest in der Harmonie	Nordhalben	1824307200	1824310800
-f	50.37	11.72	Osterbrunnenfest	Issigau	1804424400	1804428000
+f	50.37	11.51	Straßenfest im Winterleitenweg	Nordhalben	1816347600	1816362000
+f	50.37	11.51	Weinfest in der Harmonie	Nordhalben	1824307200	1824321600
+f	50.37	11.72	Osterbrunnenfest	Issigau	1804424400	1804438800
 f	50.37	7.99	Kirmes	Altendiez	1822982400	1823288400
 f	50.37	7.99	Singalong – Weinfest	Altendiez	1820649600	1820696400
 f	50.39	8.19	Back to Kirmes Party	Villmar	1824310800	1824321600
-f	50.40	7.61	Winterwanderung Kirmesgesellschaft	Niederwerth	1799449200	1799535599
-f	50.40	7.61	Winterwanderung Kirmesgesellschaft	Niederwerth	1799485200	1799532000
+f	50.40	7.61	Winterwanderung Kirmesgesellschaft	Niederwerth	1799485200	1799532059
 f	50.41	7.60	Kirmes	Weitersburg	1808553600	1808773200
 f	50.45	8.05	Weinfest in Niederhadamar	Hadamar	1817650800	1817675940
 f	50.48	8.48	Dorffest der VGN Niederwetz	Schöffengrund	1813408200	1813444200
-f	50.51	7.93	Kirmes	Herschbach	1815602400	1816034399
-f	50.51	7.93	Kirmes	Herschbach	1815638400	1816030800
+f	50.51	7.93	Kirmes	Herschbach	1815638400	1816030859
 f	50.55	7.29	Kirmes	Dattenberg	1819958400	1820264400
 f	50.55	7.29	Kirmes in Hähnen	Dattenberg	1815897600	1815944400
 f	50.56	8.06	VDK Frühlingsfest	Irmtraut	1804345200	1804359600
-f	50.58	8.05	Frühlingsfest des VdK-Ortsverbandes	Seck	1804323600	1804370400
-f	50.72	10.85	Lichterfest des Hundesportvereins	Geraberg	1821254400	1821283200
+f	50.58	8.05	Frühlingsfest	Seck	1804323600	1804370400
 f	50.75	10.81	Sommerkonzert / Gemeindefest	Gräfenroda	1812787200	1812816000
-f	50.88	7.62	Stadtfest	Waldbröl	1811419200	1811448000
-f	50.88	7.62	Stadtfest	Waldbröl	1811505600	1811539800
-f	50.88	7.62	Stadtfest	Waldbröl	1811581200	1811626200
-f	50.88	7.62	Stadtfest	Waldbröl	1811667600	1811707200
-f	50.88	7.62	Stadtfest	Waldbröl	1811754000	1811782800
+f	50.82	8.43	Glühweinfest	Angelburg	1798455600	1798470000
+f	50.88	7.62	Stadtfest	Waldbröl	1811419200	1811782800
 f	50.88	7.62	Vieh- und Krammarkt	Waldbröl	1801116000	1801137600
 f	50.88	7.62	Vieh- und Krammarkt	Waldbröl	1802325600	1802347200
 f	50.88	7.62	Vieh- und Krammarkt	Waldbröl	1803535200	1803556800
@@ -367,7 +248,7 @@ f	51.26	9.78	Lichterfest Trubenhausen 2027	Großalmerode	1818230400	1818363600
 f	51.28	12.59	Glühweinfest	Naunhof	1800090000	1800136800
 f	51.28	12.59	Kinder- und Straßenfest im Wasserwerksweg	Naunhof	1812182400	1812229200
 f	51.38	10.33	800 Jahre Leinefelde: 80 Jahre Ringaukirmes	Leinefelde-Worbis	1816704000	1816725540
-f	51.38	10.33	800 Jahre Leinefelde: Lichterfest in	Leinefelde-Worbis	1827244800	1827259200
+f	51.38	10.33	800 Jahre Leinefelde: Lichterfest	Leinefelde-Worbis	1827244800	1827259200
 f	51.38	10.33	800 Jahre Leinefelde: Stadtfest „Fest	Leinefelde-Worbis	1810886400	1811106000
 f	51.38	10.33	Herbstkirmes in Breitenbach	Leinefelde-Worbis	1822982400	1823202000
 f	51.38	10.33	Kirmes in Kirchohmfeld	Leinefelde-Worbis	1824883200	1825020000
@@ -378,21 +259,17 @@ f	51.39	10.20	Kirmes Mai 2027	Bodenrode-Westhausen	1809676800	1809982800
 f	51.39	10.20	Kirmes September 2027	Bodenrode-Westhausen	1821772800	1822078800
 f	51.39	10.20	Oktoberkirmes	Bodenrode-Westhausen	1824710400	1825192800
 f	51.39	9.46	Kirmes in Espenau 2027	Espenau	1809676800	1809723600
-f	51.45	6.27	Straelener Weinfest	Straelen	1817564400	1817568000
-f	51.45	6.27	Straelener Weinfest	Straelen	1817650800	1817654400
-f	51.45	6.27	Straelener Weinfest	Straelen	1817737200	1817740800
+f	51.45	6.27	Straelener Weinfest	Straelen	1817564400	1817751600
 f	51.63	10.16	Lichterfest	Bilshausen	1799251200	1799265600
 f	52.08	7.48	Familienfest / Kinderschützenfest	Nordwalde	1810990800	1811005200
 f	52.43	13.82	Heimatfest Grünheide	Grünheide (Mark)	1817539200	1817586000
 f	52.43	13.82	Heimatfest Kienbaum & 20 Jahre Bürgerhaus	Grünheide (Mark)	1815811200	1815858000
-f	52.68	12.71	Dorffest 2027	Paulinenaue	1812751200	1812837599
-f	52.78	13.72	Dorffest	Melchow	1819404000	1819490340
-f	53.23	11.42	Lichterfest 2026	Eldena	1805475600	1805497200
-f	53.27	11.80	Lichterfest 2026	Brunow	1805475600	1805497200
-f	53.28	11.69	Lichterfest 2026	Zierzow	1805475600	1805497200
+f	52.68	12.71	Dorffest 2027	Paulinenaue	1812787200	1812834059
+f	52.78	13.72	Dorffest	Melchow	1819440000	1819486800
+f	53.23	11.42	Lichterfest 2026		1805475600	1805497200
 f	53.28	9.53	Frühlingsfest	Tiste	1809169200	1809187200
-f	53.50	13.75	Stadtfest „777 Jahre Strasburg (Uckermark)“	Strasburg	1820592000	1820786400
-f	53.70	9.57	Hafenfest Kutterpuller ziehen die Klostersande	Seestermühe	1819404000	1819409400
+f	53.50	13.75	Stadtfest „777 Jahre Strasburg“	Strasburg	1820592000	1820786400
+f	53.70	9.57	Hafenfest Kutterpuller ziehen die Klostersande	Seestermühe	1819440000	1819486800
 f	54.52	9.02	Schützenfest	Hattstedt	1815811200	1815858000
 f	54.77	9.58	geplant: Dorffest in Husby	Husby	1819440000	1819486800
 g	47.60	10.60	Eisenberg	https://www.eisenberg-allgaeu.de/feed/
@@ -586,7 +463,6 @@ g	48.78	12.87	Plattling	https://www.plattling.de/aktuelles/meldungen/newsrss/
 g	48.80	11.23	Nassenfels	https://www.nassenfels.de/news.rss
 g	48.80	12.07	Herrngiersdorf	https://herrngiersdorf.de/feed/
 g	48.80	12.64	Oberschneiding	https://www.oberschneiding.de/feed/
-g	48.80	13.10	Auerbach	https://www.gemeinde-auerbach.de/aktuelles/aktuelle-meldungen/newsrss/
 g	48.80	8.11	Hügelsheim	https://www.huegelsheim.de/feed/
 g	48.80	9.07	Gerlingen	https://www.gerlingen.de/site/Gerlingen-Internet-2021/zmrss/739644/rss.xml
 g	48.80	9.53	Schorndorf	https://www.schorndorf.de/ceasy/serve/usage/main.php?view=publish&item=rssFeed&id=1
@@ -693,8 +569,8 @@ g	49.29	8.27	Gommersheim	https://www.gommersheim.de/feed/
 g	49.30	8.16	Kirrweiler	https://kirrweiler.de/feed/
 g	49.31	7.44	Kleinbundenbach	https://www.vgzwland.de/nachrichten/rss.xml
 g	49.32	12.73	Gleißenberg	https://gleissenberg.de/feed/
-g	49.32	7.66	Steinalben	https://www.vgwaldfischbach-burgalben.de/wurzel-rss/rss.xml
 g	49.33	7.45	Wiesbach	https://www.vgzwland.de/nachrichten/rss.xml
+g	49.33	7.66	Horbach	https://www.vgwaldfischbach-burgalben.de/wurzel-rss/rss.xml
 g	49.33	7.74	Schmalenberg	https://www.vgwaldfischbach-burgalben.de/wurzel-rss/rss.xml
 g	49.34	7.43	Rosenkopf	https://www.vgzwland.de/nachrichten/rss.xml
 g	49.34	7.61	Weselberg	https://weselberg.de/feed/
@@ -752,6 +628,7 @@ g	49.62	11.23	Igensdorf	https://www.igensdorf.de/media/rss/Aktuelles.xml
 g	49.62	12.33	Vohenstrauß	https://www.vohenstrauss.de/news.xml
 g	49.62	6.69	Hentern	https://www.hentern.de/feed
 g	49.62	7.20	Hoppstädten-Weiersbach	https://hoppstaedten-weiersbach.orts.app/Newsfeed
+g	49.62	7.25	Heimbach	https://www.vgv-baumholder.de/de/news/rss.xml
 g	49.62	8.09	Rüssingen	https://ruessingen.com/feed/
 g	49.62	8.23	Hohen-Sülzen	https://xn--hohen-slzen-zhb.de/feed/
 g	49.62	9.18	Kirchzell	https://www.kirchzell.de/kirchzell-und-ortsteile/aktuelles/newsrss/
@@ -763,7 +640,6 @@ g	49.64	9.22	Amorbach	https://www.amorbach.de/feed/
 g	49.64	9.25	Schneeberg	https://www.schneeberg-odenwald.de/share/news_schneeberg.xml
 g	49.65	11.47	Plech	https://www.plech.de/?format=feed&type=rss
 g	49.65	6.55	Wawern	https://www.wawern-saar.de/comments/feed
-g	49.65	7.28	Reichenbach	https://www.vgv-baumholder.de/de/news/rss.xml
 g	49.65	9.87	Kirchheim	https://www.kirchheim-ufr.de/feed/
 g	49.66	11.32	Hiltpoltstein	https://www.hiltpoltstein.de/feed/
 g	49.66	8.99	Erbach	https://www.erbach.de/pressemitteilungen/rss.xml
@@ -809,6 +685,7 @@ g	49.78	7.89	Fürfeld	https://gemeinde.fuerfeld.de/feed/
 g	49.78	7.96	Wonsheim	https://wonsheim.de/feed/
 g	49.78	8.06	Bornheim	https://bornheim-rhh.orts.app/Newsfeed
 g	49.78	9.38	Dorfprozelten	https://www.dorfprozelten.de/dorfprozelten/aktuelles/newsrss/
+g	49.78	9.45	Faulbach	https://www.faulbach.de/faulbach/aktuelles/newsrss/
 g	49.79	7.76	Oberhausen an der Nahe	https://oberhausen-nahe.de/feed/
 g	49.79	9.27	Mönchberg	https://www.moenchberg.de/vg-moenchberg/aktuelles/aktuelle-meldungen/newsrss/
 g	49.79	9.93	Würzburg	https://www.wuerzburg.de/rss/index.xml
@@ -843,7 +720,6 @@ g	49.85	6.46	Irrel	https://www.irrel-eifel.de/feed/
 g	49.85	7.73	Sponheim	https://www.sponheim.de/rss/blog
 g	49.85	7.81	Rüdesheim	https://ruedesheim-nahe.de/feed/
 g	49.85	8.32	Dexheim	https://www.dexheim.de/feed/
-g	49.85	9.08	Mömlingen	https://www.moemlingen.de/aktuelles/newsrss/
 g	49.85	9.17	Elsenfeld	https://www.elsenfeld.de/rathaus-verwaltung/aktuelles/aktuelle-meldungen/newsrss/
 g	49.85	9.60	Marktheidenfeld	https://www.stadt-marktheidenfeld.de/feed/
 g	49.86	10.69	Schönbrunn im Steigerwald	https://www.vg-burgebrach.de/verwaltungsgemeinschaft-burgebrachrss.xml
@@ -921,10 +797,10 @@ g	50.01	8.78	Dietzenbach	https://www.dietzenbach.de/media/rss/Pressemitteilungen
 g	50.02	10.60	Zeil am Main	https://www.zeil-am-main.de/cosmema-app/rss.xml
 g	50.02	6.93	Flußbach	https://flussbach.de/feed/
 g	50.02	7.12	Reil	https://www.reil-mosel.de/feed/
-g	50.02	7.27	Schauren	https://www.zell-mosel.de/social-media/rss.xml
 g	50.02	8.70	Dreieich	https://www.dreieich.de/pressemitteilung-stadt-dreieich/rss.xml
 g	50.03	6.58	Wilsecker	https://wilsecker.de/feed/
 g	50.03	6.88	Plein	https://gemeinde-plein.de/feed/
+g	50.03	7.25	Tellig	https://www.zell-mosel.de/social-media/rss.xml
 g	50.03	9.13	Johannesberg	https://www.johannesberg.de/feed/
 g	50.04	6.34	Berkoth	https://www.berkoth.de/feed/
 g	50.04	6.59	Kyllburg	https://stadt-kyllburg.de/feed/
@@ -963,6 +839,7 @@ g	50.11	7.58	Pfalzfeld	https://pfalzfeld.de/feed/
 g	50.11	7.73	Oberwesel	https://oberwesel.de/feed/
 g	50.12	7.70	Niederburg	https://www.niederburg.de/feed/
 g	50.13	11.82	Zell im Fichtelgebirge	https://www.markt-zell.de/aktuelles/aktuelle-meldungen/newsrss/
+g	50.13	6.43	Heisdorf	https://www.pruem.de/news-vgv-pruem/rss.xml
 g	50.13	6.76	Schutz	https://www.schutz-vulkaneifel.de/feed/
 g	50.13	6.91	Gillenfeld	https://www.gillenfeld.de/feed/
 g	50.13	7.57	Leiningen	https://gemeinde-leiningen.de/feed
@@ -989,7 +866,6 @@ g	50.20	12.08	Schönwald	https://stadtschoenwald.de/feed/
 g	50.20	6.83	Daun	https://stadt-daun.de/feed/
 g	50.20	8.58	Oberursel	https://www.oberursel.de/de/news/rss.xml
 g	50.20	9.97	Oberthulba	https://oberthulba.de/feed/
-g	50.21	6.42	Prüm	https://www.pruem.de/news-vgv-pruem/rss.xml
 g	50.21	6.89	Darscheid	https://www.darscheid.de/feed/
 g	50.21	6.98	Ulmen	https://stadt-ulmen.de/feed/
 g	50.21	7.69	Dahlheim	https://dahlheim.eu/feed/
@@ -1002,6 +878,7 @@ g	50.22	6.95	Schönbach	https://schoenbach-eifel.de/feed/
 g	50.22	7.78	Hainau	https://hainau.de/?feed=rss2
 g	50.23	7.14	Kaisersesch	https://www.stadt-kaisersesch.de/index.php?format=feed&type=rss
 g	50.23	7.18	Hambuch	https://hambuch.info/feed/
+g	50.23	7.35	Wierschem	https://www.maifeld.de/feed-maifeld/rss.xml
 g	50.23	7.42	Hatzenport	https://hatzenport.de/feed/
 g	50.23	7.59	Boppard	https://www.boppard.de/rss-bekanntmachungen/rss.xml
 g	50.23	8.77	Karben	https://www.karben.de/portal/rss.xml
@@ -1032,7 +909,6 @@ g	50.30	7.32	Polch	https://polch.de/feed/
 g	50.30	8.11	Kaltenholzhausen	https://kaltenholzhausen.de/feed
 g	50.31	11.37	Wilhelmsthal	https://wilhelmsthal.de/feed/
 g	50.31	12.33	Markneukirchen	https://markneukirchen.de/rss.xml
-g	50.31	7.36	Kerben	https://www.maifeld.de/feed-maifeld/rss.xml
 g	50.32	10.91	Meeder	https://gemeinde-meeder.de/feed/
 g	50.32	11.25	Neuhaus-Schierschnitz	https://foeritztal.de/feed/
 g	50.32	6.91	Müllenbach	https://www.muellenbach.info/feed/
@@ -1069,7 +945,6 @@ g	50.41	7.06	Hohenleimbach	https://hohenleimbach.de/feed/
 g	50.41	7.46	Weißenthurm	https://www.weissenthurm.de/index.php?format=feed&type=rss
 g	50.41	7.56	Sankt Sebastian	https://www.verbandsgemeindeweissenthurm.de/aktuelles/aktuelles-in-der-vg-weissenthurm/rss.xml
 g	50.41	7.60	Weitersburg	https://www.weitersburg.de/feed/
-g	50.41	7.70	Hillscheid	https://www.hoehr-grenzhausen.de/social-media/rss.xml
 g	50.42	11.41	Reichenbach	https://www.reichenbach-kronach.de/rss/blog
 g	50.42	6.81	Aremberg	https://aremberg.de/feed/
 g	50.43	6.81	Eichenbach	https://eichenbach.de/feed/
@@ -1081,6 +956,7 @@ g	50.44	8.66	Butzbach	https://stadt-butzbach.de/feed/
 g	50.45	6.89	Schuld	https://schuld-ahr.de/feed/
 g	50.46	6.78	Hümmel	https://www.gemeinde-huemmel.de/feed/
 g	50.46	7.28	Burgbrohl	https://www.burgbrohl.de/index.php?format=feed&type=rss
+g	50.46	7.69	Hilgert	https://www.hoehr-grenzhausen.de/social-media/rss.xml
 g	50.47	12.37	Falkenstein/Vogtl.	https://stadt-falkenstein.de/rss.xml
 g	50.47	6.96	Hönningen	https://www.hoenningen-ahr.de/blog-feed.xml
 g	50.47	7.61	Caan	https://caan.de/feed/
@@ -1105,6 +981,7 @@ g	50.54	8.99	Laubach	https://laubach-online.de/feed/
 g	50.55	10.14	Melpers	https://kaltennordheim.de/aktuelles/feed
 g	50.55	7.54	Oberraden	https://oberraden.orts.app/Newsfeed
 g	50.55	7.66	Dierdorf	https://dierdorf.de/feed/
+g	50.56	7.84	Freilingen	https://www.freilingen.de/feed
 g	50.56	7.97	Westerburg	https://www.stadt-westerburg.de/?format=feed&type=rss
 g	50.56	8.06	Irmtraut	https://irmtraut.de/feed/
 g	50.57	12.37	Lengenfeld	https://www.stadt-lengenfeld.de/feed/
@@ -1321,7 +1198,6 @@ g	51.40	14.00	Grünewald	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.
 g	51.40	7.43	Herdecke	https://www.herdecke.de/portal/rss.xml
 g	51.41	10.43	Breitenworbis	https://www.eichsfeld-wipperaue.de/feed/
 g	51.42	13.90	Hermsdorf	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.xml
-g	51.42	13.93	Guteborn	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.xml
 g	51.43	11.03	Kelbra	https://www.kelbra.de/de/?option=com_matukio&view=rss&format=raw
 g	51.43	12.38	Rackwitz	https://www.gemeinde-rackwitz.de/portal/rss.xml
 g	51.43	14.00	Hohenbocka	https://www.amt-ruhland.de/nachrichten-amt-ruhland/rss.xml
@@ -1394,10 +1270,10 @@ g	51.84	8.03	Ennigerloh	https://www.ennigerloh.de/portal/rss.xml
 g	51.87	10.03	Bad Gandersheim	https://www.bad-gandersheim.de/portal/rss.xml
 g	51.87	12.65	Lutherstadt Wittenberg	https://www.wittenberg.de/portal/rss.xml
 g	51.88	9.44	Heinsen	https://www.muenchhausenland.de/portal/rss.xml
+g	51.88	9.78	Eimen	https://eschershausen-stadtoldendorf.de/feed/
 g	51.90	9.40	Polle	https://www.polle-weser.de/feed/
 g	51.90	9.68	Lenne	https://eschershausen-stadtoldendorf.de/feed/
 g	51.92	9.42	Brevörde	https://www.muenchhausenland.de/portal/rss.xml
-g	51.93	9.64	Eschershausen	https://eschershausen-stadtoldendorf.de/feed/
 g	51.95	14.71	Guben	https://www.guben.de/de/?format=feed
 g	51.95	7.99	Warendorf	https://www.warendorf.de/de/pressemeldungen/rss.xml
 g	51.97	10.72	Osterwieck	https://www.stadt-osterwieck.de/feed/
@@ -1411,7 +1287,6 @@ g	51.99	9.26	Bad Pyrmont	https://www.stadt-badpyrmont.de/aktuelle-pressemitteilu
 g	51.99	9.83	Alfeld	https://www.alfeld.de/rss/feed
 g	52.01	9.70	Duingen	https://www.nolis.de/portal/rss.xml
 g	52.02	10.43	Liebenburg	https://www.liebenburg.de/portal/rss.xml
-g	52.03	12.58	Rabenstein/Fläming	https://amt-niemegk.de/feed/
 g	52.03	7.10	Legden	https://www.legden.de/portal/rss.xml
 g	52.04	9.69	Marienhagen	https://www.nolis.de/portal/rss.xml
 g	52.06	10.77	Winnigstedt	https://www.winnigstedt.info/feed/
@@ -1425,6 +1300,7 @@ g	52.10	10.57	Dorstadt	https://www.dorstadt.de/feed/
 g	52.10	7.23	Schöppingen	https://www.schoeppingen.de/portal/rss.xml
 g	52.10	9.82	Despetal	https://www.sg-leinebergland.de/portal/rss.xml
 g	52.11	10.45	Cramme	https://www.cramme.de/rss/blog
+g	52.12	12.68	Planetal	https://amt-niemegk.de/feed/
 g	52.12	7.10	Heek	https://www.heek.de/portal/rss.xml
 g	52.12	8.20	Dissen am Teutoburger Wald	https://www.dissen.de/feed/
 g	52.12	9.55	Coppenbrügge	https://www.coppenbruegge.de/portal/rss.xml
@@ -1522,7 +1398,6 @@ g	52.53	10.15	Wathlingen	https://gemeinde-wathlingen.de/?feed=rss2
 g	52.53	8.35	Lembruch	https://www.lemfoerde.de/portal/rss.xml
 g	52.53	9.72	Wedemark	https://www.wedemark.de/portal/rss.xml
 g	52.54	6.86	Wilsum	https://www.gemeinde-wilsum.de/feed/
-g	52.55	10.18	Eicklingen	https://www.flotwedel.de/portal/rss.xml
 g	52.55	10.28	Langlingen	https://www.flotwedel.de/portal/rss.xml
 g	52.55	12.95	Wustermark	https://www.wustermark.de/media/rss/MeldungenWustermark.xml
 g	52.55	7.53	Lengerich	https://www.lengerich-emsland.de/news-startseite/rss.xml
@@ -1534,6 +1409,7 @@ g	52.57	8.81	Bahrenborstel	https://www.kirchdorf.de/portal/rss.xml
 g	52.57	9.02	Steyerberg	https://www.steyerberg.de/portal/rss.xml
 g	52.57	9.13	Landesbergen	https://www.sg-mittelweser.de/portal/rss.xml
 g	52.57	9.25	Husum	https://www.sg-mittelweser.de/portal/rss.xml
+g	52.58	10.18	Wienhausen	https://www.flotwedel.de/portal/rss.xml
 g	52.58	13.58	Ahrensfelde	https://www.ahrensfelde.de/portal/rss.xml
 g	52.58	6.95	Hoogstede	https://www.hoogstede.de/wp-gemeinde/feed/
 g	52.58	7.83	Kettenkamp	https://sgbsb.de/feed/
@@ -1545,6 +1421,7 @@ g	52.59	9.14	Estorf	https://www.sg-mittelweser.de/portal/rss.xml
 g	52.60	10.95	Brome	https://www.samtgemeinde-brome.de/feed/
 g	52.60	7.41	Bawinkel	https://www.lengerich-emsland.de/news-startseite/rss.xml
 g	52.60	7.88	Nortrup	https://www.artland.de/portal/rss.xml
+g	52.60	8.52	Hemsloh	https://www.rehden.de/portal/rss.xml
 g	52.60	9.10	Liebenau	https://www.weser-aue.de/portal/rss.xml
 g	52.61	8.37	Diepholz	https://www.stadt-diepholz.de/portal/rss.xml
 g	52.62	8.45	Wetschen	https://www.rehden.de/portal/rss.xml
@@ -1556,7 +1433,6 @@ g	52.63	13.32	Glienicke/Nordbahn	https://www.glienicke.eu/portal/rss.xml
 g	52.63	13.73	Werneuchen	https://www.werneuchen-barnim.de/portal/rss.xml
 g	52.63	7.98	Badbergen	https://www.artland.de/portal/rss.xml
 g	52.64	14.36	Letschin	https://letschin.de/feed/
-g	52.64	8.47	Dickel	https://www.rehden.de/portal/rss.xml
 g	52.64	9.21	Nienburg/Weser	https://www.nienburg.de/portal/rss.xml
 g	52.65	10.48	Groß Oesingen	https://www.gemeinde-oesingen.de/feed/
 g	52.65	12.45	Stechow-Ferchesar	https://www.stechow-ferchesar.info/rss/blog
@@ -1564,7 +1440,6 @@ g	52.66	9.40	Steimbke	https://www.steimbke.de/portal/rss.xml
 g	52.67	13.28	Hohen Neuendorf	https://hohen-neuendorf.de/de/rss-feed.xml
 g	52.67	7.47	Haselünne	https://www.haseluenne.de/dorf-app-feed/rss.xml
 g	52.67	8.80	Sulingen	https://www.sulingen.de/portal/rss.xml
-g	52.67	9.17	Marklohe	https://www.weser-aue.de/portal/rss.xml
 g	52.67	9.48	Rodewald	https://www.steimbke.de/portal/rss.xml
 g	52.68	11.85	Eichstedt	https://www.arneburg-goldbeck.de/feed/
 g	52.68	12.71	Paulinenaue	https://paulinenaue.info/index.php/feed/
@@ -1575,6 +1450,7 @@ g	52.69	7.29	Meppen	https://www.meppen.de/portal/rss.xml
 g	52.69	9.21	Drakenburg	https://www.heemsen.de/portal/rss.xml
 g	52.70	10.50	Dedelstorf	https://www.sg-hankensbuettel.de/portal/rss.xml
 g	52.71	11.75	Rochau	https://www.arneburg-goldbeck.de/feed/
+g	52.71	9.07	Wietzen	https://www.weser-aue.de/portal/rss.xml
 g	52.71	9.57	Gilten	https://www.schwarmstedt.de/portal/rss.xml
 g	52.72	11.86	Goldbeck	https://www.arneburg-goldbeck.de/feed/
 g	52.72	7.94	Essen	https://www.essen-oldb.de/feed/
@@ -1683,12 +1559,12 @@ g	53.15	7.47	Westoverledingen	https://www.westoverledingen.de/?type=9818
 g	53.17	11.28	Neu Kaliß	https://www.amtdoemitz-malliss.de/portal/rss.xml
 g	53.17	7.75	Barßel	https://barssel.de/feed/
 g	53.17	8.62	Lemwerder	https://www.lemwerder.de/portal/rss.xml
+g	53.17	9.67	Fintel	https://fintel.de/rss/news
 g	53.18	9.23	Horstedt	https://www.sottrum.de/portal/rss.xml
-g	53.18	9.63	Vahlde	https://fintel.de/rss/news
 g	53.19	8.76	Ritterhude	https://www.ritterhude.de/portal/rss.xml
 g	53.22	10.12	Gödenstorf	https://goedenstorf.salzhausen.de/portal/rss.xml
 g	53.22	10.82	Tosterglope	https://www.tosterglope.de/feed/
-g	53.22	11.32	Malliß	https://www.amtdoemitz-malliss.de/portal/rss.xml
+g	53.22	11.37	Malk Göhren	https://www.amtdoemitz-malliss.de/portal/rss.xml
 g	53.22	8.93	Worpswede	https://www.gemeinde-worpswede.de/portal/rss.xml
 g	53.22	9.55	Stemmen	https://fintel.de/rss/news
 g	53.23	11.42	Eldena	https://www.grabow.de/feed/
@@ -1697,22 +1573,21 @@ g	53.23	8.79	Osterholz-Scharmbeck	https://www.osterholz-scharmbeck.de/portal/rss
 g	53.25	7.92	Westerstede	https://www.westerstede.de/portal/rss.xml
 g	53.25	8.20	Rastede	https://www.rastede.de/feed/
 g	53.26	9.48	Hamersen	https://sittensen.de/feed/
-g	53.27	10.10	Toppenstedt	https://www.salzhausen.de/portal/rss.xml
-g	53.27	11.80	Brunow	https://www.grabow.de/feed/
+g	53.27	10.02	Hanstedt	https://www.hanstedt.de/portal/rss.xml
+g	53.27	10.22	Vierhöfen	https://www.salzhausen.de/portal/rss.xml
 g	53.27	14.35	Tantow	https://tantower.wordpress.com/feed/
 g	53.28	10.32	Mechtersen	https://mechtersen.de/feed/
 g	53.28	10.45	Adendorf	https://www.adendorf.de/1/feed/
 g	53.28	10.53	Rullstorf	https://www.rullstorf.de/feed/
+g	53.28	11.56	Grabow	https://www.grabow.de/feed/
 g	53.28	11.69	Zierzow	https://www.grabow.de/feed/
 g	53.28	12.97	Wesenberg	https://wesenberg-mecklenburg.de/feed/
 g	53.29	9.98	Asendorf	https://www.hanstedt.de/portal/rss.xml
 g	53.30	10.03	Brackel	https://www.hanstedt.de/portal/rss.xml
 g	53.30	10.52	Scharnebeck	https://gemeinde-scharnebeck.de/feed/
 g	53.30	11.08	Lübtheen	https://www.luebtheen.de/portal/rss.xml
-g	53.30	9.17	Ostereistedt	https://www.selsingen.de/?format=feed&type=rss
 g	53.31	13.86	Prenzlau	https://www.prenzlau.eu/cms/detail.php/land_bb_boa_01.c.363065.de/pz_rss_presse
 g	53.31	9.95	Jesteburg	https://www.jesteburg.de/portal/rss.xml
-g	53.32	10.02	Marxen	https://www.hanstedt.de/portal/rss.xml
 g	53.33	10.38	Wittorf	https://gemeinde-wittorf.de/feed/
 g	53.33	9.77	Drestedt	https://www.hollenstedt.de/portal/rss.xml
 g	53.33	9.86	Buchholz in der Nordheide	https://www.buchholz.de/portal/rss.xml
@@ -1729,6 +1604,7 @@ g	53.37	10.72	Boizenburg/Elbe	https://www.boizenburg.de/portal/rss.xml
 g	53.37	9.22	Selsingen	https://www.selsingen.de/?format=feed&type=rss
 g	53.37	9.72	Hollenstedt	https://www.hollenstedt.de/portal/rss.xml
 g	53.38	10.03	Seevetal	https://www.seevetal.de/portal/rss.xml
+g	53.38	11.30	Strohkirchen	https://www.amt-hagenow-land.de/portal/rss.xml
 g	53.38	7.58	Großefehn	https://www.grossefehn.de/portal/rss.xml
 g	53.38	9.60	Sauensiek	https://www.apensen.de/portal/rss.xml
 g	53.38	9.65	Regesbostel	https://www.hollenstedt.de/portal/rss.xml
@@ -1741,8 +1617,8 @@ g	53.41	9.13	Sandbostel	https://www.selsingen.de/?format=feed&type=rss
 g	53.41	9.45	Ahlerstedt	https://www.harsefeld.de/portal/rss.xml
 g	53.41	9.61	Beckdorf	https://www.apensen.de/portal/rss.xml
 g	53.42	10.48	Krukow	https://krukow.de/feed/
-g	53.42	11.08	Setzin	https://www.amt-hagenow-land.de/portal/rss.xml
 g	53.42	7.97	Zetel	https://www.zetel.de/portal/rss.xml
+g	53.43	9.32	Farven	https://www.selsingen.de/?format=feed&type=rss
 g	53.44	10.37	Geesthacht	https://www.geesthacht.de/media/rss/Aktuelles.xml
 g	53.44	13.92	Nieden	https://www.pasewalk.de/feed/
 g	53.44	9.62	Apensen	https://www.apensen.de/portal/rss.xml
@@ -1753,9 +1629,9 @@ g	53.45	9.50	Harsefeld	https://www.harsefeld.de/portal/rss.xml
 g	53.46	9.45	Bargstedt	https://www.harsefeld.de/portal/rss.xml
 g	53.46	9.80	Neu Wulmstorf	https://www.neu-wulmstorf.de/portal/rss.xml
 g	53.48	11.33	Alt Zachun	https://www.amt-hagenow-land.de/portal/rss.xml
-g	53.48	9.60	Nottensdorf	https://www.horneburg.de/portal/rss.xml
 g	53.48	9.70	Buxtehude	https://www.buxtehude.de/portal/rss.xml
 g	53.51	13.99	Pasewalk	https://www.pasewalk.de/feed/
+g	53.51	9.57	Horneburg	https://www.horneburg.de/portal/rss.xml
 g	53.52	10.58	Klein Pampau	https://klein-pampau.de/feed/
 g	53.52	14.08	Krugsdorf	https://www.pasewalk.de/feed/
 g	53.53	14.13	Koblentz	https://www.pasewalk.de/feed/
@@ -1775,7 +1651,6 @@ g	53.59	10.27	Brunsbek	https://www.amtsiek.de/portal/rss.xml
 g	53.59	10.40	Kuddewörde	https://kuddewoerde.orts.app/Newsfeed
 g	53.59	9.25	Oldendorf	https://www.oldendorf-himmelpforten.de/portal/rss.xml
 g	53.60	10.22	Stapelfeld	https://www.amtsiek.de/portal/rss.xml
-g	53.60	7.28	Hage	https://www.sg-hage.de/rss-neuigkeiten/rss.xml
 g	53.60	9.07	Armstorf	https://www.boerde-lamstedt.de/portal/rss.xml
 g	53.60	9.82	Schenefeld	https://www.stadt-schenefeld.de/nachrichten-der-stadt-schenefeld/rss.xml
 g	53.61	10.25	Braak	https://www.amtsiek.de/portal/rss.xml
@@ -1861,15 +1736,16 @@ g	53.95	9.15	Eddelak	https://eddelak.de/feed/
 g	53.95	9.83	Hagen	https://www.hagen-sh.de/feed/
 g	53.97	11.77	Passee	https://www.stadt-neukloster.de/portal/rss.xml
 g	53.97	9.97	Großenaspe	https://www.grossenaspe.de/feed
+g	53.98	11.73	Carinerland	https://www.neubukow-salzhaff.de/portal/rss.xml
 g	53.98	12.03	Ziesendorf	https://amt-warnow-west.de/feed/
 g	53.98	9.47	Kaaks	https://kaaks.de/feed/
+g	53.99	11.54	Blowatz	https://www.amt-neuburg.de/portal/rss.xml
 g	53.99	9.82	Brokstedt	https://www.gemeinde-brokstedt.de/feed/
-g	54.00	11.61	Alt Bukow	https://www.neubukow-salzhaff.de/portal/rss.xml
 g	54.00	9.43	Mehlbek	https://www.mehlbek.de/?format=feed&type=rss
 g	54.00	9.77	Fitzbek	https://www.fitzbek.de/feed/
-g	54.02	11.57	Boiensdorf	https://www.amt-neuburg.de/portal/rss.xml
 g	54.03	11.68	Neubukow	https://www.neubukow.de/feed/
 g	54.05	10.52	Glasau	https://www.glasau.info/news/rss.xml?
+g	54.05	13.30	Dersekow	https://www.landhagen.de/feed/
 g	54.05	14.00	Koserow	https://www.amtusedom.de/?feed=rss2
 g	54.07	10.17	Rendswühren	https://amt-bokhorst-wankendorf.de/feed/
 g	54.07	11.78	Kröpelin	https://www.stadt-kroepelin.de/feed/
@@ -1878,7 +1754,6 @@ g	54.08	11.85	Reddelich	https://www.reddelich.de/feed/
 g	54.08	12.38	Sanitz	https://gemeindesanitz.de/feed/
 g	54.08	13.13	Süderholz	https://www.suederholz.de/portal/rss.xml
 g	54.08	13.38	Greifswald	https://www.greifswald.de/de/news.rss
-g	54.09	13.27	Levenhagen	https://www.landhagen.de/feed/
 g	54.10	10.03	Tasdorf	https://amt-bokhorst-wankendorf.de/feed/
 g	54.10	10.27	Belau	https://amt-bokhorst-wankendorf.de/feed/
 g	54.10	11.83	Steffenshagen	https://www.amt-doberan-land.de/feed/
@@ -1943,7 +1818,6 @@ g	54.41	9.51	Kropp	https://kropp.de/feed/
 g	54.43	10.02	Osdorf	https://osdorf.de/feed/
 g	54.43	9.70	Ascheffel	https://www.gemeinde-ascheffel.de/?format=feed&type=rss
 g	54.43	9.74	Damendorf	https://www.amt-huettener-berge.de/aktuelles?type=9818
-g	54.44	9.13	Rantrum	https://www.rantrum.de/feed/
 g	54.44	9.35	Dörpstedt	https://kropp.de/feed/
 g	54.44	9.72	Hütten	https://www.amt-huettener-berge.de/aktuelles?type=9818
 g	54.45	9.48	Klein Rheide	https://kropp.de/feed/
@@ -3409,89 +3283,57 @@ m	54.66	9.93	Wochenmarkt		8,0,101,1231,450,780
 m	54.69	8.57	Kleiner Föhrer Bauernmarkt		36,0,501,1016,540,720
 m	54.78	9.44	Südermarkt		4,0,101,1231,450,840;32,0,101,1231,450,840
 u	48.06	10.64	Ischinger Faschingsumzug	Türkheim	1802176380	1802190780
-u	48.13	7.81	großer Narrenumzug	Teningen	1802127600	1802142000
+u	48.13	7.81	großer Narrenumzug	Teningen	1802163600	1802210400
 u	48.13	8.53	Großer Fasnetsumzug	Niedereschach	1799571600	1799618400
-u	48.37	7.88	Fasnachtsumzug mit närrischen Treiben	Friesenheim	1801990800	1802037600
+u	48.37	7.88	Fasnachtsumzug	Friesenheim	1801990800	1802037600
 u	48.37	7.88	Rosenmontagszug	Friesenheim	1802077200	1802124000
 u	48.41	7.77	Faschingsumzug	Meißenheim	1802001600	1802016000
-u	48.80	12.64	Leiterwagerlfaschingsumzug	Oberschneiding	1802041200	1802055600
+u	48.80	12.64	Leiterwagerlfaschingsumzug	Oberschneiding	1802077200	1802124000
 u	48.82	8.14	Fastnachtsumzug / Narrendorf	Iffezheim	1801990800	1802037600
 u	48.86	9.19	Fasnetsumzug	Kornwestheim	1800781200	1800828000
-u	48.87	10.72	Faschingsumzug \"Gaudiwurm\"	Wemding	1802176200	1802192400
+u	48.87	10.72	Faschingsumzug "Gaudiwurm"	Wemding	1802176200	1802192400
 u	49.11	8.24	Hatzebehler Faschingsumzug 2027	Hatzenbühl	1801847460	1801861860
 u	49.25	11.40	Kinder-Faschingsumzug	Berngau	1802178000	1802185200
-u	49.65	9.87	Faschingszug anschl. Faschingstreiben um die	Kirchheim	1802005200	1802023200
+u	49.65	9.87	Faschingszug	Kirchheim	1802005200	1802023200
 u	49.68	6.88	Karnevalsumzug	Reinsfeld	1801314000	1801349940
-u	49.78	11.18	Aufruf zur Teilnahme am Faschingsumzug am in	Ebermannstadt	1801990800	1802037600
-u	49.78	9.38	Faschingszug zum Dorfplatz	Dorfprozelten	1802001600	1802005200
+u	49.78	9.38	Faschingszug zum Dorfplatz	Dorfprozelten	1802001600	1802016000
 u	49.80	11.03	Faschingsumzug	Buttenheim	1802178000	1802192400
-u	49.85	9.17	Faschingsumzug	Elsenfeld	1802005200	1802008800
-u	49.92	9.13	Kreiskarnevalszug des NCV	Niedernberg	1802178000	1802181600
-u	49.92	9.13	NCV-Kinderfaschingszug	Niedernberg	1801917180	1801920780
+u	49.85	9.17	Faschingsumzug	Elsenfeld	1802005200	1802019600
+u	49.92	9.13	Kreiskarnevalszug des NCV	Niedernberg	1802178000	1802192400
+u	49.92	9.13	NCV-Kinderfaschingszug	Niedernberg	1801917180	1801931580
 u	49.94	9.86	Faschingszug	Thüngen	1801919460	1801927800
-u	49.97	10.89	Faschingsumzug der Faschingsvereinigung	Breitengüßbach	1802178000	1802192400
-u	50.02	7.00	Fastnachtsumzug 2027	Bausendorf	1801954800	1802041199
+u	49.97	10.89	Faschingsumzug	Breitengüßbach	1802178000	1802192400
 u	50.02	7.00	Fastnachtsumzug 2027	Bausendorf	1801990800	1802037600
+u	50.02	7.00	Fastnachtsumzug 2027	Bausendorf	1801990800	1802037659
 u	50.16	6.76	FastNACHTumzug	Niederstadtfeld	1801933860	1801948260
 u	50.20	9.97	Faschingsumzug	Oberthulba	1801314000	1801324800
-u	50.32	7.84	Fastnachtsumzug	Weinähr	1802005860	1802012400
-u	50.35	8.18	Kinder-Fastnachtsumzug mit After-Zug-Party	Brechen	1801402380	1801436340
+u	50.32	7.84	Fastnachtsumzug	Weinähr	1802005860	1802020260
+u	50.35	8.18	Kinder-Fastnachtsumzug	Brechen	1801402380	1801436340
 u	50.53	7.42	Karnevalszug	Niederbreitbach	1802005200	1802019600
 u	50.72	9.90	Rosenmontagsumzug	Rasdorf	1802089800	1802127540
-u	50.88	7.62	Karnevalszug Schönenbach	Waldbröl	1800713460	1800720000
+u	50.88	7.62	Karnevalszug Schönenbach	Waldbröl	1800713460	1800727860
 u	50.88	7.62	Karnevalszug der WKG durch Waldbröl	Waldbröl	1801401060	1801416600
-u	51.38	10.33	Großer Karnevalsumzug mit anschließender	Leinefelde-Worbis	1802005200	1802023200
+u	51.38	10.33	Großer Karnevalsumzug	Leinefelde-Worbis	1802005200	1802023200
 u	51.38	14.24	Großer Rosenmontagsumzug	Wittichenau	1802089800	1802102400
 u	51.38	14.24	Weiberfaschingsumzug	Wittichenau	1801917000	1801929600
-u	52.08	7.48	Fahrt zum Rosenmontagsumzug nach Münster	Nordwalde	1802077200	1802091600
-u	52.08	7.48	Planung Fahrt zum Rosenmontagsumzug Münster	Nordwalde	1799085600	1799100000
 u	52.31	13.03	Fastnachten - Umzug und Zempern	Michendorf	1801904400	1801951200
-u	53.50	13.75	Karnevalsumzug des Friedländer Karnevalklubs	Strasburg	1800104400	1800118800
+u	53.50	13.75	Karnevalsumzug	Strasburg	1800104400	1800118800
 z	47.57	10.70	Füssen aktuell	https://www.fuessenaktuell.de/index.php/feed/
-z	47.62	7.66	Münzenwoche CoinsWeekly	https://neu.muenzenwoche.de/feed/
-z	47.62	7.66	Münzenwoche CoinsWeekly	https://new.coinsweekly.com/feed/
-z	48.14	11.57	Luftfahrtmagazin	https://www.luftfahrtmagazin.de/en/feed
-z	48.14	11.57	Luftfahrtmagazin	https://www.luftfahrtmagazin.de/feed
 z	49.11	10.75	Altmühl-Bote	https://www.nordbayern.de/franken/weissenburg-gunzenhausen?isRss=true
-z	49.20	8.28	GazeteFutbol	https://gazetefutbol.de/feed/
 z	49.23	7.00	Saarbrücker Zeitung	https://www.saarbruecker-zeitung.de/feed.rss
 z	49.45	11.08	Nürnberger Nachrichten	https://www.nn.de/?isRss=true
-z	50.00	8.27	ZDFheute	https://www.zdfheute.de/rss/zdf/nachrichten
-z	50.14	8.57	Tichys Einblick	https://www.tichyseinblick.de/feed/
 z	50.83	12.92	BLICK.de	https://www.blick.de/feeds/latest
 z	50.83	12.92	Freie Presse	https://www.freiepresse.de/feed.atom
-z	51.00	10.00	Frankfurter Allgemeine Zeitung	https://www.faz.net/rss/aktuell/
 z	51.27	7.18	Westdeutsche Zeitung	https://www.wz.de/feed.rss
-z	51.32	9.50	Contraste	https://www.contraste.org/feed/
-z	51.34	12.37	KiPPE	https://www.kippe-leipzig.de/?format=feed&type=rss
 z	51.36	7.47	Westfalenpost	https://www.wp.de/rss
 z	51.45	7.01	Westdeutsche Allgemeine Zeitung	https://www.waz.de/rss
 z	51.51	7.47	Ruhr Nachrichten	https://www.ruhrnachrichten.de/feed/
 z	51.73	10.25	Harz Kurier	https://www.harzkurier.de/rss
 z	51.76	14.33	Der Märkische Bote	https://maerkischer-bote.de/feed
-z	52.10	9.93	Hilde News	https://hilde-news.de/feed.php
 z	52.26	9.76	LeineBlitz	https://www.leineblitz.de/feed/
 z	52.27	10.52	Braunschweiger Zeitung	https://www.braunschweiger-zeitung.de/rss
-z	52.52	13.38	4P	https://www.4p.de/feed
-z	52.52	13.38	BERLIN LIVE	https://www.berlin-live.de/feed
 z	52.52	13.38	Berliner Morgenpost	https://www.morgenpost.de/rss
-z	52.52	13.38	Bild	https://www.bild.de/feed/home.xml
-z	52.52	13.38	Der Westen	https://www.derwesten.de/feed
-z	52.52	13.38	Die Tageszeitung	https://taz.de/!p4608;rss/
-z	52.52	13.38	Itidal	https://itidal.de/feed/
-z	52.52	13.38	Junge Freiheit	https://jungefreiheit.de/feed
-z	52.52	13.38	Junge Welt	https://www.jungewelt.de/feeds/newsticker.rss
-z	52.52	13.38	News38	https://www.news38.de/feed
-z	52.52	13.38	Schlager.de	https://www.schlager.de/feed
-z	52.52	13.38	T-Online	https://www.t-online.de/feed.rss
-z	52.52	13.38	Thüringen24	https://www.thueringen24.de/feed
-z	52.52	13.38	futurezone.de	https://www.futurezone.de/feed
-z	52.52	13.38	makronom.de	https://makronom.de/feed
-z	52.52	13.38	moin.de	https://www.moin.de/feed
-z	52.52	13.38	nd	https://www.nd-aktuell.de/rss/aktuell.php
 z	53.08	8.81	Bremer Tageszeitungen	https://www.weser-kurier.de/?view=rss
-z	53.55	10.00	Der Spiegel	https://www.spiegel.de/schlagzeilen/index.rss
-z	53.55	10.00	Deutschland-Kurier	https://deutschlandkurier.de/feed/
 z	53.55	10.00	Hamburger Abendblatt	https://www.abendblatt.de/rss
 z	53.63	11.41	Schwerin lokal	https://schwerin-lokal.de/feed/
 z	54.30	9.66	Rendsburger News	https://rendsburger.news/feed/

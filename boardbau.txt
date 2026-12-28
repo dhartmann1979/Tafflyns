@@ -1,1 +1,1 @@
-c6d21a222334eaa56d30d2a95983e272d1f7513d waveshare-amoled-175 t-deck bruecke-esp32 bruecke-esp32c3 bruecke-esp32s3
+b261cd1a21d808db230dbdd7b6aa06fc84487a49 waveshare-amoled-175 t-deck bruecke-esp32 bruecke-esp32c3 esp32-devkit nm-tv-154

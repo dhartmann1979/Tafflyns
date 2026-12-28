@@ -140,6 +140,8 @@ const DINGE={
  karte:B=>B.kasten([0,-.04,0],[.008,.08,.15],'#ffd062',.003,ST.tuch).kasten([.005,-.04,0],[.006,.05,.09],'#e2705c',.002,ST.tuch),
  popcorn:B=>{B.rohr([[0,-.2,0,.02],[0,-.2,0,.06],[0,-.03,0,.09],[0,-.02,0,.08]],'#fff6ea',ST.tuch,16);for(let i=0;i<6;i++){const w=i*TAU/6;B.rohr([[Math.cos(w)*.062,-.198,Math.sin(w)*.062,.012],[Math.cos(w)*.088,-.03,Math.sin(w)*.088,.016]],'#d9384e',ST.tuch,6)}for(let i=0;i<16;i++){const w=i*2.4,r2=.02*Math.sqrt(i);B.kugel([Math.cos(w)*r2,.0+.03*saat(i)-r2*.25,Math.sin(w)*r2],[.024,.021,.024],i%3?'#fff3cf':'#ffe08a',ST.tuch,5)}return B},
  zeitung:B=>{for(const q of[-1,1]){B.kasten([.0,-.04,q*.115],[.008,.3,.225],'#fbf6ea',.003,ST.tuch);B.kasten([-.006,.07,q*.115],[.004,.03,.17],'#5a4a6a',.001,ST.tuch);for(let i=0;i<6;i++)B.kasten([-.006,.02-i*.03,q*.115],[.004,.009,i%3==2?.12:.18],'#a89cb8',.001,ST.tuch)}return B},
+ hantel:B=>{B.rohr([[0,0,-.86,.02],[0,0,.86,.02]],'#cfd6e8',ST.lack,10);for(const q of[-1,1])for(const[d,r2,f]of[[.66,.2,'#ef6a4f'],[.725,.16,'#ffd27a'],[.785,.115,'#7fe3d0']])B.rohr([[0,0,q*d-.028,.01],[0,0,q*d-.028,r2*.92],[0,0,q*d-.016,r2],[0,0,q*d+.016,r2],[0,0,q*d+.028,r2*.92],[0,0,q*d+.028,.01]],f,ST.lack,22);return B},
+ seil:B=>{B.rohr(Array.from({length:25},(_,i)=>{const w=i/24*Math.PI;return[Math.pow(Math.sin(w),.75),0,-Math.cos(w)*.62*(1+.1*Math.sin(w)),.016]}),'#ffd062',ST.tuch,7);for(const q of[-1,1])B.rohr([[0,0,q*.56,.03],[0,0,q*.66,.03]],'#ef6a4f',ST.lack,8);return B},
  malen:B=>B.rohr([[0,-.1,0,.01],[0,.08,0,.012]],'#b9784a',ST.horn,8).rohr([[0,.08,0,.014],[0,.1,0,.016]],'#cfd6e8').rohr([[0,.1,0,.016],[0,.125,0,.02],[0,.16,0,.003]],'#ff5f86',ST.tuch,8),
  kochen:B=>B.rohr([[0,-.1,0,.011],[0,.1,0,.012]],'#b9784a',ST.horn,8).kugel([0,.13,0],[.014,.04,.032],'#c98c52',ST.horn),
  basteln:B=>B.rohr([[0,-.1,0,.013],[0,.1,0,.012]],'#b9784a',ST.horn,8).kasten([0,.12,0],[.13,.045,.045],'#aab4c8',.012),
@@ -496,3 +498,67 @@ const CSS=`#blase{position:absolute;left:0;top:0;z-index:2;pointer-events:none;v
 .museum ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px 24px}#zeitung.museum li{display:flex;gap:14px;align-items:center}#zeitung.museum li canvas{width:66px;height:66px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #ffd98a}.museum time{font-size:15px;color:#ffd98a;font-weight:700}#zeitung.museum li b{font-size:18px}#zeitung.museum li span{color:#d3ebe4}@media(max-width:480px){#karte:has(#lesen:not([hidden])){flex-wrap:wrap}#karte #lesen{order:9;width:100%}}@media(max-width:760px){#zeitung.museum{padding:20px 18px 26px}#zeitung.museum .ahn{grid-template-columns:1fr 1fr;gap:20px 14px}.museum .ra{padding:8px}#blase b{font-size:17px}#blase canvas{width:72px;height:72px}}
 @media(prefers-reduced-motion:no-preference){#blase.da>div{animation:blase 3.6s ease-in-out infinite}@keyframes blase{50%{translate:0 -3px}}}`;
 return{bauen,glas,blase,waende,rundgang,laden,erinnerungen,zeitreise,ahnen,PLATZ:[44,.95,2.55]}};
+// ---------------------------------------------------------------- Gym (Daniel, 28.12.2026: „Beschäftigung Gym also Sport fehlt noch.“)
+// Dieselben fünf Sportarten wie auf den Geräten (docs/38). Steht wie museum.js auf dem Pi in himmel.js, weil die Seite selbst voll ist
+const GYMTEILE=({GY,box,dreh,kugel,flaeche,farbe,licht,schriftzug,zimmer,lampe,ort,fassade,weich,rohr,netz,pflanze,boden,TAU,cl,mix,BUCHSTABEN})=>{
+Object.assign(BUCHSTABEN,{G:['0111','1000','1011','1001','0111']});BUCHSTABEN.M||=['10001','11011','10101','10001','10001'];
+const[X,Z]=GY,T=5,W=13.2,HELL='#fff1d6',WAND='#3f8f8a',ROT='#ef6a4f',GELB='#ffd27a',DUNKEL='#2f2a4a',STAHL='#cfd6e8',MATTE=['#7a8ff0','#ff9fb2'];
+const in3=m=>{const r={raum:m.r},p=m.p;return{w:(x,y,z,w,h,d,f,o)=>weich(...p(x,y,z),w,h,d,f,{...r,...o}),t:(l,ra,f,o)=>rohr(l.map(v=>p(...v)),ra,f,{...r,...o}),d:(x,y,z,l,f,o)=>dreh(...p(x,y,z),l,f,{rand:0,...r,...o}),k:(x,y,z,q,f,o)=>kugel(...p(x,y,z),q,f,{rand:0,...r,...o})}};
+// Scheibe quer zur Stange: l = [Halbmesser, Abstand] entlang x
+const rolle=(x,y,z,l,f,o={})=>netz(26,l.length-1,(u,v)=>{const i=Math.round(v*(l.length-1)),a=u*TAU,[q,d]=l[i],b=l[Math.min(i+1,l.length-1)],c=l[Math.max(i-1,0)],s=Math.hypot(b[0]-c[0],b[1]-c[1])||1,n=(b[1]-c[1])/s,e=-(b[0]-c[0])/s;return[[x+d,y+Math.cos(a)*q,z+Math.sin(a)*q],[e,Math.cos(a)*n,Math.sin(a)*n]]},f,o);
+const scheibe=(x,y,z,q,d,f,o)=>rolle(x,y,z,[[.001,-d],[q*.9,-d],[q,-d*.6],[q,d*.6],[q*.9,d],[.001,d]],f,o);
+// Laufband, die Laufrichtung ist rechts
+const laufband=(m,M,x,z,f)=>{M.w(x,.02,z,1.75,.2,.86,'#4a4668',{k:9});m.b(x-.05,.215,z,1.45,.02,.6,'#1f1b33',{linie:0});for(let i=0;i<7;i++)m.b(x-.68+i*.21,.236,z,.025,.004,.6,'#57527a',{linie:0});for(const a of[-1,1]){m.b(x-.05,.21,z+a*.36,1.5,.05,.09,f,{linie:0});M.t([[x+.68,.2,z+a*.36],[x+.84,.92,z+a*.36],[x+.8,1.02,z+a*.36],[x+.3,.86,z+a*.36]],.03,STAHL,{n:8})}
+ M.w(x+.86,.92,z,.12,.36,.72,DUNKEL,{k:6});m.b(x+.792,1.0,z,.01,.2,.5,'#7fe3d0',{em:.9,linie:0});for(let i=0;i<4;i++)m.b(x+.784,1.03,z-.18+i*.12,.006,.05+.03*(i%3),.06,DUNKEL,{linie:0})};
+const TRAMP=[2.35,2.5],PLATZE=[{o:[-4.75,1.35],zu:[1,0]},{o:[.45,3.35],zu:[.3,1]},{o:[-1.9,1.75],zu:[0,1]},{o:[5.1,3.25],zu:[-.35,1]},{o:TRAMP,zu:[.2,1]},{o:[-4.75,3.25],zu:[1,0]},{o:[3.75,3.9],zu:[.2,1]}],ART=[0,1,2,3,4,0,3],HOCH=[.235,.03,.12,.07,.5,.235,.07];
+const TUT=[['joggt auf dem Laufband','läuft den ersten Kilometer'],['springt Seil','schafft zwanzig Sprünge am Stück'],['stemmt Hanteln','übt mit der Hantel'],['dehnt sich','macht sich ganz lang'],['hüpft Trampolin','springt bis fast an die Decke']];
+function bauen(){
+ box(X,-.05,Z+T/2,W+.4,.25,T+.4,'#f3dcc0');for(const a of[-1,1])box(X+a*W/2,.2,Z+T/2,.3,2.75,T,WAND),box(X+a*W/2,.2,Z+T,.38,2.75,.32,HELL);box(X,.2,Z-.12,W,2.75,.2,WAND);box(X,2.95,Z+T/2,W+.6,.22,T+.6,HELL);
+ // Tonnendach mit bunten Bahnen, vorn ein Giebel mit Fenster
+ {const n=18,R=W/2+.25,h=2.05,P=(i,z)=>{const a=Math.PI*(1-i/n);return[X+Math.cos(a)*R,3.17+Math.sin(a)*h,z]},v=Z+T+.1,r=Z-.2;for(let i=0;i<n;i++){const f=farbe([ROT,ROT,HELL][i%3]),a=P(i,v),b=P(i+1,v),c=P(i+1,r),d=P(i,r);flaeche(a,b,c,d,f,0,0,0);flaeche([a[0],3.17,v-.12],[b[0],3.17,v-.12],[b[0],b[1]-.05,v-.12],[a[0],a[1]-.05,v-.12],farbe('#56a7a0'),0,0,0);flaeche([b[0],3.17,r+.02],[a[0],3.17,r+.02],[a[0],a[1],r+.02],[b[0],b[1],r+.02],farbe(WAND),0,0,0)}
+  rohr(Array.from({length:n+1},(_,i)=>P(i,v)),.11,HELL,{n:8});rohr(Array.from({length:n+1},(_,i)=>P(i,r)),.09,HELL,{n:7})}
+ // Name und eine große Hantel über dem Eingang
+ box(X,3.3,Z+T+.1,3.5,1.34,.12,DUNKEL);schriftzug('GYM',X-1.28,4.42,Z+T+.19,.158,GELB);for(const a of[-1,1])licht(X+a*1.95,4,Z+T+.5,GELB,0,1.5);
+ {const y=6.05,z=Z+T-.35;for(const a of[-1,1])rohr([[X+a*.75,5.05,z],[X+a*.62,y-.05,z]],.07,HELL,{n:8});rohr([[X-2.75,y,z],[X+2.75,y,z]],.1,STAHL,{n:10});for(const a of[-1,1])for(const[d,q,f]of[[1.75,.86,ROT],[2.12,.7,GELB],[2.44,.5,'#7fe3d0']])scheibe(X+a*d,y,z,q,.15,f);for(const a of[-1,1])licht(X+a*2,y,z+.6,a<0?'#ff9a7a':'#7fe3d0',0,1.5)}
+ fassade(X,Z,W,T,1);
+ // Vorplatz: Startlinie mit Bahnen, Reckstange, Kübel
+ for(let i=0;i<4;i++){const z=Z+T+1.0+i*.78;box(X,-.02,z,11.8,.1,.7,i%2?'#e07a5a':'#d96a4c',{linie:0});box(X,.078,z+.37,11.8,.012,.05,HELL,{linie:0})}for(let i=0;i<8;i++)box(X-5.6,.083,Z+T+.85+i*.39,.32,.01,.2,i%2?HELL:DUNKEL,{linie:0});
+ for(const a of[-1,1]){const x=X+a*7.6,z=Z+T+2.6,y=boden([x,z]);for(const b of[-.8,.8]){rohr([[x+b,y-.1,z],[x+b,y+1.75+.35*(a>0),z]],.06,a<0?ROT:'#7a8ff0',{n:8});kugel(x+b,y+1.7+.35*(a>0),z,.09,GELB,{rand:0})}rohr([[x-.8,y+1.62+.35*(a>0),z],[x+.8,y+1.62+.35*(a>0),z]],.04,STAHL,{n:8});licht(X+a*4,1.2,Z+T+2.4,a<0?'#ffb070':'#7fe3d0',9,0)}
+ innen()}
+function innen(){const m=zimmer(47,'#4d9a94','#d9b48c'),M=in3(m);for(const x of[-4.6,-.9,2.35,5.2])lampe(m,x,2.5);
+ // Streifen an der Wand, Hallenlinien auf dem Boden
+ m.b(0,0,.09,W-.3,.5,.06,'#2f6f6c');m.b(0,.5,.09,W-.3,.07,.07,GELB,{linie:0});m.b(0,2.3,.09,W-.3,.09,.06,ROT,{linie:0});m.b(.45,.034,3.35,1.9,.006,1.6,'#e8896a',{linie:0});
+ laufband(m,M,-4.75,1.35,ROT);laufband(m,M,-4.75,3.25,GELB);
+ // Spiegel, Podest und Hantelständer
+ m.b(-1.9,.66,.12,2.7,1.5,.05,'#e9b872');m.b(-1.9,.72,.15,2.56,1.38,.03,'#bfe3f5',{linie:0,em:.18});for(const a of[-.6,-.35,.5])flaeche(m.p(-1.9+a,.74,.17),m.p(-1.78+a,.74,.17),m.p(-1.4+a,2.07,.17),m.p(-1.52+a,2.07,.17),farbe('#e6f6ff'),47,.2,0);
+ M.w(-1.9,.0,1.75,2.1,.12,1.35,'#5a5478',{k:16});m.b(-1.9,.115,1.75,1.75,.012,1.05,'#7a739c',{linie:0});
+ for(const y of[.2,.56]){m.b(-3.0,y,.42,.1,.05,.4,STAHL);m.b(-.82,y,.42,.1,.05,.4,STAHL);m.b(-1.9,y,.42,2.3,.05,.34,'#8d97b8');for(let i=0;i<5;i++){const x=-2.72+i*.41,q=.075+.012*i,p=m.p(x,y+.05+q,.44),f=[ROT,GELB,'#7fe3d0','#b98bff','#7ccf86'][i],o={raum:47};rohr([[p[0]-.12,p[1],p[2]],[p[0]+.12,p[1],p[2]]],.022,STAHL,{n:6,...o});for(const a of[-1,1])scheibe(p[0]+a*.11,p[1],p[2],q,.035,f,o)}}for(const x of[-3.0,-.82])m.b(x,0,.42,.08,.75,.3,'#6a7398');
+ // Trampolin
+ {const[x,z]=TRAMP;for(let i=0;i<8;i++){const a=i/8*TAU+.2;M.t([[x+Math.cos(a)*.98,0,z+Math.sin(a)*.98],[x+Math.cos(a)*.95,.42,z+Math.sin(a)*.95]],.035,STAHL,{n:7})}M.d(x,.4,z,[[.98,0],[1.06,.03],[1.06,.08],[.98,.12],[.84,.1]],'#7a8ff0',{n:36});M.d(x,.44,z,[[.85,.0],[.84,.05],[.001,.045]],DUNKEL,{n:32});for(let i=0;i<24;i++){const a=i/24*TAU;M.t([[x+Math.cos(a)*.78,.495,z+Math.sin(a)*.78],[x+Math.cos(a)*.88,.505,z+Math.sin(a)*.88]],.01,STAHL,{n:4})}M.d(x,.488,z,[[.24,0],[.001,.004]],GELB,{n:20})}
+ // Matten, Sprossenwand, Bälle
+ for(const[x,z,f]of[[5.1,3.25,MATTE[0]],[3.75,3.9,MATTE[1]]])M.w(x,.03,z,1.25,.05,.78,f,{k:14,n:24});M.t([[5.98,.12,4.3],[6.3,.12,4.3]],.1,'#7ccf86',{n:14});
+ for(const a of[-.55,.55])m.b(4.7+a,0,.24,.09,2.2,.13,'#b9784a');for(let i=0;i<8;i++)M.t([[4.15,.28+i*.25,.27],[5.25,.28+i*.25,.27]],.027,'#e2b27a',{n:7});M.k(3.55,0,.75,.3,ROT,{n:18});M.k(4.08,0,.98,.21,'#7fe3d0',{n:16});
+ // Uhr, Plakat, Trinkbrunnen und Handtücher
+ {const p=m.p(.35,1.95,.13);netz(28,2,(u,v)=>{const a=-u*TAU,q=v==0?.3:v==.5?.27:0;return[[p[0]+Math.cos(a)*q,p[1]+Math.sin(a)*q,p[2]+(v?.05:0)],[0,0,1]]},HELL,{raum:47});M.t([[.35,1.95,.2],[.35,2.15,.2]],.014,DUNKEL,{n:5});M.t([[.35,1.95,.2],[.49,1.9,.2]],.014,ROT,{n:5})}
+ M.w(.95,0,.42,.62,.86,.5,'#8fd3f2',{k:9});M.d(.95,.86,.42,[[.2,0],[.24,.05],[.001,.02]],STAHL,{n:18});M.t([[.95,.9,.32],[.95,1.12,.32],[.95,1.14,.42],[.95,1.06,.46]],.022,STAHL,{n:7});m.b(1.95,1.0,.24,.9,.05,.34,'#b9784a');for(let i=0;i<3;i++)for(let j=0;j<=i%2+1;j++)M.w(1.65+i*.3,1.05+j*.085,.26,.26,.085,.27,['#ff9fb2',HELL,'#8fd0ff'][(i+j)%3],{k:4});
+ M.w(6.05,0,1.0,.5,.95,.9,'#b9784a',{k:12});M.w(6.05,.95,1.0,.6,.06,1.0,HELL,{k:12});for(let i=0;i<3;i++)M.d(6.0,1.01,.7+i*.26,[[.045,0],[.05,.02],[.05,.17],[.025,.22],[.03,.25],[.001,.26]],['#7fe3ff','#ffb05a','#7ccf86'][i],{n:10,em:.25});pflanze(m,6.15,2.1,.8);pflanze(m,-6.15,.6,.85)}
+// ---- Wer wann was macht. Geht wie im Tageslauf über die Wochentage einer Runde
+const flug=(t,i)=>{const u=((t*.8+i*.31)%1+1)%1;return{u,h:4*u*(1-u)}},seil=(t,i)=>((t*1.75+i*.37)%1+1)%1;
+const auf=(n,i,k)=>{const a=ART[n],[x,z]=PLATZE[n].o,o=ort(47,x,z);o[1]+=HOCH[n]-.03;return{o:{r:47,p:o},tut:TUT[a][(i+k)%2],sport:a,gn:n,zu:[o[0]+PLATZE[n].zu[0]*40,o[1],o[2]+PLATZE[n].zu[1]*40]}};
+const plan=(i,k,P,saat)=>{const{o,tut,...x}=auf(((i*3+k*5)%7+7)%7,i,k);return P(o,tut,26+saat*14,x)};
+// Jedes Gerät hat nur einen Platz: Ist es besetzt, geht es zum nächsten freien. Mit dem Maul hebt keiner Hanteln. Ist alles voll, schaut es zu
+const da=[];function nimm(b,tier){const s=b.s;if(s.sport==null)return;for(let j=0;j<7;j++){const n=(s.gn+j)%7,w=da[n];if(tier&&ART[n]==2||w&&w!==b&&w.s.gn==n)continue;da[n]=b;b.s={...s,...auf(n,b.i,b.k)};return}b.s={o:{r:47,p:ort(47,-3.3+b.i%4*.5,4.2)},tut:'schaut beim Training zu',s:14}}
+// Höhe der Sprünge für die Haltung (leben.js), in Einheiten des Körpers
+const sprung=(s,t,i)=>s.sport==4?flug(t,i).h*.72:s.sport==1?Math.max(0,Math.sin((seil(t,i)-.02)*TAU))*.13:0;
+const heben=(t,i)=>{const u=(t*.3+i*.3)%1,k=u<.25?u/.25:u<.5?1:u<.8?1-(u-.5)/.3:0;return k*k*(3-2*k)};
+function tut(b,h,t,dt){const a=b.s.sport,i=b.i;h.winken=0;h.schauY=.05;h.schauX*=.4;if(a==0){h.laufen=1;b.weg+=Math.min(dt,.1)*2.3;h.mund=.25+.2*Math.sin(t*3)}else if(a==1){h.winken=.3}
+ else if(a==2){const e=heben(t,i);h.halten=.3*(1-e);h.winken=e*.92/(.78+.22*Math.sin(h.zeit*11+.5));h.druck=.05*(1-e);h.mund=e>.8?.4:0;h.schauY=.35*e}
+ else if(a==3){const e=Math.sin(t*.9+i);h.neig=.4*e;h.winken=.55+.25*Math.abs(e);h.druck=-.05*Math.abs(e)}
+ else if(a==4){const f=flug(t,i),k=Math.max(0,1-f.h*5);h.winken=.25+.6*f.h;h.druck=.13*k-.05*(1-k);h.mund=f.h>.6?.7:.2}}
+// Hantel und Seil liegen in beiden Händen
+const M9=new Float32Array(29*12);
+function geraet(b,s,t,an,ma,malen,tier){const a=b.s.sport,o=(i,x)=>M9[i]=x;if(a!=1&&a!=2)return;let v,c=1,q=0,r=1;
+ if(a==2){const e=heben(t,b.i);v=[.52-.44*e,.34+.68*e+.1*Math.sin(e*Math.PI),0]}
+ else{const w=-(seil(t,b.i)-.27)*TAU-Math.PI/2,H=.43*.89/ma;c=Math.cos(w);q=Math.sin(w);r=q<0?mix(.66,.5,-q):mix(.66,.82,q);v=[0,H,0]}
+ for(let i=0;i<29;i++){const k=i*12;o(k,c*r);o(k+1,-q);o(k+4,q*r);o(k+5,c);o(k+10,1)}malen(a==1?'seil':'hantel',M9,an(v),ma)}
+return{bauen,plan,nimm,sprung,tut,geraet}};

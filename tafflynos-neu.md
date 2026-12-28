@@ -1,6 +1,7 @@
-0.5.30
+0.5.31
 **Neu**
 
-- Ist bei einem Tafflyn das Licht aus, wird auch sein Display auf der Startseite dunkel. Bisher sah es dort immer hell aus. Unter Pflegen steht jetzt „Licht an“ oder „Licht aus“.
-- Tafflyns mit einer Version vor 1.12.0 melden ihr Licht noch nicht von selbst. Bei ihnen stimmt die Anzeige, solange du das Display groß geöffnet hast.
-- Geprüft ist das im Browser mit nachgebauter Basis, auf einem echten Raspberry Pi noch nicht.
+- Tafflyns Welt hat jetzt ein Gym. Drinnen wird mit Hanteln trainiert, gejoggt und gesprungen, Bruno ist der Trainer.
+- An der Fernbedienung steht unter „Spielen“ der Punkt „Sport“ mit Joggen, Seilhüpfen, Hanteln, Dehnen und Trampolin. Mag dein Tafflyn gerade nicht, sagt es dir, warum.
+- Startseite: Was gerade nicht geht, ist grau, etwa Füttern und Spielen, solange ein Tafflyn schläft oder noch im Ei steckt. Antippen nennt den Grund. Ein Ei kannst du unter Pflegen wärmen.
+- Geprüft ist das im Browser mit einer nachgebauten Basis, auf einem echten Raspberry Pi noch nicht.

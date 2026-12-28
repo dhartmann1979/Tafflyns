@@ -121,7 +121,8 @@ static u32 MarkeKurz (u32 nTag)
 }
 
 CMonitor::CMonitor (CNetSubSystem *pNetz, boolean bWLAN)
-:	m_pNetz (pNetz), m_bWLAN (bWLAN), m_pWert (new TWert[Platz]), m_nWerte (0), m_nMinuten (0), m_nWarte (0), m_nAufgaben (0),
+:	m_pB (new TBWert[Platz]), m_nB (0), m_nBErster (0), m_nBWarte (0), m_nBInMinute (0), m_nBGehoert (0), m_nBGesendet (0), m_nBLetzt (0), m_nBSumme (),
+	m_pNetz (pNetz), m_bWLAN (bWLAN), m_pWert (new TWert[Platz]), m_nWerte (0), m_nMinuten (0), m_nWarte (0), m_nAufgaben (0),
 	m_nSumme (), m_nInMinute (0), m_nRein (0), m_nRaus (0), m_nPakete (0), m_nStrom (0), m_nKarte (0), m_nKarteFrei (0), m_nEmpfang (0)
 {
 	SetName ("monitor");
@@ -163,6 +164,7 @@ void CMonitor::Run (void)
 		}
 		nTakt++;
 		Messen ();
+		if (nTakt % BTakt == 0) BrueckeMessen ();
 		if (g_Zustand.bNeustart) Merken ();
 	}
 }
@@ -222,6 +224,37 @@ void CMonitor::Messen (void)
 	m_nInMinute = 0;
 }
 
+void CMonitor::BrueckeMessen (void)
+{
+	CBruecke *pB = CBruecke::Get ();
+	const tafflyn::draht::HardwareWerte *w = pB ? pB->Werte () : 0;
+	if (!w) { m_nBLetzt = 0; return; }
+	const u64 t = Uhr ();
+	// Nach einer Lücke oder einem Neustart der Brücke beginnt die Kurve neu: Ein Sprung in der Nummer sagt es der Seite
+	if (!m_nBLetzt || w->gehoert < m_nBGehoert || w->gesendet < m_nBGesendet)
+	{
+		m_nB += Platz, m_nBErster = m_nB, m_nBGehoert = w->gehoert, m_nBGesendet = w->gesendet, m_nBLetzt = t;
+		return;		// Pakete je Sekunde gibt es erst mit dem zweiten Bericht
+	}
+	const unsigned nMs = (t - m_nBLetzt) * 1000 / Frequenz ();
+	TBWert &B = m_pB[m_nB++ % Platz];
+	auto rate = [&] (u32 n) { const u64 r = nMs ? (u64) n * 10000 / nMs : 0; return (s16) (r > 30000 ? 30000 : r); };
+	const u32 nFrei = pB->Frei () / 1024;
+	B = {{(s16) w->last, w->grad, (s16) (nFrei > 30000 ? 30000 : nFrei), w->rssi, rate (w->gehoert - m_nBGehoert), rate (w->gesendet - m_nBGesendet)}};
+	m_nBGehoert = w->gehoert, m_nBGesendet = w->gesendet, m_nBLetzt = t;
+	for (unsigned i = 0; i < 6; i++) if (i != 1) m_nBSumme[i] += B.w[i]; else if (!m_nBInMinute || B.w[1] > m_nBSumme[1]) m_nBSumme[1] = B.w[1];
+	if (++m_nBInMinute < 60000 / TaktMs / BTakt) return;
+	if (const u32 nUhr = CTimer::Get ()->GetUniversalTime (); nUhr > 1780000000)
+	{
+		if (m_nBWarte == Buendel) Merken ();
+		datenbank::TMinute &M = m_BWarte[m_nBWarte++];
+		M.nZeit = nUhr / 60 * 60;
+		for (unsigned i = 0; i < 6; i++) M.w[i] = i == 1 ? m_nBSumme[1] : m_nBSumme[i] / (int) m_nBInMinute;
+	}
+	memset (m_nBSumme, 0, sizeof m_nBSumme);
+	m_nBInMinute = 0;
+}
+
 // ---------------------------------------------------------------- Ausgabe
 namespace
 {
@@ -233,11 +266,11 @@ struct TText
 };
 }
 
-unsigned CMonitor::Stand (char *pZiel, unsigned nMax, unsigned nAb)
+unsigned CMonitor::Stand (char *pZiel, unsigned nMax, unsigned nAb, boolean bKurz)
 {
 	TText Z = {pZiel, nMax, 0};
 	CString T;
-	const unsigned nErster = m_nWerte > 600 ? m_nWerte - 600 : 0;
+	const unsigned nHoechstens = bKurz ? 240 : 600, nErster = m_nWerte > nHoechstens ? m_nWerte - nHoechstens : 0;
 	if (nAb < nErster || nAb > m_nWerte) nAb = nErster;
 	const u32 nGesamt = s_nSpeicher;
 	CBruecke *pB = CBruecke::Get ();
@@ -257,18 +290,42 @@ unsigned CMonitor::Stand (char *pZiel, unsigned nMax, unsigned nAb)
 	return Z.nMax ? Z.n : 0;
 }
 
+unsigned CMonitor::Bruecke (char *pZiel, unsigned nMax, unsigned nAb)
+{
+	CBruecke *pB = CBruecke::Get ();
+	if (!pB) return 0;
+	const unsigned nErster = m_nB - m_nBErster > 600 ? m_nB - 600 : m_nBErster;
+	if (nAb < nErster || nAb > m_nB) nAb = nErster;
+	TText Z = {pZiel, nMax, 0};
+	CString T;
+	T.Format ("{\"takt\":%u,\"nr\":%u,\"vor\":%u,", TaktMs * BTakt, nAb, m_nBLetzt ? (unsigned) ((Uhr () - m_nBLetzt) * 1000 / Frequenz ()) : 0);
+	pB->WerteJson (&T);
+	T.Append (",\"werte\":[");
+	Z.An (T);
+	for (unsigned i = nAb; i < m_nB; i++)
+	{
+		const s16 *w = m_pB[i % Platz].w;
+		T.Format ("%s[%d,%d,%d,%d,%d,%d]", i > nAb ? "," : "", w[0], w[1], w[2], w[3], w[4], w[5]);
+		Z.An (T);
+	}
+	Z.An ("]}");
+	return Z.nMax ? Z.n : 0;
+}
+
 void CMonitor::Merken (void)
 {
+	if (m_nBWarte && datenbank::VerlaufSchreiben ("bruecke", m_BWarte, m_nBWarte)) m_nBWarte = 0;
+	else if (m_nBWarte == Buendel) memmove (m_BWarte, m_BWarte + 1, --m_nBWarte * sizeof m_BWarte[0]);
 	if (m_nWarte && datenbank::VerlaufSchreiben ("pi", m_Warte, m_nWarte)) m_nWarte = 0;
 	else if (m_nWarte == Buendel) memmove (m_Warte, m_Warte + 1, --m_nWarte * sizeof m_Warte[0]);
 }
-unsigned CMonitor::Verlauf (char *pZiel, unsigned nMax, unsigned nTage)
+unsigned CMonitor::Verlauf (char *pZiel, unsigned nMax, unsigned nTage, boolean bBruecke)
 {
 	Merken ();
 	const u32 nUhr = CTimer::Get ()->GetUniversalTime ();
 	CString A;
 	A.Format ("{\"uhr\":%u,\"minuten\":[", nUhr);
-	datenbank::VerlaufLesen ("pi", nUhr - nTage * 86400, nTage <= 1 ? 60 : nTage <= 7 ? 600 : nTage <= 31 ? 3600 : 43200, &A, 1500);
+	datenbank::VerlaufLesen (bBruecke ? "bruecke" : "pi", nUhr - nTage * 86400, nTage <= 1 ? 60 : nTage <= 7 ? 600 : nTage <= 31 ? 3600 : 43200, &A, 1500);
 	A.Append ("]}");
 	if (A.GetLength () > nMax) return 0;
 	memcpy (pZiel, (const char *) A, A.GetLength ());

@@ -53,10 +53,13 @@ void CEinzug::Laden (void)
 void CEinzug::Run (void)
 {
 	Laden ();
+	unsigned nRunde = 0;
 	while (1)
 	{
-		CScheduler::Get ()->MsSleep (500);
+		CScheduler::Get ()->MsSleep (m_pKoffer ? 20 : 500);
 		if (!m_bBereit) continue;
+		Rueckweg (CTimer::Get ()->GetUptime ());
+		if (m_pKoffer && ++nRunde % 25) continue;
 		const unsigned t = CTimer::Get ()->GetUptime ();
 		if (const u32 n = m_nKlaeren) m_nKlaeren = 0, m_Einzug.entscheide (n, m_bKlaerenWeg);
 		if (!m_nBitte && t >= m_nWieder && plattform::uhrzeit () && m_Einzug.schritt () == Einzug::Schritt::Ruhe)
@@ -87,6 +90,127 @@ void CEinzug::Run (void)
 		const unsigned nUhr = plattform::uhrzeit ();
 		for (unsigned i = 0; i < m_Einzug.anzahl (); i++) if (GeradeEingezogen (m_Einzug.eintraege ()[i].id, nUhr) && CBruecke::Get ()) CBruecke::Get ()->Ausgezogen (m_Einzug.eintraege ()[i].id, 4);
 	}
+}
+
+// ---------------------------------------------------------------- Rückweg auf ein leeres Gerät oder in die App
+void CEinzug::KofferWeg (void)
+{
+	delete [] m_pKoffer;
+	m_pKoffer = 0, m_nKoffer = 0, m_nBitten = 0, m_nAngebot = 0;
+}
+void CEinzug::Rueckweg (unsigned nJetzt)
+{
+	if (const u32 n = m_nZurueck)
+	{
+		const char *p = m_Einzug.zurueck (n);
+		m_pRueckMeldung = p, m_nZurueck = 0;
+	}
+	if (const u32 n = m_nBleibt) m_pRueckMeldung = m_Einzug.bleibtDoch (n), m_nBleibt = 0;
+	const EinzugEintrag *e = m_Einzug.rueckweg ();
+	if (m_pKoffer && (!e || e->kennung != m_Angebot.kennung)) KofferWeg ();
+	if (e && !m_pKoffer)		// auch nach einem Neustart
+	{
+		CString N;
+		N.Format ("wesen/koffer/%08x", e->kennung);
+		const int n = datenbank::Groesse (N);
+		u8 *p = n > 0 && n <= (int) besuch::kKofferMax ? new u8[n] : 0;
+		if (!p || datenbank::Lesen (N, p, n) != (unsigned) n || !rueckwegAus (*e, p, n, m_Angebot))
+		{
+			delete [] p;
+			m_pRueckMeldung = "Sein Koffer ist gerade nicht lesbar. Es bleibt in Tafflyns Welt.";
+			if (*m_Einzug.bleibtDoch (e->kennung)) CScheduler::Get ()->MsSleep (2000);	// der Koffer ging schon hinaus, das klärt der Mensch
+			return;
+		}
+		m_pKoffer = p, m_nKoffer = n;
+	}
+	// Bitten in der Reihenfolge, in der sie kamen. Dazwischen darf das Speichern dauern
+	for (unsigned k = 0; k < m_nBitten; k++)
+	{
+		const TBitte B = m_Bitte[k];
+		CBesuch *pBesuch = CBesuch::Get ();
+		if (B.nWas == 17)
+		{
+			const EinzugEintrag *w = m_Einzug.rueckweg ();
+			const boolean bDran = w && w->kennung == B.nKennung;
+			if (bDran && m_Einzug.angekommen (B.nKennung, B.nWert))
+			{
+				CLogger::Get ()->Write (Von, LogNotice, "Ein Tafflyn ist aus Tafflyns Welt zurückgezogen");
+				KofferWeg ();
+			}
+			else if (bDran) continue;
+			if (B.bApp && pBesuch) pBesuch->Antworte (B.Frage, B.IP, B.nPort, (const u8 *) "ja", 2, 0);	// auch wenn die erste Antwort verloren ging
+			break;
+		}
+		if (!m_pKoffer || B.nKennung != m_Angebot.kennung || B.nWert >= m_nKoffer) continue;
+		const unsigned nBis = B.nWert + B.n;
+		if (!m_Einzug.gib (B.nKennung, B.nAn, nBis, m_nKoffer, nJetzt)) continue;
+		for (unsigned i = B.nWert; i < nBis && i < m_nKoffer;)
+			if (B.bApp)
+			{
+				if (pBesuch) pBesuch->Antworte (B.Frage, B.IP, B.nPort, m_pKoffer, m_nKoffer, i);
+				i += besuch::kStueck;
+			}
+			else
+			{
+				const unsigned l = m_nKoffer - i < draht::kKofferStueck ? m_nKoffer - i : draht::kKofferStueck;
+				if (CBruecke::Get ()) CBruecke::Get ()->Koffer (m_Angebot.kennung, i, m_Angebot.fassung, m_pKoffer + i, l);
+				i += l;
+			}
+	}
+	m_nBitten = 0;
+	CBruecke *pB = CBruecke::Get ();
+	if (!pB || !pB->Offen ()) { m_bLeer = FALSE, m_nAngebot = 0; return; }
+	const u32 nAn = m_Einzug.vergeben (nJetzt);
+	if (m_pKoffer)
+	{
+		if (m_nAngebot && nJetzt - m_nAngebot < 5 && nAn == m_Angebot.an) return;
+		m_Angebot.an = nAn, m_nAngebot = nJetzt, m_bLeer = FALSE;
+		pB->Rueckweg (&m_Angebot);
+	}
+	else if (!m_bLeer) pB->Rueckweg (0), m_bLeer = TRUE;	// ging das verloren, vergisst die Brücke es nach zwanzig Sekunden
+}
+void CEinzug::KofferBitte (u32 nKennung, u32 nAn, u32 nStelle, unsigned n, const CIPAddress *pIP, u16 nPort, const besuch::Frage *pFrage)
+{
+	if (!m_pKoffer || nKennung != m_Angebot.kennung || !nAn || !n || n > 16 * draht::kKofferStueck || m_nBitten == sizeof m_Bitte / sizeof m_Bitte[0]) return;
+	TBitte &B = m_Bitte[m_nBitten++];
+	B.nWas = 7, B.nKennung = nKennung, B.nAn = nAn, B.nWert = nStelle, B.n = n, B.bApp = pIP != 0;
+	if (pIP) B.IP = *pIP, B.nPort = nPort, B.Frage = *pFrage;
+}
+void CEinzug::Angekommen (u32 nKennung, u32 nAn, u32 nFassung, const CIPAddress *pIP, u16 nPort, const besuch::Frage *pFrage)
+{
+	if (!m_bBereit || m_nBitten == sizeof m_Bitte / sizeof m_Bitte[0]) return;
+	TBitte &B = m_Bitte[m_nBitten++];
+	B.nWas = 17, B.nKennung = nKennung, B.nAn = nAn, B.nWert = nFassung, B.n = 0, B.bApp = pIP != 0;
+	if (pIP) B.IP = *pIP, B.nPort = nPort, B.Frage = *pFrage;
+}
+boolean CEinzug::Angebot (draht::Rueckweg *r, u32 nFuer)
+{
+	if (!m_pKoffer) return FALSE;
+	const u32 nAn = m_Einzug.vergeben (CTimer::Get ()->GetUptime ());
+	if (nAn && nAn != nFuer) return FALSE;
+	*r = m_Angebot;
+	return TRUE;
+}
+const char *CEinzug::Zurueck (u32 nKennung)
+{
+	if (!m_bBereit) return "Die Liste der Bewohner ist nicht lesbar.";
+	for (unsigned i = 0; i < m_Einzug.anzahl (); i++)
+		if (m_Einzug.eintraege ()[i].kennung == nKennung && m_Einzug.eintraege ()[i].lage == EinzugEintrag::Wohnt)
+		{
+			if (m_nZurueck || m_Einzug.rueckweg ()) return "Es packt schon ein anderes Tafflyn den Koffer.";
+			m_pRueckMeldung = "";
+			m_nZurueck = nKennung;
+			return "";
+		}
+	return "Es wohnt nicht in Tafflyns Welt.";
+}
+const char *CEinzug::BleibtDoch (u32 nKennung)
+{
+	const EinzugEintrag *e = m_Einzug.rueckweg ();
+	if (!e || e->kennung != nKennung) return "Hier ist nichts zu entscheiden.";
+	if (e->gefragt) return "Sein Koffer ist schon auf dem Weg. Sieh bitte dort nach, ob es angekommen ist.";
+	m_nBleibt = nKennung;
+	return "";
 }
 
 const char *CEinzug::Bitte (u32 nTafflyn)
@@ -137,7 +261,19 @@ void CEinzug::Json (CString *pZiel)
 		JsonText (pZiel, e.name[0] ? e.name : "Tafflyn");
 		pZiel->Append ("}");
 	}
-	pZiel->Append ("]}");
+	pZiel->Append ("]");
+	if (const EinzugEintrag *e = m_Einzug.rueckweg ())
+	{
+		const unsigned t = CTimer::Get ()->GetUptime ();
+		// lage 0 wartet, 1 zieht gerade um, 2 niemand weiß, ob es ankam
+		T.Format (",\"rueck\":{\"wer\":%u,\"lage\":%u,\"name\":", e->kennung, m_Einzug.ungewiss (*e, t) ? 2 : m_Einzug.vergeben (t) ? 1 : 0);
+		pZiel->Append (T);
+		JsonText (pZiel, e->name[0] ? e->name : "Tafflyn");
+		pZiel->Append ("}");
+	}
+	pZiel->Append (",\"rueckmeldung\":");
+	JsonText (pZiel, m_pRueckMeldung);
+	pZiel->Append ("}");
 }
 
 unsigned CEinzug::BewohnerJson (CString *pZiel, boolean bErster)
@@ -146,7 +282,7 @@ unsigned CEinzug::BewohnerJson (CString *pZiel, boolean bErster)
 	for (unsigned i = 0; i < m_Einzug.anzahl (); i++)
 	{
 		const EinzugEintrag &e = m_Einzug.eintraege ()[i];
-		if (e.lage != EinzugEintrag::Wohnt) continue;
+		if (e.lage != EinzugEintrag::Wohnt && e.lage != EinzugEintrag::Rueckweg) continue;
 		CString T;
 		T.Format ("%s{\"id\":%u,\"seit\":%u,\"erwachsen\":%u,\"her\":0,\"stufe\":%u,\"form\":%u,\"ton\":%u,\"satt\":%u,\"hell\":%u,\"anhang\":%u,\"beruf\":%u,\"lehrling\":%u,\"farbe\":true,\"da\":true,\"wohnt\":true,\"schlaeft\":false,\"tut\":\"\",\"bild\":\"",
 			  bErster && !n ? "" : ",", e.kennung, e.seit, e.seit, e.stufe, e.form, e.ton, e.satt, e.hell, e.anhang, e.beruf, e.lehrling);

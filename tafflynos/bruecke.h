@@ -19,6 +19,8 @@ public:
 	u32 Kleinster (void) const { return m_nKleinster; }
 	u32 Laufzeit (void) const { return m_nLaufzeit; }
 	u32 Pakete (void) const { return m_nPakete; }
+	const tafflyn::draht::HardwareWerte *Werte (void) const { return m_bWerte && Offen () ? &m_Werte : 0; }	// 0 = noch nichts gemessen oder ältere Firmware
+	void WerteJson (CString *pZiel);	// alles über sie außer den Verläufen, ohne die äußeren Klammern
 	unsigned Kanal (void) const { return m_nKanal; }
 	static CBruecke *Get (void) { return s_pIch; }	// 0 im Einrichtungs-WLAN
 	void Run (void) override;
@@ -42,6 +44,8 @@ public:
 	u32 MoechteAusziehen (void) const;	// am Gerät wurde Ja gesagt. 0 = niemand
 	void Ausgezogen (u32 nTafflyn, u8 nAbStufe);	// auf dem Gerät lebt es nicht mehr. Ein neues Ei dort darf bleiben
 	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk
+	void Rueckweg (const tafflyn::draht::Rueckweg *r);	// wer aus Tafflyns Welt auf ein leeres Gerät möchte, 0 = niemand
+	void Koffer (u32 nKennung, u32 nStelle, u32 nFassung, const u8 *p, unsigned n);
 	const char *Aufnehmen (u32 nID);		// ein neues Gerät ohne WLAN, die Brücke gibt ihm ihres
 	void SchluesselBitte (u32 nTafflyn);		// Antwort kommt an CTafflynRuf::Schluessel()
 
@@ -49,7 +53,7 @@ private:
 	enum TKopplung { Ruhe, WartetPubB, Vergleich };
 	struct TFund { u8 ID[6]; CIPAddress IP; unsigned nGesehen; tafflyn::draht::Hier Hier; };
 	struct TBewohner { u32 nID, nSeit, nErwachsen, nZuletzt; char Name[25]; u8 nStufe, nForm, nTon, nSatt, nHell, nAnhang, nBeruf, nLehrling, bAussehen, nBild, Bild[64], bZieht, bGross; };	// Zeiten in Unix-Sekunden, 0 = noch nicht. bZieht: möchte ausziehen, bGross: ausgewachsen, beides steht nicht im Buch
-	struct TNachbar { s8 rssi; u8 nHer; char Name[25]; u8 nAkku, nMerkmal, nArt; char Tut[61], Gedanke[161]; u32 nID; u8 nBild, Bild[64]; };
+	struct TNachbar { s8 rssi; unsigned nGehoert, nSeit; char Name[25]; u8 nAkku, nMerkmal, nArt; char Tut[61], Gedanke[161]; u32 nID; u8 nBild, Bild[64]; };	// Zeiten in Sekunden seit dem Start
 	struct TRegung { u32 nID; char Was[24]; u16 nNr; u64 nAb, nTutAb; };	// Zeiten in µs seit dem Start
 
 	CBruecke (CNetSubSystem *pNetz);
@@ -85,12 +89,19 @@ private:
 	CIPAddress m_IP;
 	unsigned m_nGehoert, m_nLetzteSuche, m_nLetzterGruss, m_nLetzterTakt;
 	u32 m_nFrei, m_nKleinster, m_nLaufzeit, m_nPakete;
+	tafflyn::draht::HardwareWerte m_Werte;	// ihre letzte Messung
+	boolean m_bWerte;
+	unsigned m_nVerbunden;			// seit wann, Sekunden seit dem Start
 	boolean m_bOhneDisplay;	// die Brücke sagt es im Bericht
 	char m_Version[17];		// ihrer Firmware, erst ab 0.2.0
 	u8 m_nKanal;
 	TNachbar m_Nachbar[24];
 	TRegung m_Regung[24];
-	unsigned m_nNachbarn;
+	unsigned m_nNachbarn, m_nGemeldet;	// die ersten m_nGemeldet nennt die Brücke, in ihrer Reihenfolge. Dahinter: eben noch gehört
+	boolean m_bListeDa;			// zu diesem Bericht kam die Liste an, ihre Nummern gelten
+	void Nachbarn (const u8 *p, unsigned n);
+	void NachbarnAltern (unsigned nJetzt);
+	static boolean Zeigbar (const TNachbar &N, unsigned nJetzt) { return N.nID || nJetzt - N.nSeit > 5; }	// wer es ist, kommt gleich hinterher
 	struct TGeraet { u32 nID, nVersion, nNeu; u8 nLage, nProzent; char Board[25]; unsigned nGesehen; } m_Geraet[24];	// Firmware je Tafflyn, siehe draht.hpp
 	unsigned m_nGeraete;
 	struct TNeuling { u32 nID; s8 nRSSI; u16 nZahl; char Art[16], Name[25]; unsigned nGesehen, nAufnahme; } m_Neuling[8];	// bitten um Aufnahme

@@ -2,6 +2,7 @@
 #include "besuch.h"
 #include "bruecke.h"
 #include "einzug.h"
+#include "moduldienst.h"
 #include "stammbaum.h"
 #include "zustand.h"
 #include <circle/logger.h>
@@ -31,7 +32,33 @@ void CBesuch::Run (void)
 		for (unsigned i = 0; i < m_nGaeste;)
 			if (t > m_Gast[i].nZuletzt + Frist) { CLogger::Get ()->Write (Von, LogNotice, "Ein Tafflyn ist wieder weg"); m_Gast[i] = m_Gast[--m_nGaeste]; }
 			else i++;
+		if (m_nGaeste && t >= m_nHimmel) m_nHimmel = t + 30, Himmel ();
 	}
+}
+
+void CBesuch::Himmel (void)
+{
+	u8 h[tafflyn::Himmel::kBytes], z[b::kKopf + b::kHimmelPaket];
+	if (!CModulDienst::Get () || !CModulDienst::Get ()->Himmel (h)) return;
+	b::kopf (z, b::Art::Funk);
+	const u32 nID = 0x54484D4C;	// steht für die Basis, kein Tafflyn. Die Laufnummer beginnt mit der Uhrzeit, sonst gälte sie nach einem Neustart als schon gehört
+	const u32 nUhr = CTimer::Get ()->GetUniversalTime ();
+	if (!m_nHimmelNr) m_nHimmelNr = nUhr / 30;
+	const unsigned n = b::kKopf + b::baueHimmel (z + b::kKopf, h, nID, m_nHimmelNr++ & 0xFFFF, nUhr);
+	for (unsigned i = 0; i < m_nGaeste; i++)
+	{
+		boolean bSchon = FALSE;
+		for (unsigned k = 0; k < i && !bSchon; k++) bSchon = m_Gast[k].IP == m_Gast[i].IP && m_Gast[k].nPort == m_Gast[i].nPort;
+		if (!bSchon) m_pSocket->SendTo (z, n, MSG_DONTWAIT, m_Gast[i].IP, m_Gast[i].nPort);
+	}
+}
+
+// So heißt eine App beim Rückweg. Geräte haben ihre Kennung im Funk, gleich sein kann das nur durch großen Zufall
+static u32 AppNr (const CIPAddress &rIP)
+{
+	u32 h = 2166136261u;
+	for (unsigned i = 0; i < rIP.GetSize (); i++) h = (h ^ rIP.Get ()[i]) * 16777619u;
+	return h | 1;
 }
 
 void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
@@ -49,8 +76,11 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 		b::kopf (z, b::Art::Hier);
 		memcpy (z + b::kKopf, Name, sizeof Name - 1);
 		m_pSocket->SendTo (z, b::kKopf + sizeof Name - 1, MSG_DONTWAIT, rVon, nPort);
-		if (!CEinzug::Get () || !CEinzug::Get ()->Bietet ()) return;
+		if (!CEinzug::Get ()) return;
 		u8 a[b::kMax];
+		tafflyn::draht::Rueckweg r;
+		if (CEinzug::Get ()->Angebot (&r, AppNr (rVon))) m_pSocket->SendTo (a, b::baueRueckweg (a, r), MSG_DONTWAIT, rVon, nPort);
+		if (!CEinzug::Get ()->Bietet ()) return;
 		m_pSocket->SendTo (a, b::baueAngebot (a), MSG_DONTWAIT, rVon, nPort);
 		return;
 	}
@@ -100,6 +130,20 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 		if (bWeiter) Bitte ();
 		return;
 	}
+	if (a == b::Art::Frage)	// eine App holt ein Tafflyn aus der Welt zurück
+	{
+		b::Frage f;
+		tafflyn::draht::Rueckweg r;
+		if (!CEinzug::Get () || !b::liesFrage (p, n, f)) return;
+		// Ein anderer als der, der den Koffer bekommt, tauscht hier nicht den Schlüssel aus. Ist es schon gestrichen, fehlt ihm vielleicht nur die Antwort
+		if (f.was != 17 && (!CEinzug::Get ()->Angebot (&r, AppNr (rVon)) || r.kennung != f.id)) return;
+		u8 z[32];
+		ZufallsBytes (z, sizeof z);
+		if (!m_Geber.nimm (p, f, z)) return;
+		if (f.was == 7) CEinzug::Get ()->KofferBitte (f.id, AppNr (rVon), f.ab, b::kSchub * b::kStueck, &rVon, nPort, &f);
+		else if (f.l == 4) CEinzug::Get ()->Angekommen (f.id, AppNr (rVon), f.daten[0] | f.daten[1] << 8 | f.daten[2] << 16 | (u32) f.daten[3] << 24, &rVon, nPort, &f);
+		return;
+	}
 	if (a != b::Art::Funk || !b::darf (p + b::kKopf, n - b::kKopf)) return;
 	u8 *q = p + b::kKopf;
 	const unsigned l = n - b::kKopf;
@@ -124,6 +168,12 @@ void CBesuch::Bitte (void)
 	u8 z[b::kMax];
 	const unsigned n = m_Holer.frage (z);
 	if (m_pSocket) m_pSocket->SendTo (z, n, MSG_DONTWAIT, m_ZugIP, m_nZugPort);
+}
+void CBesuch::Antworte (const b::Frage &f, const CIPAddress &rIP, u16 nPort, const u8 *p, unsigned nGesamt, u32 nAb)
+{
+	u8 z[b::kMax];
+	const unsigned n = m_Geber.antwort (z, f, 1, p, nGesamt, nAb);
+	if (n && m_pSocket) m_pSocket->SendTo (z, n, MSG_DONTWAIT, rIP, nPort);
 }
 u32 CBesuch::MoechteAusziehen (void) const
 {

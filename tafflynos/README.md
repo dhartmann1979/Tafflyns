@@ -24,6 +24,8 @@ Firmware für den **Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5**, ohne Linux daru
 
 TafflynOS und die Funkbrücke sehen zu jeder vollen Stunde hier nach, ob es etwas Neues gibt, und spielen es selbst ein. Sie nehmen nur, was richtig unterschrieben ist. Eine neue Fassung läuft erst zur Probe: Kommt sie drei Minuten lang nicht ins Heimnetz oder bleibt sie hängen, startet wieder die alte.
 
+Das Funkmodem zeigt ab Firmware 1.1.0 unter seiner Adresse im Heimnetz Statistik und Verläufe.
+
 Die Firmware für alle Geräte (Funkbrücken, Funkmodems) legt TafflynOS nach jedem Update auf seiner SD-Karte bereit und behält die letzten drei Fassungen.
 
 ## Bauen

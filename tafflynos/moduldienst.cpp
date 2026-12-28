@@ -308,6 +308,19 @@ void CModulDienst::Run (void)
 	}
 }
 
+unsigned CModulDienst::Himmel (u8 *pZiel) const
+{
+	tafflyn::Himmel h;
+	if (!modul::An (modul::Wetter) || !m_Wetter.himmel (h, plattform::uhrzeit ())) return 0;
+	if (modul::An (modul::Himmel) && m_Kp[0])		// „2.33“ in Zehnteln
+	{
+		const unsigned k = (m_Kp[0] - '0') * 10 + (m_Kp[1] == '.' && m_Kp[2] >= '0' && m_Kp[2] <= '9' ? m_Kp[2] - '0' : 0);
+		if (k <= 90) h.kp = k;
+	}
+	h.packe (pZiel);
+	return tafflyn::Himmel::kBytes;
+}
+
 void CModulDienst::Radiolauf (void)
 {
 	unsigned nSchau = 0;

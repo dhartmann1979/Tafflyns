@@ -69,6 +69,7 @@ class Geraet {
   virtual uint16_t akkuMv() { return 0xFFFF; }
   virtual int8_t grad() { return -128; }
   virtual uint32_t speicher(bool kleinster) { (void)kleinster; return 0; }
+  virtual int wlanDbm() { return 0; }  // Empfang im Heimnetz, 0 = nicht verbunden
   virtual size_t wlanStand(uint8_t* ziel, size_t max) { (void)ziel; (void)max; return 0; }  // Inhalt von WIFI_STATUS, 0 = kein WLAN
   virtual bool wlanSetze(const WlanWunsch&) { return false; }  // merken, danach startet das Modem neu
   virtual void wlanVergiss() {}
@@ -80,6 +81,13 @@ class Geraet {
   // Kopiert einen Teil des gezeigten Bildes, eine Zeile beginnt immer mit einem neuen Byte. 0 = kein Display oder zu Ende
   struct Schirm { uint16_t w, h; uint8_t nr, art; };
   virtual size_t schirm(Schirm& s, uint16_t ab, uint8_t* ziel, size_t max) { (void)s, (void)ab, (void)ziel, (void)max; return 0; }
+};
+
+// Bekommt jedes gehörte und jedes gesendete Paket zu sehen
+class Zuhoerer {
+ public:
+  virtual ~Zuhoerer() {}
+  virtual void paket(const uint8_t* d, int n, int16_t rssi, int16_t snr10, uint32_t us, bool raus, uint32_t ms) = 0;
 };
 
 class Modem;
@@ -115,6 +123,10 @@ class Modem {
   uint32_t empfangen() const { return rx_; }
   uint32_t gesendet() const { return tx_; }
   int16_t rssi() const { return rssi_; }
+  uint32_t sekunden() const { return sek_; }
+  Funk& funk() { return f_; }
+  Geraet& geraet() { return g_; }
+  void zuhoerer(Zuhoerer* z) { hoert_ = z; }
 
  private:
   void befehl(Sitzung& s, uint8_t c, const uint8_t* p, uint16_t n, uint32_t ms);
@@ -124,6 +136,7 @@ class Modem {
 
   Funk& f_;
   Geraet& g_;
+  Zuhoerer* hoert_ = nullptr;
   Einstellung e_;
   Lage lage_;
   Ereignis ereignis_;

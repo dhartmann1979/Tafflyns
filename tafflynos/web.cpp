@@ -264,6 +264,11 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		char Weg[2];
 		return Feld (pForm, "wer", t, sizeof t) && Feld (pForm, "weg", Weg, sizeof Weg) && CEinzug::Get () ? CEinzug::Get ()->Klaere (strtoul (t, 0, 10), *Weg == '1') : Nicht;
 	}
+	if (!strcmp (pPfad, "/zurueckholen") || !strcmp (pPfad, "/bleibt-doch"))	// aus Tafflyns Welt auf ein leeres Gerät oder in die App
+	{
+		if (!Feld (pForm, "wer", t, sizeof t) || !CEinzug::Get ()) return Nicht;
+		return pPfad[1] == 'z' ? CEinzug::Get ()->Zurueck (strtoul (t, 0, 10)) : CEinzug::Get ()->BleibtDoch (strtoul (t, 0, 10));
+	}
 	if (!strcmp (pPfad, "/bruecke-neustart")) return pB->Neustart (FALSE) ? "" : "Die Brücke ist nicht verbunden.";
 	if (!strcmp (pPfad, "/bruecke-werk")) return pB->Neustart (TRUE) ? "" : "Die Brücke ist nicht verbunden.";
 	if (!strcmp (pPfad, "/trennen")) return pB->Trennen (), "";
@@ -603,14 +608,16 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	{
 		if (!strcmp (pPfad, "/monitor")) return Seite (kMonitorseite, sizeof kMonitorseite - 1, pZiel, pLaenge, ppArt);
 		const boolean bTag = !strcmp (pPfad, "/monitor-tag");
-		if (bTag || !strcmp (pPfad, "/monitor-stand"))
+		const boolean bBruecke = !strcmp (pPfad, "/monitor-bruecke");
+		if (bTag || bBruecke || !strcmp (pPfad, "/monitor-stand"))
 		{
 			char Ab[12] = "";
 			Feld (pParams, "ab", Ab, sizeof Ab);
-			char Tage[5] = "1";
+			char Tage[5] = "1", Kurz[2];
 			if (bTag) Feld (pParams, "tage", Tage, sizeof Tage);
 			const unsigned nTage = atoi (Tage);
-			if (!(*pLaenge = bTag ? pMo->Verlauf ((char *) pZiel, *pLaenge, nTage && nTage < 400 ? nTage : 1) : pMo->Stand ((char *) pZiel, *pLaenge, strtoul (Ab, 0, 10)))) return HTTPInternalServerError;
+			if (!(*pLaenge = bTag ? pMo->Verlauf ((char *) pZiel, *pLaenge, nTage && nTage < 400 ? nTage : 1, Feld (pParams, "bruecke", Kurz, sizeof Kurz))
+				: bBruecke ? pMo->Bruecke ((char *) pZiel, *pLaenge, strtoul (Ab, 0, 10)) : pMo->Stand ((char *) pZiel, *pLaenge, strtoul (Ab, 0, 10), Feld (pParams, "kurz", Kurz, sizeof Kurz)))) return HTTPInternalServerError;
 			*ppArt = Json;
 			return HTTPOK;
 		}

@@ -63,6 +63,38 @@ bool liesHier(const Paket& p, Hier& h) {
   return text(q, ende, h.name, sizeof h.name - 1) && text(q, ende, h.board, sizeof h.board - 1) && text(q, ende, h.version, sizeof h.version - 1);
 }
 
+size_t baueRueckweg(uint8_t* z, const Rueckweg& r) {
+  u32(z, r.kennung), u32(z + 4, r.id), u32(z + 8, r.fassung), u32(z + 12, r.bytes), u32(z + 16, r.roh), u32(z + 20, r.an);
+  z[24] = static_cast<uint8_t>(r.tage), z[25] = static_cast<uint8_t>(r.tage >> 8), z[26] = r.stufe, z[27] = r.form;
+  size_t l = strlen(r.name), n = 28;
+  z[n++] = static_cast<uint8_t>(l);
+  memcpy(z + n, r.name, l), n += l;
+  z[n++] = r.bildLen;
+  memcpy(z + n, r.bild, r.bildLen);
+  return n + r.bildLen;
+}
+bool liesRueckweg(const uint8_t* p, size_t n, Rueckweg& r) {
+  r = Rueckweg();
+  if (n < 30 || p[28] >= sizeof r.name || n < 30u + p[28]) return false;
+  r.kennung = u32(p), r.id = u32(p + 4), r.fassung = u32(p + 8), r.bytes = u32(p + 12), r.roh = u32(p + 16), r.an = u32(p + 20);
+  r.tage = static_cast<uint16_t>(p[24] | p[25] << 8), r.stufe = p[26], r.form = p[27];
+  memcpy(r.name, p + 29, p[28]);
+  const uint8_t* q = p + 29 + p[28];
+  r.bildLen = *q++;
+  if (r.bildLen > sizeof r.bild || static_cast<size_t>(p + n - q) < r.bildLen) return false;
+  memcpy(r.bild, q, r.bildLen);
+  return r.kennung && r.bytes;
+}
+void kofferKopf(uint8_t z[12], uint32_t kennung, uint32_t stelle, uint32_t fassung) {
+  u32(z, kennung), u32(z + 4, stelle);
+  z[8] = z[9] = z[10] = 0xFF, z[11] = static_cast<uint8_t>(fassung);
+}
+bool liesKofferKopf(const uint8_t* p, size_t n, uint32_t& kennung, uint32_t& stelle) {
+  if (n <= 12 || p[8] != 0xFF || p[9] != 0xFF || p[10] != 0xFF) return false;
+  kennung = u32(p), stelle = u32(p + 4);
+  return true;
+}
+
 bool vereinbare(Schluessel& aus, const uint8_t geheim[32], const uint8_t fremd[32], const uint8_t idP[6], const uint8_t idB[6], const uint8_t pubP[32], const uint8_t pubB[32]) {
   uint8_t x[32], oder = 0;
   x25519(x, geheim, fremd);
@@ -225,6 +257,44 @@ bool Sitzung::empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i
   i = static_cast<Inhalt>(roh[kKopf + 4]);
   daten = roh + kDatenKopf;
   n = len - kDatenKopf - kMac;
+  return true;
+}
+
+namespace {
+template <class T>
+void setze(T& v, uint32_t x) { v = static_cast<T>(x); }
+constexpr size_t kWerteFest = 6 * 4 + 6 * 2 + 5 + 6;
+// Ein Weg für beide Richtungen, so passen sie immer zusammen
+template <class F>
+void werteFelder(F f, HardwareWerte& w) {
+  f(w.gehoert, 4), f(w.gesendet, 4), f(w.fehler, 4), f(w.block, 4), f(w.psram, 4), f(w.psramFrei, 4);
+  f(w.last, 2), f(w.grad, 2), f(w.mhz, 2), f(w.flash, 2), f(w.programm, 2), f(w.platz, 2);
+  f(w.rssi, 1), f(w.sende, 1), f(w.kerne, 1), f(w.start, 1), f(w.gedrosselt, 1);
+  for (uint8_t& b : w.mac) f(b, 1);
+}
+}  // namespace
+
+size_t baueWerte(uint8_t ziel[kWerteMax], const HardwareWerte& w) {
+  HardwareWerte k = w;
+  uint8_t* z = ziel;
+  *z++ = static_cast<uint8_t>(kWerteFest);
+  werteFelder([&](auto& v, int n) { for (int i = 0; i < n; ++i) *z++ = static_cast<uint8_t>(static_cast<uint32_t>(v) >> 8 * i); }, k);
+  for (size_t i = 0; i + 1 < sizeof w.chip && w.chip[i]; ++i) *z++ = static_cast<uint8_t>(w.chip[i]);
+  return static_cast<size_t>(z - ziel);
+}
+
+bool liesWerte(const uint8_t* p, size_t n, HardwareWerte& aus) {
+  if (n < 1 + kWerteFest || p[0] < kWerteFest || n < 1u + p[0]) return false;
+  const uint8_t* q = p + 1;
+  werteFelder([&](auto& v, int l) {
+    uint32_t x = 0;
+    for (int i = 0; i < l; ++i) x |= static_cast<uint32_t>(*q++) << 8 * i;
+    setze(v, x);
+  }, aus);
+  const uint8_t* c = p + 1 + p[0];
+  size_t i = 0;
+  for (; c + i < p + n && i + 1 < sizeof aus.chip; ++i) aus.chip[i] = static_cast<char>(c[i]);
+  aus.chip[i] = 0;
   return true;
 }
 

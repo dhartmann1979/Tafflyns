@@ -277,6 +277,33 @@ bool Wetter::hole(Http& h, char* p, size_t max, uint32_t jetzt) {
   return true;
 }
 
+bool Wetter::himmel(tafflyn::Himmel& h, uint32_t jetzt) const {
+  using tafflyn::Himmel;
+  using Bild = tafflyn::WetterBild;
+  h = Himmel();
+  if (!ort.da() || !jetzt) return false;
+  auto ganz = [](double d) { return static_cast<int>(d < 0 ? d - .5 : d + .5); };
+  h.breite = static_cast<int8_t>(ganz(gleit(ort.breite))), h.laenge = static_cast<int16_t>(ganz(gleit(ort.laenge)));
+  h.stand = jetzt - jetzt % 1800;
+  if (!stand_ || grad_ == kNichts || stand_ > jetzt + 600 || (jetzt > stand_ && jetzt - stand_ >= Himmel::kFrist)) return true;
+  auto grad = [](int g) { return static_cast<int8_t>(g < -90 || g > 60 ? Himmel::kOhneGrad : g); };
+  auto prozent = [](int v) { return static_cast<uint8_t>(v < 0 || v > 100 ? Himmel::kOffen : v); };
+  const int c = code_;
+  h.stand = stand_;
+  h.bild = c == kNichts ? Bild::Unbekannt : c <= 1 ? (hell_ ? Bild::Klar : Bild::KlareNacht) : c == 2 ? (hell_ ? Bild::Heiter : Bild::HeitereNacht) : c == 3 ? Bild::Wolkig
+    : c == 45 || c == 48 ? Bild::Nebel : c == 68 ? Bild::Schneeregen : (c >= 71 && c <= 77) || c == 85 || c == 86 ? Bild::Schnee : c == 89 ? Bild::Hagel : c >= 95 ? Bild::Gewitter : Bild::Regen;
+  h.grad = grad(grad_), h.feuchte = prozent(feuchte_), h.wind = static_cast<uint8_t>(wind_ < 0 || wind_ > 254 ? Himmel::kOffen : wind_);
+  if (tage_ > 0) h.min = grad(t_[0].tief), h.max = grad(t_[0].hoch), h.regen = prozent(t_[0].regen);
+  if (tage_ > 1) h.minMorgen = grad(t_[1].tief), h.maxMorgen = grad(t_[1].hoch), h.regenMorgen = prozent(t_[1].regen);
+  const int anfang = static_cast<int>(ortszeit(stand_) % 3600 / 600);  // so viele Schritte der laufenden Stunde sind schon um
+  for (int i = 0; i < stunden_ && i < 12; ++i) {
+    if (s_[i].regen < 50 || !((s_[i].code >= 51 && s_[i].code <= 99))) continue;
+    h.regenAb = static_cast<uint8_t>(i ? i * 6 - anfang : 0);
+    break;
+  }
+  return true;
+}
+
 static void zahl(Schreiber& s, const char* name, int v) { if (v == Wetter::kNichts) s.f(",\"%s\":null", name); else s.f(",\"%s\":%d", name, v); }
 void Wetter::json(Schreiber& s) const {
   s.f("{\"ort\":"), s.text(ort.name), s.f(",\"land\":"), s.text(ort.land), s.f(",\"stand\":%u,\"fehler\":", static_cast<unsigned>(stand_)), s.text(fehler_);

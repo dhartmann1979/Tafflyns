@@ -58,7 +58,7 @@ tafflyneinzug.o: $(KERN)/src/einzug.cpp
 	@$(CPP) $(CPPFLAGS) -c -o $@ $<
 # TafflynMesh kommt ohne Circle aus und sieht darum auch dessen Kopfdateien nicht
 MESHFLAGS = -MMD -fno-math-errno $(ARCH) -O2 -ffunction-sections -fno-stack-protector -U_FORTIFY_SOURCE -DRP2040_PLATFORM  -U_GNU_SOURCE -D_DEFAULT_SOURCE -Dstrtoul=mesh_strtoul
-MESHINC = -I module -I sprache -I modem/quelle -I $(BEARSSL)/inc -I mesh/ohne -I mesh/ardu -I mesh -I $(MESHCORE)/src -I $(MESHCORE)/examples/simple_repeater -I $(MESHCORE)/lib/ed25519 -I $(CRYPTO)
+MESHINC = -I $(KERN)/include -I module -I sprache -I modem/quelle -I $(BEARSSL)/inc -I mesh/ohne -I mesh/ardu -I mesh -I $(MESHCORE)/src -I $(MESHCORE)/examples/simple_repeater -I $(MESHCORE)/lib/ed25519 -I $(CRYPTO)
 vpath %.cpp mesh sprache module mesh/ohne $(MESHCORE)/src $(MESHCORE)/src/helpers $(MESHCORE)/examples/simple_repeater $(CRYPTO)
 vpath %.c $(MESHCORE)/lib/ed25519
 mesh/o/sammlung.o mesh/o/filmliste.o: MESHINC += -I $(SQLITE)

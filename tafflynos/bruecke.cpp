@@ -5,6 +5,7 @@
 #include "kernel.h"
 #include "funkradio.h"
 #include "meshdienst.h"
+#include "moduldienst.h"
 #include "modulschalter.h"
 #include "stammbaum.h"
 #include "tafflynruf.h"
@@ -52,7 +53,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_nKanal (0), m_nNachbarn (0), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen ()
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_bWerte (FALSE), m_nVerbunden (0), m_nKanal (0), m_nNachbarn (0), m_nGemeldet (0), m_bListeDa (FALSE), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen ()
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -90,13 +91,20 @@ void CBruecke::Takt (unsigned t)
 	if (t == m_nLetzterTakt) return;
 	m_nLetzterTakt = t;
 	u8 z[d::kPaketMax];
-	if (m_Sitzung.offen () && t - m_nGehoert > 20) { m_Sitzung.schliesse (); m_nNachbarn = 0; CLogger::Get ()->Write (Von, LogNotice, "Bruecke antwortet nicht mehr"); }
+	if (m_Sitzung.offen () && t - m_nGehoert > 20) { m_Sitzung.schliesse (); m_nGemeldet = 0; CLogger::Get ()->Write (Von, LogNotice, "Bruecke antwortet nicht mehr"); }
+	NachbarnAltern (t);
 	// Lebenszeichen: Daran merkt die Brücke, dass wir noch da sind
 	if (m_Sitzung.offen () && t % 5 == 0) { u8 r[d::kPaketMax]; Senden (r, m_Sitzung.sende (r, m_ID, d::Inhalt::Stand, "", 0), m_IP); }
 	if (m_Sitzung.offen () && t % 5 == 1)	// was Tafflyns hier bekommen
 	{
 		const u8 a = (CSprachDienst::Get () && CSprachDienst::Get ()->NimmtBefehle () ? 1 : 0) | (CFunkRadio::Get () && CFunkRadio::Get ()->Bietet () ? 2 : 0) | (CEinzug::Get () && CEinzug::Get ()->Bietet () ? 4 : 0);
 		Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Sprache, &a, 1), m_IP);
+	}
+	if (m_Sitzung.offen () && t % 10 == 3 && CModulDienst::Get ())	// Wetter und Ort, die Brücke hängt sie an ihren Ruf
+	{
+		u8 h[tafflyn::Himmel::kBytes];
+		const unsigned l = CModulDienst::Get ()->Himmel (h);
+		Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Himmel, h, l), m_IP);
 	}
 	if (m_Sitzung.offen () && t % 20 == 7) Ahnen (t);
 	// Solange etwas fehlt, alle 5 s rufen, sonst jede Minute, damit die Liste stimmt
@@ -159,7 +167,7 @@ void CBruecke::Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon)
 		if (bNeu) { m_Kopplung = Ruhe; m_pHinweis = "An der Brücke abgelehnt."; }
 		break;
 	case d::Art::Willkommen:
-		if (bPartner && m_Sitzung.nimmWillkommen (P)) { m_IP = rVon; m_nGehoert = t; CLogger::Get ()->Write (Von, LogNotice, "Verbunden mit %s", m_PartnerName); }
+		if (bPartner && m_Sitzung.nimmWillkommen (P)) { m_IP = rVon; m_nGehoert = m_nVerbunden = t; m_nLaufzeit = 0; m_bWerte = FALSE; CLogger::Get ()->Write (Von, LogNotice, "Verbunden mit %s", m_PartnerName); }
 		break;
 	case d::Art::Daten: {
 		d::Inhalt i;
@@ -179,6 +187,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 	auto zahl = [] (const u8 *q) { return (u32) q[0] | (u32) q[1] << 8 | (u32) q[2] << 16 | (u32) q[3] << 24; };
 	if (i == d::Inhalt::Stand && n >= 13) m_nFrei = zahl (p), m_nKleinster = zahl (p + 4), m_nLaufzeit = zahl (p + 8), m_nKanal = p[12], m_bOhneDisplay = n >= 15 && p[14] & 1;
 	if (i == d::Inhalt::Stand && n >= 15 && n - 15 < sizeof m_Version) memcpy (m_Version, p + 15, n - 15), m_Version[n - 15] = 0;
+	if (i == d::Inhalt::Stand) m_bListeDa = FALSE;	// ein neuer Bericht beginnt, seine Liste folgt
 	if (i == d::Inhalt::Anfragen)
 	{
 		m_nAnfragen = 0;
@@ -192,17 +201,19 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 			k += 7 + l;
 		}
 	}
-	if (i == d::Inhalt::Leben && n >= 6 && p[0] < m_nNachbarn)
+	if (i == d::Inhalt::Leben && n >= 6 && m_bListeDa && p[0] < m_nGemeldet)
 	{
 		TNachbar &N = m_Nachbar[p[0]];
 		const unsigned a = p[4], b = 5 + a < n ? p[5 + a] : 255;
 		if (a < sizeof N.Tut && b < sizeof N.Gedanke && 6 + a + b == n)
 		{
 			N.nAkku = p[1], N.nMerkmal = p[2], N.nArt = p[3];
-			memcpy (N.Tut, p + 5, a), N.Tut[a] = 0;
+			// Eine frisch gestartete Brücke weiß es noch nicht, dann gilt das Letzte weiter
+			if (a || m_nLaufzeit > 180) memcpy (N.Tut, p + 5, a), N.Tut[a] = 0;
 			memcpy (N.Gedanke, p + 6 + a, b), N.Gedanke[b] = 0;
 		}
 	}
+	else if (i == d::Inhalt::Werte) { d::HardwareWerte W; if (d::liesWerte (p, n, W)) m_Werte = W, m_bWerte = TRUE; }
 	else if (i == d::Inhalt::Bewohner && n >= 14) Bewohner (p, n);
 	else if (i == d::Inhalt::Regung && n >= 12)
 	{
@@ -229,6 +240,11 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		memcpy (Klar, p, n);
 		for (const TFern &F : m_Fern) if (F.nNr == (unsigned) (p[4] | p[5] << 8) && F.nWas == 7) m_Sitzung.schleier (Klar, n);
 		FernDaten (Klar, n);
+	}
+	else if (i == d::Inhalt::Rueckweg && n >= 13 && CEinzug::Get ())
+	{
+		if (p[0] == 1 && n == 15) CEinzug::Get ()->KofferBitte (zahl (p + 1), zahl (p + 5), zahl (p + 9), p[13] | p[14] << 8);
+		if (p[0] == 2) CEinzug::Get ()->Angekommen (zahl (p + 1), zahl (p + 5), zahl (p + 9));
 	}
 	else if (i == d::Inhalt::Neuling && n >= 9)
 	{
@@ -273,20 +289,50 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		const unsigned l = p[40] | p[41] << 8;
 		CTafflynRuf::Get ()->Schluessel (zahl (p), zahl (p + 4), k, (const char *) p + 42, l <= n - 42 ? l : 0);
 	}
-	else if (i == d::Inhalt::Nachbarn)
+	else if (i == d::Inhalt::Nachbarn) Nachbarn (p, n);
+}
+
+static const unsigned kVeraltet = 300;	// Sekunden bis außer Reichweite, wie Station::kVeraltetMs auf der Brücke
+// Die Liste nennt nur Namen und Empfang, alles andere folgt in eigenen Paketen. Was wir schon wissen, bleibt darum stehen,
+// sonst wäre jedes Tafflyn bei jedem Bericht kurz ohne Bild und Tätigkeit
+void CBruecke::Nachbarn (const u8 *p, unsigned n)
+{
+	const unsigned nMax = sizeof m_Nachbar / sizeof m_Nachbar[0], t = CTimer::Get ()->GetUptime ();
+	static TNachbar Alt[sizeof m_Nachbar / sizeof m_Nachbar[0]];
+	const unsigned nAlt = m_nNachbarn;
+	memcpy (Alt, m_Nachbar, sizeof Alt);
+	boolean bWeiter[nMax] = {};
+	m_nNachbarn = 0;
+	for (unsigned k = 0; k + 3 <= n && m_nNachbarn < nMax;)
 	{
-		m_nNachbarn = 0;
-		for (unsigned k = 0; k + 3 <= n && m_nNachbarn < sizeof m_Nachbar / sizeof m_Nachbar[0];)
+		const unsigned l = p[k+2];
+		if (l > 24 || k + 3 + l > n) break;
+		TNachbar &N = m_Nachbar[m_nNachbarn++];
+		unsigned a = 0;
+		while (a < nAlt && (bWeiter[a] || strlen (Alt[a].Name) != l || memcmp (Alt[a].Name, p + k + 3, l))) a++;
+		if (a < nAlt) N = Alt[a], bWeiter[a] = TRUE;
+		else
 		{
-			const unsigned l = p[k+2];
-			if (l > 24 || k + 3 + l > n) break;
-			TNachbar &N = m_Nachbar[m_nNachbarn++];
-			N.rssi = (s8) p[k]; N.nHer = p[k+1];
+			memset (&N, 0, sizeof N);
 			memcpy (N.Name, p + k + 3, l);
-			N.Name[l] = 0;
-			N.nAkku = 255, N.nMerkmal = N.nArt = 0, N.Tut[0] = N.Gedanke[0] = 0, N.nID = 0, N.nBild = 0;
-			k += 3 + l;
+			N.nAkku = 255, N.nSeit = t;
 		}
+		N.rssi = (s8) p[k], N.nGehoert = t > p[k+1] ? t - p[k+1] : 0;
+		k += 3 + l;
+	}
+	m_nGemeldet = m_nNachbarn, m_bListeDa = TRUE;
+	// Nach einem Neustart muss die Brücke erst wieder alle hören. Wer eben noch da war, bleibt so lange stehen
+	if (m_nLaufzeit <= kVeraltet) for (unsigned a = 0; a < nAlt && m_nNachbarn < nMax; a++) if (!bWeiter[a] && Alt[a].nID) m_Nachbar[m_nNachbarn++] = Alt[a];
+	NachbarnAltern (t);
+}
+void CBruecke::NachbarnAltern (unsigned t)
+{
+	if (!m_Sitzung.offen () && t - m_nGehoert > 90) m_nNachbarn = 0;	// länger dauert kein Neustart der Brücke
+	for (unsigned i = m_nGemeldet; i < m_nNachbarn;)
+	{
+		if (t - m_Nachbar[i].nGehoert <= kVeraltet) { i++; continue; }
+		m_nNachbarn--;
+		for (unsigned k = i; k < m_nNachbarn; k++) m_Nachbar[k] = m_Nachbar[k+1];
 	}
 }
 
@@ -330,9 +376,12 @@ void BildText (CString *pZiel, const u8 *p, unsigned n)
 }
 void CBruecke::Bewohner (const u8 *p, unsigned n)
 {
-	if (p[0] >= m_nNachbarn) return;
+	if (!m_bListeDa || p[0] >= m_nGemeldet) return;
 	TNachbar &Nb = m_Nachbar[p[0]];
-	Nb.nID = (u32) p[1] | (u32) p[2] << 8 | (u32) p[3] << 16 | (u32) p[4] << 24;
+	const u32 nNb = (u32) p[1] | (u32) p[2] << 8 | (u32) p[3] << 16 | (u32) p[4] << 24;
+	if (Nb.nID != nNb) Nb.nID = nNb, Nb.nBild = 0;	// ein anderes mit demselben Namen
+	for (unsigned k = m_nGemeldet; k < m_nNachbarn; k++)	// umbenannt: unter dem alten Namen ist es weg
+		if (m_Nachbar[k].nID == nNb) { m_Nachbar[k] = m_Nachbar[--m_nNachbarn]; break; }
 	if (n > 15 && p[14] <= sizeof Nb.Bild && n >= 15u + p[14]) memcpy (Nb.Bild, p + 15, Nb.nBild = p[14]);
 	if (!(p[5] & 1) || p[6] > 5) return;	// nur bekannte wohnen in der Welt
 	const unsigned nUhr = plattform::uhrzeit ();
@@ -501,7 +550,7 @@ void CBruecke::Trennen (void)
 	}
 	m_Sitzung.schliesse ();
 	m_bGekoppelt = FALSE;
-	m_nNachbarn = 0;
+	m_nNachbarn = m_nGemeldet = 0;
 	m_IP = CIPAddress ();
 	DateiWeg (KOPPLUNG);
 }
@@ -512,6 +561,22 @@ boolean CBruecke::Funk (const u8 *p, unsigned n)
 	const unsigned l = m_Sitzung.sende (z, m_ID, d::Inhalt::FunkRaus, p, n);
 	Senden (z, l, m_IP);
 	return l > 0;
+}
+
+void CBruecke::Rueckweg (const d::Rueckweg *r)
+{
+	u8 a[d::kInhaltMax], z[d::kPaketMax];
+	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Rueckweg, a, r ? d::baueRueckweg (a, *r) : 0), m_IP);
+}
+void CBruecke::Koffer (u32 nKennung, u32 nStelle, u32 nFassung, const u8 *p, unsigned n)
+{
+	if (!m_Sitzung.offen () || n > d::kKofferStueck) return;
+	static u8 a[d::kInhaltMax], z[d::kPaketMax];
+	d::kofferKopf (a, nKennung, nStelle, nFassung);
+	memcpy (a + d::Sitzung::kFernKopf, p, n);
+	n += d::Sitzung::kFernKopf;
+	m_Sitzung.schleier (a, n);
+	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Koffer, a, n), m_IP);
 }
 
 void CBruecke::SchluesselBitte (u32 nTafflyn)
@@ -681,6 +746,39 @@ boolean CBruecke::Meldung (const char *pText)
 	return n > 0;
 }
 
+void CBruecke::WerteJson (CString *pZiel)
+{
+	const boolean bDa = m_Sitzung.offen ();
+	CString T, IP;
+	m_IP.Format (&IP);
+	T.Format ("\"gekoppelt\":%s,\"da\":%s,\"ohnedisplay\":%s,\"verbunden\":%u,\"kleinster\":%u,\"kanal\":%u,\"seit\":%u,\"ip\":\"%s\",\"name\":", m_bGekoppelt ? "true" : "false", bDa ? "true" : "false", m_bOhneDisplay ? "true" : "false",
+		  bDa ? CTimer::Get ()->GetUptime () - m_nVerbunden : 0, bDa ? (unsigned) m_nKleinster : 0, bDa ? m_nKanal : 0, (unsigned) m_nLaufzeit, bDa ? (const char *) IP : "");
+	pZiel->Append (T);
+	JsonText (pZiel, m_PartnerName);
+	pZiel->Append (",\"version\":");
+	JsonText (pZiel, bDa ? m_Version : "");
+	if (const d::HardwareWerte *w = Werte ())
+	{
+		T.Format (",\"hart\":{\"chip\":\"%s\",\"kerne\":%u,\"mhz\":%u,\"flash\":%u,\"programm\":%u,\"platz\":%u,\"psram\":%u,\"psramfrei\":%u,\"block\":%u,\"mac\":\"%02x:%02x:%02x:%02x:%02x:%02x\",\"start\":%u,\"gedrosselt\":%u,\"misstgrad\":%s,\"sende\":%d,\"fehler\":%u}",
+			  !strncmp (w->chip, "ESP", 3) && !strchr (w->chip, '"') && !strchr (w->chip, '\\') ? w->chip : "ESP", w->kerne, w->mhz, w->flash, w->programm, w->platz, (unsigned) w->psram, (unsigned) w->psramFrei, (unsigned) w->block,
+			  w->mac[0], w->mac[1], w->mac[2], w->mac[3], w->mac[4], w->mac[5], w->start, w->gedrosselt, w->grad != d::HardwareWerte::kOhneGrad ? "true" : "false", w->sende, (unsigned) w->fehler);
+		pZiel->Append (T);
+	}
+	pZiel->Append (",\"hoert\":[");
+	const unsigned nUhr = CTimer::Get ()->GetUptime ();
+	const char *pVor = "[";
+	for (unsigned i = 0; bDa && i < m_nNachbarn; i++)
+	{
+		if (!Zeigbar (m_Nachbar[i], nUhr)) continue;
+		pZiel->Append (pVor);
+		pVor = ",[";
+		JsonText (pZiel, m_Nachbar[i].Name);
+		T.Format (",%d,%u]", m_Nachbar[i].rssi, nUhr - m_Nachbar[i].nGehoert);
+		pZiel->Append (T);
+	}
+	pZiel->Append ("]");
+}
+
 void CBruecke::Json (CString *pZiel)
 {
 	CString T;
@@ -726,9 +824,13 @@ void CBruecke::Json (CString *pZiel)
 	JsonText (pZiel, m_Sitzung.offen () ? m_Version : "");
 	T.Format (",\"frei\":%u,\"kleinster\":%u,\"laufzeit\":%u,\"kanal\":%u,\"pakete\":%u,\"nachbarn\":[", (unsigned) m_nFrei, (unsigned) m_nKleinster, (unsigned) m_nLaufzeit, (unsigned) m_nKanal, (unsigned) m_nPakete);
 	pZiel->Append (T);
+	const unsigned nUhr = CTimer::Get ()->GetUptime ();
+	boolean bErster = TRUE;
 	for (unsigned i = 0; i < m_nNachbarn; i++)
 	{
-		T.Format ("%s{\"rssi\":%d,\"her\":%u,\"name\":", i ? "," : "", (int) m_Nachbar[i].rssi, (unsigned) m_Nachbar[i].nHer);
+		if (!Zeigbar (m_Nachbar[i], nUhr)) continue;
+		T.Format ("%s{\"rssi\":%d,\"her\":%u,\"name\":", bErster ? "" : ",", (int) m_Nachbar[i].rssi, nUhr - m_Nachbar[i].nGehoert);
+		bErster = FALSE;
 		pZiel->Append (T);
 		JsonText (pZiel, m_Nachbar[i].Name);
 		T.Format (",\"akku\":%d,\"schlaeft\":%s,\"laedt\":%s,\"art\":%u,\"tut\":", m_Nachbar[i].nAkku > 100 ? -1 : (int) m_Nachbar[i].nAkku, m_Nachbar[i].nMerkmal & 1 ? "true" : "false", m_Nachbar[i].nMerkmal & 2 ? "true" : "false", (unsigned) m_Nachbar[i].nArt);
@@ -739,6 +841,8 @@ void CBruecke::Json (CString *pZiel)
 		T.Format (",\"id\":%u,\"bild\":\"", m_Nachbar[i].nID);
 		pZiel->Append (T);
 		if (m_Nachbar[i].nBild) BildText (pZiel, m_Nachbar[i].Bild, m_Nachbar[i].nBild);
+		else for (unsigned k = 0; k < m_nBewohner; k++)	// die Brücke kennt sein Aussehen noch nicht, das Buch schon
+			if (m_Bewohner[k].nID == m_Nachbar[i].nID && m_Bewohner[k].nBild) { BildText (pZiel, m_Bewohner[k].Bild, m_Bewohner[k].nBild); break; }
 		pZiel->Append ("\"");
 		for (unsigned k = 0; k < m_nBewohner; k++) if (m_Bewohner[k].nID == m_Nachbar[i].nID && m_Bewohner[k].bGross) pZiel->Append (",\"gross\":true");
 		for (const TRegung &r : m_Regung)
@@ -754,7 +858,7 @@ void CBruecke::Json (CString *pZiel)
 		}
 		pZiel->Append ("}");
 	}
-	if (CBesuch::Get ()) CBesuch::Get ()->NachbarnJson (pZiel, !m_nNachbarn);
+	if (CBesuch::Get ()) CBesuch::Get ()->NachbarnJson (pZiel, bErster);
 	pZiel->Append ("],\"neulinge\":[");
 	const char *pTrenner = "";
 	const unsigned nJetzt = CTimer::Get ()->GetUptime ();

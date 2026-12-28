@@ -25,12 +25,15 @@ public:
 	unsigned Frage (u32 nTafflyn, u8 nWas, const u8 *d, unsigned n);	// 0 = nicht mehr da. Unbekannte: reihum die Apps im Netz, eine davon weiß es vielleicht
 	boolean Fertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsigned *pn);
 	boolean Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *e) const;
+	// Rückweg in die App: ein Stück von p an die, die gefragt hat
+	void Antworte (const tafflyn::besuch::Frage &f, const CIPAddress &rIP, u16 nPort, const u8 *p, unsigned nGesamt, u32 nAb);
 
 private:
 	enum { Hoechstens = 24, Frist = 20 };
 	struct TGast { tafflyn::besuch::Gast g; CIPAddress IP; u16 nPort; unsigned nZuletzt, nSekunde, nPakete; u64 nAb; };
-	CBesuch (CNetSubSystem *pNetz) : m_pNetz (pNetz), m_pSocket (0), m_nGaeste (0), m_App {}, m_nZugPort (0), m_nZugNr (0), m_nZugSeit (0) { SetName ("besuch"); }
+	CBesuch (CNetSubSystem *pNetz) : m_pNetz (pNetz), m_pSocket (0), m_nGaeste (0), m_App {}, m_nZugPort (0), m_nZugNr (0), m_nZugSeit (0), m_nHimmel (0), m_nHimmelNr (0) { SetName ("besuch"); }
 	void Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort);
+	void Himmel (void);	// Wetter und Ort für die Gäste, wie die Tafflyns auf den Geräten sie von der Brücke bekommen
 	void Weiter (const u8 *p, unsigned n, const char *pGruppe, const CIPAddress *pAusser, u16 nAusser);
 	static CBesuch *s_pIch;
 	CNetSubSystem *m_pNetz;
@@ -43,5 +46,7 @@ private:
 	CIPAddress m_ZugIP;	// dorthin geht es weiter, auch wenn es kein Gast mehr ist
 	u16 m_nZugPort;
 	unsigned m_nZugNr, m_nZugSeit;
+	unsigned m_nHimmel, m_nHimmelNr;	// wann wieder, Laufnummer
 	u8 m_Geheim[32];
+	tafflyn::besuch::Geber m_Geber;
 };

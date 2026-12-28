@@ -15,14 +15,25 @@ public:
 	unsigned Speicher (void) const;		// belegt, in Prozent
 	static CMonitor *Get (void) { return s_pIch; }
 	void Run (void) override;
-	unsigned Stand (char *pZiel, unsigned nMax, unsigned nAb);	// JSON mit allen Messungen ab Nummer nAb. 0 = passt nicht
-	unsigned Verlauf (char *pZiel, unsigned nMax, unsigned nTage);	// JSON aus der Datenbank: je Tag feiner oder gröber gemittelt
+	unsigned Stand (char *pZiel, unsigned nMax, unsigned nAb, boolean bKurz = FALSE);	// bKurz: höchstens zwei Minuten	// JSON mit allen Messungen ab Nummer nAb. 0 = passt nicht
+	unsigned Bruecke (char *pZiel, unsigned nMax, unsigned nAb);	// dasselbe für die Funkbrücke
+	unsigned Verlauf (char *pZiel, unsigned nMax, unsigned nTage, boolean bBruecke = FALSE);	// JSON aus der Datenbank: je Tag feiner oder gröber gemittelt
 
 private:
 	enum { TaktMs = 500, Platz = 610, Buendel = 10, Aufgaben = 12 };
 	struct TWert { u16 nLast, nGrad, nMHz; s8 nEmpfang; u8 nPakete; u32 nFrei, nRein, nRaus; };	// Last in Promille, Grad in Zehntel, KB, Bytes je Sekunde
 	CMonitor (CNetSubSystem *pNetz, boolean bWLAN);
 	void Messen (void);
+	// Die Funkbrücke schickt alle zwei Sekunden Werte, im selben Abstand wandern sie in einen eigenen Ring
+	enum { BTakt = 4 };
+	struct TBWert { s16 w[6]; };	// Last in Promille, Zehntelgrad, KB frei, Empfang in dBm, gehört und gesendet je zehn Sekunden
+	void BrueckeMessen (void);
+	TBWert *m_pB;
+	unsigned m_nB, m_nBErster, m_nBWarte, m_nBInMinute;
+	u32 m_nBGehoert, m_nBGesendet;
+	u64 m_nBLetzt;			// 0 = gerade keine Brücke da
+	int m_nBSumme[6];
+	datenbank::TMinute m_BWarte[Buendel];
 	void Merken (void);
 	datenbank::TMinute m_Warte[Buendel];	// alle zehn Minuten auf einmal in die Datenbank, das schont die Karte
 

@@ -3,6 +3,7 @@
 // Orte über Photon mit Daten von OpenStreetMap, nur auf Knopfdruck. Ohne Ort wird nichts abgerufen
 #pragma once
 #include "../sprache/http.h"
+#include "tafflyn/himmel.hpp"
 
 struct Schreiber {  // baut Text, ohne überzulaufen. n > max: hat nicht gepasst
   char* z;
@@ -32,6 +33,8 @@ class Wetter {
   const char* fehler() const { return fehler_; }
   uint32_t stand() const { return stand_; }  // wann geholt, 0 = nie
   void json(Schreiber& s) const;
+  // Für die Tafflyns, über die Funkbrücke. Ohne frisches Wetter nur der Ort. false = kein Ort oder keine Uhrzeit
+  bool himmel(tafflyn::Himmel& h, uint32_t jetzt) const;
 
  private:
   static void grund(char* z, size_t max, int status);

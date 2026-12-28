@@ -9,12 +9,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "tafflyn/draht.hpp"
+
 namespace tafflyn::besuch {
 
 constexpr uint16_t kPort = 4291;
 constexpr size_t kKopf = 4;           // 'T' 'G' Fassung Art
 constexpr size_t kMax = 600;
-enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen, Frage, Antwort };
+enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen, Frage, Antwort, Rueckweg };
 
 // Was die Basis zeigt. Texte sind UTF-8, enden mit 0 und sind nach liesGast() sauber
 struct Gast {
@@ -37,10 +39,19 @@ inline uint32_t absender(const uint8_t* p) { return p[8] | p[9] << 8 | p[10] << 
 // Unterschreibt ein Paket aus der Gruppe „von“ neu für die Gruppe „nach“ (Passwörter, leer = öffentliche Gruppe). false: gehört nicht dorthin
 bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach);
 
+// HIMMEL (himmel.hpp) von der Basis für Gäste, in der öffentlichen Gruppe. Ziel: kHimmelPaket Byte. Rückgabe: Länge
+constexpr size_t kHimmelPaket = 25 + 1 + 22 + 8;
+size_t baueHimmel(uint8_t* z, const uint8_t himmel[22], uint32_t absender, uint16_t nr, uint32_t zeit);
+
 // Ahnen: Kennung, Anfang dieses Stücks, Länge des Ganzen, dann ein Stück von ahnenJson()
 struct AhnenTeil { uint32_t id = 0; size_t ab = 0, gesamt = 0, n = 0; const char* text = nullptr; };
 constexpr size_t kAhnenMax = 6000, kAhnenTeil = 500;
 bool liesAhnen(const uint8_t* p, size_t n, AhnenTeil& t);          // mit Kopf
+
+// Rueckweg: Basis -> App, wer aus Tafflyns Welt auf einen leeren Platz zurück möchte (draht::Rueckweg). Holt die App es, gehen dieselben
+// Fragen und Antworten in die andere Richtung: 7 Koffer, 17 „es wohnt jetzt hier“ mit der neuen Fassung (u32). id ist dabei die Kennung
+size_t baueRueckweg(uint8_t* z, const draht::Rueckweg& r);         // Ziel kMax, mit Kopf
+bool liesRueckweg(const uint8_t* p, size_t n, draht::Rueckweg& r);
 
 // ---- Auszug aus der App (docs/56-umzug-welt.md): derselbe Ablauf wie bei einem Gerät (einzug.hpp), nur ohne Funkbrücke
 //   Frage:   id u32, Nummer u16, was u8, ab u32, Schlüssel der Basis 32, Länge u8, Daten, Siegel 8
@@ -60,7 +71,20 @@ struct Frage { uint32_t id = 0, ab = 0; uint16_t nr = 0; uint8_t was = 0, l = 0;
 bool liesFrage(const uint8_t* p, size_t n, Frage& f);               // mit Kopf
 size_t baueAngebot(uint8_t* z);                                     // Ziel kMax
 
-// Seite der Basis: holt eine Antwort in Stücken
+// Wer antwortet: merkt sich, mit wem es geht. Eine 17 gilt nur von dem, der den Koffer bekam
+class Geber {
+ public:
+  bool nimm(const uint8_t* p, const Frage& f, const uint8_t zufall[32]);  // false = nicht antworten. zufall: 32 frische Byte
+  size_t antwort(uint8_t* z, const Frage& f, uint8_t lage, const uint8_t* d, size_t gesamt, uint32_t ab) const;  // Ziel kMax, d = das Ganze. 0 = nichts mehr
+  bool neu() { const bool n = neu_; neu_ = false; return n; }        // seit dem letzten Mal ein anderer
+
+ private:
+  uint8_t pub_[32] = {}, fremd_[32] = {};
+  bool kennt_ = false, neu_ = false;
+  Schloss s_;
+};
+
+// Wer fragt: holt eine Antwort in Stücken
 class Holer {
  public:
   ~Holer() { delete[] puffer_; }
@@ -68,6 +92,8 @@ class Holer {
   size_t frage(uint8_t* z);                                         // die nächste Bitte, Ziel kMax
   bool nimm(const uint8_t* p, size_t n, bool& weiter);              // true = neues Stück. weiter: gleich noch einmal fragen
   bool fertig() const { return lage_ != 0; }
+  bool kennt() const { return kennt_; }
+  size_t hat() const { return luecke() * kStueck; }                 // so viel ist am Stück da
   uint8_t lage() const { return lage_; }                            // wie Fern in draht.hpp: 1 Antwort, 2 Absage
   uint32_t id() const { return id_; }
   uint16_t nr() const { return nr_; }

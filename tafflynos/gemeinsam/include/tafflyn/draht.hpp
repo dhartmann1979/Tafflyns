@@ -53,6 +53,12 @@ enum class Inhalt : uint8_t {
   Gruppe = 15,    // Brücke -> Basis: Passwort der Tafflyn-Gruppe. Damit unterschreibt die Basis, was sie selbst funkt (Radio)
   Neuling = 16,   // Brücke -> Basis: ein Gerät ohne WLAN bittet um Aufnahme: Kennung (u32), Empfang (i8), Prüfzahl (u16), Länge und Art, Länge und Name
                   // Basis -> Brücke: Kennung (u32), nimm es auf. Die Brücke gibt ihm ihr eigenes WLAN
+  Rueckweg = 17,  // Basis -> Brücke: wer aus Tafflyns Welt auf ein leeres Gerät zurück möchte, siehe struct Rueckweg, leer = niemand. Alle paar Sekunden
+                  // Brücke -> Basis: 1 (u8), Kennung, Gerät, Stelle (je u32), Länge (u16): schick mir dieses Stück des Koffers
+                  //                  2 (u8), Kennung, Gerät, Fassung (je u32): Es ist auf dem Gerät angekommen
+  Koffer = 18,    // Basis -> Brücke: ein Stück des Koffers, siehe kofferKopf(), verschleiert
+  Himmel = 19,    // Basis -> Brücke, alle paar Sekunden: Wetter und Ort für den Ruf an die Tafflyns, Himmel::packe (himmel.hpp). Leer = nichts mehr da
+  Werte = 20,     // Brücke -> Basis, alle zwei Sekunden: ihre Hardware, siehe HardwareWerte
 };
 
 struct Paket {
@@ -68,6 +74,37 @@ size_t baue(uint8_t* ziel, Art art, const uint8_t von[6], const void* daten = nu
 struct Hier { bool gekoppelt; char name[25], board[25], version[17]; };
 size_t baueHier(uint8_t* ziel, const uint8_t von[6], const Hier& h);  // Ziel: kPaketMax
 bool liesHier(const Paket& p, Hier& h);
+
+struct Rueckweg {
+  uint32_t kennung = 0, id = 0, fassung = 0, bytes = 0, roh = 0, an = 0;  // wie SicherungInfo. an: Nur dieses Gerät bekommt ihn, 0 = noch offen
+  uint16_t tage = 0;
+  uint8_t stufe = 0, form = 0, bildLen = 0, bild[64] = {};
+  char name[25] = "";
+};
+size_t baueRueckweg(uint8_t* ziel, const Rueckweg& r);     // Ziel kInhaltMax
+bool liesRueckweg(const uint8_t* p, size_t n, Rueckweg& r);
+constexpr size_t kKofferStueck = 1000;
+// Kopf eines Stücks, so lang wie der einer Antwort Fern und nie gleich: So bleibt auch dafür jeder Block von schleier() einmalig
+void kofferKopf(uint8_t ziel[12], uint32_t kennung, uint32_t stelle, uint32_t fassung);
+bool liesKofferKopf(const uint8_t* p, size_t n, uint32_t& kennung, uint32_t& stelle);
+
+// Was die Brücke über sich selbst misst. Zähler laufen seit ihrem Start. Neue Felder nur hinten anhängen: baueWerte schreibt die Länge mit
+struct HardwareWerte {
+  static constexpr int16_t kOhneGrad = -1000;
+  uint32_t gehoert = 0, gesendet = 0, fehler = 0;  // Funkpakete
+  uint32_t block = 0;                              // größter freier Block in Byte
+  uint32_t psram = 0, psramFrei = 0;               // KB, 0 = keiner
+  uint16_t last = 0;                               // Promille, der stärker belastete Kern
+  int16_t grad = kOhneGrad;                        // Zehntel Grad im Chip
+  uint16_t mhz = 0, flash = 0, programm = 0, platz = 0;  // MHz, MB, KB, KB
+  int8_t rssi = 0, sende = 0;                      // WLAN-Empfang in dBm, Sendeleistung in Viertel dBm
+  uint8_t kerne = 1, start = 0, gedrosselt = 0;    // start: esp_reset_reason_t. gedrosselt: Stufe nach einem Spannungseinbruch
+  uint8_t mac[6] = {};
+  char chip[13] = "";
+};
+constexpr size_t kWerteMax = 64;
+size_t baueWerte(uint8_t ziel[kWerteMax], const HardwareWerte& w);
+bool liesWerte(const uint8_t* p, size_t n, HardwareWerte& aus);
 
 struct Schluessel { uint8_t k[32]; };
 // Gemeinsamer Schlüssel nach dem Austausch, auf beiden Seiten gleich. false: der fremde Schlüssel ist unbrauchbar

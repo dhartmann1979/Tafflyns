@@ -27,6 +27,7 @@ public:
 	unsigned Json (char *pZiel, unsigned nMax);				// 0 = passt nicht
 	unsigned HimmelJson (char *pZiel, unsigned nMax) const;			// {"kp":"2.33","zeit":"2026-…","satelliten":"…"}, 0 = passt nicht
 	const Wetter::Ort &DerOrt (void) const { return m_Wetter.ort; }
+	unsigned Himmel (u8 *pZiel) const;					// für die Tafflyns, tafflyn::Himmel::packe. 0 = nichts da
 
 private:
 	friend class CRadioDienst;

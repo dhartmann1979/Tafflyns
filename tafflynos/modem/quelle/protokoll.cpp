@@ -239,7 +239,7 @@ void Modem::takt(Sitzung* const* s, int n, uint32_t ms) {
     const bool gut = f_.fertig();
     if (gut || static_cast<int32_t>(ms - frist_) > 0) {
       if (!gut) f_.abbruch();
-      else ++tx_;
+      else if (++tx_, hoert_) hoert_->paket(warte_, warteN_, 0, 0, f_.dauerUs(warteN_), true, ms);
       uint8_t b[4];
       lege(b, f_.dauerUs(warteN_), 4);
       if (sender_) { if (gut) antworte(*sender_, TX_DONE, b, 4); else fehler(*sender_, F_ZEIT); }
@@ -253,6 +253,7 @@ void Modem::takt(Sitzung* const* s, int n, uint32_t ms) {
   const int l = f_.empfange(b + 6, 255, rssi, snr);
   if (l > 0) {
     ++rx_, rssi_ = rssi, snr_ = snr;
+    if (hoert_) hoert_->paket(b + 6, l, rssi, snr, f_.dauerUs(l), false, ms);
     lege(lege(lege(b, static_cast<uint16_t>(rssi), 2), static_cast<uint16_t>(snr), 2), static_cast<uint16_t>(rssi), 2);
     for (int i = 0; i < n; ++i) if (s[i]->an_ && s[i]->darf_) antworte(*s[i], RX, b, static_cast<uint16_t>(l + 6));
   }

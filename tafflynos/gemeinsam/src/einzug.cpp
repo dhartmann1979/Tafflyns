@@ -20,7 +20,7 @@ uint32_t crc(const uint8_t* p, size_t n) {  // wie crc32 in util.hpp, das die St
 }
 uint32_t u32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | static_cast<uint32_t>(p[3]) << 24; }
 
-struct Kopf { uint32_t kennung, id, fassung; uint8_t stufe, form; unsigned tage; char name[25]; };
+struct Kopf { uint32_t kennung, id, fassung, roh; uint8_t stufe, form; unsigned tage; char name[25]; };
 
 // SicherungKopf aus sicherung.cpp, samt Prüfsumme über alles
 bool lies(const uint8_t* d, size_t n, Kopf& k) {
@@ -29,11 +29,11 @@ bool lies(const uint8_t* d, size_t n, Kopf& k) {
   if (m != n - kHuelle - 4 || crc(d + kHuelle, m) != u32(d + kHuelle + m)) return false;
   d += kHuelle;
   const size_t l = d[16];
-  if (l > 24 || 17 + l + 4 > m) return false;
+  if (l > 24 || 17 + l + 13 > m) return false;
   k.kennung = u32(d), k.id = u32(d + 4), k.fassung = u32(d + 8);
   memcpy(k.name, d + 17, l), k.name[l] = 0;
   d += 17 + l;
-  k.stufe = d[0], k.form = d[1], k.tage = d[2] | d[3] << 8;
+  k.stufe = d[0], k.form = d[1], k.tage = d[2] | d[3] << 8, k.roh = u32(d + 9);
   return k.kennung != 0;
 }
 bool enthaelt(const uint8_t* d, size_t n, const char* t) {
@@ -127,7 +127,7 @@ void Einzug::nimm(const uint8_t* d, size_t n, uint32_t s) {
     return;
   }
   EinzugEintrag* e = finde(k.kennung);
-  if (e && e->lage == EinzugEintrag::Wohnt) return bleibt("Es wohnt schon hier.");
+  if (e && (e->lage == EinzugEintrag::Wohnt || (e->lage == EinzugEintrag::Rueckweg && k.fassung <= e->fassung))) return bleibt("Es wohnt schon hier.");
   if (k.tage < kAusgewachsenTage) return bleibt("Es ist noch nicht ausgewachsen.");
   if (kennung_ && kennung_ != k.kennung) return bleibt("Auf dem Gerät lebt inzwischen jemand anderes.");
   if (!h_.legeKoffer(k.kennung, d, n)) return bleibt("Die Basis konnte den Koffer nicht speichern. Es bleibt, wo es ist.");
@@ -204,8 +204,59 @@ void Einzug::entferne(EinzugEintrag* e) {
   if (merke()) h_.loescheKoffer(kennung);  // sonst stünde nach einem Neustart ein Einzug ohne Koffer da
 }
 
+const EinzugEintrag* Einzug::rueckweg() const {
+  for (size_t i = 0; i < n_; ++i) if (l_[i].lage == EinzugEintrag::Rueckweg) return &l_[i];
+  return nullptr;
+}
+
+const char* Einzug::zurueck(uint32_t kennung) {
+  EinzugEintrag* e = finde(kennung);
+  if (!e || e->lage != EinzugEintrag::Wohnt) return "Es wohnt nicht in Tafflyns Welt.";
+  if (rueckweg()) return "Es packt schon ein anderes Tafflyn den Koffer.";
+  e->lage = EinzugEintrag::Rueckweg, e->gefragt = 0, e->an = 0;
+  if (merke()) return "";
+  e->lage = EinzugEintrag::Wohnt;
+  return "Die Basis konnte das nicht speichern.";
+}
+
+const char* Einzug::bleibtDoch(uint32_t kennung) {
+  EinzugEintrag* e = finde(kennung);
+  if (!e || e->lage != EinzugEintrag::Rueckweg) return "Hier ist nichts zu entscheiden.";
+  if (e->gefragt) return "Sein Koffer ist schon auf dem Gerät. Sieh bitte dort nach, ob es angekommen ist.";
+  e->lage = EinzugEintrag::Wohnt;
+  if (merke()) return "";
+  e->lage = EinzugEintrag::Rueckweg;
+  return "Die Basis konnte das nicht speichern.";
+}
+
+bool Einzug::gib(uint32_t kennung, uint32_t an, size_t bis, size_t gesamt, uint32_t s) {
+  EinzugEintrag* e = finde(kennung);
+  if (!e || e->lage != EinzugEintrag::Rueckweg || !an) return false;
+  if (e->an && e->an != an && (e->gefragt || s - gabSeit_ < 60)) return false;  // ein anderes Gerät war schneller
+  e->an = an;
+  if (bis >= gesamt && !e->gefragt) {
+    e->gefragt = 1;
+    if (!merke()) return e->gefragt = 0, false;
+  }
+  gabSeit_ = s;
+  return true;
+}
+
+bool Einzug::angekommen(uint32_t kennung, uint32_t fassung) {
+  EinzugEintrag* e = finde(kennung);
+  // Ohne vollen Koffer kann es nicht von hier sein, etwa aus einer Sicherung am PC. Dann entscheidet der Mensch, nicht der Funk
+  if (!e || e->lage != EinzugEintrag::Rueckweg || !e->gefragt || fassung <= e->fassung) return false;
+  entferne(e);
+  return true;
+}
+
 const char* Einzug::entscheide(uint32_t kennung, bool ausgezogen) {
   EinzugEintrag* e = finde(kennung);
+  if (e && e->lage == EinzugEintrag::Rueckweg && e->gefragt) {  // ausgezogen = es ist auf dem Gerät angekommen
+    if (ausgezogen) return entferne(e), "";
+    e->lage = EinzugEintrag::Wohnt, e->gefragt = 0, e->an = 0;
+    return merke() ? "" : "Die Basis konnte das nicht speichern.";
+  }
   if (!e || (!offen(*e) && e->lage != EinzugEintrag::Zurueck)) return "Hier ist nichts zu entscheiden.";
   if (ausgezogen) return wohnt(*e), meldung_;
   // Der Koffer bleibt liegen: Eine späte Bitte könnte das Gerät noch erreichen
@@ -214,6 +265,17 @@ const char* Einzug::entscheide(uint32_t kennung, bool ausgezogen) {
   nr_ = 0;
   sage(merke() ? "" : "Die Basis konnte das nicht speichern.");
   return meldung_;
+}
+
+bool rueckwegAus(const EinzugEintrag& e, const uint8_t* koffer, size_t n, draht::Rueckweg& r) {
+  Kopf k;
+  if (!lies(koffer, n, k) || k.kennung != e.kennung || k.fassung != e.fassung) return false;
+  r = draht::Rueckweg();
+  r.kennung = k.kennung, r.id = k.id, r.fassung = k.fassung, r.bytes = static_cast<uint32_t>(n), r.roh = k.roh;
+  r.tage = static_cast<uint16_t>(k.tage), r.stufe = k.stufe, r.form = k.form;
+  memcpy(r.bild, e.bild, r.bildLen = e.bildLen);
+  strcpy(r.name, k.name);
+  return true;
 }
 
 }  // namespace tafflyn

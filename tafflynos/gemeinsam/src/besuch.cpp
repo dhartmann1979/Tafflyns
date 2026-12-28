@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "tafflyn/crypto.hpp"
+#include "tafflyn/himmel.hpp"
 #include "tafflyn/x25519.hpp"
 
 namespace tafflyn::besuch {
@@ -13,7 +14,7 @@ constexpr size_t kPaketKopf = 25, kPaketMac = 8, kNetz = 6;  // wie mesh.cpp
 
 size_t kopf(uint8_t* z, Art a) { z[0] = 'T', z[1] = 'G', z[2] = kFassung, z[3] = static_cast<uint8_t>(a); return kKopf; }
 bool lies(const uint8_t* p, size_t n, Art& a) {
-  if (n < kKopf || p[0] != 'T' || p[1] != 'G' || p[2] != kFassung || p[3] < 1 || p[3] > 8) return false;
+  if (n < kKopf || p[0] != 'T' || p[1] != 'G' || p[2] != kFassung || p[3] < 1 || p[3] > 9) return false;
   a = static_cast<Art>(p[3]);
   return true;
 }
@@ -119,6 +120,24 @@ bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach) {
   return true;
 }
 
+size_t baueHimmel(uint8_t* z, const uint8_t himmel[22], uint32_t absender, uint16_t nr, uint32_t zeit) {
+  static_assert(Himmel::kBytes == 22 && kHimmelPaket == kPaketKopf + 1 + Himmel::kBytes + kPaketMac, "Länge des Pakets");
+  uint8_t k[80], m[32];
+  size_t kn;
+  uint16_t netz;
+  schluessel("", k, kn, netz);
+  memset(z, 0, kHimmelPaket);
+  z[0] = 'A', z[1] = 'L', z[2] = 1, z[3] = 0x41;  // Kopf wie encodePacket. Die Uhr der App bleibt, wie sie ist
+  z[kNetz] = static_cast<uint8_t>(netz), z[kNetz + 1] = static_cast<uint8_t>(netz >> 8);
+  for (int i = 0; i < 4; ++i) z[8 + i] = static_cast<uint8_t>(absender >> (8 * i)), z[16 + i] = static_cast<uint8_t>(zeit >> (8 * i));
+  z[12] = static_cast<uint8_t>(nr), z[13] = static_cast<uint8_t>(nr >> 8), z[15] = 1;
+  z[24] = 1 + Himmel::kBytes, z[25] = 1;           // ein Weg, als hätte es ein Tafflyn weitergesagt
+  memcpy(z + 26, himmel, Himmel::kBytes);
+  mac(m, k, kn, z, kHimmelPaket - kPaketMac);
+  memcpy(z + kHimmelPaket - kPaketMac, m, kPaketMac);
+  return kHimmelPaket;
+}
+
 // ---------------------------------------------------------------- Auszug aus der App
 
 static void setz32(uint8_t* z, uint32_t v) { for (int i = 0; i < 4; ++i) z[i] = static_cast<uint8_t>(v >> (8 * i)); }
@@ -157,6 +176,43 @@ size_t baueAngebot(uint8_t* z) {
   memset(z, 0, kFrageKopf + kSiegel);
   kopf(z, Art::Frage);
   return kFrageKopf + kSiegel;
+}
+
+size_t baueRueckweg(uint8_t* z, const draht::Rueckweg& r) { return kopf(z, Art::Rueckweg) + draht::baueRueckweg(z + kKopf, r); }
+bool liesRueckweg(const uint8_t* p, size_t n, draht::Rueckweg& r) {
+  Art a;
+  if (!lies(p, n, a) || a != Art::Rueckweg || !draht::liesRueckweg(p + kKopf, n - kKopf, r)) return false;
+  char name[sizeof r.name];
+  strcpy(name, r.name);
+  sauber(r.name, sizeof r.name, reinterpret_cast<const uint8_t*>(name), strlen(name));
+  return true;
+}
+
+bool Geber::nimm(const uint8_t* p, const Frage& f, const uint8_t zufall[32]) {
+  if (!f.id || !f.nr || (f.was != 7 && f.was != 17)) return false;
+  if (!kennt_ || memcmp(fremd_, f.schluessel, 32)) {
+    if (f.was != 7) return false;
+    x25519Basis(pub_, zufall);
+    memcpy(fremd_, f.schluessel, 32);
+    s_.setze(zufall, fremd_);
+    kennt_ = neu_ = true;
+  }
+  if (f.was == 7) return true;
+  uint8_t m[kSiegel];
+  s_.siegel(m, p, f.vorSiegel, nullptr, 0);
+  return gleichKonstant(m, f.siegel, kSiegel);
+}
+size_t Geber::antwort(uint8_t* z, const Frage& f, uint8_t lage, const uint8_t* d, size_t gesamt, uint32_t ab) const {
+  if (ab % kStueck || ab > gesamt || (ab == gesamt && gesamt)) return 0;
+  const size_t l = gesamt - ab < kStueck ? gesamt - ab : kStueck;
+  size_t n = kopf(z, Art::Antwort);
+  setz32(z + n, f.id), z[n + 4] = static_cast<uint8_t>(f.nr), z[n + 5] = static_cast<uint8_t>(f.nr >> 8), z[n + 6] = lage;
+  setz32(z + n + 7, static_cast<uint32_t>(gesamt)), setz32(z + n + 11, ab), memcpy(z + n + 15, pub_, 32);
+  n = kAntwortKopf;
+  if (l) memcpy(z + n, d + ab, l);
+  s_.strom(z + n, l, f.nr, ab);
+  s_.siegel(z + n - kSiegel, z, n - kSiegel, z + n, l);
+  return n + l;
 }
 
 void Holer::beginne(uint32_t id, uint16_t nr, uint8_t was, const uint8_t* d, size_t n, const uint8_t geheim[32]) {

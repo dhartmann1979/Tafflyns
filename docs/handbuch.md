@@ -2533,7 +2533,7 @@ Mit 35 Tagen ist ein Tafflyn ausgewachsen. Dann fragt es, ob es in Tafflyns Welt
 **Das brauchst du:**
 
 - TafflynOS ab 0.5.15 auf dem Raspberry Pi
-- Tafflyns ab 1.8.0 auf dem Gerät oder in der App
+- Tafflyns ab 1.17.2 auf dem Gerät, in der App genügt 1.8.0
 - für Geräte eine verbundene Funkbrücke mit der neuesten Firmware, und das Gerät muss der Basis [bekannt](#tafflyns-mit-der-basis-bekannt-machen) sein
 - für die App: PC oder Handy im selben Heimnetz
 
@@ -2551,6 +2551,12 @@ Bei Geräten geht es auch von der Startseite der Basis aus: Drück dort **Einzie
 **Es geht keines verloren.** Die Basis speichert zuerst alles, was dein Tafflyn weiß. Erst danach gibt das Gerät seinen Platz frei. Bricht der Funk ab oder fällt der Strom aus, macht die Basis von allein weiter. Findet sie nicht heraus, ob es schon ausgezogen ist, fragt sie dich auf der Startseite.
 
 In Tafflyns Welt siehst du ihm zu, Neues lernt es dort noch nicht. Willst du es weiter bei dir haben, wähl **Bleib noch** oder [hol es später zurück](#zurückholen-aus-tafflyns-welt).
+
+**Es wohnt in Tafflyns Welt und ist trotzdem noch auf dem Gerät?** Das war ein Fehler der Geräte bis Tafflyns 1.17.1. So löst es sich auf, ohne dass etwas Gelerntes verloren geht:
+
+1. Spiel TafflynOS ab 0.5.40 auf. Die Startseite sagt dir dann, welches Tafflyn betroffen ist.
+2. Tipp auf **Zum Update** und spiel auf dem Gerät Tafflyns 1.17.2 oder neuer auf.
+3. Lass das Gerät eingeschaltet. Nach wenigen Minuten holt die Basis es von selbst nach, mit allem, was es seitdem erlebt hat. Danach ist auf dem Gerät Platz für ein neues Ei.
 
 ![In der App: der Weg bis zur letzten Stufe](bilder/umzug-welt/app.png)
 

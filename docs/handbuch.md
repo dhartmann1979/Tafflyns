@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.17.0** und **TafflynOS 0.5.38** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.17.1** und **TafflynOS 0.5.39** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -387,6 +387,7 @@ Das gilt für das gedruckte Gehäuse des runden Geräts. Nur mit dem gedruckten 
 | Umzug aufs Handy klappt nicht | Siehe [Kapitel 20](#20-umziehen-mit-dem-handy) |
 | Anfrage eines Tafflyns erscheint nicht in TafflynOS | TafflynOS spricht nur mit einer Funkbrücke. Läuft noch eine zweite, zieh sie ab, warte vier Minuten und starte die Anfrage am Tafflyn neu. Sie steht dann etwa zwei Minuten auf der Seite **Basis** |
 | Funkbrücke startet immer wieder neu | Ihr fehlt beim Einschalten des Funks Strom. Sie sendet dann von selbst schwächer. Hilft das nicht: kurzes USB-Kabel, direkt am PC statt am Hub, oder ein Netzteil mit 5 V und mindestens 1 A. Nach dem Umstecken sendet sie wieder mit voller Leistung |
+| Die Mini-Basis läuft, ist aber im WLAN nicht zu finden | Meist reicht der Strom beim Einschalten nicht: anderes Netzteil oder kürzeres Kabel nehmen. Ab Version 1.17.1 versucht sie es nach zehn Minuten von selbst noch einmal |
 | „Ich kann nicht speichern“ | Nicht ausschalten. Erst eine Sicherung machen: an der Basis ([Sicherungen](#sicherungen-und-zurückholen)) oder am PC. Danach neu starten |
 
 ### Wenn der Speicher beschädigt ist
@@ -2397,7 +2398,9 @@ Ab TafflynOS 0.5.19 ist in **Tafflyns Welt** alles räumlich: Tafflyns, Drachen,
 
 ![Tafflyns mit Kleidung, Frisuren und Uniformen](bilder/welt/wesen.jpg)
 
-**Umsehen:** Ziehen dreht, zwei Finger oder das Mausrad zoomen. Tipp auf ein Schild, um hinzugehen, dort auf einen Raum oder ein Tafflyn. Während du zuschaust, bleibt der Blick, wo er ist.
+**Licht und Wiese:** Ab TafflynOS 0.5.39 hat die Welt wärmeres Sonnenlicht, klarere Schatten, blühende Wiesen und dichteres Laub.
+
+**Umsehen:** Ziehen dreht, zwei Finger oder das Mausrad zoomen. Tipp auf ein Schild, um hinzugehen, dort auf einen Raum oder ein Tafflyn. Mit dem [Gamepad](#mit-dem-gamepad-steuern) geht es auch. Während du zuschaust, bleibt der Blick, wo er ist.
 
 **Wohnen:** Junge Tafflyns haben jedes eine eigene Kapsel. Erwachsene wohnen im Hochhaus, danach in Eigenheimen. Wer [ausgezogen](#ausziehen-in-tafflyns-welt) ist, wohnt fest dort. Mit jedem Bewohner wächst die Welt, und jede Woche entsteht etwas Neues aus der Erfinderwerkstatt. In Wohnungen mit Vorhängen wohnt noch niemand.
 
@@ -2596,6 +2599,39 @@ Oben ist die Bühne: alle deine Tafflyns unter dem Himmel, der gerade draußen i
 **Die Leiste am unteren Rand** gibt es ab TafflynOS 0.5.38 auf allen Seiten außer in Tafflyns Welt. Links stehen Prozessor, Temperatur, Speicher und Funkpakete je Sekunde, jeweils mit den letzten zwei Minuten als Kurve in einem kleinen Display. Ein Klick öffnet den Systemmonitor. Steht bei der Funkbrücke rot **fehlt**, ist sie gerade nicht verbunden. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
 <img src="bilder/tafflynos/basis-handy.png" width="260" alt="Startseite am Handy">
+
+### Mit dem Gamepad steuern
+
+Ab TafflynOS 0.5.39 bedienst du die Seiten von TafflynOS und Tafflyns Welt auch mit einem Gamepad.
+
+1. Verbinde das Gamepad mit dem Gerät, auf dem der Browser läuft, per Kabel oder Bluetooth. Am Raspberry Pi steckst du nichts an.
+2. Öffne TafflynOS im Browser und drück eine Taste am Gamepad. Erst dann meldet der Browser es an die Seite.
+3. Ein gelber Rahmen zeigt, was ausgewählt ist. Beim ersten Mal steht unten kurz, welche Taste was tut. Die **Ansicht**-Taste holt diese Hilfe zurück.
+
+Ohne Gamepad siehst du davon nichts. Ziehst du es ab, verschwinden Rahmen und Hilfe wieder.
+
+![Startseite mit gelbem Rahmen um das erste Tafflyn und der Tastenhilfe unten](bilder/tafflynos/gamepad.jpg)
+
+| Taste | Auf den Seiten | In Tafflyns Welt |
+|---|---|---|
+| **Steuerkreuz** | auswählen, Regler verstellen | Ort, Raum oder Tafflyn auswählen |
+| **Stick links** | auswählen | Blick bewegen |
+| **Stick rechts** | rollen | drehen und neigen |
+| **A** | öffnen | hingehen |
+| **B** | zurück | zurück |
+| **LB**, **RB** | Menü blättern | voriges und nächstes Tafflyn |
+| **LT**, **RT** | | Zoom |
+| **X** | | Zeitung lesen, Rundgang im Museum |
+| **Y** | Menü wie bei der rechten Maustaste | ebenso |
+| **Menü** | zum Hauptmenü | Zeit und Wetter |
+
+Die Namen gelten für Xbox. Bei PlayStation und Nintendo zeigt die Hilfe die Namen deines Gamepads, die Lage der Tasten ist dieselbe.
+
+![Tafflyns Welt mit ausgewähltem Schild und Tastenhilfe](bilder/welt/gamepad.jpg)
+
+- Texte eintippen und die Ja-Nein-Fragen des Browsers beantworten geht nur mit Tastatur, Maus oder Finger.
+- Firefox kann es ab Version 125, Chrome und Edge schon länger.
+- Mit einem echten Gamepad ist es noch nicht geprüft.
 
 **Funkbrücke:** Unter **System**, **Funkbrücke** siehst du, wie es ihr geht.
 

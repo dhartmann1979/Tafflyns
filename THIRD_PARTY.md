@@ -4,7 +4,7 @@ Die [Nutzungsbedingungen](LICENSE) von Tafflyns gelten nicht für die folgenden 
 
 | Datei | Enthält | Lizenztexte |
 |---|---|---|
-| Firmware (`tafflyns-….bin`) | ESP-IDF 5.5.1 (Espressif) mit FreeRTOS, lwIP, Mbed TLS, wpa_supplicant und Newlib; Schrift DejaVu Sans; Stimmerkennung trainiert mit Speech Commands v0.02 (CC BY 4.0) | [firmware.txt](lizenzen/firmware.txt) |
+| Firmware (`tafflyns-….bin`) | ESP-IDF 5.5.1 (Espressif) mit FreeRTOS, lwIP, Mbed TLS, wpa_supplicant und Newlib; Schrift DejaVu Sans; Stimmerkennung trainiert mit Speech Commands v0.02 (CC BY 4.0); Stimme der Tafflyns gelernt aus Thorsten-Voice (CC0) und Multilingual LibriSpeech (CC BY 4.0) | [firmware.txt](lizenzen/firmware.txt) |
 | Tafflyns-App | Tauri und weitere Rust-Pakete, Lucide-Symbole, Schriften Fredoka und Figtree, Emscripten-Laufzeit; außerdem die Firmware | [companion-app.txt](lizenzen/companion-app.txt), [firmware.txt](lizenzen/firmware.txt) |
 | Handy-App | ZXing core, LLVM libc++, Schriften Fredoka, Figtree und DejaVu Sans | [handy-app.txt](lizenzen/handy-app.txt), [firmware.txt](lizenzen/firmware.txt) |
 

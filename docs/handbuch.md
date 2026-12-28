@@ -14,6 +14,7 @@
 | eine Basis einrichten | [Einrichten mit dem Handy](#einrichten-mit-dem-handy) |
 | Updates bekommen | [Die Basis und Updates](#11-die-basis-und-updates-am-tafflyn) |
 | mein ausgewachsenes Tafflyn ausziehen lassen | [Ausziehen in Tafflyns Welt](#ausziehen-in-tafflyns-welt) |
+| ein Tafflyn aus Tafflyns Welt zurückholen | [Zurückholen aus Tafflyns Welt](#zurückholen-aus-tafflyns-welt) |
 | mein Tafflyn aufs Handy oder die Uhr holen | [Umziehen mit dem Handy](#20-umziehen-mit-dem-handy) |
 | Briefe verschicken, Post und Archiv nutzen | [Post, Archiv und Display-Basis](#21-post-archiv-und-display-basis) |
 | etwas reparieren | [Problemlösung](#13-problemlösung) |
@@ -346,6 +347,8 @@ Das gilt für das gedruckte Gehäuse des runden Geräts. Nur mit dem gedruckten 
 | Akku hält kurz | Helligkeit runter, Nachtmodus an |
 | Gerät defekt oder verloren | Tafflyn auf einem anderen Gerät [zurückholen](#sicherungen-und-zurückholen) |
 | Umzug aufs Handy klappt nicht | Siehe [Kapitel 20](#20-umziehen-mit-dem-handy) |
+| Anfrage eines Tafflyns erscheint nicht in TafflynOS | TafflynOS spricht nur mit einer Funkbrücke. Läuft noch eine zweite, zieh sie ab, warte vier Minuten und starte die Anfrage am Tafflyn neu. Sie steht dann etwa zwei Minuten auf der Seite **Basis** |
+| Funkbrücke startet immer wieder neu | Ihr fehlt beim Einschalten des Funks Strom. Sie sendet dann von selbst schwächer. Hilft das nicht: kurzes USB-Kabel, direkt am PC statt am Hub, oder ein Netzteil mit 5 V und mindestens 1 A. Nach dem Umstecken sendet sie wieder mit voller Leistung |
 | „Ich kann nicht speichern“ | Nicht ausschalten. Erst eine Sicherung machen: an der Basis ([Sicherungen](#sicherungen-und-zurückholen)) oder am PC. Danach neu starten |
 
 ### Wenn der Speicher beschädigt ist
@@ -1307,6 +1310,25 @@ Unter **HomeStation**, **Uhrzeit, Standort und Wetter**:
 
 > Die Bilder stammen aus dem Emulator mit erfundenem Wetter. Auf echten Geräten ist diese Funktion noch nicht geprüft.
 
+### Wetter, Sonne und Mond auf den Tafflyns
+
+Deine Basis sagt den Tafflyns über Funk, wie es draußen ist. Sie brauchen dafür kein Internet und sagen es sich gegenseitig weiter, auch einem Tafflyn, das die Basis gerade nicht hört.
+
+![Sonne, Sonnenuntergang, Regen, Schnee, Gewitter, Vollmond, Sichel und Polarlicht auf dem runden Display](bilder/firmware/himmel.png)
+
+![Dieselben acht Himmel auf dem T-Deck](bilder/firmware/himmel_t_deck.png)
+
+- **Das Startbild zeigt den Himmel draußen:** Sonnenstand, Mondphase, Wolken, Regen, Schnee, Nebel und Gewitter, dazu die Temperatur. Ohne Basis folgt es wie bisher nur der Uhrzeit.
+- **Sie bemerken es von selbst:** Sonnenaufgang und Sonnenuntergang bei dir, Vollmond, Regen, Schnee, Gewitter und Polarlicht. Kommt bald Regen, sagen sie dir das. Jedes davon höchstens einmal am Tag.
+- **Wetterdienst, Hausblatt und Wetterbericht im Fernsehen** nehmen dasselbe Wetter.
+- **Was du brauchst:** Basis und Tafflyn mit dieser Version. Die Basis ist im WLAN und kennt ihren Standort. Mit dem Raspberry Pi: das Modul **Wetter** mit deinem Ort und eine Funkbrücke auf dem neuesten Stand. Polarlicht gibt es mit dem Modul **Himmel**.
+- **Ist die Basis fort,** gilt das Wetter noch drei Stunden. Sonne und Mond rechnet das Tafflyn selbst weiter, bis es neu startet.
+- **Euer Standort:** Über Funk geht er nur auf rund 100 km genau.
+
+Quelle: Deutscher Wetterdienst.
+
+> Am PC geprüft, auf echten Geräten noch nicht.
+
 ### Mitlesen: was es tut, denkt und träumt
 
 Unter **Zuhause** steht bei jedem Tafflyn, was es gerade macht, und als Sprechblase sein letzter Gedanke, Traum oder Satz. Dasselbe steht auf den Seiten eines Tafflyns links unter seinem Bild. Mit **Öffnen** kommst du auf die Seite **Zustand**, dort zeigt **Mitlesen** die letzten Momente der Reihe nach.
@@ -1480,7 +1502,7 @@ Die Basis legt nichts bei sich ab, sie reicht die Firmware direkt aus dem Intern
 2. Im Webinterface unter **HomeStation** auf **Datei wählen** drücken. Lass die Seite offen, bis alles übertragen ist.
 3. Die Basis prüft die Datei, behält sie auch nach einem Neustart und bietet sie den bekannten Tafflyns in der Nähe an. Starten kannst du das Update am Tafflyn (Kapitel 11) oder im Webinterface unter **Wartung**.
 
-Von Hand geladen passt Firmware für zwei Boards auf die Basis, auf die Büro-Basis und die TV-Basis für eines. Kommt eine weitere dazu, ersetzt sie die ältere. Aktualisiert sich die Basis selbst, ist die von Hand geladene Firmware danach weg.
+Firmware für rundes Gerät, T-Embed und T-Deck ist inzwischen zu groß zum Laden von Hand, sie kommt automatisch oder per USB. Von Hand geladen passt sonst Firmware für zwei Boards auf die Basis, auf die Büro-Basis und die TV-Basis für eines. Kommt eine weitere dazu, ersetzt sie die ältere. Aktualisiert sich die Basis selbst, ist die von Hand geladene Firmware danach weg.
 
 Es geht erst mit Firmware **nach 0.7.0**: Ältere Dateien sagen nicht, für welches Board sie sind, und werden abgelehnt. Spiele solche Tafflyns einmal per USB auf (Kapitel 17).
 
@@ -1780,6 +1802,8 @@ Hast du beim Namen-Finden **Papa** oder **Mama** gewählt, nennt es dich so, bis
 <img src="bilder/firmware/menschen.png" width="260" align="right">
 
 Am Anfang klingt „Daniel“ wie „Dada“. Tippe auf **sagen** und lob es gleich danach (**Gut gesagt!**, am runden Gerät tippst du das Tafflyn an). Der Balken zeigt, wie gut der Name sitzt. Babys schaffen noch keine schweren Laute, ältere Tafflyns können deutlicher sprechen.
+
+**Jedes Tafflyn hat seine eigene Stimme.** Wie man spricht, hat es von Menschen gelernt: Betonung und Satzmelodie kommen aus echten Aufnahmen. Seine Stimme ist hoch oder tief, sanft oder durchdringend, manche hauchen, kratzen oder näseln, und jedes hat seinen Tonfall. Die Stimme liegt in den Genen: Kinder klingen nach ihren Eltern. In Sätzen liest es auch Zahlen und Uhrzeiten vor, etwa bei einer Erinnerung um 18:30 Uhr.
 
 Hört es eine Stimme öfter, die es nicht kennt, steht sie als **„Wer ist das?“** in der Liste. Gib ihr dort einen Namen. Fragt es „Oma?“, antworte mit Ja oder Nein. Lob heißt auch ja, Schimpfen nein.
 
@@ -2150,13 +2174,21 @@ Eine vollwertige Basis mit 3,5-Zoll-Bildschirm zum Antippen, Lichtleiste und Akk
 
 ### Tafflyns Welt auf dem Raspberry Pi
 
-Ab TafflynOS 0.5.14 ist **Tafflyns Welt** weitläufiger und abends beleuchtet. Die Bilder zeigen erfundene Bewohner und Zeitungen im Harz.
+Ab TafflynOS 0.5.19 ist in **Tafflyns Welt** alles räumlich: Tafflyns, Drachen, Dinos und Tiere, ihre Kleidung, Möbel, Häuser und Wälder. Die Bilder zeigen erfundene Bewohner und Zeitungen im Harz.
+
+![Tafflyns Welt am Tag](bilder/welt/karte.jpg)
 
 ![Tafflyns Welt am Abend](bilder/welt/abend.jpg)
 
+**Aussehen:** Deine Tafflyns tragen in der Welt, was sie auf ihrem Gerät oder in der App anhaben. Wer gerade arbeitet, trägt die Uniform seines Berufs.
+
+![Tafflyns mit Kleidung, Frisuren und Uniformen](bilder/welt/wesen.jpg)
+
 **Umsehen:** Ziehen dreht, zwei Finger oder das Mausrad zoomen. Tipp auf ein Schild, um hinzugehen, dort auf einen Raum oder ein Tafflyn. Während du zuschaust, bleibt der Blick, wo er ist.
 
-**Wohnen:** Junge Tafflyns haben jedes eine eigene Kapsel. Erwachsene wohnen im Hochhaus, danach in Eigenheimen. Wer [ausgezogen](#ausziehen-in-tafflyns-welt) ist, wohnt fest dort. Mit jedem Bewohner wächst die Welt, und jede Woche entsteht etwas Neues aus der Erfinderwerkstatt.
+**Wohnen:** Junge Tafflyns haben jedes eine eigene Kapsel. Erwachsene wohnen im Hochhaus, danach in Eigenheimen. Wer [ausgezogen](#ausziehen-in-tafflyns-welt) ist, wohnt fest dort. Mit jedem Bewohner wächst die Welt, und jede Woche entsteht etwas Neues aus der Erfinderwerkstatt. In Wohnungen mit Vorhängen wohnt noch niemand.
+
+![Eine Wohnung am Abend](bilder/welt/wohnen.jpg)
 
 **Deine Heimat am Horizont:** Mit einem Ort im Modul **Wetter** fragt die Welt einmal, ob sie aussehen soll wie bei dir zu Hause.
 
@@ -2208,11 +2240,68 @@ Bei Geräten geht es auch von der Startseite der Basis aus: Drück dort **Einzie
 
 **Es geht keines verloren.** Die Basis speichert zuerst alles, was dein Tafflyn weiß. Erst danach gibt das Gerät seinen Platz frei. Bricht der Funk ab oder fällt der Strom aus, macht die Basis von allein weiter. Findet sie nicht heraus, ob es schon ausgezogen ist, fragt sie dich auf der Startseite.
 
-**Noch nicht möglich: zurückholen.** Der Weg von Tafflyns Welt auf ein freies Gerät kommt mit einer späteren Version. Das ganze Gedächtnis bleibt bis dahin auf der Basis. Willst du dein Tafflyn weiter bei dir haben, wähl **Bleib noch**. In Tafflyns Welt siehst du ihm zu, Neues lernt es dort noch nicht.
+In Tafflyns Welt siehst du ihm zu, Neues lernt es dort noch nicht. Willst du es weiter bei dir haben, wähl **Bleib noch** oder [hol es später zurück](#zurückholen-aus-tafflyns-welt).
 
 ![In der App: der Weg bis zur letzten Stufe](bilder/umzug-welt/app.png)
 
 > Der Umzug aus der App ist mit TafflynOS im Emulator geprüft, auch mit Funklöchern und Stromausfall. Der Umzug vom Gerät ist nur am PC nachgestellt. Auf echten Geräten noch nicht erprobt: Sichere dein Tafflyn vorher, siehe [Sicherungen und Zurückholen](#sicherungen-und-zurückholen).
+
+### Zurückholen aus Tafflyns Welt
+
+Ein Bewohner von Tafflyns Welt kann wieder zu dir ziehen, zum Beispiel für den Urlaub oder wenn es auf eine andere Basis umziehen soll. Es bringt alle Erinnerungen mit.
+
+![Bewohner in Tafflyns Welt mit dem Knopf Zurückholen](bilder/umzug-welt/rueckweg-welt.jpg)
+
+**Das brauchst du:**
+
+- TafflynOS ab 0.5.19 auf dem Raspberry Pi
+- Tafflyns ab 1.9.0 auf dem Gerät oder in der App
+- ein leeres Gerät oder in der App einen leeren Platz, also einen, auf dem du gerade ein Ei aussuchst. Wo schon ein Tafflyn wohnt, fragt es nicht
+- für Geräte eine verbundene Funkbrücke mit der neuesten Firmware
+
+**So kommt es zurück:**
+
+1. Öffne auf der Basis **Welt** und geh mit den Pfeilen zu deinem Tafflyn. Drück **Zurückholen**.
+2. Schalte das leere Gerät ein oder öffne die App. Es fragt dort **Darf ich zurück?**
+3. Tipp auf **Ja, komm her!** Kennen sich Gerät und Basis noch nicht, vergleichst du vorher eine Zahl.
+4. Lass Gerät oder App an, bis **Wieder da!** erscheint.
+
+![Am Gerät: die Frage, der Umzug und die Ankunft](bilder/umzug-welt/rueckweg-geraet.png)
+
+Ist in der App kein Platz frei, steht oben ein Hinweis mit dem Knopf **Platz machen**.
+
+![Karte auf der Startseite der Basis](bilder/umzug-welt/rueckweg-karte.png)
+
+**Umentschieden?** Drück auf der Startseite der Basis **Doch hierbleiben**. Das geht, bis der Umzug begonnen hat.
+
+**Umzug auf eine andere Basis:** Hol es zurück auf ein Gerät, nimm es mit und mach es mit der anderen Basis [bekannt](#tafflyns-mit-der-basis-bekannt-machen). In der App reicht es, im Heimnetz der anderen Basis zu sein. Einen Tag nach der Rückkehr fragt es von selbst wieder, ob es ausziehen darf. Vom Gerät geht es auch sofort: Drück auf der Startseite der neuen Basis **Einziehen lassen**.
+
+**Es geht keines verloren.** Die Wohnung wird erst frei, wenn dein Tafflyn sicher bei dir gespeichert ist. Bricht der Umzug vorher ab, bleibt es in Tafflyns Welt. Reißt die Verbindung ganz am Ende ab, fragt dich die Basis nach zehn Minuten, ob es angekommen ist.
+
+> Der Rückweg ist mit TafflynOS im Emulator geprüft, in die App und über eine nachgebaute Funkbrücke, auch mit Funklöchern und Stromausfall. Auf echten Geräten ist er noch nicht erprobt.
+
+### Startseite und Funkbrücke auf dem Raspberry Pi
+
+Ab TafflynOS 0.5.19 stehen die Messwerte klein in der Menüleiste, und die Startseite gehört ganz deinen Tafflyns. Tafflyns und Werte auf den Bildern sind erfunden.
+
+![Startseite mit vier Tafflyns, oben in der Leiste Prozessor, Temperatur, Speicher und Funkbrücke](bilder/tafflynos/basis.png)
+
+**Werte in der Leiste:** Prozessor, Temperatur, Speicher und Funkpakete je Sekunde, jeweils mit den letzten zwei Minuten als Kurve. Ein Klick öffnet den Systemmonitor. Steht bei der Funkbrücke rot **fehlt**, ist sie gerade nicht verbunden. Am Handy stehen die Werte nur auf der Startseite, über der Uhr.
+
+<img src="bilder/tafflynos/basis-handy.png" width="260" alt="Startseite am Handy">
+
+**Funkbrücke:** Unter **System**, **Funkbrücke** siehst du, wie es ihr geht.
+
+![Seite der Funkbrücke mit Kurven für Funkpakete, Prozessor, Speicher, Empfang und Temperatur](bilder/tafflynos/funkbruecke.png)
+
+- **Kurven:** Funkpakete, Prozessor, freier Speicher, WLAN-Empfang und Temperatur im Chip, von einer Minute bis zu einem Jahr.
+- **Wen hört sie?** Alle Tafflyns in Reichweite mit ihrem Empfang.
+- **Hardware und Zustand:** Chip, Speicher, Firmware, letzter Start, Strom, Sendeleistung, Funkkanal und Adresse.
+- **Oben rechts:** Nachricht aufs Display schicken, neu starten, trennen oder zurücksetzen.
+
+Der D1 mini hat keinen brauchbaren Temperaturfühler, dort fehlt diese Kurve. Zeigt die Seite keine Werte, braucht die Brücke noch ihr Update auf 0.5.19. Es kommt von selbst.
+
+> Im Emulator mit einer nachgebauten Brücke geprüft, an echten Geräten noch nicht.
 
 ### Stammbaum auf dem Raspberry Pi
 
@@ -2236,20 +2325,53 @@ Ab TafflynOS 0.5.12 zeigt die Seite **Stammbaum**, woher deine Tafflyns kommen. 
 
 ### Musikanlage auf dem Raspberry Pi
 
-Ab TafflynOS 0.5.14 ist die Seite **Musik** eine Hi-Fi-Anlage aus einzelnen Bausteinen. Musik, Namen und Cover auf den Bildern sind erfunden.
+Die Seite **Musik** ist eine Hi-Fi-Anlage. Seit TafflynOS 0.5.18 passt sie ganz auf einen Bildschirm, am PC und am Handy. Musik, Namen und Cover auf den Bildern sind erfunden.
 
-![Musikanlage mit Tuner, MP3-Spieler, Kassettendeck, Equalizer und Verstärker, daneben die Sammlung](bilder/musik/anlage.png)
+![Musikanlage aus Tuner, Player und Verstärker im Holzgehäuse, daneben die Sammlung](bilder/musik/anlage.png)
 
-| Baustein | Was er macht |
+| Gerät | Was es macht |
 |---|---|
-| **Tuner** | Stationstasten für deine Radiosender, das Display zeigt Sender und Titel |
-| **MP3-Spieler** | deine eigenen Lieder von der SD-Karte und von der NAS, mit Cover |
-| **Streamer** | Spotify, YouTube Music und Favoriten aus der Sonos-App |
-| **Doppel-Kassettendeck** | selbst zusammengestellte Playlists |
-| **Equalizer** | zehn Bänder von 31 Hz bis 16 kHz und fünf fertige Einstellungen |
-| **Verstärker** | Lautstärke, Bass, Höhen, Loudness und die Wahl der Räume |
+| **Tuner** | Dreh am großen Knopf oder tipp einen Sender auf der Skala an. Oben stehen Sender und Titel. |
+| **Player** | spielt deine Lieder von der SD-Karte und von der NAS und zeigt, was über Spotify, YouTube Music und Sonos-Favoriten läuft |
+| **Verstärker** | Lautstärke, Bass, Höhen, Loudness und die Wahl der Räume. Bass, Höhen und Loudness gehen nur bei Sonos. |
 
-Rechts, am Handy darunter, suchst du aus, was laufen soll. Die Musik kommt aus deinen Lautsprechern im Heimnetz, zum Beispiel Sonos.
+Daneben suchst du aus, was laufen soll: **Sammlung**, **Radio** oder **Streaming**. Passt nicht alles auf eine Seite, blätterst du mit den Pfeilen, dem Mausrad, den Pfeiltasten oder durch Wischen. Die Musik kommt aus deinen Lautsprechern im Heimnetz.
+
+![Die Anlage im dunklen Design mit beleuchteter Skala, daneben die Radiosender](bilder/musik/abends.png)
+
+**Am Handy** wechselst du oben zwischen **Anlage**, **Sammlung**, **Radio** und **Streaming**.
+
+<img src="bilder/musik/handy.png" width="260" alt="Musikanlage am Handy"> <img src="bilder/musik/handy-sammlung.png" width="260" alt="Sammlung am Handy">
+
+> - In einem niedrigen Fenster zeigt der Verstärker nur einen Zeiger.
+> - Auf sehr kleinen Handys stehen Bass, Höhen und Loudness unter **Räume …** bei **Einstellen**.
+> - Kassettendeck und Equalizer gibt es seit 0.5.18 nicht mehr.
+
+**Diese Lautsprecher gehen**
+
+| Lautsprecher | Eigene Musik | Radio | Ansagen | Was du dafür brauchst |
+|---|---|---|---|---|
+| **Sonos** | ja | ja | ja | nichts weiter |
+| **Google Nest, Google Home** und andere mit Google Cast | ja | ja | ja | nichts weiter |
+| **Geräte mit DLNA**, zum Beispiel Denon, Yamaha, WiiM, Samsung | ja | ja | ja | nichts weiter |
+| **HomePod** und andere, die Home Assistant kennt | ja | ja | ja | Home Assistant |
+| **Amazon Echo** | nein | ja | ja, mit Alexas Stimme | Home Assistant mit „Alexa Devices“ oder „Alexa Media Player“ |
+
+![Fenster Räume mit Lautsprechern von Sonos, Google, Denon, WiiM, Yamaha, Apple und Bose](bilder/musik/lautsprecher.png)
+
+1. Die Basis sucht von selbst. Unten am Verstärker steht für jeden Lautsprecher eine Taste, unter **Räume …** findest du alle mit ihrer Lautstärke.
+2. Fehlt einer, drück auf **Neu suchen**. Hilft das nicht, trag unter **Adresse eingeben** seine IP-Adresse ein. Bei DLNA muss in der App des Herstellers manchmal erst die Wiedergabe aus dem Heimnetz erlaubt werden.
+3. Für HomePod, Echo und andere verbinde unter **System → Sprache** dein Home Assistant. Was dort eingerichtet ist, erscheint kurz danach.
+
+**Ansagen und Radio:** Den Lautsprecher für die Antworten wählst du unter **System → Sprache → Lautsprecher**. Denselben nimmt auch das Modul Radio.
+
+![Auswahl des Lautsprechers für Ansagen](bilder/musik/lautsprecher-ansagen.png)
+
+> - Lief vor einer Ansage Musik von der Basis, geht sie danach an derselben Stelle weiter. Hat jemand die Musik aus einer anderen App gestartet, gelingt das nicht auf jedem Gerät.
+> - Zusammen und im Takt spielen nur mehrere Sonos. Verschiedene Marken lassen sich nicht koppeln.
+> - Manche Geräte spielen kein FLAC. Am sichersten geht MP3.
+> - Bei einem Echo geht der Text der Ansage an Amazon. Er spricht in seiner eigenen Lautstärke.
+> - Geprüft gegen nachgebaute Lautsprecher, am PC und im Emulator. Auf echten Geräten von Denon, Yamaha, WiiM, Samsung, Apple und Amazon noch nicht.
 
 **Musik von der NAS**
 
@@ -2263,16 +2385,6 @@ Die Lieder bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jed
 
 > **Tipp:** Leg auf der NAS einen eigenen Benutzer an, der nur die Musik lesen darf. Das Passwort steht auf der SD-Karte der Basis und in ihrer nächtlichen Sicherung.
 
-**Kassetten**
-
-1. Drück bei **Deck B** auf Auswerfen und beschrifte eine leere Kassette.
-2. Läuft ein Lied, das darauf soll, drück auf den roten Punkt. Aufgenommen wird das ganze Lied, nicht nur der Rest.
-3. Zum Abspielen drück an einem der Decks auf Wiedergabe.
-
-Es passen 60 Lieder auf eine Kassette und zwölf Kassetten ins Regal. Aufnehmen lassen sich deine eigenen Lieder, nicht Radio und Streaming.
-
-**Equalizer:** Er wirkt auf deine eigenen MP3-Dateien. Radio, Streaming und andere Formate laufen unverändert. Bass und Höhen am Verstärker stellt dagegen der Sonos selbst ein, sie gelten für alles.
-
 **Streaming**
 
 ![Spotify, Favoriten und YouTube Music](bilder/musik/streaming.png)
@@ -2280,8 +2392,6 @@ Es passen 60 Lieder auf eine Kassette und zwölf Kassetten ins Regal. Aufnehmen 
 - **Favoriten aus der Sonos-App:** Der einfachste Weg. Speichere eine Playlist von Spotify oder YouTube Music in der Sonos-App als Favorit, dann steht sie hier und spielt direkt auf Sonos.
 - **Spotify:** Die Basis steuert Spotify fern. Du brauchst Spotify Premium und eine eigene Client ID aus dem Spotify-Dashboard. Das Fenster **Spotify verbinden** führt dich durch die Schritte. Am Ende landet dein Browser auf einer Seite, die nicht lädt. Das ist richtig so: Kopiere ihre Adresse und füge sie ein.
 - **YouTube Music:** Füg einen geteilten Link ein. Er spielt im Browser auf deinem Handy oder PC, nicht auf den Lautsprechern.
-
-<img src="bilder/musik/handy.png" width="260" alt="Musikanlage am Handy">
 
 > Die Zeiger am Verstärker folgen Lautstärke und Takt. Den echten Pegel verraten die Lautsprecher nicht.
 >
@@ -2377,3 +2487,29 @@ Grün ist gut, orange brauchbar, rot knapp. Gestrichelte Strecken wurden bisher 
 Danach siehst du Stationen in deiner Umgebung mit allem, was sie melden: Akku, Temperatur, Wind, Luftfeuchte und mehr.
 
 > Am PC und mit einem nachgebauten APRS-Server geprüft, am echten Pi und am echten Server noch nicht.
+
+### Das Funkmodem im Browser
+
+Das LoRa-Modem hat eine eigene Seite mit Statistik und Verläufen. Du brauchst dafür Modem-Firmware 1.1.0, TafflynOS spielt sie von selbst auf. Läuft auf deinem Modem noch 0.1.0, spiel die neue einmal über USB auf. Die Bilder zeigen erfundenen Funkverkehr.
+
+![Funkmodem: Pakete, Empfang und Kanalbelegung](bilder/funkmodem/funk.png)
+
+1. Such im Funkland unter **Modem** die Adresse deines Modems. Sie steht dort bei der Verbindung.
+2. Öffne sie im Browser, zum Beispiel `http://192.168.178.60`. Dein Gerät muss im selben WLAN sein.
+3. Wähle oben den Zeitraum: **10 min**, **Stunde**, **Tag** oder **Woche**. Fahr mit der Maus oder dem Finger über eine Kurve, dann siehst du die Werte von damals.
+
+**Funk** zeigt:
+
+- **Funkpakete:** blau, was das Modem gehört hat, orange, was es gesendet hat.
+- **Empfang:** wie stark andere ankommen. Je weiter die grüne Linie über dem Rauschen liegt, desto besser.
+- **Kanal belegt:** wie viel der Zeit gerade jemand funkt. Je voller der Kanal, desto öfter stören sich Pakete.
+- **Sendezeit je Stunde:** wie viel davon du verbrauchst und wie viel auf deiner Frequenz in Europa erlaubt ist.
+- **Letzte Pakete** und **Was ist unterwegs?:** Art, Größe und Empfang. Den Inhalt zeigt das Modem nicht.
+
+![Funkmodem: WLAN, Speicher, Temperatur und Akku](bilder/funkmodem/geraet.png)
+
+**Gerät** zeigt WLAN, freien Speicher, Temperatur, Akku und warum das Modem zuletzt gestartet ist. Oben rechts siehst du, was gerade auf seinem Display steht.
+
+Die Seite zeigt nur an. Einstellen kannst du das Modem im Funkland, dorthin führt **In TafflynOS öffnen**. Sie hat kein Passwort: Jeder in deinem Heimnetz kann sie ansehen. Nach einem Neustart des Modems beginnen die Verläufe von vorn.
+
+> Am PC mit nachgebautem Funk geprüft, am echten Modem noch nicht.

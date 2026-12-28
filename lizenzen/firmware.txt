@@ -3,6 +3,8 @@ Fremde Bestandteile der Tafflyns-Firmware
 Gebaut mit ESP-IDF 5.5.1 (https://github.com/espressif/esp-idf). Die Firmware enthält davon nur einen Teil.
 Zum Trainieren der Stimmerkennung diente der Datensatz „Speech Commands v0.02“ (Google, Pete Warden), Lizenz CC BY 4.0:
 https://creativecommons.org/licenses/by/4.0/ (verändert: Es sind nur gelernte Zahlen enthalten, keine Aufnahmen).
+Die Stimme der Tafflyns lernte aus dem „Thorsten-Voice Dataset“ (Thorsten Müller, https://www.thorsten-voice.de, CC0 1.0) und aus
+„Multilingual LibriSpeech“, Deutsch (Pratap u. a. 2020, https://www.openslr.org/94/, aus LibriVox), Lizenz CC BY 4.0, ebenso verändert.
 
 ==============================================================================
 ESP-IDF: Übersicht der Rechteinhaber

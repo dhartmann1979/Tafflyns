@@ -15,6 +15,7 @@
 #include "meshdienst.h"
 #include "monitor.h"
 #include "takt.h"
+#include "uhrdienst.h"
 #include "monitorseite.h"
 #include "weltseite.h"
 #include "kinoseite.h"
@@ -134,6 +135,13 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	{
 		char n[4];
 		return Feld (pForm, "nr", n, sizeof n) && *n >= '0' && *n <= '9' && anmeldung::Entfernen (n[1] ? (*n - '0') * 10 + n[1] - '0' : *n - '0') ? "" : Nicht;
+	}
+	if (!g_Zustand.bEinrichten && !strncmp (pPfad, "/uhr-", 5))	// Smartwatch
+	{
+		char u[9];
+		if (!strcmp (pPfad, "/uhr-ja")) return Feld (pForm, "zahl", u, sizeof u) && uhr::Bestaetigen (u) ? "" : "Diese Anfrage gibt es nicht mehr. Beginne an der Uhr noch einmal.";
+		if (!strcmp (pPfad, "/uhr-nein")) return uhr::Ablehnen (), "";
+		return !strcmp (pPfad, "/uhr-weg") && Feld (pForm, "id", u, sizeof u) && uhr::Entfernen (u) ? "" : Nicht;
 	}
 	CSprachDienst *pS = CSprachDienst::Get ();
 	if (pS && !strncmp (pPfad, "/sprache-", 9))
@@ -453,6 +461,16 @@ const char *CWeb::Heimatteil (void)
 	s_p = 0;
 	return bGut ? "" : "Die SD-Karte nimmt nichts an.";
 }
+const char *CWeb::UhrTeil (void)
+{
+	static const char *const F[] = {"marke", "id", "key"};
+	char t[3][140];
+	const u8 *p;
+	unsigned n;
+	if (g_Zustand.bEinrichten) return "Das geht gerade nicht.";
+	const char *pFehler = Stueck (F, 3, t, &p, &n);
+	return *pFehler ? pFehler : uhr::Bilder (t[1], t[2], (const char *) p, n);
+}
 const char *CWeb::MusikTeil (void)
 {
 	static const char *const F[] = {"marke", "name", "ab", "letztes"};
@@ -499,11 +517,19 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 {
 	static const char Json[] = "application/json; charset=utf-8";
 	g_Zustand.nLetzterBesuch = CTimer::Get ()->GetUptime ();
+	if (!strcmp (pPfad, "/api/uhr") && !g_Zustand.bEinrichten)
+	{
+		CString A;
+		boolean bBild;
+		const THTTPStatus Status = (THTTPStatus) uhr::Anfrage (pForm ? pForm : "", &A, &bBild);
+		const THTTPStatus Fertig = Antwort (A, pZiel, pLaenge, ppArt, bBild ? "text/plain" : Json);
+		return Fertig == HTTPOK ? Status : Fertig;
+	}
 	const boolean bSicherung = !strcmp (pPfad, "/sicherung-teil");
-	if (bSicherung || !strcmp (pPfad, "/musik-teil") || !strcmp (pPfad, "/welt-heimat-teil"))
+	if (bSicherung || !strcmp (pPfad, "/musik-teil") || !strcmp (pPfad, "/welt-heimat-teil") || !strcmp (pPfad, "/uhr-teil"))
 	{
 		CString A ("{\"fehler\":");
-		JsonText (&A, bSicherung ? Sicherungsteil () : !strcmp (pPfad, "/musik-teil") ? MusikTeil () : Heimatteil ());
+		JsonText (&A, bSicherung ? Sicherungsteil () : !strcmp (pPfad, "/musik-teil") ? MusikTeil () : !strcmp (pPfad, "/uhr-teil") ? UhrTeil () : Heimatteil ());
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
@@ -601,6 +627,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		CAktualisierung::VorratJson (&A);
 		A.Append (",\"geraete\":");
 		anmeldung::Json (&A, Zugang);
+		A.Append (",\"uhr\":"), uhr::Json (&A);
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
@@ -652,6 +679,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		if (CAktualisierung::Get ()) CAktualisierung::Get ()->Json (&A);
 		if (CBruecke::Get ()) { A.Append (","); CBruecke::Get ()->Json (&A); }
 		if (CEinzug::Get ()) CEinzug::Get ()->Json (&A);
+		if (!g_Zustand.bEinrichten) A.Append (",\"uhr\":"), uhr::Json (&A);
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}

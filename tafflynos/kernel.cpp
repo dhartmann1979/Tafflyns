@@ -2,6 +2,7 @@
 #include "kernel.h"
 #include "aktualisieren.h"
 #include "anmeldung.h"
+#include "uhrdienst.h"
 #include "besuch.h"
 #include "bruecke.h"
 #include "einzug.h"
@@ -403,6 +404,7 @@ void CKernel::Heimnetz (void)
 	CMonitor::Starten (m_pNetz, !m_bKabel);
 	takt::Starten ();			// misst mit dem Monitor
 	anmeldung::Laden ();
+	uhr::Laden ();
 	CMeshDienst::Starten (m_pNetz);
 	CSprachDienst::Starten (m_pNetz, &m_Interrupt);
 	CModulDienst::Starten (m_pNetz);

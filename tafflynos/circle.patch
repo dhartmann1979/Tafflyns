@@ -259,7 +259,32 @@ diff --git a/lib/net/netdevlayer.cpp b/lib/net/netdevlayer.cpp
 index b706b83..8ab97f0 100644
 --- a/lib/net/httpdaemon.cpp
 +++ b/lib/net/httpdaemon.cpp
-@@ -546,7 +546,7 @@
+@@ -204,6 +204,7 @@ void CHTTPDaemon::Worker (void)
+ 		m_pMultipartBuffer = 0;
+ 	}
+ 
++	const boolean bEigene = !strncmp (pContentType, "application/json", 16) && nContentLength < m_nMaxContentSize;	// Programme lesen den Grund aus der Antwort
+ 	if (Status != HTTPOK)
+ 	{
+ 		switch (Status)
+@@ -218,6 +219,8 @@ void CHTTPDaemon::Worker (void)
+ 		default:			pStatusMsg = "Unknown Error";			break;
+ 		}
+ 
++		if (!bEigene)
++		{
+ 		CString ErrorPage;
+ 		ErrorPage.Format ("<!DOCTYPE html>\n"
+ 				  "<html>\n"
+@@ -234,6 +237,7 @@ void CHTTPDaemon::Worker (void)
+ 		assert (m_pContentBuffer != 0);
+ 		memcpy (m_pContentBuffer, (const char *) ErrorPage, nContentLength);
+ 		pContentType = "text/html";	// may has been changed by GetContent()
++		}
+ 	}
+ 
+ 	// write access log
+@@ -546,14 +550,14 @@ THTTPStatus CHTTPDaemon::ParseHeaderField (char *pLine)
  		return HTTPBadRequest;
  	}
  
@@ -268,7 +293,15 @@ index b706b83..8ab97f0 100644
  	{
  		if ((pToken = strtok_r (0, " ;", &pSavePtr)) == 0)
  		{
-@@ -572,7 +572,7 @@
+ 			return HTTPBadRequest;
+ 		}
+ 
+-		if (strcmp (pToken, "application/x-www-form-urlencoded") == 0)
++		if (strcmp (pToken, "application/x-www-form-urlencoded") == 0 || strcmp (pToken, "application/json") == 0)	// JSON schickt die Uhr
+ 		{
+ 			m_bRequestFormDataAvailable = TRUE;
+ 		}
+@@ -572,7 +576,7 @@ THTTPStatus CHTTPDaemon::ParseHeaderField (char *pLine)
  			strcpy (m_MultipartBoundary, pToken);
  		}
  	}

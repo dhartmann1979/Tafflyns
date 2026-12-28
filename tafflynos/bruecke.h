@@ -6,6 +6,7 @@
 #include <circle/net/socket.h>
 #include <circle/sched/task.h>
 #include <circle/string.h>
+#include "uhrdienst.h"
 #include "tafflyn/draht.hpp"
 #include "tafflyn/einzug.hpp"
 
@@ -40,6 +41,7 @@ public:
 	boolean Meldung (const char *pText);
 	const char *Gruppe (void) const { return m_Gruppe; }	// Passwort der Tafflyn-Gruppe, von der Brücke
 	const char *NameVon (u32 nTafflyn) const;
+	unsigned FuerUhr (TUhrWesen *pZiel, unsigned nMax) const;	// bekannte Tafflyns, die gerade da sind. Rückgabe: wie viele
 	void Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *pZiel) const;	// für den Einzug, lässt sonst alles stehen
 	u32 MoechteAusziehen (void) const;	// am Gerät wurde Ja gesagt. 0 = niemand
 	void Ausgezogen (u32 nTafflyn, u8 nAbStufe);	// auf dem Gerät lebt es nicht mehr. Ein neues Ei dort darf bleiben
@@ -127,3 +129,4 @@ private:
 
 // Text für JSON: Anführungszeichen, Schrägstriche und Steuerzeichen entschärft
 void JsonText (CString *pZiel, const char *pText);
+void BildText (CString *pZiel, const u8 *p, unsigned n);	// Aussehen in Hex

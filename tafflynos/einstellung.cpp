@@ -38,7 +38,7 @@ void Laden (void)
 	{
 		// Einträge und, falls noch da, die Dateien älterer Fassungen
 		static const char *const Weg[] = {"wlan.conf", "netz.txt", "bruecke.bin", "anmeldung.bin", "system.txt", "einrichten.txt", "kabel.txt"};
-		static const char *const Ordner[] = {"mesh", "sprache", "module"};
+		static const char *const Ordner[] = {"mesh", "sprache", "module", "uhr"};
 		for (const char *o : Ordner) { CString P (SD "/"), N (o); P.Append (o); Leeren (P); N.Append ("/*"); datenbank::Loeschen (N); }
 		for (const char *w : Weg) { CString P (SD "/"); P.Append (w); f_unlink (P); datenbank::Loeschen (w); }
 		Leeren (SD "/sicherung");

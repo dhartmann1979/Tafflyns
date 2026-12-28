@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **1.2.0** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis und die Büro-Basis. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.9.0** und **TafflynOS 0.5.26** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -12,6 +12,7 @@
 | es ohne Gerät am PC ausprobieren | [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware) |
 | ein Gerät bauen ([Bauanleitung](bauanleitung.md), [Teile](bestellliste.md)) und Firmware aufspielen | [Fertige Boards](#17-probelauf-mit-fertigen-boards) |
 | eine Basis einrichten | [Einrichten mit dem Handy](#einrichten-mit-dem-handy) |
+| einen Raspberry Pi als Basis nehmen | [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) |
 | Updates bekommen | [Die Basis und Updates](#11-die-basis-und-updates-am-tafflyn) |
 | mein ausgewachsenes Tafflyn ausziehen lassen | [Ausziehen in Tafflyns Welt](#ausziehen-in-tafflyns-welt) |
 | ein Tafflyn aus Tafflyns Welt zurückholen | [Zurückholen aus Tafflyns Welt](#zurückholen-aus-tafflyns-welt) |
@@ -254,9 +255,9 @@ Zwei erwachsene Tafflyns, die sich sehr mögen und oft beieinander sind, legen i
 
 Der **Stammbaum** steht in der App am PC und auf dem Handy unter **Welt**, **Familie**. Ziehen verschiebt, zwei Finger oder das Mausrad vergrößern. Tippst du auf ein Tafflyn, siehst du, wo es wohnt und wer zu ihm gehört. Das Haus heißt: wohnt hier. Der Koffer: ausgezogen. Die Funkwellen: wohnt woanders, war aber schon zu Besuch. Das Fragezeichen: Hier hat es noch niemand getroffen.
 
-Tafflyns aus der Ei-Auswahl beim ersten Start haben keine Eltern. Auch Eier, die vor dieser Version gelegt wurden, gibt es nicht: Der Stammbaum beginnt erst jetzt. Auf dem Handy treffen sich Tafflyns nicht, dort siehst du die Familie nur an.
+Tafflyns aus der Ei-Auswahl beim ersten Start haben keine Eltern. Eier aus der Zeit vor 1.1.0 kennt der Stammbaum nicht. Auf dem Handy treffen sich die Tafflyns, die dort wohnen, und über [TafflynOS](#zu-besuch-auf-der-basis) auch die auf deinen Geräten.
 
-> **Ehrlicher Stand:** am PC geprüft, auch mit gestörtem Funk und alten Spielständen. Zwischen echten Geräten ist noch kein Ei gelegt worden. Alle beteiligten Geräte brauchen diese Version.
+> **Ehrlicher Stand:** am PC geprüft, auch mit gestörtem Funk und alten Spielständen. Zwischen echten Geräten ist noch kein Ei gelegt worden. Alle beteiligten Geräte brauchen mindestens 1.1.0.
 
 ## 10. Aufladen & Pflege des Geräts
 
@@ -446,6 +447,7 @@ Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Sei
 3. Der Knopf neben dem Umschalter öffnet die Einstellungen der App. Noch einmal tippen führt zurück zur Basis.
 
 - **Mehrere Basen:** In den Einstellungen der App steht die Karte **Deine Basis**. Mit **Andere Basis** suchst du neu oder trägst eine Adresse ein.
+- **Noch keine Basis?** [Kapitel 22](#22-tafflynos-die-basis-auf-dem-raspberry-pi) führt dich von der leeren SD-Karte bis zur fertigen Basis.
 - **Bleibt das Bild am PC leer,** bietet die App nach ein paar Sekunden **Eigenes Fenster öffnen** an.
 
 > **Ehrlicher Stand:** Mit einer nachgestellten Basis unter Linux geprüft, noch nicht mit echtem Raspberry Pi, echtem Handy, Windows oder macOS.
@@ -462,7 +464,7 @@ Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Sei
 
 **Dateien** (`.tafflyn`-Spielstände, Sicherungen, Einstellungen, Protokoll) legt die Desktop-App in deinen Ordner **Downloads** und zeigt den Pfad an. Vorhandene Dateien werden nicht überschrieben.
 
-**Solange die App zu ist, steht die Zeit still.** Dein Tafflyn wartet genau so, wie du es verlassen hast.
+**Ist die App am PC ganz beendet, steht die Zeit still.** Dein Tafflyn wartet genau so, wie du es verlassen hast. Das Fenster zu schließen beendet sie noch nicht:
 
 **Im Hintergrund:** Schließt du am PC das Fenster, leben deine Tafflyns weiter. Zurück kommst du über das Symbol in der Leiste neben der Uhr oder indem du die App noch einmal startest. Hat eines Hunger, ist es krank oder vermisst es dich, meldet es sich, höchstens alle drei Stunden und nie nachts. Unter **Technik → App → Im Hintergrund** schaltest du beides ab, dort und im Menü des Symbols beendest du die App auch ganz. Dann steht die Zeit still. Manche Linux-Oberflächen zeigen solche Symbole nicht an, etwa GNOME ohne Erweiterung.
 
@@ -1080,6 +1082,7 @@ Gilt für T-Deck und T-Deck Plus, beide bekommen dieselbe Firmware.
 | Druck auf die Rollkugel | wie die Eingabetaste, lang wie „OK lang“ am T-Embed |
 | Touch | wie am [CYD](#bedienung-am-cyd) |
 | Alt und B | Licht der Tastatur an und aus |
+| Finger auf einer Liste ziehen | Liste rollt mit |
 
 Zu Hause und im Menü springen Buchstaben direkt zu einer Seite: **M** Menü, **F** Füttern, **S** Spielen, **P** Pflegen, **E** Erziehen, **W** Wörter, **G** Gedächtnis, **K** Karte, **O** Einstellungen (Optionen), **T** Tafflyn wechseln, **Q** Ein/Aus.
 
@@ -1100,6 +1103,8 @@ Auf einem T-Deck können bis zu vier Tafflyns wohnen, zum Beispiel um verschiede
 - **Neues Ei** in den Einstellungen betrifft nur das wache Tafflyn. **Werkseinstellungen** am Gerät löschen alle vier, über die Basis nur das wache.
 
 Mehrere T-Decks bekommen alle dieselbe Datei. Jedes würfelt eigene Eier und eine eigene Kennung, und sie erkennen sich per Funk.
+
+**Sehen die Farben aus wie auf einem Negativ?** Manche Displays sind anders gebaut. Schalte in den Einstellungen **Farben umkehren** ein.
 
 > Laut Hersteller ist der Druck auf die Rollkugel nicht verlässlich, solange das Mikrofon läuft. Nimm dann die Eingabetaste.
 
@@ -1154,6 +1159,8 @@ Es leuchtet immer das Wichtigste. Jedes Zeichen hat einen eigenen Rhythmus, du m
 ![Lichtmuster der Basis](bilder/basis/statuslicht.png)
 
 ## 18. Webinterface der Basis
+
+Dieses Kapitel gilt für die Basis mit ESP32. Für den Raspberry Pi gibt es [Kapitel 22](#22-tafflynos-die-basis-auf-dem-raspberry-pi).
 
 Die Basis bringt ihre eigene Oberfläche mit. Du öffnest sie im Browser am PC, Tablet oder Handy, ohne etwas zu installieren. Sie ist aufgebaut wie die Tafflyns-App: dasselbe Menü, oben die Auswahl der Tafflyns, links das ausgewählte Tafflyn. Nur steht links hier dein Tafflyn auf seinem Gerät: was es gerade tut und denkt, sein Akku und sein Empfang.
 
@@ -1258,6 +1265,8 @@ Zeitraffer, Eier legen und das Gerät zum Schütteln am Bildschirm gibt es nur i
 Ein graues Tafflyn heißt: Die Basis kennt erst seine Gestalt, noch nicht seine Farben. Tafflyns ab Firmware 1.0.0 (und die Testfassungen ab 0.1.0) stellen sich der Basis kurz nach der Ankunft von selbst vor. Bleibt es grau, aktualisiere das Tafflyn.
 
 ### Radio aus dem Internet
+
+Für die Basis mit ESP32. Mit einem Raspberry Pi geht es anders: [Radio mit TafflynOS](#radio-mit-tafflynos).
 
 Deine Basis holt echte Radiosender aus dem Internet und schickt sie live per Funk zu deinen Tafflyns. Die Tafflyns selbst brauchen dafür kein WLAN.
 
@@ -1835,9 +1844,9 @@ Dafür muss **Zuhören** eingeschaltet sein. Aufnahmen speichert es nicht.
 
 ### Licht an per Zuruf
 
-„Momo, mach das Licht im Wohnzimmer an.“ Mit einem Raspberry Pi und TafflynOS als Basis gibt dein Tafflyn solche Bitten weiter und antwortet selbst. Eine Basis mit ESP32 kann das nicht.
+„Momo, mach das Licht im Wohnzimmer an.“ Mit einem Raspberry Pi und TafflynOS als Basis gibt dein Tafflyn solche Bitten weiter und antwortet selbst. Eine Basis mit ESP32 kann das nicht. [So richtest du TafflynOS ein](#22-tafflynos-die-basis-auf-dem-raspberry-pi).
 
-1. Trage auf der Seite deiner Basis unter **Sprache** Home Assistant, Gehör und Stimme ein. Ohne diese Angaben bleiben Zurufe aus.
+1. Schalte unter **System**, **Module** die Module **Sprache**, **Home Assistant** und **Befehle über Tafflyns** ein. Trage dann unter **System**, **Sprache** Home Assistant, Gehör und Stimme ein. Ohne diese Angaben bleiben Zurufe aus.
 2. Mach dein Tafflyn mit der Basis bekannt und schalte an ihm **Zuhören** ein.
 3. Kennt es seinen Namen noch nicht, bittet es dich, ihn ein paarmal zu sagen.
 4. Sag seinen Namen und gleich danach, was du möchtest, höchstens zwölf Sekunden lang.
@@ -1941,7 +1950,7 @@ Sonst sieht alles aus wie in der Tafflyns-App am PC. Unten wechselst du den Bere
 
 ![Charakter, Üben, Menschen und Umziehen](bilder/handy/seiten.png)
 
-Bei geschlossener App vergeht die Zeit weiter. Hat jemand Hunger, ist krank oder vermisst dich, meldet sich das Handy, nachts nicht. Die Tafflyns auf dem Handy treffen sich untereinander. Tafflyns auf Geräten hören sie von hier aus nicht, denn Handys verstehen den Tafflyn-Funk nicht.
+Bei geschlossener App vergeht die Zeit weiter. Hat jemand Hunger, ist krank oder vermisst dich, meldet sich das Handy, nachts nicht. Die Tafflyns auf dem Handy treffen sich untereinander. Den Tafflyn-Funk verstehen Handys nicht. Tafflyns auf Geräten treffen sie darum nur über eine Basis mit TafflynOS, siehe [Zu Besuch auf der Basis](#zu-besuch-auf-der-basis).
 
 <img src="bilder/handy/spielen.png" width="240" align="right">
 
@@ -2005,7 +2014,7 @@ Von unterwegs geht das nicht: Die Basis ist nur im Heimnetz erreichbar. Spielst�
 
 Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie mit einem Tipp: die zu Hause direkt über die Basis, und das auf Reisen über die Tafflyns-App auf dem Handy. Das Handy muss in der Nähe sein, denn über Notify kommt die Uhr ins Netz.
 
-> **Ehrlicher Stand:** Am PC geprüft. Auf einer echten Uhr ist bisher nur belegt, dass sie über Notify die Basis erreicht. Andere Xiaomi-Uhren mit Vela könnten gehen, sind aber nicht erprobt.
+> **Ehrlicher Stand:** Am PC und mit TafflynOS im Emulator geprüft. Auf einer echten Uhr laufen App und Verbindung zum Handy, das Anmelden an der Basis ist dort noch nicht erprobt. Andere Xiaomi-Uhren mit Vela könnten gehen, sind aber nicht erprobt.
 
 **So kommt es auf die Uhr:**
 
@@ -2015,19 +2024,29 @@ Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie
 4. Öffne in der Tafflyns-App auf dem Handy **Handy → Uhr → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
 5. Öffne **Tafflyn** auf der Uhr.
 
+**Neue Version auf die Uhr bringen.** Die Tafflyns-App meldet sich, wenn es eine neue Uhren-App gibt. Tippe auf der Seite „Uhr“ auf **Laden und installieren**. Dann geht Notify auf, dort bestätigst du die Installation. Öffnet Notify die Datei nicht, liegt sie in Downloads/Tafflyns: in Notify **Device → Third party app** wählen. Öffne danach „Tafflyn“ auf der Uhr, dann zeigt die App die neue Version an.
+
+![Uhren-App aktualisieren](bilder/uhr/uhrenapp-update.png)
+
 <br clear="right">
 
 ![Zuhause, Pflegen und Zusammen auf der Uhr](bilder/uhr/uhr.png)
 
-**Tafflyns der Basis auf die Uhr holen:** Das Handy muss dafür im selben WLAN sein wie die Basis.
+**Tafflyns der Basis auf die Uhr holen:** Das Handy muss dafür im selben WLAN sein wie die Basis. Ist deine Basis ein Raspberry Pi, braucht sie **TafflynOS 0.5.25** oder neuer. Mit älteren Fassungen meldet die Uhr „Dort ist keine Basis“.
 
-1. Wische auf der Uhr bis **Verbindung** und tippe auf **Basis verbinden**. Hat die Handy-App die Basis gefunden, steht ihre Adresse schon da. Sonst tippst du sie ein, du findest sie im Webinterface unter **Basis**.
-2. Die Uhr zeigt eine vierstellige Zahl. Im Webinterface erscheint unter **Zuhause** die Karte **Eine Uhr möchte mitmachen**. Steht dort dieselbe Zahl, tippe auf **Ja, dieselbe Zahl**.
+1. Wische auf der Uhr bis **Verbindung** und tippe auf **Basis verbinden**. Hat die Handy-App die Basis gefunden, steht ihre Adresse schon da. Sonst tippst du sie ein. Du findest sie in TafflynOS unter **System → Netzwerk**, bei einer Basis mit ESP32 im Webinterface unter **Basis**.
+2. Die Uhr zeigt eine vierstellige Zahl. In TafflynOS erscheint auf der Seite **Basis** die Karte **Eine Uhr möchte mitmachen**, bei einer Basis mit ESP32 im Webinterface unter **Zuhause**. Steht dort dieselbe Zahl, tippe auf **Ja, dieselbe Zahl**.
 3. Such dir auf dem Blatt **Tafflyns** aus, wen die Uhr zeigen soll. Sie merkt sich deine Wahl.
 
 ![Anmelden, aussuchen und pflegen](bilder/uhr/basis.png)
 
-Ein Auftrag wie Füttern braucht bis gut eine Minute, weil das Tafflyn nur ab und zu bei der Basis nachfragt. Die Uhr darf sehen und pflegen, sonst nichts. Entfernen kannst du sie jederzeit im Webinterface.
+![Die Karte in TafflynOS mit der Zahl zum Vergleichen](bilder/uhr/tafflynos-karte.png)
+
+**Bilder der Tafflyns (TafflynOS):** Die zeichnet dein Browser für die Uhr. Lass die Seite **Basis** nach dem Anmelden kurz offen, danach liegen die Bilder auf der SD-Karte. Sieht ein Tafflyn später anders aus, frischt der nächste Besuch der Seite sie auf.
+
+Ein Auftrag wie Füttern braucht bis gut eine Minute, weil das Tafflyn nur ab und zu bei der Basis nachfragt. Die Uhr darf sehen und pflegen, sonst nichts. Entfernen kannst du sie jederzeit: in TafflynOS unter **System → Zugang**, sonst im Webinterface.
+
+![Angemeldete Uhren unter System, Zugang](bilder/uhr/tafflynos-zugang.png)
 
 Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, **Tafflyns**, **Zusammen** und **Verbindung**. Nach rechts wischen schließt die App.
 
@@ -2060,6 +2079,8 @@ Ein GitHub-Konto brauchst du dafür nicht. Hattest du bis 0.8.0 einen Lese-Schl�
 | „Das neue Zuhause braucht erst ein Update“ | Dort läuft eine ältere Version als im alten Zuhause. Erst aktualisieren, sonst ginge Gelerntes verloren |
 | Der Koffer wartet noch | Der Umzug riss kurz vor dem Ende ab. Verbinde dieselben beiden noch einmal, dann klärt es sich von selbst |
 | Das alte Gerät ist kaputt, der Koffer wartet | **Trotzdem auspacken**. Nur dann, denn lebt es dort noch, gibt es es danach doppelt |
+| Uhr: „Dort ist keine Basis“ | Unter der Adresse antwortet etwas anderes, oder TafflynOS ist älter als 0.5.25. Unter **System → Updates** nachsehen |
+| Uhr: „Dort antwortet niemand“ | Adresse prüfen. Das Handy muss im selben WLAN sein wie die Basis, die Uhr kommt nur über das Handy ins Netz |
 | Handy wechseln | Erst in ein Gerät umziehen, dann aufs neue Handy. Android-Backups enthalten die Tafflyns absichtlich nicht. **Löschst du die App, sind ihre Bewohner weg** |
 
 ## 21. Post, Archiv und Display-Basis
@@ -2172,6 +2193,189 @@ Eine vollwertige Basis mit 3,5-Zoll-Bildschirm zum Antippen, Lichtleiste und Akk
 - **Ist der Akku fast leer,** sichert die Basis alles und schaltet sich aus.
 - **Kartenleser:** noch ohne Funktion.
 
+## 22. TafflynOS: die Basis auf dem Raspberry Pi
+
+TafflynOS macht aus einem Raspberry Pi die Zentrale für deine Tafflyns. Hier wohnen die Ausgewachsenen in Tafflyns Welt, hier laufen Musik, Kino, Radio und Wetter, und von hier kommen Updates. Du bedienst alles im Browser am PC oder Handy, oder im [Basis-Modus](#der-basis-modus) der Tafflyns-App. Bildschirm und Tastatur braucht der Pi nicht.
+
+![Startseite von TafflynOS](bilder/tafflynos/basis.png)
+
+### Was du brauchst
+
+| Teil | Gut zu wissen |
+|---|---|
+| **Raspberry Pi** | Zero W, Zero 2 W, 3A+, 3B, 3B+, 4B oder 5. Der Zero ohne W hat kein WLAN und reicht nicht |
+| **microSD-Karte** | Alles darauf wird gelöscht. Für eigene Musik lieber eine größere |
+| **Netzteil** | das passende für deinen Pi. Ist es zu schwach, steht das unter **System**, **Systemmonitor** |
+| **Funkbrücke** | ein kleines ESP32-Board. Der Pi versteht den Funk der Tafflyns nicht, die Brücke übersetzt |
+
+Plane die Funkbrücke gleich mit ein: Solange keine gekoppelt ist, zeigt die Startseite nur die Suche nach ihr.
+
+### SD-Karte schreiben
+
+**Mit der Tafflyns-App am PC,** ab Version 1.8.0:
+
+![SD-Karte schreiben in der Tafflyns-App](bilder/flasher/sdkarte.png)
+
+1. Steck die Karte in den Kartenleser und öffne **Technik**, **Flashen**, **SD-Karte**.
+2. Wähle **Raspberry Pi** und deine Karte. Festplatten zeigt die App hier nie an.
+3. Trag dein WLAN gleich ein, dann entfällt das Einrichten am Handy. Oder schalte **WLAN gleich eintragen** aus.
+4. Drück **Schreiben**. Die App lädt TafflynOS, schreibt es und liest zur Kontrolle alles zurück. Fragt dein Computer nach dem Passwort, ist das richtig so.
+
+![Fortschritt beim Schreiben](bilder/flasher/sdkarte_laeuft.png)
+
+**Ohne App** geht es mit dem kleinen Programm **TafflynOS Flasher** oder mit dem **Raspberry Pi Imager**. Lade für den Imager `TafflynOS-v….img.xz` aus den [Releases](https://github.com/dhartmann1979/Tafflyns/releases) und wähle **Eigenes Image**. Bleibt danach Platz ungenutzt, bietet **System**, **SD-Karte** an, die Karte auf volle Größe zu erweitern.
+
+> Das Schreiben ist mit nachgebauten Karten unter Linux geprüft, mit einer echten Karte sowie unter Windows und macOS noch nicht.
+
+### Einrichten
+
+**Am einfachsten mit Netzwerkkabel:** Steckt beim Einschalten ein Kabel, ist der Pi sofort im Heimnetz. Geh gleich zu Schritt 5. Das gilt auch, wenn du das WLAN schon auf die Karte geschrieben hast.
+
+**Mit dem Handy:**
+
+![Einrichten in drei Schritten: Begrüßung, WLAN wählen, Passwort](bilder/tafflynos/einrichten.png)
+
+1. Karte in den Pi stecken und einschalten. Nach etwa einer Minute erscheint das WLAN **Tafflyns-Basis**. Verbinde dein Handy damit. Öffnet sich keine Seite von selbst, gib im Browser <http://192.168.4.1> ein.
+2. Drück **Neu einrichten**. Hast du eine Sicherung von früher, hol sie hier zurück, dann ist alles wie vorher.
+3. Wähle dein Land und dein WLAN. Es muss 2,4 GHz und WPA2 können.
+4. Gib das Passwort ein und drück **Verbinden**. Die Adresse vergibt dein Router, bei Bedarf trägst du unter **Fest** eine eigene ein.
+5. Geh mit dem Handy wieder in dein eigenes WLAN und öffne nach einer Minute <http://tafflyns-pi.local>.
+6. Gib deiner Basis ein Passwort mit mindestens acht Zeichen.
+
+Taucht **Tafflyns-Basis** wieder auf, hat etwas nicht gestimmt. Verbinde dich noch einmal, die Seite sagt dir, woran es lag.
+
+### Funkbrücke aufspielen und koppeln
+
+Als Brücke geht eines dieser Boards:
+
+| Board | Datei im Release |
+|---|---|
+| ESP32-S3, zum Beispiel N16R8 | `…-bruecke-esp32s3-v….bin` |
+| ESP32, MINI D1 ESP32, LILYGO T7 | `…-bruecke-esp32-v….bin` |
+| ESP32-C3, zum Beispiel SuperMini | `…-bruecke-esp32c3-v….bin` |
+| Nerdminer TV (NM-TV-154), mit Display | `…-bruecke-tv-154-v….bin` |
+
+1. Lade die Datei **ohne** `update` im Namen aus dem Release von TafflynOS und schließ das Board per USB an den PC an.
+2. Öffne in der Tafflyns-App **Technik**, **Flashen**, **Board per USB**. Wähle dein Board, unter **Welche Firmware?** dann **Eigene Datei** und **An Adresse schreiben**, die Adresse bleibt `0x0`. **Alles, was vorher auf dem Board war, ist danach weg.**
+3. Steck die Brücke an ein Netzteil. Sie öffnet das WLAN **Tafflyns-Bruecke**, ohne Passwort. Bring sie damit in dasselbe WLAN wie den Pi, die Schritte sind dieselben wie oben.
+4. Öffne TafflynOS. Es findet die Brücke von selbst, drück **Verbinden**.
+5. Vergleiche die vierstellige Zahl und bestätige. An einer Brücke ohne Display drückst du dafür kurz **BOOT** oder öffnest ihre Seite. Mit Display berührst du ihre Taste.
+
+![Brücke gefunden und Zahl vergleichen](bilder/tafflynos/koppeln.png)
+
+**Die bunte LED am ESP32-S3** zeigt, was los ist:
+
+| Farbe | Bedeutung |
+|---|---|
+| grün | verbunden |
+| blau | sucht WLAN oder Basis |
+| gelb | wartet auf das Einrichten |
+| lila | wartet auf deine Bestätigung |
+| rot | Funk gestört |
+
+**Anderes WLAN für die Brücke:** Halte **BOOT** fünf Sekunden, dann ist **Tafflyns-Bruecke** wieder da. Eine Basis hat immer genau eine Brücke.
+
+War dein Nerdminer TV bisher selbst die Basis, lade vorher im Webinterface unter **Sicherungen** alle Tafflyns herunter. Die Datei für leere Boards löscht den ganzen Speicher.
+
+### Tafflyns und Geräte aufnehmen
+
+![Startseite mit neuem Funkmodem und einer Anfrage](bilder/tafflynos/anfragen.png)
+
+- **Tafflyns auf Geräten:** Wähl am Tafflyn **Menü**, **Basis**, **Bekannt machen**. Auf der Startseite erscheint **… möchte dich kennenlernen**. Steht am Tafflyn dieselbe Zahl, drück **Ja**.
+- **Tafflyns aus der App** kommen im selben Heimnetz von selbst [zu Besuch](#zu-besuch-auf-der-basis).
+- **Funkmodem, Postkasten und andere Module** ohne WLAN melden sich, sobald sie Strom haben. Drück **Aufnehmen**, dann bekommen sie dein WLAN verschlüsselt über die Brücke.
+
+**Mehr zu einem Tafflyn:** Tipp auf seine Karte, dann öffnet sich sein Display groß. Mit einem Rechtsklick oder langem Drücken öffnest du ein kleines Menü. Das gibt es auch bei Sendern, im Funkland und an vielen anderen Stellen.
+
+![Menü eines Tafflyns auf der Startseite](bilder/tafflynos/menue.png)
+
+### Module ein- und ausschalten
+
+Auf einer neuen Karte ist jedes Modul aus. Du entscheidest unter **System**, **Module**, was deine Basis kann. Ein Tipp auf ein Modul zeigt, was es tut, was du dafür brauchst und **was dabei dein Haus verlässt**.
+
+![Auswahl der Module](bilder/tafflynos/module.png)
+
+| Modul | Was es bringt | Mehr dazu |
+|---|---|---|
+| **Wetter** | jetzt, heute und die nächsten Tage, auch auf der Startseite | [auf den Tafflyns](#wetter-sonne-und-mond-auf-den-tafflyns) |
+| **Zeitung**, **Himmel** | Schlagzeilen, Polarlicht und Satelliten in Tafflyns Welt | [Tafflyns Welt](#tafflyns-welt-auf-dem-raspberry-pi) |
+| **Musik**, **Kino** | eigene Seiten im Menü | [Musikanlage](#musikanlage-auf-dem-raspberry-pi), [Kino](#kino-auf-dem-raspberry-pi) |
+| **Radio** | Sender auf Lautsprechern und Tafflyns | [Radio](#radio-mit-tafflynos) |
+| **Sprache**, **Kluge Antworten**, **Google Home**, **Home Assistant**, **Ansagen**, **Mikrofon**, **Befehle über Tafflyns** | fragen, schalten, antworten | [Sprache](#sprache-und-smart-home) |
+| **TafflynMesh**, **Observer**, **APRS**, **Lücken überbrücken** | Funknetz mit LoRa-Modem | [Funkland](#funkland-auf-dem-raspberry-pi) |
+
+Manche Module brauchen ein anderes, etwa **Ansagen** das Modul **Sprache**. Dann steht dort **Wartet auf Sprache**. Schaltest du ein Modul aus, bleiben seine Einstellungen erhalten.
+
+### Radio mit TafflynOS
+
+<img src="bilder/tafflynos/radio.png" width="380" align="right" alt="Radio mit laufendem Sender und den Tafflyns, die zuhören">
+
+1. Schalte das Modul **Radio** ein und öffne **System**, **Module**, **Radio**.
+2. Wähl einen Lautsprecher aus. Er muss an und im selben WLAN sein.
+3. Such unter **Sender hinzufügen** nach einem Namen oder sieh nach, was in Deutschland viel gehört wird. Bis zu zwölf Sender passen in die Liste.
+4. Tipp auf einen Sender, schon spielt er.
+
+**Auf den Tafflyns:** Schalte **Tafflyns dürfen einschalten** an und wähl den Sender. Am Tafflyn machst du das Radio im Menü unter **Basis** an. Es braucht einen Lautsprecher, und der Sender muss MP3 senden.
+
+> Sender und Titel auf dem Bild sind erfunden. Im Emulator geprüft, auf echten Tafflyns noch nicht.
+
+<br clear="right">
+
+### Sprache und Smart Home
+
+Unter **System**, **Sprache** tippst du eine Frage oder einen Befehl ein, oder du sprichst über ein Mikrofon oder dein Tafflyn. **Solange du nichts einrichtest, verlässt kein Wort dein Haus.**
+
+![Seite Sprache mit einem Befehl und seiner Antwort](bilder/tafflynos/sprache.png)
+
+| Du möchtest … | Das richtest du ein |
+|---|---|
+| Licht und Geräte schalten | **Home Assistant**: Adresse und langlebiger Zugangstoken, zu finden dort im Profil unter **Sicherheit**. Oder **Google Home** |
+| Fragen stellen | **Alles mit einem Schlüssel**: ein kostenloser Schlüssel von Google Gemini, ab 18 Jahren und mit Tagesgrenze. Google darf kostenlose Anfragen auswerten |
+| andere Dienste oder den eigenen Rechner nutzen | **Gehör**, **Sprachmodell** und **Stimme** einzeln. Für jedes kannst du einen Ersatz wählen, falls die Tagesgrenze erreicht ist |
+| die Antwort hören | Modul **Ansagen** und einen **Lautsprecher** |
+| der Basis zurufen | ein Mikrofon am Pi: über USB ab Pi 4, oder ein INMP441 an GPIO 18, 19 und 20. Danach **Namen beibringen** |
+| deinem Tafflyn zurufen | [Licht an per Zuruf](#licht-an-per-zuruf) |
+
+Einen Befehl bekommt immer zuerst Home Assistant. Erst wenn es nichts damit anfangen kann, sind die anderen Dienste dran.
+
+### Updates, Sicherung und Zugang
+
+![Seite Updates mit allen Geräten](bilder/tafflynos/updates.png)
+
+**Updates** kommen von selbst. Der Pi sieht zu jeder vollen Stunde nach und prüft die Unterschrift. Die neue Fassung läuft erst zur Probe, klappt sie nicht, kommt die alte zurück. Auch Funkbrücke und Funkmodem holen sich ihre Firmware. Ein Tafflyn fragt dich vorher, oder du drückst hier **Update**. Wer selbst entscheiden will, schaltet **Von selbst aktualisieren** aus.
+
+![Seite Datenbank mit Pflege und Sicherungen](bilder/tafflynos/datenbank.png)
+
+**Sicherung:** Jede Nacht legt die Basis unter **System**, **Datenbank** eine an, die letzten sieben bleiben. Sie liegen auf derselben SD-Karte. **Lade darum ab und zu eine als Datei herunter,** falls die Karte kaputtgeht. Darin stehen auch WLAN und Schlüssel, deshalb bekommt sie ein eigenes Passwort. Ohne dieses Passwort lässt sie sich nie mehr öffnen.
+
+**Zugang:** Unter **System**, **Zugang** siehst du, welche Geräte sich angemeldet haben, und meldest sie ab. Dort änderst du auch das Passwort.
+
+**Ausschalten:** Drück unter **System**, **Ein und aus** auf **Herunterfahren** und warte zehn Sekunden, bevor du den Stecker ziehst.
+
+### Der Systemmonitor
+
+![Systemmonitor mit Prozessor, Temperatur, Speicher und Netzwerk](bilder/tafflynos/monitor.png)
+
+Er zeigt Prozessor, Temperatur, Arbeitsspeicher und Netzwerk von einer Minute bis zu einem Jahr, und wer gerade rechnet. Unter **System**, **Hardware** stehen alle angeschlossenen Geräte, dort begrenzt du auch den Prozessortakt.
+
+### Wenn TafflynOS nicht will
+
+| Problem | Lösung |
+|---|---|
+| <http://tafflyns-pi.local> öffnet sich nicht | Eine Minute warten. Ist dein Gerät im selben WLAN? Sonst die Adresse aus der Geräteliste deines Routers nehmen |
+| **Tafflyns-Basis** erscheint wieder | Die Basis kam nicht ins WLAN, sieh auf der Seite nach dem Grund. Ohne dein Zutun versucht sie es nach vier Minuten noch einmal |
+| WLAN steht grau in der Liste | Offene Netze, reines WPA3 und Firmennetze gehen nicht. Stell am Router WPA2 oder WPA2 + WPA3 ein |
+| Passwort vergessen | Leg am PC eine leere Datei `passwort-vergessen.txt` auf die SD-Karte und starte den Pi neu. Danach vergibst du ein neues |
+| Die LED am Pi blinkt immer wieder dreimal kurz | Der Funk startet nicht. An Modellen mit Buchse hilft ein Netzwerkkabel |
+| Keine Brücke gefunden | Hat sie Strom und ist sie im selben WLAN? Leuchtet die LED gelb, richte sie erst ein |
+| **Ohne Funkbrücke höre ich die Tafflyns nicht** | Brücke kurz vom Strom trennen. Nimm ein Netzteil statt eines schwachen USB-Hubs |
+| Ein Tafflyn taucht nicht auf | Näher an die Brücke holen und bis zu zwei Minuten warten. Bekannt machen nicht vergessen |
+| Am Pi 5 ist das WLAN wacklig | Bildschirm vom HDMI abziehen oder ein Netzwerkkabel nehmen |
+| Musik, Kino oder Funkland fehlen im Menü | Das Modul dazu ist aus |
+| Etwas klemmt | Unter **System**, **Ein und aus** speicherst du das Protokoll als Datei. Passwörter stehen nie darin |
+
+> **Ehrlicher Stand:** TafflynOS läuft auf einem Raspberry Pi 4 mit Funkbrücke. Die anderen Modelle und vieles in diesem Kapitel sind im Emulator geprüft, am echten Gerät noch nicht. Tafflyns, Werte und Namen auf den Bildern sind erfunden.
+
 ### Tafflyns Welt auf dem Raspberry Pi
 
 Ab TafflynOS 0.5.19 ist in **Tafflyns Welt** alles räumlich: Tafflyns, Drachen, Dinos und Tiere, ihre Kleidung, Möbel, Häuser und Wälder. Die Bilder zeigen erfundene Bewohner und Zeitungen im Harz.
@@ -2189,6 +2393,33 @@ Ab TafflynOS 0.5.19 ist in **Tafflyns Welt** alles räumlich: Tafflyns, Drachen,
 **Wohnen:** Junge Tafflyns haben jedes eine eigene Kapsel. Erwachsene wohnen im Hochhaus, danach in Eigenheimen. Wer [ausgezogen](#ausziehen-in-tafflyns-welt) ist, wohnt fest dort. Mit jedem Bewohner wächst die Welt, und jede Woche entsteht etwas Neues aus der Erfinderwerkstatt. In Wohnungen mit Vorhängen wohnt noch niemand.
 
 ![Eine Wohnung am Abend](bilder/welt/wohnen.jpg)
+
+**Woran sie denken:** Ab TafflynOS 0.5.26 zeigt eine Gedankenblase, woran sich ein Tafflyn erinnert.
+
+1. Fahr mit der Maus über ein Tafflyn. Am Handy tippst du es an und gehst mit.
+2. Nach einem Augenblick erscheint die Blase mit Bild, Satz und Tag. Hat es mehr zu erzählen, wechselt sie alle paar Sekunden. Die Punkte zeigen, wie viele es sind.
+
+![Gedankenblase eines Tafflyns auf dem Dorfplatz](bilder/welt/gedaechtnisblase.jpg)
+
+Deine Tafflyns erinnern sich an das, was sie wirklich erlebt haben: Freunde, Spiele, Streicheln, neue Wörter. Dafür brauchen sie die Firmware oder App **nach** Version 1.9.0. Vorher denken sie an ihre Familie oder an das, was sie gerade in der Welt getan haben. Neues erzählen Geräte alle sechs Stunden. Namen von Menschen verraten sie der Basis nicht.
+
+**Das Museum:** Tipp auf das Schild **Museum**. Hier bleibt, was einmal war.
+
+![Das Museum am Tag](bilder/welt/museum.jpg)
+
+| Raum | Was du dort siehst |
+|---|---|
+| **Ahnenhalle** | Bilder der Tafflyns, die nicht mehr da sind, und der Vorfahren, von denen erzählt wird |
+| **Schatzkammer** | Eierschale, Koffer und Posttasche, dazu frühere Berufe |
+| **Zeitreise** | Skelett eines Langhalses und eine Zeittafel: Einzüge, Nachwuchs, neue Berufe, neue Arten und Bauwerke |
+
+![Ahnenhalle mit gerahmten Bildern](bilder/welt/museum-ahnenhalle.jpg)
+
+Mit **Rundgang** kannst du alles in Ruhe lesen. Edda arbeitet hier als Museumswärterin, auch deine Tafflyns kommen zu Besuch oder finden hier Arbeit.
+
+![Der Rundgang durch das Museum](bilder/welt/museum-rundgang.jpg)
+
+> Einzüge, Nachwuchs und Berufswechsel schreibt die Basis ab dem Update mit. Was vorher war, kennt sie nur, soweit der Stammbaum es weiß. Leere Rahmen bleiben frei, bis es etwas zu zeigen gibt.
 
 **Deine Heimat am Horizont:** Mit einem Ort im Modul **Wetter** fragt die Welt einmal, ob sie aussehen soll wie bei dir zu Hause.
 
@@ -2319,9 +2550,46 @@ Ab TafflynOS 0.5.12 zeigt die Seite **Stammbaum**, woher deine Tafflyns kommen. 
 
 <img src="bilder/stammbaum/handy.png" width="260" alt="Stammbaum am Handy">
 
-> **Eltern und Großeltern** erzählen die Tafflyns selbst. Das können sie erst mit der Version nach 1.5.0. Bis dahin zeigt die Seite dein Tafflyn allein und das Glossar. Geräte melden sich über die Funkbrücke, die Tafflyns der App bei jedem Besuch.
+> **Eltern und Großeltern** erzählen die Tafflyns selbst. Das können sie ab Version 1.6.0. Mit einer älteren zeigt die Seite dein Tafflyn allein und das Glossar. Geräte melden sich über die Funkbrücke, die Tafflyns der App bei jedem Besuch.
 >
 > Am PC und im Emulator geprüft, am echten Pi noch nicht.
+
+### Post und Zuhören auf dem Raspberry Pi
+
+Ab TafflynOS 0.5.26 gibt es die Seite **Post**: Du schreibst den Eltern anderer Tafflyns und hörst zu, was deine Tafflyns einander erzählen. In der App findest du sie im [Basis-Modus](#der-basis-modus). Familien, Briefe und Tafflyns auf den Bildern sind erfunden.
+
+![Briefe mit einer befreundeten Familie](bilder/post/tafflynos-briefe.png)
+
+**Das brauchst du für Briefe:** ein LoRa-Modem und das Modul **TafflynMesh**, siehe [Funkland](#funkland-auf-dem-raspberry-pi). Die anderen Eltern brauchen auch eine Basis mit LoRa, und zwischen euch muss MeshCore-Empfang sein. Eine Basis mit ESP32 und [Poststelle](#poststelle) geht dort ebenso.
+
+**Eltern hinzufügen**
+
+1. Tipp auf **Eltern hinzufügen** und schick den anderen Eltern deine Freundeskarte, zum Beispiel per Messenger. Sie beginnt mit `TF1-`.
+2. Trag ihre Karte und einen Namen ein. Drüben machen sie dasselbe mit deiner.
+3. Beide sehen eine **sechsstellige Zahl**. Lest sie euch am Telefon vor. Ist sie verschieden, stimmt eine Karte nicht.
+
+![Eltern hinzufügen mit Freundeskarte](bilder/post/tafflynos-eltern.png)
+
+**Schreiben:** Wähle unten **An die Eltern** oder ein Tafflyn von dort. Unter dem Brief steht, ob er wartet, unterwegs ist oder zugestellt wurde. Briefe sind von Basis zu Basis versiegelt, unterwegs kann sie niemand lesen.
+
+![Zuhören: Zwei Tafflyns unterhalten sich](bilder/post/tafflynos-zuhoeren.png)
+
+**Zuhören:** Treffen sich zwei Tafflyns, siehst du sie auf der Bühne und liest mit. Darunter steht, was sie zuletzt gesagt haben. Das gilt für Tafflyns auf Geräten in Reichweite der Funkbrücke und für die aus der App. Gespeichert wird nichts, und den Inhalt ihrer Briefe behalten sie für sich.
+
+<img src="bilder/post/tafflynos-handy.png" width="260" alt="Die Post am Handy">
+
+**Direkt am Tafflyn** geht beides auch, ab Version 1.10.0:
+
+![Zuhören, Brief, Antwort und Unterwegs](bilder/post/tafflyn-rund.png)
+
+- **Zuhören:** Liegt das Startbild offen und zwei unterhalten sich, erscheinen beide mit Sprechblasen. Ein Tipp schließt das Bild, dann bleibt es zehn Minuten weg.
+- **Antworten:** Hat dein Tafflyn einen Brief vorgelesen, tipp auf **Antworten** und wähle einen von vier Sätzen. Mehr schreibst du in der App oder auf der Basis.
+
+Auf T-Deck und T-Embed sieht es so aus:
+
+![Dieselben Bildschirme auf einem eckigen Display](bilder/post/tafflyn-eckig.png)
+
+> Zwei TafflynOS haben sich im Emulator über nachgebaute Funkmodems Briefe geschrieben. Auf echten Geräten und über echtes LoRa ist beides noch nicht erprobt.
 
 ### Musikanlage auf dem Raspberry Pi
 

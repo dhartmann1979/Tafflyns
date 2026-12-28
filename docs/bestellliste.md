@@ -17,6 +17,7 @@
 | <img src="bilder/geraete/tv-basis.png" width="40" alt=""> | [TV-Basis](#tv-basis) | Basis mit Bildschirm | wechselt | **läuft** |
 | <img src="bilder/geraete/buero-basis.png" width="40" alt=""> | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | Board und 21 € für den Sensor | **läuft**, Sensor nicht bestätigt |
 | <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | 98 € | ungetestet |
+| <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS mit Funkbrücke](#tafflynos-mit-funkbrücke) | Basis auf dem Raspberry Pi | wechselt | **läuft** auf dem Pi 4 |
 | <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle](#poststelle-heltec-e290) | Modul: Briefe über LoRa | 45 bis 81 € | als Modul ungetestet |
 | <img src="bilder/geraete/postkasten.png" width="40" alt=""> | [Postkasten](#postkasten) | Modul: leuchtet bei Post | 21 oder 59 € | ungetestet |
 | <img src="bilder/geraete/postamt.png" width="40" alt=""> | [Postamt](#postamt) | Modul: Postfächer und Archiv | wechselt | ungetestet |
@@ -172,6 +173,23 @@ Basis mit großem Touch-Display, Lichtleiste und Notstrom-Akku. Stecken und klem
 **Summe:** rund 98 € plus Versand, mit Speicherkarte rund 108 €.
 
 **Zum Drucken:** rund 205 g PETG, davon etwa 10 g weiß oder transparent für Lichtscheibe und Lichtträger, alles ohne Stützen. Dateien: [Ordner „displaybasis“](../druck/displaybasis).
+
+## TafflynOS mit Funkbrücke
+
+<img src="bilder/marke/tafflynos-icon.png" width="88" align="right" alt="">
+
+Vieles davon liegt vielleicht schon in der Schublade. Feste Preise stehen hier nicht, sie wechseln je nach Modell stark.
+
+| Teil | Worauf achten |
+|---|---|
+| **Raspberry Pi** Zero W, Zero 2 W, 3A+, 3B, 3B+, 4B oder 5 | Beim Zero unbedingt mit **W**. Auf echter Hardware läuft bisher der Pi 4. Der Pi 5 braucht einen Kühlkörper |
+| **Netzteil für genau dieses Modell** | Ein zu schwaches bremst den Pi |
+| **microSD-Karte** | Für eigene Musik eine größere |
+| **Board für die Funkbrücke** | MINI D1 ESP32 oder ein [ESP32-S3-Board](#einfache-basis), beide laufen. ESP32-C3 SuperMini, LILYGO T7 und NM-TV-154 gehen auch, sind aber nicht erprobt |
+| **USB-Netzteil 5 V, ab 1 A** | für die Funkbrücke |
+| auf Wunsch: Netzwerkkabel | bei Modellen mit Buchse der einfachste Weg ins Heimnetz |
+
+So geht es weiter: [Handbuch, Kapitel 22](handbuch.md#22-tafflynos-die-basis-auf-dem-raspberry-pi).
 
 ---
 

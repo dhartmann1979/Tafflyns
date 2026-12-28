@@ -26,7 +26,7 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 | **Tafflyn auf der Uhr** | Redmi Watch 6: `Tafflyn-Uhr-v….rpk`, [so geht es](docs/handbuch.md#auf-der-uhr) |
 | **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Die Tafflyns-App lädt die richtige von selbst |
 | **Druckdateien** | `Tafflyns-Druckdateien-v….zip`: alle Gehäuse als STL |
-| **[TafflynOS](https://github.com/dhartmann1979/Tafflyns/tree/main/tafflynos)** | Vorschau, nur Quelltext: die künftige Basis auf dem Raspberry Pi Zero 2 W, freie Software |
+| **[TafflynOS](https://github.com/dhartmann1979/Tafflyns/tree/main/tafflynos)** | Die Basis auf dem Raspberry Pi, mit eigenen Releases (`tafflynos-v…`): Abbild für die SD-Karte und Firmware der Funkbrücke. [So richtest du sie ein](docs/handbuch.md#22-tafflynos-die-basis-auf-dem-raspberry-pi). Freie Software |
 | **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns über LoRa zu Freunden, mit einer Basis ab 1.1.0. Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |
 
 Die Apps für PC und Android finden neue Versionen selbst und prüfen jede Datei vor dem Installieren. Zum Ausprobieren brauchst du kein Gerät, in der Tafflyns-App läuft die echte Firmware.
@@ -40,7 +40,7 @@ Die Apps für PC und Android finden neue Versionen selbst und prüfen jede Datei
 
 | | Geräte |
 |---|---|
-| **Läuft auf echter Hardware** | T-Embed CC1101, T-Deck Plus, einfache Basis (ESP32-S3), TV-Basis, Büro-Basis |
+| **Läuft auf echter Hardware** | T-Embed CC1101, T-Deck Plus, einfache Basis (ESP32-S3), TV-Basis, Büro-Basis, TafflynOS auf dem Raspberry Pi 4 mit Funkbrücke |
 | **Am PC geprüft, noch nicht auf dem Gerät** | rundes Gerät, CYD, Board ohne Display, Display-Basis, Poststelle als Modul, Postkasten, Postamt, Speicherbasis, Fahrmodul, Apps für Handy und Uhr |
 | **Noch nie gedruckt** | alle Gehäuse. Drucke zuerst das Probeteil |
 

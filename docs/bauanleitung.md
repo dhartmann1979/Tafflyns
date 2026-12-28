@@ -17,7 +17,8 @@ Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firm
 | <img src="bilder/geraete/basis.png" width="40" alt=""> | [Einfache Basis](#einfache-basis) | Basis | nur Firmware | **läuft auf echter Hardware** |
 | <img src="bilder/geraete/tv-basis.png" width="40" alt=""> | [TV-Basis](#tv-basis) | Basis mit Bildschirm | Firmware, Umbau freiwillig | **läuft auf echter Hardware**, Klang nicht bestätigt |
 | <img src="bilder/geraete/buero-basis.png" width="40" alt=""> | [Büro-Basis](#büro-basis) | Basis mit Luftsensor | vier Kabel | **läuft auf echter Hardware**, Sensor nicht bestätigt |
-| <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS-Haus](#tafflynos-haus-raspberry-pi) | Zentrale auf dem Raspberry Pi | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
+| <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS-Haus](#tafflynos-haus-raspberry-pi) | Zentrale auf dem Raspberry Pi | drucken, stecken | TafflynOS **läuft** auf dem Pi 4, Gehäuse noch nie gedruckt |
+|  | [Funkbrücke](#funkbrücke) | verbindet TafflynOS mit den Tafflyns | nur Firmware | **läuft auf echter Hardware** (D1 mini ESP32, ESP32-S3) |
 | <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | drucken, stecken, klemmen | ungetestet, Gehäuse noch nie gedruckt |
 | <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle (Modul)](#poststelle-heltec-e290) | Briefe über LoRa | drucken, stecken | Gehäuse noch nie gedruckt, noch kein Brief über echtes LoRa |
 | <img src="bilder/geraete/postkasten.png" width="40" alt=""> | [Postkasten](#postkasten) | leuchtet bei Post | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
@@ -104,6 +105,7 @@ Mehr zur App und zu Fehlern unter Linux: [Handbuch, Kapitel 17](handbuch.md#firm
 ### Reihenfolge und Koppeln
 
 1. **Zuerst die Basis** aufspielen und [mit dem Handy ins WLAN bringen](handbuch.md#einrichten-mit-dem-handy).
+   Nimmst du einen Raspberry Pi, geht es [mit TafflynOS](handbuch.md#22-tafflynos-die-basis-auf-dem-raspberry-pi) los, danach folgt die Funkbrücke.
 2. **Tafflyns** aufspielen, ein Ei aussuchen und sie am Gerät unter **Menü, Basis** [bekannt machen](handbuch.md#11-die-basis-und-updates-am-tafflyn).
 3. **Module** (Poststelle, Postkasten, Speicherbasis, Fahrmodul) einschalten und im Webinterface der Basis unter **Module** auf [**Module suchen**](handbuch.md#module-suchen) drücken. Sie bekommen das WLAN von der Basis, du tippst nichts ein.
 
@@ -420,7 +422,7 @@ Die Firmware nutzt den Kartenleser **noch nicht**. Heute bewahrt die [Speicherba
 
 Das Haus für die Zentrale. Es passt für Zero W, Zero 2 W, 3A+, 3B, 3B+, 4B und 5.
 
-> **Ungetestet.** Das Gehäuse wurde noch nie gedruckt, und TafflynOS lief noch auf keinem echten Pi.
+> **Gehäuse noch nie gedruckt.** TafflynOS selbst läuft auf einem Raspberry Pi 4, auf den anderen Modellen ist es nur im Emulator geprüft.
 
 ![Alle Teile](bilder/tafflynos-haus/4b_explosion.png)
 
@@ -469,6 +471,16 @@ Luft kommt unten hinein und hinten unter dem First heraus. Stell das Haus nicht 
 Das Modem steckt im [Gehäuse der Poststelle](#poststelle-heltec-e290). Dazu `modemhorn_links.stl`, `modemhorn_rechts.stl`, 2 × `hornklammer.stl` und 2 × `hornstift.stl` drucken. Horn mit dem Stift auf die Klammer stecken und die Klammer oben über die Kante des Gehäuses schieben. Halte Abstand zur Antenne und schiebe die Klammer nicht über die Tasten.
 
 ---
+
+## Funkbrücke
+
+Der Raspberry Pi versteht den Funk der Tafflyns nicht. Ein kleines ESP32-Board übersetzt. Kabel und Lötkolben brauchst du nicht.
+
+1. Board aussuchen: ESP32-S3 N16R8, MINI D1 ESP32, LILYGO T7, ein anderes ESP32-Board mit 4 MB, ESP32-C3 SuperMini oder den Nerdminer TV (NM-TV-154). Auf echter Hardware laufen bisher D1 mini und ESP32-S3.
+2. Firmware aufspielen, ins WLAN bringen und koppeln: [Handbuch, Funkbrücke aufspielen und koppeln](handbuch.md#funkbrücke-aufspielen-und-koppeln).
+3. An ein USB-Netzteil stecken, nicht an einen schwachen USB-Hub. Beim Einschalten braucht der Funk kurz viel Strom. Stell sie nicht hinter Metall.
+
+**Es läuft, wenn** auf der Startseite von TafflynOS oben in der Leiste bei der Funkbrücke eine Zahl statt **fehlt** steht. Am ESP32-S3 leuchtet die LED dann grün.
 
 # Module
 

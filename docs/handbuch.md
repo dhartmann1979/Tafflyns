@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.11.0** und **TafflynOS 0.5.29** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.12.0** und **TafflynOS 0.5.30** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -108,6 +108,19 @@ T-Embed und CYD brauchen im Tiefschlaf noch etwas Strom. Bleiben sie wochenlang 
 - **Freunde** – Tafflyns in der Nähe
 - **Gedächtnis** – Tagebuch, Lieblings-Erinnerungen, Statistik und **Köpfchen**
 - **Basis** – das Feld in der Mitte, nur solange eine Basis in Reichweite ist
+
+<img src="bilder/firmware/menu_schlaeft.png" width="260" align="right" alt="Ringmenü, während das Tafflyn schläft: Füttern, Spielen und Erziehen sind grau">
+
+**Grau heißt: geht gerade nicht.** Tippst du einen grauen Knopf an, steht da, warum.
+
+- **Im Ei** kannst du es nur wärmen und streicheln.
+- **Schläft es,** gehen Streicheln, das Licht und Medizin, wenn es krank oder geschwächt ist. Füttern, Spielen, Erziehen, Waschen, Lernen und Stil warten, bis es wach ist.
+- **Ist es wach,** geht alles. Medizin gibt es nur, wenn es sie braucht, und zum Spielen darf es nicht zu müde sein.
+- **Als Baby** ist es für Hobbys noch zu klein.
+
+Genauso ist es in der App und auf der Startseite der Basis.
+
+<br clear="right">
 
 <br clear="right">
 
@@ -843,14 +856,18 @@ Ab dem Kindesalter treibt dein Tafflyn in seiner Turnhalle Sport: Joggen, Seilsp
 ![Zwei Tafflyns: ohne Sport, mit viel Ausdauer, mit viel Kraft, mit beidem](bilder/firmware/statur.png)
 
 - **Man sieht es ihm an.** Joggen, Seilspringen und Trampolin machen es mit den Wochen schlanker, Hanteln geben breite Schultern und starke Ärmchen. Ohne Sport geht das langsam wieder zurück. Auch Freunde und die Basis sehen seine neue Statur.
-- **Du schlägst vor.** Auf der Seite **Charakter**, Abschnitt **Sport und Alltag**, wählst du eine Sportart. Lob und Tadel zeigen ihm, was dir gefällt. Ist es müde, hungrig oder noch aus der Puste, macht es erst Pause.
+- **Du schlägst vor.** Ab Tafflyns 1.12.0 steht **Sport** am Gerät unter **Menü**, **Spielen** und in der App auf der Seite **Spielen**. Wähl eine Sportart oder **Egal**, dann sucht es sich selbst etwas aus. In der App findest du die Sportarten auch auf der Seite **Charakter**, Abschnitt **Sport und Alltag**, zusammen mit Ausdauer und Kraft. An der Basis tippst du auf das runde Display, dann **Menü**, **Spielen**, **Sport** (ab TafflynOS 0.5.31). Lob und Tadel zeigen ihm, was dir gefällt. Ist es müde, hungrig oder noch aus der Puste, macht es erst Pause.
 - **Alle Figuren sind gut so.** Ob rund, schlank oder kräftig: Dein Tafflyn ist damit glücklich, und keine Statur bringt Vor- oder Nachteile.
+
+![Sport im Menü des runden Geräts](bilder/firmware/sport-menue.png)
+
+![Sport an der Fernbedienung der Basis](bilder/tafflynos/sport.png)
 
 ![Sport und Selbstständigkeit in der Tafflyns-App](bilder/app/charakter-sport.png)
 
 ### Mit dem Alter selbstständig
 
-Ein junges Tafflyn braucht dich oft. Je älter es wird, desto mehr macht es allein: Als Teen löscht es nachts selbst das Licht, als Erwachsener kocht es richtige Mahlzeiten, nimmt seine Medizin und wäscht sich gründlich. War das Gerät ein paar Tage aus, hat ein älteres Tafflyn für sich gesorgt, ein junges hat dann Hunger. Was es schon kann, steht unter **Charakter**, **Sport und Alltag**.
+Ein junges Tafflyn braucht dich oft. Je älter es wird, desto mehr macht es allein: Schon als Kind macht es zum Schlafen selbst das Licht aus (ab Tafflyns 1.12.0), als Erwachsener kocht es richtige Mahlzeiten, nimmt seine Medizin und wäscht sich gründlich. War das Gerät ein paar Tage aus, hat ein älteres Tafflyn für sich gesorgt, ein junges hat dann Hunger. Was es schon kann, steht unter **Charakter**, **Sport und Alltag**.
 
 Es bleibt trotzdem bei dir. Kuscheln und spielen will es wie immer, und wenn du es fütterst, obwohl es das selbst könnte, freut es sich besonders.
 
@@ -1089,7 +1106,7 @@ Das gilt für T-Embed, T-Deck und CYD:
 - **Menü, Füttern, Pflegen, Spielen, Erziehen und Gedächtnis** haben große Bildknöpfe. Oben steht groß, was gerade gewählt ist, und darunter, wie es deinem Tafflyn damit geht, zum Beispiel „Ich bin satt“.
 - **Ein roter Punkt** an einem Knopf heißt: Dort wartet etwas, zum Beispiel ein Wunsch, Medizin oder ein Update.
 - **Jeder Bereich hat seine Farbe,** zum Beispiel Orange fürs Füttern und Grün fürs Pflegen.
-- **Pst, es schläft:** Das steht beim Füttern, Spielen und Pflegen, solange dein Tafflyn schläft. Dann geht nicht alles.
+- **Pst, es schläft:** Das steht beim Füttern, Spielen, Erziehen und Pflegen, solange dein Tafflyn schläft. Was dann nicht geht, ist grau.
 
 ### Bedienung am CYD
 
@@ -1841,6 +1858,10 @@ Am Anfang klingt „Daniel“ wie „Dada“. Tippe auf **sagen** und lob es gle
 
 **Jedes Tafflyn hat seine eigene Stimme.** Wie man spricht, hat es von Menschen gelernt: Betonung und Satzmelodie kommen aus echten Aufnahmen. Seine Stimme ist hoch oder tief, sanft oder durchdringend, manche hauchen, kratzen oder näseln, und jedes hat seinen Tonfall. Die Stimme liegt in den Genen: Kinder klingen nach ihren Eltern. In Sätzen liest es auch Zahlen und Uhrzeiten vor, etwa bei einer Erinnerung um 18:30 Uhr.
 
+**In der Ruhezeit flüstert es.** Damit es niemanden stört, spricht dein Tafflyn dann leise und ohne Stimmton. Auch Lachen, Gähnen und Weinen werden leiser. Von sich aus macht es keine Musik an und singt nicht, und lädt ein Freund zum Singen ein, sagt es ab. Bittest du es selbst darum, singt es ganz leise. Laut bleiben nur Erinnerungen, um die du gebeten hast, und **Wo bist du?**, mit dem du es suchst. Ein Radio, das du selbst einschaltest, spielt so laut wie eingestellt.
+
+Die Zeiten stellst du in der App unter **Einstellungen** bei **Nachtruhe** ein, ab Werk 22 bis 7 Uhr. Das gibt es ab Version 1.12.0. Am PC geprüft, auf echten Geräten noch nicht.
+
 Hört es eine Stimme öfter, die es nicht kennt, steht sie als **„Wer ist das?“** in der Liste. Gib ihr dort einen Namen. Fragt es „Oma?“, antworte mit Ja oder Nein. Lob heißt auch ja, Schimpfen nein.
 
 <br clear="right">
@@ -2317,6 +2338,10 @@ War dein Nerdminer TV bisher selbst die Basis, lade vorher im Webinterface unter
 
 ![Menü eines Tafflyns auf der Startseite](bilder/tafflynos/menue.png)
 
+**Licht aus sieht man auch auf der Basis:** Ist bei einem Tafflyn das Licht aus, wird sein rundes Display auf der Startseite genauso dunkel wie am Gerät. Unter **Pflegen** steht **Licht an** oder **Licht aus**, je nachdem, was ein Tipp tut. Das geht mit TafflynOS ab 0.5.30. Hat dein Tafflyn noch eine Version vor 1.12.0, stimmt die Anzeige nur, solange du sein Display groß geöffnet hast.
+
+![Juno schläft, das Licht ist aus: Das Display auf der Startseite ist dunkel](bilder/tafflynos/licht-aus.png)
+
 ### Module ein- und ausschalten
 
 Auf einer neuen Karte ist jedes Modul aus. Du entscheidest unter **System**, **Module**, was deine Basis kann. Ein Tipp auf ein Modul zeigt, was es tut, was du dafür brauchst und **was dabei dein Haus verlässt**.
@@ -2430,6 +2455,12 @@ Ab TafflynOS 0.5.19 ist in **Tafflyns Welt** alles räumlich: Tafflyns, Drachen,
 ![Gedankenblase eines Tafflyns auf dem Dorfplatz](bilder/welt/gedaechtnisblase.jpg)
 
 Deine Tafflyns erinnern sich an das, was sie wirklich erlebt haben: Freunde, Spiele, Streicheln, neue Wörter. Dafür brauchen sie die Firmware oder App **nach** Version 1.9.0. Vorher denken sie an ihre Familie oder an das, was sie gerade in der Welt getan haben. Neues erzählen Geräte alle sechs Stunden. Namen von Menschen verraten sie der Basis nicht.
+
+**Das Gym:** Tipp auf das Schild **Gym** (ab TafflynOS 0.5.31). Hier treiben die Tafflyns Sport: Laufband, Hanteln, Springseil, Matten und Trampolin. Bruno ist Trainer und zeigt neue Übungen.
+
+![Das Gym am Tag](bilder/welt/gym.jpg)
+
+![Training im Gym](bilder/welt/gym-innen.jpg)
 
 **Das Museum:** Tipp auf das Schild **Museum**. Hier bleibt, was einmal war.
 

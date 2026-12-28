@@ -5,7 +5,7 @@
 class CWeb : public CHTTPDaemon
 {
 public:
-	CWeb (CNetSubSystem *pNetz, CSocket *pSocket = 0) : CHTTPDaemon (pNetz, pSocket, pSocket ? 0x3F000 : 0, HTTP_PORT, 0x3F000, 10) {}	// so groß darf eine Sicherung werden
+	CWeb (CNetSubSystem *pNetz, CSocket *pSocket = 0) : CHTTPDaemon (pNetz, pSocket, pSocket ? 0x5F000 : 0, HTTP_PORT, 0x3F000, 10) {}	// so groß darf eine Seite werden (Circle gibt nur Blöcke bis 0x80000 zurück) und so groß eine Sicherung
 	CHTTPDaemon *CreateWorker (CNetSubSystem *pNetz, CSocket *pSocket) override { return new CWeb (pNetz, pSocket); }
 	THTTPStatus GetContent (const char *pPfad, const char *pParams, const char *pForm, u8 *pZiel, unsigned *pLaenge, const char **ppArt) override;
 	const char *Stueck (const char *const *pFelder, unsigned nFelder, char (*t)[140], const u8 **pp, unsigned *pn);

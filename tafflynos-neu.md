@@ -1,7 +1,10 @@
-0.5.31
+0.5.32
 **Neu**
 
-- Tafflyns Welt hat jetzt ein Gym. Drinnen wird mit Hanteln trainiert, gejoggt und gesprungen, Bruno ist der Trainer.
-- An der Fernbedienung steht unter „Spielen“ der Punkt „Sport“ mit Joggen, Seilhüpfen, Hanteln, Dehnen und Trampolin. Mag dein Tafflyn gerade nicht, sagt es dir, warum.
-- Startseite: Was gerade nicht geht, ist grau, etwa Füttern und Spielen, solange ein Tafflyn schläft oder noch im Ei steckt. Antippen nennt den Grund. Ein Ei kannst du unter Pflegen wärmen.
-- Geprüft ist das im Browser mit einer nachgebauten Basis, auf einem echten Raspberry Pi noch nicht.
+- **Tafflyns Welt lebt mit dem Jahr:** Im Frühling blühen die Bäume und die Tafflyns gehen spazieren, im Herbst toben sie im Laub, im Winter bauen sie Schneemänner und ein Iglu und machen Schneeballschlachten.
+- **Sommer am Wasser:** Am See wird gegrillt und gedöst. Das neue Freibad hat Sprungturm, Liegen und Eiskiosk.
+- **Winterabende:** Mit Buch und Kakao oder Tee sitzen sie vor dem Kamin. Wer einen Kamin hat, hackt auch das Holz dafür.
+- **Neue Berufe:** Forst, Badeaufsicht und Eisdiele.
+- **Vorschau:** In Tafflyns Welt kannst du dir jede Jahreszeit sofort ansehen.
+
+Geprüft am Rechner und im Emulator, noch nicht auf einem echten Raspberry Pi.

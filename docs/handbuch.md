@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.12.0** und **TafflynOS 0.5.30** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.12.1** und **TafflynOS 0.5.30** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis, die TV-Basis, die Büro-Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -2461,6 +2461,30 @@ Deine Tafflyns erinnern sich an das, was sie wirklich erlebt haben: Freunde, Spi
 ![Das Gym am Tag](bilder/welt/gym.jpg)
 
 ![Training im Gym](bilder/welt/gym-innen.jpg)
+
+**Die Jahreszeiten:** Ab TafflynOS 0.5.32 lebt die Welt mit dem Jahr. Tipp auf das Schild neben dem Hochhaus: Es heißt je nach Jahreszeit **Blumenwiese**, **Sommerwiese**, **Laubwiese** oder **Schneewiese**. Im Sommer gibt es dazu den **Grillplatz** am See, das **Freibad** steht das ganze Jahr da und ist im Sommer offen.
+
+| Jahreszeit | Was du dort siehst |
+|---|---|
+| **Frühling** | Die Bäume blühen, die Tafflyns gehen zu zweit spazieren |
+| **Sommer** | Grillen und Dösen am See, im Freibad Sprungturm, Liegen und Eiskiosk |
+| **Herbst** | Bunte Bäume und Laubhaufen, in die sie hineinspringen |
+| **Winter** | Schneemänner, ein Iglu und Schneeballschlachten, abends Buch und Kakao vor dem Kamin |
+
+![Blumenwiese im Frühling](bilder/welt/fruehling-wiese.jpg)
+
+![Freibad im Sommer](bilder/welt/sommer-freibad.jpg)
+
+![Laubhaufen im Herbst](bilder/welt/herbst-laub.jpg)
+
+![Schneewiese im Winter](bilder/welt/winter-schneeballschlacht.jpg)
+
+- **Andere Jahreszeit ansehen:** Öffne die **Vorschau** mit dem Knopf für Zeit und Wetter und wähl dort eine Jahreszeit aus. **Echt** bringt dich zurück.
+- **Schnee:** Auf der Schneewiese kommt er aus der Schneekanone. Die ganze Welt wird weiß, wenn es bei dir wirklich schneit. Dafür brauchst du das Modul Wetter.
+- **Kamin:** Er verbraucht Holz. Ist es fast alle, geht der Bewohner zum Holzplatz, hackt neues und trägt es heim.
+- **Berufe:** Ole kümmert sich um den Wald, Wanda passt im Freibad auf, Elli verkauft Eis und kocht im Winter Kakao im Café. Auch deine Tafflyns können dort Arbeit finden.
+
+![Winterabend vor dem Kamin](bilder/welt/winter-kamin.jpg)
 
 **Das Museum:** Tipp auf das Schild **Museum**. Hier bleibt, was einmal war.
 

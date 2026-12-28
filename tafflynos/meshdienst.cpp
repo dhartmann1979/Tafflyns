@@ -3,6 +3,7 @@
 #include "mesh/tafflynmesh.h"
 #include "bruecke.h"
 #include "monitor.h"
+#include "postdienst.h"
 #include "zustand.h"
 #include <circle/cputhrottle.h>
 #include <circle/logger.h>
@@ -404,6 +405,7 @@ void CMeshDienst::Run (void)
 	// Ohne Uhr wären die eigenen Vorstellungen für andere veraltet: kurz auf den Zeitserver warten
 	for (unsigned i = 0; i < 100 && !plattform::uhrzeit (); i++) CScheduler::Get ()->MsSleep (200);
 	tafflynmesh::starte (&m_Leitung, m_Token);
+	postdienst::Starten ();
 	m_bLaeuft = TRUE;
 	unsigned nWieder = 0;
 	while (1)
@@ -443,6 +445,7 @@ void CMeshDienst::Run (void)
 			m_Leitung.Verbinden (CIPAddress (IP), m_nPort);
 		}
 		tafflynmesh::takt ();
+		postdienst::Takt ();
 		Suchen ();
 		ErneuernTakt ();
 		CScheduler::Get ()->MsSleep (5);

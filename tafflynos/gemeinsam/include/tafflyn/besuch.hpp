@@ -38,6 +38,7 @@ bool darf(const uint8_t* paket, size_t n);
 inline uint32_t absender(const uint8_t* p) { return p[8] | p[9] << 8 | p[10] << 16 | static_cast<uint32_t>(p[11]) << 24; }
 // Unterschreibt ein Paket aus der Gruppe „von“ neu für die Gruppe „nach“ (Passwörter, leer = öffentliche Gruppe). false: gehört nicht dorthin
 bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach);
+bool echt(const uint8_t* p, size_t n, const char* gruppe);  // aus dieser Gruppe und unverfälscht
 
 // HIMMEL (himmel.hpp) von der Basis für Gäste, in der öffentlichen Gruppe. Ziel: kHimmelPaket Byte. Rückgabe: Länge
 constexpr size_t kHimmelPaket = 25 + 1 + 22 + 8;

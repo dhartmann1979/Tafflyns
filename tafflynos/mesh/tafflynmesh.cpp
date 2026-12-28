@@ -108,6 +108,8 @@ struct Weg { uint8_t id[6], n, h[kSprung]; uint32_t wann; };
 struct Pingzeile { uint8_t id[6], g, nWeg, weg[2 * kSprung + 1]; int8_t snr[2 * kSprung + 2]; uint8_t ueber;  // 0 direkt, 1 gelernt, 2 berechnet
   uint32_t wann, ms; int16_t rssi; };
 
+void (*s_mithoerer)(const uint8_t* d, int n) = nullptr;
+
 class Tafflynmesh : public MyMesh {
  public:
   using MyMesh::MyMesh;
@@ -157,6 +159,7 @@ class Tafflynmesh : public MyMesh {
     return n == 1 ? treffer : nn == 1 ? nahe : -1;
   }
   uint32_t promille() const { uint32_t s = 0; for (uint32_t v : luftMs) s += v; return s / 3600; }
+  int ausstehend() const { return _mgr->getOutboundTotal(); }
   int frisch() const { int n = 0; for (int i = 0; i < nbN; ++i) n += sekunden() - nb[i].gehoert < 86400; return n; }
   void minutenTakt() {
     while (sekunden() - minuteAb >= 60) minuteAb += 60, luftMs[minute = static_cast<uint8_t>((minute + 1) % 60)] = 0;
@@ -256,6 +259,10 @@ class Tafflynmesh : public MyMesh {
     wege(p);
     MyMesh::logRx(p, len, score);
     neu(p, false);
+    if (s_mithoerer) {
+      uint8_t d[MAX_TRANS_UNIT + 1];
+      s_mithoerer(d, p->writeTo(d));
+    }
     if (radio_driver.ueberZweites()) return;  // Observer melden nur, was wirklich in der Luft war
     Gehoert& g = gh[ghNr++ % kGehoert];
     g.wann = plattform::uhrzeit();
@@ -680,6 +687,22 @@ void befehl(const char* zeile, char* antwort) {
   s_anzeige = 0;
 }
 
+void mithoerer(void (*f)(const uint8_t*, int)) { s_mithoerer = f; }
+bool sende(const uint8_t* d, int n) {
+  // Der Repeater selbst hat Vorrang: Erst wenn seine Schlange leer ist, geht das nächste Paket der Post hinein
+  if (!s_m || !radio_driver.bereit() || n < 3 || n > MAX_TRANS_UNIT || s_m->ausstehend()) return false;
+  mesh::Packet* p = s_m->obtainNewPacket();
+  if (!p) return false;
+  if (!p->readFrom(d, static_cast<uint8_t>(n))) { s_m->releasePacket(p); return true; }
+  s_tabellen.markSeen(p);  // kommt es als Echo zurück, nicht noch einmal weiterreichen
+  s_m->sendPacket(p, 1);
+  return true;
+}
+Funkwerte funkwerte() {
+  if (!s_m) return {};
+  const NodePrefs& p = *s_m->getNodePrefs();
+  return {radio_driver.bereit(), static_cast<uint32_t>(lroundf(p.freq * 1000) * 1000), static_cast<uint32_t>(lroundf(p.bw * 1000)), p.sf, p.cr};
+}
 bool suche() { return s_m && s_m->suche(); }
 const char* ping(const char* kennung, int weg, int mal) {
   uint8_t id[6] = {};

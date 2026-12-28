@@ -29,7 +29,9 @@
 #include <circle/startup.h>
 #include <circle/string.h>
 #include <circle/util.h>
-#if RASPPI <= 3
+#ifdef TAFFLYN_LINUX
+#include <circle/linuxnetz.h>
+#elif RASPPI <= 3
 #include <circle/usb/usbhcidevice.h>
 #elif RASPPI == 4
 #include <circle/bcm54213.h>
@@ -61,7 +63,7 @@ void ZufallsBytes (u8 *pZiel, unsigned n)
 	}
 }
 
-#if AARCH == 64
+#if AARCH == 64 && !defined TAFFLYN_LINUX
 extern "C" unsigned long __getauxval (unsigned long) { return 0; }	// fragt die Bibliothek des Compilers für unteilbare Zugriffe. 0 = die einfache Art, die kann jeder Pi
 #endif
 boolean DateiDa (const char *pPfad) { return datenbank::Gehoert (pPfad) ? datenbank::Groesse (pPfad) >= 0 : f_stat (pPfad, 0) == FR_OK; }
@@ -253,7 +255,10 @@ boolean CKernel::Initialize (void)
 // Zero W, Zero 2 W und 3A+ haben keine Buchse. Am 3B und 3B+ hängt sie am USB, bei 4 und 5 ist sie eingebaut
 boolean CKernel::KabelSteckt (void)
 {
-#if RASPPI <= 3
+#ifdef TAFFLYN_LINUX
+	CLinuxNetz *pGeraet = new CLinuxNetz (NetDeviceTypeEthernet);
+	if (!pGeraet->Initialize ()) return FALSE;
+#elif RASPPI <= 3
 #ifndef TAFFLYN_EMULATOR	// dort hängt an jedem Modell eine USB-Netzwerkkarte
 	const TMachineModel Modell = CMachineInfo::Get ()->GetMachineModel ();
 	if (Modell != MachineModel3B && Modell != MachineModel3BPlus) return FALSE;
@@ -290,7 +295,7 @@ boolean CKernel::Verbunden (void)
 #ifndef TAFFLYN_EMULATOR
 static void WlanAufwecken (void)
 {
-#if RASPPI == 3 || RASPPI == 4
+#if (RASPPI == 3 || RASPPI == 4) && !defined TAFFLYN_LINUX	// Linux schaltet ihn selbst
 	CBcmPropertyTags Tags;
 	for (unsigned nAn = 0; nAn < 2; nAn++)
 	{

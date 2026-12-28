@@ -26,6 +26,11 @@ void behalte(uint16_t tage);  // so lange bleibt eine stille Station stehen, 0 =
 void besitzer(const char* schluessel, const char* email);
 void neuesModem(Leitung* l, const char* token);
 const char* modemFassung();   // leer = nicht verbunden
+// Für die Eltern-Post (postdienst.h), die als eigenes Endgerät neben dem Repeater wohnt: alles Gehörte, und fertige Pakete hinaus
+void mithoerer(void (*f)(const uint8_t* d, int n));
+bool sende(const uint8_t* d, int n);  // false = gerade nicht
+struct Funkwerte { bool bereit; uint32_t hz, bandbreite; int sf, cr; };
+Funkwerte funkwerte();
 void zweites(Zweitmodem* z);  // Weg neben dem Funk, nullptr = keiner
 void drehe(uint8_t viertel);  // Anzeige des Modems, Viertelumdrehungen im Uhrzeigersinn
 // Das Bild auf dem Modem: Breite (2) | Höhe (2) | Bit 0 E-Ink, Bit 1 und 2 Drehung | Zeilen, je Zeile auf Bytes gerundet. 0 = noch keins

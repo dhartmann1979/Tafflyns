@@ -371,7 +371,7 @@ const char *CSprachDienst::Setzen (const char *pTeil, const char *pUrl, const ch
 
 const char *CSprachDienst::Mikrofon (boolean bAn)
 {
-#ifdef TAFFLYN_EMULATOR
+#if defined TAFFLYN_EMULATOR || defined TAFFLYN_LINUX
 	(void) bAn;
 	return "Hier gibt es kein Mikrofon.";
 #else
@@ -383,7 +383,7 @@ void CSprachDienst::Schalter (void)
 	m_pS->an.haus = modul::An (modul::Haus);
 	m_pS->an.google = modul::An (modul::Google);
 	m_pS->an.denken = modul::An (modul::Ki);
-#ifndef TAFFLYN_EMULATOR
+#if !defined TAFFLYN_EMULATOR && !defined TAFFLYN_LINUX
 	const boolean bAn = modul::An (modul::Mikro);
 	if (!bAn) m_bMikroStumm = FALSE;
 	if (bAn && !m_bMikro && !m_bMikroAufgabe && !m_bMikroStumm)

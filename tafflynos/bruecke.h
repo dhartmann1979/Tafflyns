@@ -7,6 +7,7 @@
 #include <circle/sched/task.h>
 #include <circle/string.h>
 #include "uhrdienst.h"
+#include "tafflyn/chronik.hpp"
 #include "tafflyn/draht.hpp"
 #include "tafflyn/einzug.hpp"
 
@@ -28,6 +29,7 @@ public:
 
 	void Json (CString *pZiel);
 	void BewohnerJson (CString *pZiel);	// für Tafflyns Welt
+	unsigned Wer (tafflyn::ChronikWer *pZiel, unsigned nMax);	// alle auf ihren Geräten, für die Chronik
 	boolean Koppeln (const char *pKennung);		// 12 Hexziffern aus Json()
 	boolean Bestaetigen (void);			// der Mensch sagt: beide Zahlen sind gleich
 	void Trennen (void);				// bricht auch ein laufendes Koppeln ab
@@ -41,6 +43,7 @@ public:
 	boolean Meldung (const char *pText);
 	const char *Gruppe (void) const { return m_Gruppe; }	// Passwort der Tafflyn-Gruppe, von der Brücke
 	const char *NameVon (u32 nTafflyn) const;
+	unsigned Hier (unsigned i, u32 *pID, const char **ppName, boolean *pDa) const;	// alle bekannten Tafflyns der Reihe nach, liefert ihre Zahl. pDa: gerade in Reichweite
 	unsigned FuerUhr (TUhrWesen *pZiel, unsigned nMax) const;	// bekannte Tafflyns, die gerade da sind. Rückgabe: wie viele
 	void Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *pZiel) const;	// für den Einzug, lässt sonst alles stehen
 	u32 MoechteAusziehen (void) const;	// am Gerät wurde Ja gesagt. 0 = niemand

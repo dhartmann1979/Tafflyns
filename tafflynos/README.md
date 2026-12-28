@@ -14,6 +14,7 @@ Firmware für den **Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5**, ohne Linux daru
 - **Musikanlage:** Tuner, Player und Verstärker als Hi-Fi-Anlage, ohne Scrollen auf einem Bildschirm. Musik und Cover von einer NAS (SMB), Spotify fernsteuern (Premium), Links aus YouTube Music
 - **Kino:** Filme, Serien und eigene Videos von einer NAS (SMB) mit Plakat, Weiterschauen auf jedem Gerät, dazu Neues von YouTube-Kanälen ohne Konto
 - **Tafflyns Welt:** eine weitläufige 3D-Welt mit den eigenen Tafflyns, abends beleuchtet, mit Wetter, Mond, Planeten und Satelliten wie draußen, der Landschaft deiner Gegend und einer eigenen Zeitung
+- **Post und Zuhören:** anderen Eltern schreiben, versiegelt über LoRa und MeshCore, und mitlesen, was die Tafflyns einander erzählen
 - **Stammbaum:** Familie jedes Tafflyns, ein Glossar aller Arten zum Entdecken und eine Vorschau möglicher Kinder
 - **Systemmonitor und Hardware:** Last, Temperatur, Speicher, alle Geräte, Prozessortakt von–bis einstellbar
 - **Alles in einer Datenbank** (SQLite) auf der SD-Karte: übersteht Stromausfälle, pflegt sich jede Woche selbst und legt jede Nacht eine gepackte Sicherung an. Beim Einrichten lässt sie sich zurückholen

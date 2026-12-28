@@ -29,7 +29,13 @@
 #define UPDATE_NACH_START 120
 #endif
 
-#if RASPPI == 1
+#ifdef TAFFLYN_LINUX		// pi/linux: der ganze Unterbau in einer Datei, das Startprogramm (boot.cmd) liest dieselben beiden Textdateien
+#if AARCH == 64
+#define KERNEL "orangepi-zero2"
+#else
+#define KERNEL "bananapi-m2-zero"
+#endif
+#elif RASPPI == 1
 #define KERNEL "kernel"
 #elif RASPPI <= 3
 #define KERNEL "kernel8"
@@ -41,9 +47,13 @@
 #define CONFIG SD "/config.txt"
 #define PROBE SD "/tryboot.txt"
 #define STAND SD "/update.txt"		// „<Version> <Versuche> <lief>“: zuletzt eingespielte Fassung
+#ifdef TAFFLYN_LINUX
+#define MAX (15u << 20)		// mit dem Linux-Kern darin
+#else
 #define MAX (8u << 20)		// so groß darf ein Kernel werden
+#endif
 #define VORRAT SD "/vorrat"		// je Fassung ein Ordner mit allen Firmware-Dateien
-#define VORRAT_MAX (9u << 20)
+#define VORRAT_MAX (MAX + (1u << 20))
 
 static const char Von[] = "update";
 CAktualisierung *CAktualisierung::s_pIch = 0;

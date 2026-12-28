@@ -37,7 +37,7 @@ static boolean s_bRuhe;
 static u64 s_nVerkehr;		// zuletzt kam oder ging etwas über das Netz
 static boolean s_bAndere;	// seit dem letzten Mal „net“ war noch jemand dran
 
-#if AARCH == 64
+#if AARCH == 64 && !defined TAFFLYN_LINUX
 static inline u64 Uhr (void) { u64 t; asm volatile ("mrs %0, cntpct_el0" : "=r" (t)); return t; }
 static u64 Frequenz (void) { u64 f; asm volatile ("mrs %0, cntfrq_el0" : "=r" (f)); return f; }
 // Die Uhr des Prozessors weckt ihn regelmäßig (Event Stream): jedes Mal, wenn Bit n seines Zählers auf 1 springt

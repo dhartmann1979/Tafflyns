@@ -41,7 +41,7 @@ def circle(modell):
 def kernel(modell):
     c = f"CIRCLEHOME={CIRCLE[modell]}"
     los("make", "-s", "clean", c, cwd=HIER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite kinoseite stammbaumseite anmelden funkkarte".split():
+    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite kinoseite stammbaumseite postseite anmelden funkkarte".split():
         (HIER / f"{f}.h").unlink(missing_ok=True)
     los("make", "-s", c, cwd=HIER, stdout=subprocess.DEVNULL)
     # Circle hält für das Programm 8 MB frei (circle.patch) und merkt nicht, wenn es größer wird
@@ -114,14 +114,21 @@ def config_pruefen():
         raise SystemExit("karte/config.txt passt nicht mehr zum Update")
 
 
-def main():
-    config_pruefen()
+def version():
+    return re.search(r'TAFFLYN_VERSION "([^"]+)"', (HIER / "kernel.h").read_text()).group(1)
+
+
+def vorbereiten():
     if shutil.which("node"):
         los("node", HIER / "seiten.js")
-    version = re.search(r'TAFFLYN_VERSION "([^"]+)"', (HIER / "kernel.h").read_text()).group(1)
     BAU.mkdir(exist_ok=True)
     quelltexte()
     sqlite()
+
+
+def main():
+    config_pruefen()
+    vorbereiten()
     for m in MODELLE:
         circle(m)
         kernel(m)
@@ -154,6 +161,13 @@ def main():
         shutil.copy(BAU / f, karte)
     shutil.copy(HIER / "karte" / "config.txt", karte)
     shutil.copy(HIER / "karte" / "LIESMICH.txt", karte)
+    beilagen(karte)
+    (karte / "Lizenzen.txt").write_bytes((HIER / "karte" / "Lizenzen.txt").read_bytes())
+    abbild(karte, f"TafflynOS-v{version()}")
+
+
+def beilagen(karte):
+    """Was auf jeder Karte liegt, gleich für welchen Rechner"""
     if (HIER / "karte" / "wesen").is_dir() and "--ohne-wesen" not in sys.argv:  # die Figuren: eigenes Werk, nicht Teil des Programms, fehlen im öffentlichen Quelltext
         shutil.copytree(HIER / "karte" / "wesen", karte / "wesen")
     if (HIER / "karte" / "welt" / "welt.html").exists():  # Tafflyns Welt, eigenes Recht (LIZENZ.txt daneben)
@@ -161,9 +175,14 @@ def main():
         for n in ("welt.html", "himmel.js", "figuren.wasm", "kapsel.js"):
             shutil.copy(HIER / "karte" / "welt" / n, karte / "wesen")
         shutil.copy(HIER / "karte" / "welt" / "LIZENZ.txt", karte / "wesen")
-    (karte / "Lizenzen.txt").write_bytes((HIER / "karte" / "Lizenzen.txt").read_bytes())
     shutil.copy(CIRCLE["3"] / "LICENSE", karte / "GPL-3.0.txt")
-    bild, teil = BAU / f"TafflynOS-v{version}.img", BAU / "teil.img"
+
+
+def abbild(karte, name, starter=b""):
+    """Aus einem Ordner die ganze SD-Karte. starter: Startprogramm ab 8 KB, das brauchen nur die Chips von Allwinner"""
+    if len(starter) > MB - 8192:
+        raise SystemExit(f"{name}: Das Startprogramm ist zu groß")
+    bild, teil = BAU / f"{name}.img", BAU / "teil.img"
     n = 95 * MB  # eine Partition FAT32 ab 1 MB
     teil.write_bytes(b"")
     os.truncate(teil, n)
@@ -173,6 +192,7 @@ def main():
     mbr = bytearray(MB)
     mbr[446:462] = struct.pack("<B3sB3sII", 0x80, b"\xfe\xff\xff", 0x0C, b"\xfe\xff\xff", MB // 512, n // 512)
     mbr[510:512] = b"\x55\xaa"
+    mbr[8192:8192 + len(starter)] = starter
     with open(bild, "wb") as f:
         f.write(mbr)
         f.write(teil.read_bytes())

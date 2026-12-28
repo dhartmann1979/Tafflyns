@@ -2,6 +2,7 @@
 #include "einzug.h"
 #include "besuch.h"
 #include "bruecke.h"
+#include "chronik.h"
 #include "datenbank.h"
 #include "zustand.h"
 #include "mesh/plattform.h"
@@ -53,7 +54,7 @@ void CEinzug::Laden (void)
 void CEinzug::Run (void)
 {
 	Laden ();
-	unsigned nRunde = 0;
+	unsigned nRunde = 0, nChronik = 60;	// erst, wenn nach dem Start alles gelesen ist
 	while (1)
 	{
 		CScheduler::Get ()->MsSleep (m_pKoffer ? 20 : 500);
@@ -89,6 +90,7 @@ void CEinzug::Run (void)
 		// Wer jetzt hier wohnt, steht nicht mehr als Tafflyn eines Geräts in der Liste
 		const unsigned nUhr = plattform::uhrzeit ();
 		for (unsigned i = 0; i < m_Einzug.anzahl (); i++) if (GeradeEingezogen (m_Einzug.eintraege ()[i].id, nUhr) && CBruecke::Get ()) CBruecke::Get ()->Ausgezogen (m_Einzug.eintraege ()[i].id, 4);
+		if (t >= nChronik) nChronik = t + 60, chronik::Runde ();
 	}
 }
 
@@ -284,14 +286,29 @@ unsigned CEinzug::BewohnerJson (CString *pZiel, boolean bErster)
 		const EinzugEintrag &e = m_Einzug.eintraege ()[i];
 		if (e.lage != EinzugEintrag::Wohnt && e.lage != EinzugEintrag::Rueckweg) continue;
 		CString T;
-		T.Format ("%s{\"id\":%u,\"seit\":%u,\"erwachsen\":%u,\"her\":0,\"stufe\":%u,\"form\":%u,\"ton\":%u,\"satt\":%u,\"hell\":%u,\"anhang\":%u,\"beruf\":%u,\"lehrling\":%u,\"farbe\":true,\"da\":true,\"wohnt\":true,\"schlaeft\":false,\"tut\":\"\",\"bild\":\"",
-			  bErster && !n ? "" : ",", e.kennung, e.seit, e.seit, e.stufe, e.form, e.ton, e.satt, e.hell, e.anhang, e.beruf, e.lehrling);
+		T.Format ("%s{\"id\":%u,\"geraet\":%u,\"seit\":%u,\"erwachsen\":%u,\"her\":0,\"stufe\":%u,\"form\":%u,\"ton\":%u,\"satt\":%u,\"hell\":%u,\"anhang\":%u,\"beruf\":%u,\"lehrling\":%u,\"farbe\":true,\"da\":true,\"wohnt\":true,\"schlaeft\":false,\"tut\":\"\",\"bild\":\"",
+			  bErster && !n ? "" : ",", e.kennung, e.id, e.seit, e.seit, e.stufe, e.form, e.ton, e.satt, e.hell, e.anhang, e.beruf, e.lehrling);
 		n++;
 		pZiel->Append (T);
 		if (e.bildLen) BildText (pZiel, e.bild, e.bildLen);
 		pZiel->Append ("\",\"name\":");
 		JsonText (pZiel, e.name[0] ? e.name : "Tafflyn");
 		pZiel->Append ("}");
+	}
+	return n;
+}
+
+unsigned CEinzug::Wer (ChronikWer *pZiel, unsigned nMax) const
+{
+	unsigned n = 0;
+	for (unsigned i = 0; i < m_Einzug.anzahl () && n < nMax; i++)
+	{
+		const EinzugEintrag &e = m_Einzug.eintraege ()[i];
+		if (e.lage != EinzugEintrag::Wohnt && e.lage != EinzugEintrag::Rueckweg) continue;
+		ChronikWer &w = pZiel[n++];
+		w = ChronikWer ();
+		w.id = e.id, w.kennung = e.kennung, w.stufe = e.stufe, w.beruf = e.beruf;
+		strcpy (w.name, e.name);
 	}
 	return n;
 }

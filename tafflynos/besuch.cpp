@@ -4,6 +4,7 @@
 #include "einzug.h"
 #include "moduldienst.h"
 #include "stammbaum.h"
+#include "zuhoeren.h"
 #include "zustand.h"
 #include <circle/logger.h>
 #include <circle/net/in.h>
@@ -156,6 +157,7 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 		CBruecke *pB = CBruecke::Get ();
 		const char *pGruppe = pB ? pB->Gruppe () : "";
 		if (!b::umschreiben (q, l, pGruppe, pGruppe) && !b::umschreiben (q, l, "", pGruppe)) return;
+		zuhoeren::Hoere (q, l);
 		if (pB && pB->Offen ()) pB->Funk (q, l);
 		Weiter (q, l, pGruppe, &rVon, nPort);
 		return;

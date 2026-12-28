@@ -104,6 +104,15 @@ static void mac(uint8_t aus[32], const uint8_t* k, size_t kn, const uint8_t* p, 
   h.update(p, 4), h.update(&null, 1), h.update(p + 5, n - 5);
   h.final(aus);
 }
+bool echt(const uint8_t* p, size_t n, const char* gruppe) {
+  uint8_t k[80], m[32];
+  size_t kn;
+  uint16_t netz;
+  schluessel(gruppe, k, kn, netz);
+  if (n < kPaketKopf + kPaketMac || (p[kNetz] | p[kNetz + 1] << 8) != netz) return false;
+  mac(m, k, kn, p, n - kPaketMac);
+  return gleichKonstant(m, p + n - kPaketMac, kPaketMac);
+}
 bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach) {
   uint8_t k[80], m[32];
   size_t kn;

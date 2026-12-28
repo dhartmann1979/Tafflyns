@@ -9,6 +9,7 @@
 #include "modulschalter.h"
 #include "stammbaum.h"
 #include "tafflynruf.h"
+#include "zuhoeren.h"
 #include "zustand.h"
 #include "tafflyn/crypto.hpp"
 #include "tafflyn/x25519.hpp"
@@ -277,6 +278,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
+		if (n > 7) zuhoeren::Hoere (p + 7, n - 7);
 		if (n > 7 && CBesuch::Get ()) CBesuch::Get ()->Funk (p + 7, n - 7);
 		if (n > 7 && CFunkRadio::Get () && CFunkRadio::Get ()->Funk (p + 7, n - 7)) return;
 		if (n > 7 && CTafflynRuf::Get ()) CTafflynRuf::Get ()->Funk (p + 7, n - 7);
@@ -459,6 +461,13 @@ const char *CBruecke::NameVon (u32 nTafflyn) const
 	for (unsigned i = 0; i < m_nBewohner; i++) if (m_Bewohner[i].nID == nTafflyn && m_Bewohner[i].Name[0]) return m_Bewohner[i].Name;
 	return "Ein Tafflyn";
 }
+unsigned CBruecke::Hier (unsigned i, u32 *pID, const char **ppName, boolean *pDa) const
+{
+	if (!pID || i >= m_nBewohner) return m_nBewohner;
+	*pID = m_Bewohner[i].nID, *ppName = m_Bewohner[i].Name[0] ? m_Bewohner[i].Name : "Tafflyn", *pDa = FALSE;
+	for (unsigned k = 0; k < m_nNachbarn; k++) if (m_Sitzung.offen () && m_Nachbar[k].nID == *pID) *pDa = TRUE;
+	return m_nBewohner;
+}
 unsigned CBruecke::FuerUhr (TUhrWesen *pZiel, unsigned nMax) const
 {
 	unsigned n = 0;
@@ -476,6 +485,20 @@ unsigned CBruecke::FuerUhr (TUhrWesen *pZiel, unsigned nMax) const
 			memcpy (w.Bild, N.nBild ? N.Bild : B.Bild, w.nBild = N.nBild ? N.nBild : B.nBild);
 			break;
 		}
+	return n;
+}
+unsigned CBruecke::Wer (ChronikWer *pZiel, unsigned nMax)
+{
+	if (!m_bBuchGelesen) Buch ();
+	unsigned n = 0;
+	for (; n < m_nBewohner && n < nMax; n++)
+	{
+		const TBewohner &b = m_Bewohner[n];
+		ChronikWer &w = pZiel[n];
+		w = ChronikWer ();
+		w.id = b.nID, w.stufe = b.nStufe, w.beruf = b.nBeruf;
+		if (strcmp (b.Name, "Tafflyn")) strcpy (w.name, b.Name);	// so steht im Buch, wer noch keinen Namen hat
+	}
 	return n;
 }
 void CBruecke::BewohnerJson (CString *pZiel)

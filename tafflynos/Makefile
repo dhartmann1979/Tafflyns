@@ -6,9 +6,10 @@ BEARSSL ?= ../build-pi/bearssl
 SQLITE ?= ../build-pi/sqlite
 MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o aprs.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o zeitung.o radio.o senderbild.o boxen.o guss.o echo.o dlna.o etikett.o smb.o sammlung.o nasleser.o filmbau.o filmliste.o filmleser.o highlights.o streaming.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
+POST = $(addprefix mesh/o/post/,postwerk.o bibliothek.o postamt.o poststelle.o meshcore.o funkfreunde.o siegel.o umschlag.o util.o)
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o besuch.o stammbaum.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o modemupdate.o uhrdienst.o $(MESH)
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o besuch.o stammbaum.o chronik.o zuhoeren.o postdienst.o gespraech.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o modemupdate.o uhrdienst.o $(MESH) $(POST)
 EXTRAINCLUDE += -I $(SQLITE) -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
@@ -17,12 +18,17 @@ DEFINE += -DTAFFLYN_EMULATOR
 else
 LIBS := $(CIRCLEHOME)/addon/wlan/hostap/wpa_supplicant/libwpa_supplicant.a $(CIRCLEHOME)/addon/wlan/libwlan.a $(LIBS)
 endif
+ifdef LINUX
+LIBS := mesh/o/libbear.a
+endif
 OPTIMIZE = -O2
-EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/libbear.a
-include $(CIRCLEHOME)/Rules.mk
-web.o: kinoseite.h stammbaumseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
+EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/post/*.o mesh/o/post/*.d mesh/o/libbear.a
+include $(if $(LINUX),linux,$(CIRCLEHOME))/Rules.mk
+web.o: postseite.h kinoseite.h stammbaumseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
 musikseite.h: musik.html
 	@printf 'static const char kMusikseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+postseite.h: post.html
+	@printf 'static const char kPostseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 kinoseite.h: kino.html
 	@printf 'static const char kKinoseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 weltseite.h: welt.html
@@ -81,4 +87,12 @@ daten/o/sqlite3.o: $(SQLITE)/sqlite3.c daten/sqlite.h
 	@$(CC) $(ARCH) -Os -ffreestanding -ffunction-sections -fdata-sections -fno-stack-protector -U_FORTIFY_SOURCE -w -include daten/sqlite.h -include string.h -include stdlib.h -c -o $@ $<
 mesh/o/libbear.a: $(BEAR)
 	@$(AR) rcs $@ $^
--include $(wildcard mesh/o/*.d)
+# Die Eltern-Post nutzt als Einzige die C++-Bibliothek: ihre Kopfdateien, was dazu fehlt, steht in post/bibliothek.cpp
+FW = gemeinsam
+vpath %.cpp post $(FW)/tafflyn_post/src $(FW)/tafflyn_lager/src $(KERN)/src
+mesh/o/post/%.o: %.cpp
+	@mkdir -p mesh/o/post
+	@echo "  CPP   $@"
+	@$(CPP) -std=c++17 -MMD $(ARCH) -O2 -ffunction-sections -fdata-sections -fno-math-errno -fno-stack-protector -U_FORTIFY_SOURCE -fno-exceptions -fno-rtti -fno-threadsafe-statics -D_GLIBCXX_EXTERN_TEMPLATE=0 -DTAFFLYN_BEARSSL -DTAFFLYN_OHNE_DATEIEN \
+		-U_GNU_SOURCE -D_DEFAULT_SOURCE -w -I $(FW)/tafflyn_post/include -I $(FW)/tafflyn_lager/include -I $(KERN)/include -I $(MESHCORE)/lib/ed25519 -I $(BEARSSL)/inc -c -o $@ $<
+-include $(wildcard mesh/o/*.d mesh/o/post/*.d)

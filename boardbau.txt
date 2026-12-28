@@ -1,1 +1,1 @@
-214ffe351135b5aeb9d876eea9cea295889dce53 waveshare-amoled-175 t-deck t-embed-cc1101 cyd-28
+8751662bc572a7b4aa35b7ad916d410e12885618 waveshare-amoled-175 t-deck t-embed-cc1101 cyd-28

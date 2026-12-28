@@ -1,0 +1,53 @@
+# Packt den Ordner website als Release website-vX.Y.Z. Startet bei jeder Änderung auf main, neu veröffentlicht wird nur, wenn
+# website/VERSION neu ist. Immer Vorabversion: Basen und Apps suchen ihre Updates unter releases/latest.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["website/**", ".github/workflows/website.yml"]
+
+permissions: {}
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Prüfen und veröffentlichen
+    if: github.repository == 'dhartmann1979/Tafflyns'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Prüfen und packen
+        run: |
+          v=$(cat website/VERSION)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          bash -n website/installieren.sh
+          # Impressum und Datenschutz gibt es hier nur als Vorlage ohne echte Angaben
+          grep -q '{{ANBIETER}}' website/vorlagen/impressum.html && grep -q '{{ANBIETER}}' website/vorlagen/datenschutz.html
+          [ ! -e website/seite/impressum.html ] && [ ! -e website/seite/datenschutz.html ]
+          mkdir release
+          tar -czf "release/tafflyns-website-$v.tar.gz" --owner=0 --group=0 --transform "s,^website,tafflyns-website-$v," website
+          (cd release && sha256sum -- *.tar.gz > SHA256SUMS.txt)
+          echo "TAG=website-v$v" >> "$GITHUB_ENV"
+      - name: Veröffentlichen, falls die Version neu ist
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then echo "$TAG gibt es schon"; exit 0; fi
+          printf '%s\n' "Website der Tafflyns für den eigenen Server, mit Installer für nginx oder Apache und Let's Encrypt." "" \
+            "**Einrichten:** auf dem Server \`curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/website/installieren.sh | sudo bash\`" "" \
+            "**Aktualisieren:** \`sudo tafflyns-website aktualisieren\`" "" \
+            "[Anleitung](https://github.com/$GITHUB_REPOSITORY/tree/main/website#readme). Geprüft unter Ubuntu 24.04 im Container, noch nicht auf einem echten Server." > text.md
+          gh release create "$TAG" release/* -R "$GITHUB_REPOSITORY" --prerelease --latest=false --title "Website ${TAG##*-v}" --notes-file text.md
+      # Ältere Apps sehen nur die neuesten Einträge, darum bleibt nur das neueste Release der Website. Die Tags bleiben
+      - name: Alte Releases der Website aufräumen
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.prerelease and (.draft | not)) | .tag_name' > alle.txt
+          { grep -E '^website-v[0-9]+\.[0-9]+\.[0-9]+$' alle.txt || true; } | sort -Vr | tail -n +2 \
+            | while read -r t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes; done

@@ -745,7 +745,7 @@ if(m<mr&&v.y>-.02){vec3 r=normalize(cross(mondgross,vec3(0.,1.,0.))),h=cross(r,m
 float hell=smoothstep(-.05,.09,dot(n,sonne)),kr=.90+.10*step(.52,ra(q*2.6+7.))-.09*smoothstep(.55,.62,ra(q*4.5+2.));vec3 mf=vec3(1.,.96,.84)*kr;
 if(mofi>.001){vec2 z=vec2(dot(schatten,r),dot(schatten,h));float s=length(q-z);mf=mix(mf,mix(vec3(.50,.16,.09),vec3(.75,.33,.18),smoothstep(0.,kern.x,s)),1.-smoothstep(kern.x-.10,kern.x+.08,s));mf*=mix(.72,1.,smoothstep(kern.x,kern.y,s));}
 float rand=1.-smoothstep(.93,1.,k);c=mix(c,mf,hell*rand*mix(.96,.42,tag)*(1.-nebel));c=mix(c,c+vec3(.05,.055,.09),(1.-hell)*rand*(1.-tag));}}
-c=wolkenBild(c,v);gl_FragColor=vec4(c,1.);}`);
+c=wolkenBild(c,v);gl_FragColor=vec4(bildf(c),1.);}`);
 PUNKTE=bau(`attribute vec3 d,fa;attribute vec2 gr;${LUFTGL}${WOLKEGL}uniform mat4 M;uniform vec3 auge;uniform mat3 dreh;uniform float dichte,grenze,katalog,weit;varying vec4 c;
 void main(){vec3 v=dreh*d;gl_Position=M*vec4(auge+v*300.,1.);gl_Position.z=gl_Position.w*.99998;float mag=gr.x,h=1.,g=gr.y;if(katalog>.5){float tief=(1.1-.8*weit)*exp(-max(v.y,0.)*7.);h=clamp((grenze-mag-tief)*.55+.12,0.,1.);float s=clamp((3.6-mag)/5.,0.,1.);g=3.+8.*s*s+3.5*s;h*=.62+.38*clamp((4.8-mag)/3.,0.,1.);h*=1.-(.12+.30*exp(-max(v.y,0.)*5.))*(.5+.5*sin(zeit*(2.+3.*fract(d.x*91.))+d.y*400.));}
 h*=(1.-wolke(v).x)*(1.-nebel)*smoothstep(-.015,.03,v.y);c=vec4(fa,h);gl_PointSize=max(1.,g*dichte);if(h<.004)gl_Position=vec4(2.,2.,2.,1.);}`,`varying vec4 c;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.35,1.,r))*.85+exp(-r*r*14.)*.6;gl_FragColor=vec4(mix(c.rgb,vec3(1.),exp(-r*r*9.)*.7)*c.a*a,0.);}`);
@@ -815,10 +815,14 @@ const KASTENGL=`const int KN=${KASTEN.length};vec3 kA(int i){${KASTEN.map((k,i)=
 const LUFTGL=`uniform vec3 knall;uniform vec4 jahr;uniform vec3 fleck;uniform vec3 sonne,mond;uniform float tag,warm,wolken,nebel,wind,zeit,blitz,phase,mondhell;
 float zf(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}float ra(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(zf(i),zf(i+vec2(1,0)),f.x),mix(zf(i+vec2(0,1)),zf(i+vec2(1,1)),f.x),f.y);}
 vec3 blattf(vec3 f,float s,float c){vec3 h=s<.22?vec3(.93,.70,.20):s<.5?vec3(.92,.52,.14):s<.72?vec3(.84,.30,.12):s<.86?vec3(.70,.17,.13):vec3(.72,.62,.24);f=mix(f,h*(.86+.3*c),jahr.x);return mix(f,mix(vec3(1.,.74,.84),vec3(1.,.97,.95),step(.5,fract(s*7.)))*(.9+.14*c),jahr.z*step(.35,fract(s*5.3))*step(.22,c));}
+vec3 umlicht(vec3 n){float o=n.y*.5+.5;vec3 u=mix(vec3(.27,.30,.60)+mondhell*vec3(.10,.12,.18),mix(mix(vec3(.44,.41,.36),vec3(.50,.60,.80),o),vec3(.64,.67,.73),wolken),tag);return mix(u,u*vec3(1.42,1.08,1.02),warm*.5);}
+vec3 sonnenf(){return mix(mix(vec3(.62,.70,1.15),vec3(1.10,1.,.82),tag),vec3(1.42,.80,.44),warm*.75)*mix((.05+.24*mondhell)*(1.-wolken*.7),.74*(1.-.86*wolken)*(1.-nebel*.8),tag);}
+vec3 bildf(vec3 c){c=max(c,0.);c-=max(c-.88,0.)*.35;float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,1.04);c=mix(c,c*c*(3.-2.*c),.20);return c+mix(vec3(-.004,.0,.020),vec3(.010,.003,-.004),smoothstep(.1,.8,g))*(.4+.6*tag);}
+vec3 wiesef(vec3 p){float a=ra(p.xz*.055+3.),b=ra(p.xz*.35),d=ra(p.xz*1.7);vec3 f=mix(mix(vec3(.33,.55,.25),vec3(.50,.63,.30),smoothstep(.2,.9,a)),vec3(.29,.49,.29),clamp(p.y/11.,0.,1.));f=mix(f,vec3(.26,.47,.26),smoothstep(.60,.80,b)*.55);return f*(.80+.26*b+.20*d);}
 vec3 grasf(vec3 f){return f*mix(mix(vec3(1.),vec3(1.10,.98,.80),jahr.x),vec3(1.02,.95,.92),jahr.y);}
 float schneef(vec2 p){return fleck.z>0.?1.-smoothstep(fleck.z-1.1,fleck.z+.3,length(p-fleck.xy)+(ra(p*.7)-.5)*2.6):0.;}
-vec3 dunst(){vec3 h=mix(vec3(.115,.12,.27)+mondhell*vec3(.05,.06,.10),vec3(.80,.89,.97),tag);h=mix(h,vec3(.98,.60,.46),warm*.5);h=mix(h,mix(vec3(.12,.13,.22),vec3(.74,.78,.84),tag),wolken*wolken*.8);h=mix(h,mix(vec3(.16,.17,.27),vec3(.83,.86,.89),tag),nebel*.9);return h+blitz*vec3(.35,.36,.45)+knall*.12;}
-vec3 himmel(vec3 d){float y=max(d.y,0.);vec3 o=mix(vec3(.018,.022,.085)+mondhell*vec3(.02,.03,.07),vec3(.26,.54,.92),tag);o=mix(o,vec3(.36,.30,.60),warm*.55);o=mix(o,mix(vec3(.07,.08,.15),vec3(.56,.62,.71),tag),wolken*wolken*.85);vec3 c=mix(dunst(),o,smoothstep(-.03,.34,y)*(1.-nebel*.85));
+vec3 dunst(){vec3 h=mix(vec3(.115,.12,.27)+mondhell*vec3(.05,.06,.10),vec3(.68,.85,1.03),tag);h=mix(h,vec3(.98,.60,.46),warm*.5);h=mix(h,mix(vec3(.12,.13,.22),vec3(.74,.78,.84),tag),wolken*wolken*.8);h=mix(h,mix(vec3(.16,.17,.27),vec3(.83,.86,.89),tag),nebel*.9);return h+blitz*vec3(.35,.36,.45)+knall*.12;}
+vec3 himmel(vec3 d){float y=max(d.y,0.);vec3 o=mix(vec3(.018,.022,.085)+mondhell*vec3(.02,.03,.07),vec3(.15,.44,.90),tag);o=mix(o,vec3(.36,.30,.60),warm*.55);o=mix(o,mix(vec3(.07,.08,.15),vec3(.56,.62,.71),tag),wolken*wolken*.85);vec3 c=mix(dunst(),o,smoothstep(-.03,.34,y)*(1.-nebel*.85));
 float a=dot(normalize(d.xz+1e-4),normalize(sonne.xz+1e-4))*.5+.5;c+=warm*(1.-wolken*.8)*(1.-nebel)*vec3(.55,.22,.02)*exp(-y*5.)*a*a*a;return c;}`;
 const bau=(v,f)=>{const p=gl.createProgram();for(const[a,s]of[[gl.VERTEX_SHADER,'precision highp float;\n'+v],[gl.FRAGMENT_SHADER,'#extension GL_OES_standard_derivatives:enable\nprecision highp float;\n'+f]]){const x=gl.createShader(a);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n.replace('[0]','')]=gl.getUniformLocation(p,n)}return{p,u,a:n=>gl.getAttribLocation(p,n)}};
 const WELT=bau(...WELTGL(RAEUME,KARTE,LUFTGL,KASTENGL,Object.entries(RAUM).map(([r,q])=>`if(r<${r}.5)return vec4(${[q[0],q[1]+2.1,q[2]+2].map(v=>v.toFixed(2)).join()},1.);`).join('')));
@@ -1005,6 +1009,26 @@ const k=(zeit-fahrtAb)/(REISE+30);frei=modus=='welt'?1:frei;if(modus=='himmel')B
 let alt=0,langsam=0,ruhNr=0;if(location.hash!='#film')requestAnimationFrame(function f(z){try{if(angehalten||takt&&z-alt<takt*1000-4){if(angehalten)alt=z;return void requestAnimationFrame(f)}const dt=Math.min(takt?Math.max(.05,takt*1.5):.05,(z-alt)/1000)||.016;alt=z;fahrt();
 if(document.visibilityState=='visible'){langsam=mix(langsam||dt,dt,.03);if(!takt&&langsam>.028&&guete>.55&&mass.bilder%60==59){if(grasGuete>.3)grasGuete*=.6;else guete*=.85;langsam=.02}
 if(RUHIG){zeit+=dt;if(zeit>ruhNr){ruhNr=zeit+4;rechne(4)}zeichne(ruhNr,dt)}else{zeit+=dt;rechne(dt);zeichne(zeit,dt)}}window.WELTDA=1;f.n=0}catch(e){console.error(e);if((f.n=(f.n||0)+1)>30){WELTDA=0;throw e}}requestAnimationFrame(f)});
+
+if(!HINTEN&&location.hash!='#film'){let wahl=null;const offen=()=>[$('vorschau'),$('zeitung'),$('umfrage')].find(e=>e&&!e.hidden&&getComputedStyle(e).display!='none')||null,
+kasten=(x,y,r)=>({left:x-r,right:x+r,top:y-r,bottom:y+r,width:2*r,height:2*r}),
+orte=()=>{if(modus=='welt')return[...schild,bauSchild].filter(b=>+b.style.opacity>0&&b.offsetWidth).map(b=>({art:'schild',b,k:b.getBoundingClientRect(),t:''}));
+if(modus=='himmel')return[];const F=new Map,merk=kapNr,s=Math.max(18,Math.min(W2,H2)/26);bewohner.forEach(b=>{if(!b.sicht||b.i==folge&&modus=='folge')return;const p=punkt(plus(b.p,[0,.55+(b.hoch||0),0]));if(p[2]>0&&p[0]>20&&p[0]<W2-20&&p[1]>70&&p[1]<H2-110)F.set('folge'+b.i,{z:['folge',b.i],x:p[0],y:p[1],n:1})});
+for(let y=80;y<H2-110;y+=s)for(let x=s;x<W2;x+=s){const z=ziel(x,y);if(!z||z[0]!='raum'||z[1]==raum&&modus=='raum')continue;const f=F.get(z.join(''))||{z,x:0,y:0,n:0};f.x+=x;f.y+=y;f.n++;F.set(z.join(''),f)}kapNr=merk;
+return[...F.values()].filter(f=>f.n>1||f.z[0]=='folge').map(f=>({art:f.z[0],z:f.z,k:kasten(f.x/f.n,f.y/f.n,f.z[0]=='folge'?26:22),t:nenne(f.z)}))},
+nenne=z=>{if(z[0]=='folge')return bewohner[z[1]].l.n;const l=LEUTE.find(l=>l.r==z[1]);return ZIMMER[z[1]]||(l?'Bei '+l.n:'Freie Wohnung')},
+lage=()=>{if(!wahl)return null;if(wahl.wo!=modus+wo+folge+raum)return wahl=null;if(wahl.art=='schild')return+wahl.b.style.opacity>0?wahl.b.getBoundingClientRect():null;if(wahl.art=='folge'){const b=bewohner[wahl.z[1]];if(!b||!b.sicht)return null;const p=punkt(plus(b.p,[0,.55+(b.hoch||0),0]));return p[2]>0?kasten(p[0],p[1],Math.max(26,.8*H2/(2*Math.tan(fov/2)*p[2]))):null}return wahl.k},
+nimm=(x,y)=>{const L=orte();if(!L.length)return;const da=lage(),v=da||kasten(W2/2,H2/2,1);if(!da)wahl=null;let best=null,w=1e9;for(const o of L){if(wahl&&(wahl.b?o.b==wahl.b:o.z&&o.z.join()==wahl.z.join()))continue;const dx=(o.k.left+o.k.right-v.left-v.right)/2,dy=(o.k.top+o.k.bottom-v.top-v.bottom)/2,vor=dx*x+dy*y,quer=Math.abs(dx*y)+Math.abs(dy*x);if(wahl&&vor<6)continue;const k=wahl?vor+quer*2:Math.hypot(dx,dy);if(k<w)w=k,best=o}if(best)wahl={...best,wo:modus+wo+folge+raum}};
+window.PADWELT={ebene:offen,zu:e=>e.id=='vorschau'?$('regler').click():e.hidden=true,
+ring:weg=>{if(weg)return wahl=null;const k=lage();return k&&[k,wahl.t]},wandern:nimm,
+oeffnen:()=>{if(!lage())return nimm(0,0);const w=wahl;wahl=null;w.b?w.b.click():geheZu(...w.z)},
+zurueck:()=>{wahl=null;if(modus=='welt')return false;$('zurueck').click();return true},
+blaettern:d=>{wahl=null;blaetter(d)},menue:()=>$('regler').click(),lesen:()=>{if(!$('lesen').hidden)$('lesen').click()},
+ort:()=>{const k=lage();return k?[wahl.b||cv,(k.left+k.right)/2,(k.top+k.bottom)/2]:[cv,W2/2,H2/2]},
+stick:(s,dt)=>{const z=s.lt-s.rt;if(Math.abs(z)>.08)zoom(Math.exp(z*1.5*dt));if(modus=='himmel'){const g=BL.f*1.1*dt;BZ.az+=(s.lx+s.rx)*g/Math.max(.35,Math.cos(BL.alt));BZ.alt=cl(BZ.alt-(s.ly+s.ry)*g,.05,1.45);return}
+if(!(s.lx||s.ly||s.rx||s.ry))return;if(wahl&&wahl.art=='raum')wahl=null;frei=1;let dreh=s.rx,neig=s.ry;if(modus=='welt'){if(s.lx||s.ly)schiebe(-s.lx*H2*.75*dt,-s.ly*H2*.55*dt)}else if(modus=='haus'&&Z.d<30){dreh+=s.lx;Z.m=[Z.m[0],cl(Z.m[1]-s.ly*8*dt,2,DACH+2),Z.m[2]]}else dreh+=s.lx,neig+=s.ly;
+Z.y+=dreh*1.9*dt;Z.n=cl(Z.n+neig*1.1*dt,modus=='welt'?.03:-.02,1.1)},
+hilfe:n=>[['Stick links','bewegen'],['Stick rechts','drehen'],['Steuerkreuz','auswählen'],[n[0],'hingehen'],[n[1],'zurück'],[n[4]+' '+n[5],'nächstes Tafflyn'],[n[6]+' '+n[7],'Zoom'],[n[2],'lesen'],[n[9],'Zeit und Wetter']]}}
 
 async function umgebungLaden({breite,laenge},{km=19.2,kn=1024,hn=193,z=11}={}){
 const hol=(u,art)=>new Promise((gut,schlecht)=>{const x=new XMLHttpRequest;x.open('GET',u);x.responseType=art;x.timeout=20000;x.onload=()=>x.status==200?gut(x.response):schlecht(Error(x.status));x.onerror=x.ontimeout=()=>schlecht(Error('Netz'));x.send()});

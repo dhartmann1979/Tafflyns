@@ -45,8 +45,8 @@ sprachseite.h: sprache.html
 	@printf 'static const char kSprachseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 senderbildseite.h: senderbild.js
 	@printf 'static const char kSenderbild[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-anmelden.h: anmelden.js
-	@printf 'static const char kAnmelden[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
+anmelden.h: anmelden.js gamepad.js
+	@printf 'static const char kAnmelden[] = R"SEITE(' > $@; cat $^ >> $@; printf ')SEITE";\n' >> $@
 matrixuhr.h: matrixuhr.js
 	@printf 'static const char kMatrixuhr[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
 funkkarte.h: funkkarte.js

@@ -5,7 +5,7 @@
 button{font:inherit;font-weight:650;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}.v{background:var(--a);color:var(--auf);border-radius:14px;padding:9px 18px}.n{border:1.5px solid var(--a);color:var(--a);border-radius:14px;padding:8px 16px}
 main{padding:0 10px 10px;display:grid;gap:10px}
 /* ---- Der Saal. Immer dunkel, das Licht kommt von der Leinwand */
-#saal{--licht:122,92,190;position:relative;isolation:isolate;height:clamp(430px,calc(100vh - 400px),720px);border-radius:24px;overflow:hidden;color:#fff;container-type:size;background:radial-gradient(90% 75% at 50% 38%,rgba(var(--licht),.42),transparent 72%),linear-gradient(#22102e,#150a1f 62%,#0d0614);transition:background 1s}
+#saal{--licht:122,92,190;position:relative;isolation:isolate;height:clamp(430px,calc(100vh - var(--fuss,0px) - 400px),720px);border-radius:24px;overflow:hidden;color:#fff;container-type:size;background:radial-gradient(90% 75% at 50% 38%,rgba(var(--licht),.42),transparent 72%),linear-gradient(#22102e,#150a1f 62%,#0d0614);transition:background 1s}
 #saal::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#ffffff07 0 2px,#0000 2px 74px)}
 #wand{position:absolute;z-index:1;left:50%;top:var(--oben);width:var(--b);height:calc(var(--b)*9/16);transform:translateX(-50%);--oben:74px;--b:min(calc(100cqw - 250px),calc((100cqh - 172px)*16/9));background:#08050c;border-radius:5px;overflow:hidden;box-shadow:0 0 0 7px #09050d,0 0 0 9px #ffffff14,0 0 110px 12px rgba(var(--licht),.5)}
 #wand video,#wand iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}

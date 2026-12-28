@@ -22,7 +22,7 @@ enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen, Frage, Antwo
 struct Gast {
   uint32_t id = 0;
   uint8_t stufe = 0, form = 0, ton = 0, satt = 0, hell = 0, anhang = 255, beruf = 0, lehrling = 0;  // wie Bewohner in draht.hpp
-  uint8_t akku = 255, merkmal = 0, art = 0;       // merkmal: 1 = schläft, 2 = lädt, 4 = möchte ausziehen und darf, 8 = lässt sich von der Basis pflegen (gast_pflege.hpp). art: des Gedankens (Moment::Art)
+  uint8_t akku = 255, merkmal = 0, art = 0;       // merkmal: 1 = schläft, 2 = lädt, 4 = möchte ausziehen und darf, 8 = lässt sich von der Basis pflegen (gast_pflege.hpp), 16 = das Licht ist aus. art: des Gedankens (Moment::Art)
   uint32_t tutSeit = 0;                           // Sekunden
   uint16_t regungNr = 0, regungVor = 0;           // Zehntelsekunden
   uint8_t bildLen = 0, bild[64] = {};             // Aussehen für den Zeichner
@@ -67,7 +67,7 @@ constexpr size_t kFrageKopf = kKopf + 4 + 2 + 1 + 4 + 32 + 1, kAntwortKopf = kKo
 // so läuft kein Auftrag zweimal und keine alte Frage noch einmal
 constexpr uint8_t kZustand = 1, kTun = 6, kGruss = 127;             // die ersten beiden wie NestFern
 constexpr uint16_t kPflegeNr = 0x8000;
-constexpr uint8_t kPflegbar = 8;                                    // in Gast::merkmal
+constexpr uint8_t kPflegbar = 8, kDunkel = 16;                      // in Gast::merkmal
 
 struct Schloss {
   uint8_t k[32] = {};

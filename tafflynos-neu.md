@@ -1,6 +1,6 @@
-0.5.29
+0.5.30
 **Neu**
 
-- Tafflyns aus der App lassen sich auf der Startseite bedienen wie die auf Geräten: Tipp auf das runde Display, dann füttern, spielen, erziehen, pflegen und die Werte ansehen. Dafür braucht es die Tafflyns-App ab Version 1.11.0. Bei älteren Fassungen bleibt das Display nur zum Ansehen.
-- Name, Einstellungen, Sicherungen und Updates dieser Tafflyns bleiben in der App.
-- Geprüft ist das im Emulator, auf einem echten Raspberry Pi noch nicht.
+- Ist bei einem Tafflyn das Licht aus, wird auch sein Display auf der Startseite dunkel. Bisher sah es dort immer hell aus. Unter Pflegen steht jetzt „Licht an“ oder „Licht aus“.
+- Tafflyns mit einer Version vor 1.12.0 melden ihr Licht noch nicht von selbst. Bei ihnen stimmt die Anzeige, solange du das Display groß geöffnet hast.
+- Geprüft ist das im Browser mit nachgebauter Basis, auf einem echten Raspberry Pi noch nicht.

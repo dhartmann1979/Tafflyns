@@ -875,7 +875,7 @@ void CBruecke::Json (CString *pZiel)
 		bErster = FALSE;
 		pZiel->Append (T);
 		JsonText (pZiel, m_Nachbar[i].Name);
-		T.Format (",\"akku\":%d,\"schlaeft\":%s,\"laedt\":%s,\"art\":%u,\"tut\":", m_Nachbar[i].nAkku > 100 ? -1 : (int) m_Nachbar[i].nAkku, m_Nachbar[i].nMerkmal & 1 ? "true" : "false", m_Nachbar[i].nMerkmal & 2 ? "true" : "false", (unsigned) m_Nachbar[i].nArt);
+		T.Format (",\"akku\":%d,\"dunkel\":%s,\"schlaeft\":%s,\"laedt\":%s,\"art\":%u,\"tut\":", m_Nachbar[i].nAkku > 100 ? -1 : (int) m_Nachbar[i].nAkku, m_Nachbar[i].nMerkmal & 4 ? "true" : "false", m_Nachbar[i].nMerkmal & 1 ? "true" : "false", m_Nachbar[i].nMerkmal & 2 ? "true" : "false", (unsigned) m_Nachbar[i].nArt);
 		pZiel->Append (T);
 		JsonText (pZiel, m_Nachbar[i].Tut);
 		pZiel->Append (",\"gedanke\":");

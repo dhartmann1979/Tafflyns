@@ -363,6 +363,7 @@ void CBesuch::NachbarnJson (CString *pZiel, boolean bErster)
 		bErster = FALSE;
 		JsonText (pZiel, g.wo[0] ? g.wo : "Tafflyns-App");
 		if (g.merkmal & b::kPflegbar) pZiel->Append (",\"pflege\":true");
+		if (g.merkmal & b::kDunkel) pZiel->Append (",\"dunkel\":true");
 		T.Format (",\"rssi\":0,\"her\":%u,\"akku\":%d,\"schlaeft\":%s,\"laedt\":%s,\"art\":%u,\"id\":%u,\"tutms\":%u,\"name\":", nHer / 1000, g.akku > 100 ? -1 : (int) g.akku,
 			  g.merkmal & 1 ? "true" : "false", g.merkmal & 2 ? "true" : "false", (unsigned) g.art, (unsigned) g.id, (unsigned) (g.tutSeit % 1000000) * 1000 + nHer);
 		pZiel->Append (T);

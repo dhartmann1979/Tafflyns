@@ -1,1 +1,1 @@
-38fb51fbaf2bfa78b2650acb0b19f78c8c7ccc7f waveshare-amoled-175 t-deck t-embed-cc1101 bruecke-esp32 esp32-devkit nm-tv-154
+18c453fc6e9119b7b7a0bcacd88037cd7b495dc3 waveshare-amoled-175 t-deck t-embed-cc1101 cyd-28 waveshare-lcd-35 bruecke-esp32c3

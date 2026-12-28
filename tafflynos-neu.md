@@ -1,10 +1,6 @@
-0.5.44
+0.5.45
 **Neu**
 
-- **Ältere NAS:** Musik und Kino lesen jetzt auch von einer NAS, die nur SMB 1 kann. SMB 2 und 3 gehen immer vor, und im Fenster „NAS“ steht, wenn SMB 1 benutzt wird. Geprüft gegen einen Samba-Server, der nur SMB 1 spricht, noch nicht mit einer echten alten NAS.
+- **Der See in Tafflyns Welt spiegelt live.** Im Wasser siehst du jetzt, was gerade am Ufer los ist: Himmel, Häuser, Laternen, Bäume, deine Tafflyns und an Silvester das Feuerwerk. Auf langsamen Geräten folgt das Spiegelbild der Bewegung etwas später, damit die Welt flüssig bleibt.
 
-**Behoben**
-
-- **Absturz beim Funk-Update:** TafflynOS konnte abstürzen, während ein Tafflyn sein Update per Funk lud, gemeldet am Raspberry Pi Zero W. Der WLAN-Treiber verträgt jetzt vollen Funk, wartet nicht mehr endlos auf den Funkchip und erholt sich nach Fehlern. Antwortet der Funkchip zwei Minuten lang nicht, startet TafflynOS neu.
-
-Der WLAN-Treiber ist am PC mit einem nachgebauten Funkchip geprüft, noch nicht an einem echten Raspberry Pi Zero W.
+Die Spiegelung ist am PC im Browser geprüft, noch nicht auf einem Handy oder einem echten Raspberry Pi.

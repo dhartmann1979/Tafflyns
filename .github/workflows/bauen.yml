@@ -1,5 +1,6 @@
 # Baut Tafflyns auf den GitHub-Rechnern: Firmware, Tafflyns-App für Linux und Windows, Handy-App. Die App für macOS baut
-# danach mac.yml und reicht sie nach: Auf einen Mac-Rechner wartet man bei GitHub manchmal über eine Stunde.
+# danach mac.yml und reicht sie nach: Auf einen Mac-Rechner wartet man bei GitHub manchmal über eine Stunde. Schalter dafür:
+# .github/mac.txt (ja oder nein, wirkt nur zusammen mit desktop.txt)
 #
 # Der Quellcode ist nicht öffentlich. Er wird zum Bauen mit einem reinen Leseschlüssel geholt (Secret
 # QUELLCODE_SCHLUESSEL) und erscheint weder in Protokollen noch in Artefakten oder Caches. Darum laufen alle
@@ -63,7 +64,8 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       commit: ${{ steps.v.outputs.commit }}
       boards: ${{ steps.b.outputs.boards }}
-      desktop: ${{ steps.d.outputs.desktop }}   # Windows und danach macOS mitbauen? Schalter: .github/desktop.txt (ja oder nein)
+      desktop: ${{ steps.d.outputs.desktop }}   # Windows mitbauen? Schalter: .github/desktop.txt (ja oder nein)
+      mac: ${{ steps.d.outputs.mac }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -82,7 +84,9 @@ jobs:
       - id: b
         run: echo "boards=$(python3 -I -c 'import json; print(json.dumps([b["id"] for b in json.load(open("quelle/firmware/boards/boards.json"))["boards"]]))')" >> "$GITHUB_OUTPUT"
       - id: d
-        run: echo "desktop=$(tr -d ' \r\n' < .github/desktop.txt)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "desktop=$(tr -d ' \r\n' < .github/desktop.txt)" >> "$GITHUB_OUTPUT"
+          echo "mac=$(tr -d ' \r\n' < .github/mac.txt)" >> "$GITHUB_OUTPUT"
       - name: Versuch merken
         if: steps.v.outputs.bauen == 'ja' && !inputs.probe
         run: echo "${{ steps.v.outputs.version }}" > versuch.txt
@@ -415,6 +419,7 @@ jobs:
           TAG: v${{ needs.start.outputs.version }}
           SOFORT: ${{ github.event_name != 'workflow_dispatch' || inputs.veroeffentlichen }}
           DESKTOP_GEWOLLT: ${{ needs.start.outputs.desktop }}
+          MAC: ${{ needs.start.outputs.mac }}
         run: |
           DESKTOP=success
           for f in '*-setup.exe' '*.msi'; do compgen -G "release/$f" >/dev/null || DESKTOP=fehlt; done
@@ -430,8 +435,10 @@ jobs:
           elif [ "$DESKTOP" = fehlt ]; then
             echo "::warning::Windows fehlt, darum nur ein Entwurf"
             printf '\n**In dieser Version fehlt die Tafflyns-App für Windows.**\n' >> text.md
-          else
+          elif [ "$MAC" = ja ]; then
             printf '\nDie Tafflyns-App für macOS wird nachgereicht.\n' >> text.md
+          else
+            printf '\nFür macOS gibt es in dieser Version keine neue Tafflyns-App, sie folgt mit einer späteren.\n' >> text.md
           fi
           # Keine Vorabversion: Die Basen finden neue Firmware über releases/latest, und das übergeht Vorabversionen
           # Ohne --target zeigt der Tag auf main: Hat sich der Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab
@@ -448,7 +455,7 @@ jobs:
             echo "Der Entwurf liegt unter Releases. Dort ansehen und mit „Publish release“ veröffentlichen." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Auftrag für die macOS-App
-        if: steps.release.outputs.fertig == 'ja' && needs.start.outputs.desktop == 'ja'
+        if: steps.release.outputs.fertig == 'ja' && needs.start.outputs.desktop == 'ja' && needs.start.outputs.mac == 'ja'
         env:
           VERSION: ${{ needs.start.outputs.version }}
           COMMIT: ${{ needs.start.outputs.commit }}
@@ -457,7 +464,7 @@ jobs:
           mkdir auftrag
           printf '%s' "$VERSION" > auftrag/version; printf '%s' "$COMMIT" > auftrag/commit; printf '%s' "$BOARDS" > auftrag/boards
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.release.outputs.fertig == 'ja' && needs.start.outputs.desktop == 'ja'
+        if: steps.release.outputs.fertig == 'ja' && needs.start.outputs.desktop == 'ja' && needs.start.outputs.mac == 'ja'
         with: { name: mac-auftrag, path: auftrag/, if-no-files-found: error, retention-days: 3 }
       # Handbuch, Bilder, Druckdateien und Lizenzen gehören zur Version. erzeugen.py nimmt nur Freigegebenes mit und
       # bricht ab, wenn etwas Internes im Text steht

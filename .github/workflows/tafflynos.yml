@@ -60,6 +60,17 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq g++-aarch64-linux-gnu gcc-arm-none-eabi libstdc++-arm-none-eabi-newlib mtools >/dev/null
           $LEISE "TafflynOS bauen" python3 quelle/pi/bauen.py --ohne-wesen
+      # Kern und Startprogramm ändern sich selten und bleiben liegen, der Schlüssel hängt an ihren Einstellungen
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: quelle/build-pi/linux/fertig
+          key: unterbau-${{ hashFiles('quelle/pi/linux/*.config', 'quelle/pi/linux/bauen.py') }}
+      - name: TafflynOS für Banana Pi und Orange Pi bauen
+        if: hashFiles('quelle/pi/linux/bauen.py') != ''
+        run: |
+          sudo apt-get install -y -qq g++-arm-linux-gnueabihf bc bison flex libssl-dev libgnutls28-dev swig python3-dev python3-setuptools device-tree-compiler \
+            u-boot-tools autoconf automake libtool pkg-config xz-utils rsync >/dev/null
+          $LEISE "Banana Pi und Orange Pi bauen" python3 quelle/pi/linux/bauen.py --ohne-wesen bananapi-m2-zero orangepi-zero2
       - name: Funkbrücke bauen
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
@@ -82,6 +93,10 @@ jobs:
           mkdir release
           cp "quelle/build-pi/TafflynOS-v$VERSION.img.xz" release/
           for k in kernel kernel8 kernel8-rpi4 kernel_2712; do cp "quelle/build-pi/$k.img" "release/TafflynOS-v$VERSION-$k.img"; done
+          if [ -f quelle/pi/linux/bauen.py ]; then
+            for k in bananapi-m2-zero orangepi-zero2; do cp "quelle/build-pi/$k.img" "release/TafflynOS-v$VERSION-$k.img"; done
+            cp "quelle/build-pi/TafflynOS-BananaPi-M2-Zero-v$VERSION.img.xz" "quelle/build-pi/TafflynOS-OrangePi-Zero-2-v$VERSION.img.xz" release/
+          fi
           cp quelle/build-firmware/paket/tafflyns-funkbruecke-*.bin release/
           cp quelle/build-modem/paket/tafflynmesh-modem-* release/
           for f in welt.html himmel.js figuren.wasm kapsel.js; do cp "quelle/pi/karte/welt/$f" "release/TafflynOS-v$VERSION-$f"; done
@@ -97,10 +112,11 @@ jobs:
         run: |
           # Was neu ist, steht in tafflynos-neu.md. Die erste Zeile nennt die Nummer, ein alter Text kommt so nie in ein neues Release
           NEU=""; if [ "$(head -n 1 tafflynos-neu.md 2>/dev/null)" = "$VERSION" ]; then NEU="$(tail -n +2 tafflynos-neu.md)"; fi
-          printf '%s\n' "**TafflynOS $VERSION** für Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5, dazu die Firmware der Funkbrücke." "" \
+          printf '%s\n' "**TafflynOS $VERSION** für Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5, für Banana Pi M2 Zero und Orange Pi Zero 2, dazu die Firmware der Funkbrücke." "" \
             "Läuft TafflynOS ab 0.2.0 schon bei dir, musst du nichts tun: Basis und Brücke holen sich die neue Fassung zur nächsten vollen Stunde selbst." "" \
             "$NEU" "" \
             "- \`TafflynOS-v$VERSION.img.xz\`: ganze SD-Karte, für den ersten Start. Mit dem Raspberry Pi Imager aufspielen („Eigenes Image“)." \
+            "- \`TafflynOS-BananaPi-M2-Zero-v$VERSION.img.xz\` und \`TafflynOS-OrangePi-Zero-2-v$VERSION.img.xz\`: dasselbe für diese beiden, noch nicht auf echten Geräten geprüft. Der Orange Pi braucht ein Netzwerkkabel. Darunter liegt ein kleiner Linux-Kern, Quellen und Stände stehen in Lizenzen.txt auf der Karte." \
             "- \`tafflyns-funkbruecke-…-v$VERSION.bin\`: Funkbrücke für leere ESP32, ab Adresse 0x0." \
             "- \`tafflynmesh-modem-….bin\`: Firmware für Funkmodems, ab Adresse 0x0. Baut auf [MeshCore](https://github.com/meshcore-dev/MeshCore) auf (MIT-Lizenz)." \
             "- \`…-welt.html\`, \`…-himmel.js\`, \`…-figuren.wasm\` und \`…-kapsel.js\`: Tafflyns Welt, eigenes Werk, alle Rechte vorbehalten. Holt sich TafflynOS selbst." \

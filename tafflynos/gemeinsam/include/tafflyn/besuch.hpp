@@ -22,7 +22,7 @@ enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen, Frage, Antwo
 struct Gast {
   uint32_t id = 0;
   uint8_t stufe = 0, form = 0, ton = 0, satt = 0, hell = 0, anhang = 255, beruf = 0, lehrling = 0;  // wie Bewohner in draht.hpp
-  uint8_t akku = 255, merkmal = 0, art = 0;       // merkmal: 1 = schläft, 2 = lädt, 4 = möchte ausziehen und darf. art: des Gedankens (Moment::Art)
+  uint8_t akku = 255, merkmal = 0, art = 0;       // merkmal: 1 = schläft, 2 = lädt, 4 = möchte ausziehen und darf, 8 = lässt sich von der Basis pflegen (gast_pflege.hpp). art: des Gedankens (Moment::Art)
   uint32_t tutSeit = 0;                           // Sekunden
   uint16_t regungNr = 0, regungVor = 0;           // Zehntelsekunden
   uint8_t bildLen = 0, bild[64] = {};             // Aussehen für den Zeichner
@@ -62,6 +62,13 @@ bool liesRueckweg(const uint8_t* p, size_t n, draht::Rueckweg& r);
 constexpr size_t kStueck = 480, kSchub = 12, kKofferMax = 160 * 1024, kFrageDaten = 64;
 constexpr size_t kFrageKopf = kKopf + 4 + 2 + 1 + 4 + 32 + 1, kAntwortKopf = kKopf + 4 + 2 + 1 + 4 + 4 + 32 + 8, kSiegel = 8;
 
+// Pflegen von der Basis aus (gast_pflege.hpp), mit denselben Fragen und Antworten und einem eigenen Schlüsseltausch:
+// kGruss bringt nur die Schlüssel. Danach kZustand (JSON) und kTun (Auftrag als Text), beide gesiegelt. Ihre Nummern beginnen bei kPflegeNr und steigen,
+// so läuft kein Auftrag zweimal und keine alte Frage noch einmal
+constexpr uint8_t kZustand = 1, kTun = 6, kGruss = 127;             // die ersten beiden wie NestFern
+constexpr uint16_t kPflegeNr = 0x8000;
+constexpr uint8_t kPflegbar = 8;                                    // in Gast::merkmal
+
 struct Schloss {
   uint8_t k[32] = {};
   void setze(const uint8_t geheim[32], const uint8_t fremd[32]);
@@ -75,7 +82,7 @@ size_t baueAngebot(uint8_t* z);                                     // Ziel kMax
 // Wer antwortet: merkt sich, mit wem es geht. Eine 17 gilt nur von dem, der den Koffer bekam
 class Geber {
  public:
-  bool nimm(const uint8_t* p, const Frage& f, const uint8_t zufall[32]);  // false = nicht antworten. zufall: 32 frische Byte
+  bool nimm(const uint8_t* p, const Frage& f, const uint8_t zufall[32], bool pflege = false);  // false = nicht antworten. zufall: 32 frische Byte. pflege: statt Koffer und Abreise
   size_t antwort(uint8_t* z, const Frage& f, uint8_t lage, const uint8_t* d, size_t gesamt, uint32_t ab) const;  // Ziel kMax, d = das Ganze. 0 = nichts mehr
   bool neu() { const bool n = neu_; neu_ = false; return n; }        // seit dem letzten Mal ein anderer
 

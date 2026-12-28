@@ -4,6 +4,7 @@
 #include "anmeldung.h"
 #include "anmelden.h"
 #include "senderbildseite.h"
+#include "besuch.h"
 #include "bruecke.h"
 #include "einzug.h"
 #include "kernel.h"
@@ -264,11 +265,15 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		if (!Feld (pForm, "id", t, sizeof t) || !Feld (pForm, "was", Was, sizeof Was) || !Feld (pForm, "auftrag", Auftrag, sizeof Auftrag)) return Nicht;
 		if (!strcmp (Auftrag, "werkseinstellungen")) return Nicht;	// das geht nur am Tafflyn selbst
 		if (atoi (Was) == 7 || atoi (Was) == 17) return Nicht;	// das macht nur der Einzug, sonst wäre das Tafflyn verloren
-		const unsigned nNr = pB->Fern (strtoul (t, 0, 10), atoi (Was), Auftrag, strlen (Auftrag));
+		const u32 nID = strtoul (t, 0, 10);
+		CBesuch *pG = CBesuch::Get ();
+		const boolean bGast = pG && pG->Pflegbar (nID);	// lebt in der Tafflyns-App
+		if (bGast && ((atoi (Was) != 1 && atoi (Was) != 6) || strlen (Auftrag) > CBesuch::AngabenMax)) return "Das geht nur in der App.";
+		const unsigned nNr = bGast ? pG->Pflege (nID, atoi (Was), Auftrag, strlen (Auftrag)) : pB->Fern (nID, atoi (Was), Auftrag, strlen (Auftrag));
 		CString N;
 		N.Format ("%u", nNr);
 		strcpy (pAntwort, N);
-		return nNr ? "" : "Die Funkbrücke ist gerade nicht verbunden.";
+		return nNr ? "" : bGast ? "Gerade ist viel los. Versuch es gleich noch einmal." : "Die Funkbrücke ist gerade nicht verbunden.";
 	}
 	if (!strcmp (pPfad, "/einzug"))		// Tafflyn eines Geräts zieht in Tafflyns Welt
 		return Feld (pForm, "id", t, sizeof t) && CEinzug::Get () ? CEinzug::Get ()->Bitte (strtoul (t, 0, 10)) : Nicht;
@@ -705,7 +710,8 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		char Nr[8] = "";
 		CString A;
 		Feld (pParams, "nr", Nr, sizeof Nr);
-		CBruecke::Get ()->FernJson (atoi (Nr), &A);
+		if (atoi (Nr) > CBesuch::PflegeAb && CBesuch::Get ()) CBesuch::Get ()->PflegeJson (atoi (Nr), &A);
+		else CBruecke::Get ()->FernJson (atoi (Nr), &A);
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
 	CMeshDienst *pM = CMeshDienst::Get ();

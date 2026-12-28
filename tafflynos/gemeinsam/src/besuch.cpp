@@ -197,16 +197,18 @@ bool liesRueckweg(const uint8_t* p, size_t n, draht::Rueckweg& r) {
   return true;
 }
 
-bool Geber::nimm(const uint8_t* p, const Frage& f, const uint8_t zufall[32]) {
-  if (!f.id || !f.nr || (f.was != 7 && f.was != 17)) return false;
+static bool oeffnet(uint8_t was) { return was == 7 || was == kGruss; }  // bringt den Schlüssel mit, alles andere ist gesiegelt
+
+bool Geber::nimm(const uint8_t* p, const Frage& f, const uint8_t zufall[32], bool pflege) {
+  if (!f.id || !f.nr || (pflege ? f.was != kGruss && f.was != kZustand && f.was != kTun : f.was != 7 && f.was != 17)) return false;
   if (!kennt_ || memcmp(fremd_, f.schluessel, 32)) {
-    if (f.was != 7) return false;
+    if (!oeffnet(f.was)) return false;
     x25519Basis(pub_, zufall);
     memcpy(fremd_, f.schluessel, 32);
     s_.setze(zufall, fremd_);
     kennt_ = neu_ = true;
   }
-  if (f.was == 7) return true;
+  if (oeffnet(f.was)) return true;
   uint8_t m[kSiegel];
   s_.siegel(m, p, f.vorSiegel, nullptr, 0);
   return gleichKonstant(m, f.siegel, kSiegel);
@@ -225,7 +227,7 @@ size_t Geber::antwort(uint8_t* z, const Frage& f, uint8_t lage, const uint8_t* d
 }
 
 void Holer::beginne(uint32_t id, uint16_t nr, uint8_t was, const uint8_t* d, size_t n, const uint8_t geheim[32]) {
-  if (id != id_ || was == 7) kennt_ = false;  // die Abreise geht nur an die App, die den Koffer gab
+  if (id != id_ || oeffnet(was)) kennt_ = false;  // die Abreise geht nur an die App, die den Koffer gab
   id_ = id, nr_ = nr, was_ = was, l_ = static_cast<uint8_t>(n > kFrageDaten ? kFrageDaten : n);
   if (l_) memcpy(d_, d, l_);
   if (memcmp(ich_, geheim, 32) || !kennt_) memcpy(ich_, geheim, 32), x25519Basis(pub_, ich_);
@@ -258,7 +260,7 @@ bool Holer::nimm(const uint8_t* p, size_t n, bool& weiter) {
   if (hol32(q) != id_ || (q[4] | q[5] << 8) != nr_ || (q[6] != 1 && q[6] != 2) || gesamt > kKofferMax || ab % kStueck || ab > gesamt) return false;
   if (l != (gesamt - ab < kStueck ? gesamt - ab : kStueck)) return false;
   if (!kennt_) {
-    if (was_ != 7) return false;
+    if (!oeffnet(was_)) return false;
     memcpy(fremd_, q + 15, 32), s_.setze(ich_, fremd_);
   } else if (memcmp(fremd_, q + 15, 32)) return false;
   uint8_t m[kSiegel];

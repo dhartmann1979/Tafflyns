@@ -25,13 +25,18 @@ public:
 	unsigned Frage (u32 nTafflyn, u8 nWas, const u8 *d, unsigned n);	// 0 = nicht mehr da. Unbekannte: reihum die Apps im Netz, eine davon weiß es vielleicht
 	boolean Fertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsigned *pn);
 	boolean Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *e) const;
+	// Pflegen wie am runden Display (tafflyn/gast_pflege.hpp), was: 1 Zustand, 6 Tun wie NestFern. Die Nummern beginnen über denen von CBruecke::Fern
+	enum { PflegeAb = 100000, AngabenMax = tafflyn::besuch::kFrageDaten };
+	boolean Pflegbar (u32 nTafflyn) const { return GastMit (nTafflyn, tafflyn::besuch::kPflegbar) >= 0; }
+	unsigned Pflege (u32 nTafflyn, u8 nWas, const void *pAngaben, unsigned n);	// 0 = gerade ist zu viel los
+	void PflegeJson (unsigned nNr, CString *pZiel);	// wie CBruecke::FernJson
 	// Rückweg in die App: ein Stück von p an die, die gefragt hat
 	void Antworte (const tafflyn::besuch::Frage &f, const CIPAddress &rIP, u16 nPort, const u8 *p, unsigned nGesamt, u32 nAb);
 
 private:
 	enum { Hoechstens = 24, Frist = 20 };
 	struct TGast { tafflyn::besuch::Gast g; CIPAddress IP; u16 nPort; unsigned nZuletzt, nSekunde, nPakete; u64 nAb; };
-	CBesuch (CNetSubSystem *pNetz) : m_pNetz (pNetz), m_pSocket (0), m_nGaeste (0), m_App {}, m_nZugPort (0), m_nZugNr (0), m_nZugSeit (0), m_nHimmel (0), m_nHimmelNr (0) { SetName ("besuch"); }
+	CBesuch (CNetSubSystem *pNetz) : m_pNetz (pNetz), m_pSocket (0), m_nGaeste (0), m_App {}, m_nZugPort (0), m_nZugNr (0), m_nZugSeit (0), m_nHimmel (0), m_nHimmelNr (0), m_Auftrag (), m_nAuftrag (0), m_nPflegeNr (0), m_nPflegePort (0) { SetName ("besuch"); }
 	void Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort);
 	void Himmel (void);	// Wetter und Ort für die Gäste, wie die Tafflyns auf den Geräten sie von der Brücke bekommen
 	void Weiter (const u8 *p, unsigned n, const char *pGruppe, const CIPAddress *pAusser, u16 nAusser);
@@ -49,4 +54,15 @@ private:
 	unsigned m_nHimmel, m_nHimmelNr;	// wann wieder, Laufnummer
 	u8 m_Geheim[32];
 	tafflyn::besuch::Geber m_Geber;
+	int GastMit (u32 nTafflyn, u8 nMerkmal) const;	// -1 = nicht da
+	// Aufträge fürs Pflegen, immer einer nach dem anderen: erst der Gruß für den Schlüssel, dann die Frage selbst
+	struct TAuftrag { u32 nID; unsigned nNr, n, nLaenge; u8 nWas, nLage, d[AngabenMax]; boolean bFertig, bLaeuft, bGruss; u64 nSeit, nGefragt; char *p; } m_Auftrag[6];	// nSeit: das letzte Lebenszeichen, µs
+	unsigned m_nAuftrag;
+	tafflyn::besuch::Holer m_Pflege;
+	CIPAddress m_PflegeIP;
+	u16 m_nPflegeNr, m_nPflegePort;
+	TAuftrag *Dran (void);
+	void PflegeFrage (TAuftrag &A, boolean bNeu);
+	void PflegeTakt (void);
+	static void PflegeEnde (TAuftrag &A, u8 nLage, const void *p, unsigned n);
 };

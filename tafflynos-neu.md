@@ -1,5 +1,6 @@
-0.5.28
+0.5.29
 **Neu**
 
-- Banana Pi M2 Zero: Die SD-Karte startet jetzt auf allen Baujahren der Platine. Wer schon eine Karte mit 0.5.27 geschrieben hat, schreibt sie bitte neu.
-- Auf echten Geräten ist die Fassung für Banana Pi M2 Zero und Orange Pi Zero 2 noch nicht geprüft.
+- Tafflyns aus der App lassen sich auf der Startseite bedienen wie die auf Geräten: Tipp auf das runde Display, dann füttern, spielen, erziehen, pflegen und die Werte ansehen. Dafür braucht es die Tafflyns-App ab Version 1.11.0. Bei älteren Fassungen bleibt das Display nur zum Ansehen.
+- Name, Einstellungen, Sicherungen und Updates dieser Tafflyns bleiben in der App.
+- Geprüft ist das im Emulator, auf einem echten Raspberry Pi noch nicht.

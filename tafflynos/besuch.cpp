@@ -33,6 +33,7 @@ void CBesuch::Run (void)
 		for (unsigned i = 0; i < m_nGaeste;)
 			if (t > m_Gast[i].nZuletzt + Frist) { CLogger::Get ()->Write (Von, LogNotice, "Ein Tafflyn ist wieder weg"); m_Gast[i] = m_Gast[--m_nGaeste]; }
 			else i++;
+		PflegeTakt ();
 		if (m_nGaeste && t >= m_nHimmel) m_nHimmel = t + 30, Himmel ();
 	}
 }
@@ -129,6 +130,13 @@ void CBesuch::Empfangen (u8 *p, unsigned n, const CIPAddress &rVon, u16 nPort)
 		bool bWeiter = false;
 		if (m_nZugPort == nPort && m_ZugIP == rVon && m_Holer.nimm (p, n, bWeiter)) m_nZugSeit = t;
 		if (bWeiter) Bitte ();
+		if (m_nPflegePort != nPort || !(m_PflegeIP == rVon) || !m_Pflege.nimm (p, n, bWeiter)) return;
+		if (TAuftrag *A = Dran (); A && A->bLaeuft)
+		{
+			A->nSeit = CTimer::GetClockTicks64 ();
+			if (bWeiter) PflegeFrage (*A, FALSE);
+		}
+		PflegeTakt ();
 		return;
 	}
 	if (a == b::Art::Frage)	// eine App holt ein Tafflyn aus der Welt zurück
@@ -226,6 +234,92 @@ boolean CBesuch::Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *e) const
 	return FALSE;
 }
 
+// ---------------------------------------------------------------- Pflegen
+int CBesuch::GastMit (u32 nTafflyn, u8 nMerkmal) const
+{
+	for (unsigned i = 0; i < m_nGaeste; i++) if (m_Gast[i].g.id == nTafflyn && m_Gast[i].g.merkmal & nMerkmal) return i;
+	return -1;
+}
+CBesuch::TAuftrag *CBesuch::Dran (void)
+{
+	TAuftrag *A = 0;
+	for (TAuftrag &a : m_Auftrag) if (a.nNr && !a.bFertig && (!A || a.nNr < A->nNr)) A = &a;
+	return A;
+}
+void CBesuch::PflegeEnde (TAuftrag &A, u8 nLage, const void *p, unsigned n)
+{
+	if (n && (A.p = new char[n + 1])) memcpy (A.p, p, n), A.p[A.n = n] = 0;
+	A.nLage = nLage, A.bFertig = TRUE;
+}
+void CBesuch::PflegeFrage (TAuftrag &A, boolean bNeu)
+{
+	if (bNeu)
+	{
+		m_nPflegeNr = b::kPflegeNr | ((m_nPflegeNr + 1) & 0x7FFF);
+		if (A.bGruss) m_Pflege.beginne (A.nID, m_nPflegeNr, b::kGruss, 0, 0, m_Geheim);
+		else m_Pflege.beginne (A.nID, m_nPflegeNr, A.nWas, A.d, A.nLaenge, m_Geheim);
+	}
+	u8 z[b::kMax];
+	A.nGefragt = CTimer::GetClockTicks64 ();
+	if (m_pSocket) m_pSocket->SendTo (z, m_Pflege.frage (z), MSG_DONTWAIT, m_PflegeIP, m_nPflegePort);
+}
+void CBesuch::PflegeTakt (void)
+{
+	while (TAuftrag *A = Dran ())
+	{
+		const u64 t = CTimer::GetClockTicks64 ();
+		if (!A->bLaeuft)
+		{
+			const int i = GastMit (A->nID, b::kPflegbar);
+			if (i < 0) { PflegeEnde (*A, 3, 0, 0); continue; }
+			m_PflegeIP = m_Gast[i].IP, m_nPflegePort = m_Gast[i].nPort;
+			A->bLaeuft = A->bGruss = TRUE, A->nSeit = t;
+			PflegeFrage (*A, TRUE);
+			return;
+		}
+		if (m_Pflege.fertig ())
+		{
+			if (!A->bGruss) { PflegeEnde (*A, m_Pflege.lage (), m_Pflege.daten (), m_Pflege.laenge ()); continue; }
+			A->bGruss = FALSE, A->nSeit = t;
+			PflegeFrage (*A, TRUE);
+			return;
+		}
+		if (t - A->nSeit > 12000000) { PflegeEnde (*A, A->bGruss || A->nWas != b::kTun ? 3 : 5, 0, 0); continue; }	// 5: Vielleicht hat es noch geklappt
+		if (t - A->nGefragt > 900000) PflegeFrage (*A, FALSE);	// ein Stück ging unterwegs verloren
+		return;
+	}
+}
+unsigned CBesuch::Pflege (u32 nTafflyn, u8 nWas, const void *pAngaben, unsigned n)
+{
+	if ((nWas != b::kZustand && nWas != b::kTun) || n > AngabenMax) return 0;
+	TAuftrag *A = 0;					// der älteste, der fertig ist
+	for (TAuftrag &a : m_Auftrag) if ((!a.nNr || a.bFertig) && (!A || a.nNr < A->nNr)) A = &a;
+	if (!A) return 0;
+	delete [] A->p;
+	*A = {};
+	A->nID = nTafflyn, A->nNr = PflegeAb + ++m_nAuftrag, A->nWas = nWas, A->nLaenge = n;
+	memcpy (A->d, pAngaben, n);
+	const unsigned nNr = A->nNr;
+	PflegeTakt ();
+	return nNr;
+}
+void CBesuch::PflegeJson (unsigned nNr, CString *pZiel)
+{
+	PflegeTakt ();
+	for (const TAuftrag &A : m_Auftrag)
+	{
+		if (!nNr || A.nNr != nNr) continue;
+		CString T;
+		T.Format ("{\"lage\":%u,\"fertig\":%s,\"da\":%u,\"antwort\":", (unsigned) A.nLage, A.bFertig ? "true" : "false", A.n);
+		pZiel->Append (T);
+		if (A.bFertig && A.nLage == 1 && A.nWas == b::kZustand && A.n && *A.p == '{') pZiel->Append (A.p);	// schon JSON
+		else JsonText (pZiel, A.bFertig && A.p ? A.p : "");
+		pZiel->Append ("}");
+		return;
+	}
+	pZiel->Append ("{\"lage\":4,\"fertig\":true,\"da\":0,\"antwort\":\"\"}");
+}
+
 // Die App spricht in der öffentlichen Gruppe. Hat die Funkbrücke eine eigene, schreibt die Basis um
 void CBesuch::Weiter (const u8 *p, unsigned n, const char *pGruppe, const CIPAddress *pAusser, u16 nAusser)
 {
@@ -268,6 +362,7 @@ void CBesuch::NachbarnJson (CString *pZiel, boolean bErster)
 		pZiel->Append (bErster ? "{\"besuch\":" : ",{\"besuch\":");
 		bErster = FALSE;
 		JsonText (pZiel, g.wo[0] ? g.wo : "Tafflyns-App");
+		if (g.merkmal & b::kPflegbar) pZiel->Append (",\"pflege\":true");
 		T.Format (",\"rssi\":0,\"her\":%u,\"akku\":%d,\"schlaeft\":%s,\"laedt\":%s,\"art\":%u,\"id\":%u,\"tutms\":%u,\"name\":", nHer / 1000, g.akku > 100 ? -1 : (int) g.akku,
 			  g.merkmal & 1 ? "true" : "false", g.merkmal & 2 ? "true" : "false", (unsigned) g.art, (unsigned) g.id, (unsigned) (g.tutSeit % 1000000) * 1000 + nHer);
 		pZiel->Append (T);

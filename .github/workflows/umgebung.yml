@@ -1,0 +1,48 @@
+# Sammelt jeden Montag für ganz Deutschland Wochenmärkte, Stadtfeste, Karnevalsumzüge und die Feeds der Gemeinden und Zeitungen. Die Liste liegt
+# auf dem Zweig „umgebung“. Jede Basis lädt sie ganz und sucht selbst heraus, was in ihrer Nähe liegt: Niemand erfährt, wo sie steht.
+# Antwortet eine Quelle nicht, bleibt die alte Liste.
+name: Umgebung
+
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/skripte/umgebung.py, .github/workflows/umgebung.yml]
+
+permissions: {}
+
+concurrency:
+  group: umgebung
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sammeln:
+    name: Umgebung sammeln
+    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Sammeln
+        run: |
+          python3 -u .github/skripte/umgebung.py umgebung.txt
+          ls -l umgebung.txt
+          # Eine Basis liest höchstens 1,5 MB. Eine halbe Liste ersetzt keine ganze
+          [ "$(stat -c %s umgebung.txt)" -lt 1500000 ] && [ "$(grep -c '^m' umgebung.txt)" -ge 300 ] && [ "$(grep -c '^g' umgebung.txt)" -ge 300 ]
+      - name: Auf den Zweig „umgebung“ legen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ziel="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          git clone -q --depth 1 -b umgebung "$ziel" ablage 2>/dev/null || git init -q -b umgebung ablage
+          cp umgebung.txt ablage/ && cd ablage && git add umgebung.txt
+          git -c user.name=github-actions -c "user.email=41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Umgebung $(date +%F)"
+          git push -q "$ziel" umgebung

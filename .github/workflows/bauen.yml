@@ -1,4 +1,5 @@
-# Baut Tafflyns auf den GitHub-Rechnern: Firmware, Tafflyns-App für Linux, Windows und macOS, Handy-App.
+# Baut Tafflyns auf den GitHub-Rechnern: Firmware, Tafflyns-App für Linux und Windows, Handy-App. Die App für macOS baut
+# danach mac.yml und reicht sie nach: Auf einen Mac-Rechner wartet man bei GitHub manchmal über eine Stunde.
 #
 # Der Quellcode ist nicht öffentlich. Er wird zum Bauen mit einem reinen Leseschlüssel geholt (Secret
 # QUELLCODE_SCHLUESSEL) und erscheint weder in Protokollen noch in Artefakten oder Caches. Darum laufen alle
@@ -62,7 +63,7 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       commit: ${{ steps.v.outputs.commit }}
       boards: ${{ steps.b.outputs.boards }}
-      desktop: ${{ steps.d.outputs.desktop }}   # Windows und macOS mitbauen? Schalter: .github/desktop.txt (ja oder nein)
+      desktop: ${{ steps.d.outputs.desktop }}   # Windows und danach macOS mitbauen? Schalter: .github/desktop.txt (ja oder nein)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -268,11 +269,10 @@ jobs:
       matrix:
         include:
           - { name: Windows, os: windows-latest }
-          - { name: macOS, os: macos-latest, ziele: "aarch64-apple-darwin x86_64-apple-darwin", args: "--target universal-apple-darwin" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     permissions: { contents: read }
-    steps: &app_schritte
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -281,7 +281,6 @@ jobs:
         run: |
           rustup update stable --no-self-update >/dev/null 2>&1
           rustup default stable >/dev/null 2>&1
-          for z in ${{ matrix.ziele }}; do rustup target add "$z" >/dev/null 2>&1; done
           rustc --version
       - name: Quellcode holen
         env:
@@ -300,15 +299,13 @@ jobs:
         working-directory: quelle/companion/app
         env:
           VERSION: ${{ needs.start.outputs.version }}
-          ARGS: ${{ matrix.args }}
-          APPLE_SIGNING_IDENTITY: "-"   # ohne Apple-Konto: nur für den eigenen Rechner signiert, sonst startet sie auf Apple Silicon nicht
         run: |
           leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
           rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md
           $leise "Pakete laden" npm ci
-          $leise "App bauen" npx tauri build $ARGS --config "{\"version\":\"$VERSION\"}"
+          $leise "App bauen" npx tauri build --config "{\"version\":\"$VERSION\"}"
           mkdir -p "$GITHUB_WORKSPACE/fertig"
-          find src-tauri/target -path '*/release/bundle/*' -type f \( -name '*-setup.exe' -o -name '*.msi' -o -name '*.dmg' \) -name "*$VERSION*" -exec cp {} "$GITHUB_WORKSPACE/fertig/" \;
+          find src-tauri/target -path '*/release/bundle/*' -type f \( -name '*-setup.exe' -o -name '*.msi' \) -name "*$VERSION*" -exec cp {} "$GITHUB_WORKSPACE/fertig/" \;
           ls "$GITHUB_WORKSPACE/fertig"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -330,20 +327,6 @@ jobs:
           path: store/
           if-no-files-found: error
           retention-days: 30
-
-  # GitHub hat für macOS manchmal keinen Rechner frei und bricht dann ab. Zweiter Versuch auf einem anderen Typ
-  ersatz:
-    name: Tafflyns-App macOS (Ersatz)
-    needs: [start, firmware, kern, desktop]
-    if: ${{ !cancelled() && needs.start.outputs.desktop == 'ja' && needs.firmware.result == 'success' && needs.kern.result == 'success' && needs.desktop.result != 'success' }}
-    strategy:
-      matrix:
-        include:
-          - { name: macOS, ziele: "aarch64-apple-darwin x86_64-apple-darwin", args: "--target universal-apple-darwin" }
-    runs-on: macos-15-intel
-    timeout-minutes: 120
-    permissions: { contents: read }
-    steps: *app_schritte
 
   handy:
     name: Handy-App
@@ -376,8 +359,8 @@ jobs:
 
   release:
     name: Release
-    needs: [start, firmware, linux, desktop, ersatz, handy]
-    # Fehlt Windows oder macOS, obwohl gewollt, entsteht trotzdem ein Release, dann aber immer als Entwurf
+    needs: [start, firmware, linux, desktop, handy]
+    # Fehlt Windows, obwohl gewollt, entsteht trotzdem ein Release, dann aber immer als Entwurf
     if: ${{ !cancelled() && needs.firmware.result == 'success' && needs.linux.result == 'success' && needs.handy.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -421,7 +404,7 @@ jobs:
       - name: Probebau abschließen
         if: inputs.probe
         run: |
-          for f in '*-setup.exe' '*.msi' '*.dmg' '*.AppImage' '*.deb' '*.rpm'; do compgen -G "release/$f" >/dev/null || { echo "::error::Es fehlt $f"; exit 1; }; done
+          for f in '*-setup.exe' '*.msi' '*.AppImage' '*.deb' '*.rpm'; do compgen -G "release/$f" >/dev/null || { echo "::error::Es fehlt $f"; exit 1; }; done
           $LEISE "Seiten zusammenstellen" python3 quelle/tools/oeffentlich/erzeugen.py --bau --stl
           echo "Alles gebaut und geprüft, nichts veröffentlicht."
       - name: Release anlegen
@@ -434,19 +417,21 @@ jobs:
           DESKTOP_GEWOLLT: ${{ needs.start.outputs.desktop }}
         run: |
           DESKTOP=success
-          for f in '*-setup.exe' '*.msi' '*.dmg'; do compgen -G "release/$f" >/dev/null || DESKTOP=fehlt; done
+          for f in '*-setup.exe' '*.msi'; do compgen -G "release/$f" >/dev/null || DESKTOP=fehlt; done
           if [ "$DESKTOP_GEWOLLT" != ja ]; then DESKTOP=aus; fi
           if [ "$DESKTOP" = fehlt ]; then SOFORT=false; fi
           python3 -I .github/skripte/aenderungen.py quelle/CHANGELOG.md "$TAG" > text.md
           sed "s/{VERSION}/$TAG/g" .github/release-text.md >> text.md
           # In der Dateiliste nur nennen, was dabei ist
           compgen -G "release/*-setup.exe" >/dev/null || sed -i '/^| `.*-setup\.exe`/d' text.md
-          compgen -G "release/*.dmg" >/dev/null || sed -i '/^| `.*\.dmg`/d' text.md
+          sed -i '/^| `.*\.dmg`/d' text.md   # trägt mac.yml wieder ein, sobald die App da ist
           if [ "$DESKTOP" = aus ]; then
             printf '\nDie Tafflyns-App gibt es in dieser Version für Linux. Windows und macOS folgen später.\n' >> text.md
           elif [ "$DESKTOP" = fehlt ]; then
-            echo "::warning::Windows oder macOS fehlt, darum nur ein Entwurf"
-            printf '\n**In dieser Version fehlt die Tafflyns-App für Windows oder macOS.**\n' >> text.md
+            echo "::warning::Windows fehlt, darum nur ein Entwurf"
+            printf '\n**In dieser Version fehlt die Tafflyns-App für Windows.**\n' >> text.md
+          else
+            printf '\nDie Tafflyns-App für macOS wird nachgereicht.\n' >> text.md
           fi
           # Keine Vorabversion: Die Basen finden neue Firmware über releases/latest, und das übergeht Vorabversionen
           # Ohne --target zeigt der Tag auf main: Hat sich der Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab
@@ -462,6 +447,18 @@ jobs:
           else
             echo "Der Entwurf liegt unter Releases. Dort ansehen und mit „Publish release“ veröffentlichen." >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Auftrag für die macOS-App
+        if: steps.release.outputs.fertig == 'ja' && needs.start.outputs.desktop == 'ja'
+        env:
+          VERSION: ${{ needs.start.outputs.version }}
+          COMMIT: ${{ needs.start.outputs.commit }}
+          BOARDS: ${{ needs.start.outputs.boards }}
+        run: |
+          mkdir auftrag
+          printf '%s' "$VERSION" > auftrag/version; printf '%s' "$COMMIT" > auftrag/commit; printf '%s' "$BOARDS" > auftrag/boards
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.release.outputs.fertig == 'ja' && needs.start.outputs.desktop == 'ja'
+        with: { name: mac-auftrag, path: auftrag/, if-no-files-found: error, retention-days: 3 }
       # Handbuch, Bilder, Druckdateien und Lizenzen gehören zur Version. erzeugen.py nimmt nur Freigegebenes mit und
       # bricht ab, wenn etwas Internes im Text steht
       - name: Handbuch auf den Stand der Version bringen

@@ -31,8 +31,10 @@ public:
 	boolean GeradeEingezogen (u32 nTafflyn, unsigned nUhr) const;
 
 private:
-	CEinzug (void) : m_Einzug (*this), m_bBereit (FALSE), m_nBitte (0), m_nKlaeren (0), m_bKlaerenWeg (FALSE), m_nFrage (0), m_nWieder (0), m_nZurueck (0), m_nBleibt (0), m_pRueckMeldung (""), m_pKoffer (0), m_nKoffer (0), m_nAngebot (0), m_bLeer (FALSE), m_nBitten (0) { SetName ("einzug"); }
+	CEinzug (void) : m_Einzug (*this), m_bBereit (FALSE), m_nBitte (0), m_nKlaeren (0), m_bKlaerenWeg (FALSE), m_nFrage (0), m_nWieder (0), m_nDoppelt (0), m_nPause (600), m_nZurueck (0), m_nBleibt (0), m_pRueckMeldung (""), m_pKoffer (0), m_nKoffer (0), m_nAngebot (0), m_bLeer (FALSE), m_nBitten (0) { SetName ("einzug"); }
 	void Rueckweg (unsigned nJetzt);
+	const char *Hindernis (u32 nTafflyn) const;	// warum sein Gerät es noch nicht ausziehen lassen kann, leer = nichts
+	boolean Doppelt (const tafflyn::EinzugEintrag &e) const;	// wohnt hier und lebt auf seinem Gerät weiter
 	void KofferWeg (void);
 	void Laden (void);
 	// IEinzugHaus
@@ -50,6 +52,7 @@ private:
 	u32 m_nBitte, m_nKlaeren;
 	boolean m_bKlaerenWeg;
 	unsigned m_nFrage, m_nWieder;
+	unsigned m_nDoppelt, m_nPause;		// wann ein halber Umzug wieder nachgeholt wird, danach doppelt so lange warten
 	// Rückweg
 	u32 m_nZurueck, m_nBleibt;
 	const char *m_pRueckMeldung;

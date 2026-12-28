@@ -15,6 +15,8 @@ class Radio {
   Radio(Http& h, char* p, size_t max) : http_(h), p_(p), max_(max) {}
   Sender sender[kSender];
   int n = 0;
+  bool (*neuer)(void*) = nullptr;  // Ist inzwischen etwas anderes gewünscht? Dann wartet spiele nicht länger auf den Ton
+  void* wer = nullptr;
   char sonos[72] = "";  // auch mit Port, oder die Kennung eines anderen Lautsprechers
   static bool taugt(const char* name, const char* url);
 

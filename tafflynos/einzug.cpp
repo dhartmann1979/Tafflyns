@@ -68,6 +68,15 @@ void CEinzug::Run (void)
 			m_nBitte = CBruecke::Get () ? CBruecke::Get ()->MoechteAusziehen () : 0;
 			if (!m_nBitte && CBesuch::Get ()) m_nBitte = CBesuch::Get ()->MoechteAusziehen ();
 			if (m_nBitte) m_nWieder = t + 60;	// klappt es nicht, erst nach einer Pause noch einmal
+			if (const char *p = m_nBitte ? Hindernis (m_nBitte) : ""; *p) m_pRueckMeldung = p, m_nBitte = 0;
+			// Wer schon Ja gesagt hatte und wegen des Fehlers bis Tafflyns 1.17.1 dort weiterlebt, kommt jetzt nach
+			for (unsigned i = 0; i < m_Einzug.anzahl () && !m_nBitte && t >= m_nDoppelt; i++)
+			{
+				const EinzugEintrag &e = m_Einzug.eintraege ()[i];
+				if (!Doppelt (e) || *Hindernis (e.id)) continue;
+				m_nBitte = e.id, m_nDoppelt = t + m_nPause;
+				if (m_nPause < 6 * 3600) m_nPause *= 2;
+			}
 		}
 		if (const u32 n = m_nBitte)
 		{
@@ -84,7 +93,7 @@ void CEinzug::Run (void)
 			m_nFrage = 0;
 			const boolean bVorher = m_Einzug.schritt () != Einzug::Schritt::Ruhe;
 			m_Einzug.antwort (nNr, nLage, p, n, t);
-			if (bVorher && m_Einzug.schritt () == Einzug::Schritt::Ruhe && !*m_Einzug.meldung ()) CLogger::Get ()->Write (Von, LogNotice, "Ein Tafflyn ist in Tafflyns Welt eingezogen");
+			if (bVorher && m_Einzug.schritt () == Einzug::Schritt::Ruhe && !*m_Einzug.meldung ()) CLogger::Get ()->Write (Von, LogNotice, "Ein Tafflyn ist in Tafflyns Welt eingezogen"), m_nDoppelt = 0, m_nPause = 600;
 		}
 		m_Einzug.tick (t);
 		// Wer jetzt hier wohnt, steht nicht mehr als Tafflyn eines Geräts in der Liste
@@ -215,6 +224,19 @@ const char *CEinzug::BleibtDoch (u32 nKennung)
 	return "";
 }
 
+const char *CEinzug::Hindernis (u32 nTafflyn) const
+{
+	if (CBesuch::Get () && CBesuch::Get ()->Kennt (nTafflyn)) return "";	// in der App gab es den Fehler nie
+	const u32 v = CBruecke::Get () ? CBruecke::Get ()->Fassung (nTafflyn) : 0;
+	if (!v) return "Sein Gerät hat sich noch nicht richtig gemeldet. Bitte in einer Minute noch einmal.";
+	return v < kAbreiseAb ? "Sein Gerät braucht zuerst Tafflyns 1.17.2 oder neuer, sonst lebt es danach doppelt." : "";
+}
+boolean CEinzug::Doppelt (const EinzugEintrag &e) const
+{
+	const unsigned nUhr = plattform::uhrzeit ();	// nach dem Einzug funkt das Gerät noch kurz weiter
+	return e.lage == EinzugEintrag::Wohnt && nUhr > e.seit + 180 && CBruecke::Get () && CBruecke::Get ()->Hoert (e.id);
+}
+
 const char *CEinzug::Bitte (u32 nTafflyn)
 {
 	if (!m_bBereit) return "Die Liste der Bewohner ist nicht lesbar.";
@@ -222,6 +244,7 @@ const char *CEinzug::Bitte (u32 nTafflyn)
 	if (!CBruecke::Get () || !CBruecke::Get ()->Offen ()) return "Die Funkbrücke ist gerade nicht verbunden.";
 	if (!plattform::uhrzeit ()) return "Die Basis weiß noch nicht, wie spät es ist. Bitte gleich noch einmal.";
 	if (m_nBitte || m_Einzug.schritt () != Einzug::Schritt::Ruhe) return "Es zieht gerade schon jemand ein.";
+	if (const char *p = Hindernis (nTafflyn); *p) return p;
 	m_nBitte = nTafflyn;
 	return "";
 }
@@ -258,6 +281,20 @@ void CEinzug::Json (CString *pZiel)
 		const EinzugEintrag &e = m_Einzug.eintraege ()[i];
 		if (!m_Einzug.offen (e)) continue;
 		T.Format ("%s{\"wer\":%u,\"id\":%u,\"name\":", bErster ? "" : ",", e.kennung, e.id);
+		bErster = FALSE;
+		pZiel->Append (T);
+		JsonText (pZiel, e.name[0] ? e.name : "Tafflyn");
+		pZiel->Append ("}");
+	}
+	pZiel->Append ("],\"doppelt\":[");	// alt: Das Gerät braucht erst ein Update, sonst holt die Basis es von selbst nach
+	bErster = TRUE;
+	for (unsigned i = 0; i < m_Einzug.anzahl (); i++)
+	{
+		const EinzugEintrag &e = m_Einzug.eintraege ()[i];
+		if (!Doppelt (e)) continue;
+		const u32 v = CBruecke::Get ()->Fassung (e.id);
+		if (m_nPause > 600 && !(v && v < kAbreiseAb)) continue;	// schon versucht, dann steht der Grund in der Meldung
+		T.Format ("%s{\"id\":%u,\"alt\":%s,\"name\":", bErster ? "" : ",", e.id, v && v < kAbreiseAb ? "true" : "false");
 		bErster = FALSE;
 		pZiel->Append (T);
 		JsonText (pZiel, e.name[0] ? e.name : "Tafflyn");
@@ -333,6 +370,18 @@ bool CEinzug::legeKoffer (uint32_t kennung, const uint8_t *d, size_t n)
 {
 	CString N;
 	Name (&N, kennung);
+	// Ein Bewohner, der auf dem Gerät weiterlebte, bringt einen neueren Koffer. Der bisherige bleibt daneben liegen
+	for (unsigned i = 0; i < m_Einzug.anzahl (); i++)
+	{
+		if (m_Einzug.eintraege ()[i].kennung != kennung || m_Einzug.eintraege ()[i].lage != EinzugEintrag::Wohnt) continue;
+		const int nAlt = datenbank::Groesse (N);
+		u8 *p = nAlt > 0 ? new u8[nAlt] : 0;
+		CString A;
+		A.Format ("%s-vorher", (const char *) N);
+		const boolean bGut = nAlt <= 0 || (p && datenbank::Lesen (N, p, nAlt) == (unsigned) nAlt && datenbank::Schreiben (A, p, nAlt));
+		delete [] p;
+		if (!bGut) return false;
+	}
 	return datenbank::Schreiben (N, d, n) && datenbank::Groesse (N) == (int) n;
 }
 bool CEinzug::loescheKoffer (uint32_t kennung)

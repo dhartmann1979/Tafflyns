@@ -48,6 +48,8 @@ public:
 	unsigned Hier (unsigned i, u32 *pID, const char **ppName, boolean *pDa) const;	// alle bekannten Tafflyns der Reihe nach, liefert ihre Zahl. pDa: gerade in Reichweite
 	unsigned FuerUhr (TUhrWesen *pZiel, unsigned nMax) const;	// bekannte Tafflyns, die gerade da sind. Rückgabe: wie viele
 	void Aussehen (u32 nTafflyn, tafflyn::EinzugEintrag *pZiel) const;	// für den Einzug, lässt sonst alles stehen
+	u32 Fassung (u32 nTafflyn) const;	// Firmware seines Geräts, wie versionAusText. 0 = noch nicht gemeldet
+	boolean Hoert (u32 nTafflyn) const;	// eben erst selbst gefunkt
 	u32 MoechteAusziehen (void) const;	// am Gerät wurde Ja gesagt. 0 = niemand
 	void Ausgezogen (u32 nTafflyn, u8 nAbStufe);	// auf dem Gerät lebt es nicht mehr. Ein neues Ei dort darf bleiben
 	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk

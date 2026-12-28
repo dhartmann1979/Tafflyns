@@ -133,10 +133,17 @@ void CFunkRadio::Takt (void)
 // ---------------------------------------------------------------- Netz
 void CFunkRadio::Run (void)
 {
-	unsigned nPause = 0;
+	unsigned nPause = 0, nZuletzt = m_nAuftrag;
 	while (1)
 	{
 		Schlaf (100);
+		// Wer schnell durch die Sender blättert, meint den letzten: erst verbinden, wenn 0,3 s Ruhe ist
+		for (unsigned t = 0; nZuletzt != m_nAuftrag && t < 3; t++)
+		{
+			const unsigned n = m_nAuftrag;
+			Schlaf (100);
+			if (n != m_nAuftrag) t = 0; else if (t == 2) nZuletzt = n;
+		}
 		if (!Hoert ()) { m_pFehler = "", nPause = 0; if (m_Titel[0]) m_Titel[0] = 0; continue; }
 		const Radio &r = CModulDienst::Get ()->DasRadio ();
 		int i = 0;

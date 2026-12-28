@@ -947,13 +947,36 @@ void CMusikDienst::Fremd (const TAuftrag &a, int i)
 }
 
 // ---------------------------------------------------------------- Ansagen und Radio von anderswo
-void CMusikDienst::Fern (const char *pWas, const char *pBox, int nWert)
+boolean CMusikDienst::Einreihen (const TAuftrag &a)
 {
-	if (m_nEin - m_nAus >= Schlange || strlen (pBox) >= sizeof Box::id) return;
-	TAuftrag a = {};
-	strcpy (a.Was, pWas), strcpy (a.Box, pBox), a.nWert = nWert;
+	// Beim Schieben zählt nur der letzte Wert, beim Umschalten nur der letzte Sender. Sonst spielte der Lautsprecher alle nacheinander an
+	if (m_nEin != m_nAus && (!strcmp (a.Was, "laut") || !strcmp (a.Was, "sender")))
+	{
+		TAuftrag &l = m_Auftrag[(m_nEin - 1) % Schlange];
+		if (!strcmp (l.Was, a.Was) && !strcmp (l.Box, a.Box)) return l = a, TRUE;
+	}
+	if (m_nEin - m_nAus >= Schlange) return FALSE;
 	m_Auftrag[m_nEin % Schlange] = a;
 	m_nEin++;
+	return TRUE;
+}
+boolean CMusikDienst::Neueres (const char *pBox) const
+{
+	for (unsigned k = m_nAus; k != m_nEin; k++)
+	{
+		const TAuftrag &q = m_Auftrag[k % Schlange];
+		if (strcmp (q.Box, pBox)) continue;
+		static const char *const L[] = {"sender", "spiele", "favorit", "pause"};
+		for (const char *p : L) if (!strcmp (q.Was, p)) return TRUE;
+	}
+	return FALSE;
+}
+void CMusikDienst::Fern (const char *pWas, const char *pBox, int nWert)
+{
+	if (strlen (pBox) >= sizeof Box::id) return;
+	TAuftrag a = {};
+	strcpy (a.Was, pWas), strcpy (a.Box, pBox), a.nWert = nWert;
+	Einreihen (a);
 }
 boolean CMusikDienst::Zeige (const char *pBox, Box *pZiel, BoxStand *pStand)
 {
@@ -1107,6 +1130,8 @@ void CMusikDienst::Ausfuehren (const TAuftrag &a)
 		m_Radio.n = r.n;
 		for (int k = 0; k < r.n; k++) m_Radio.sender[k] = r.sender[k];
 		strcpy (m_Radio.sonos, m_Boxen.b[c].ip);
+		struct TWer { const CMusikDienst *p; const char *pBox; } W = {this, a.Box};
+		m_Radio.neuer = [] (void *p) -> bool { return ((TWer *) p)->p->Neueres (((TWer *) p)->pBox); }, m_Radio.wer = &W;
 		if (!m_Radio.spiele (a.nWert)) kopiere (m_Fehler, sizeof m_Fehler, m_Radio.fehler ());
 	}
 	if (m_Boxen.fehler ()[0]) kopiere (m_Fehler, sizeof m_Fehler, m_Boxen.fehler ());
@@ -1284,12 +1309,7 @@ const char *CMusikDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 	}
 	else if (ist ("favorit")) { if (Welcher (a.Box) >= AbFremd) return "Favoriten aus der Sonos-App spielen nur auf Sonos."; if (!pFeld (pForm, "id", a.Ziel, sizeof a.Ziel) || strncmp (a.Ziel, "FV:2/", 5)) return Nicht; }
 	else if (!ist ("allein") && !ist ("pause")) return Nicht;
-	// Beim Schieben zählt nur der letzte Wert
-	if (m_nEin != m_nAus) { TAuftrag &l = m_Auftrag[(m_nEin - 1) % Schlange]; if (m_nEin - 1 != m_nAus && ist ("laut") && !strcmp (l.Was, "laut") && !strcmp (l.Box, a.Box)) return l = a, ""; }
-	if (m_nEin - m_nAus >= Schlange) return "Einen Moment, die Lautsprecher sind noch beschäftigt.";
-	m_Auftrag[m_nEin % Schlange] = a;
-	m_nEin++;
-	return "";
+	return Einreihen (a) ? "" : "Einen Moment, die Lautsprecher sind noch beschäftigt.";
 }
 unsigned CMusikDienst::Stand (char *pZiel, unsigned nMax)
 {

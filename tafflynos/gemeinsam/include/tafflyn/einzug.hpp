@@ -11,7 +11,8 @@
 // Zurück geht es umgekehrt: Das leere Gerät holt den Koffer in Stücken, packt ihn aus, zählt die Fassung hoch und meldet sich damit.
 //
 // Es gibt nie zwei und nie keins: Bis zum „ja“ gilt der Koffer nicht, danach löscht ihn nichts mehr. Geht die Antwort verloren, fragt
-// TafflynOS weiter und sieht nach, wer dort inzwischen lebt. Meldet sich das Gerät nicht mehr, entscheidet der Mensch, der es vor sich hat.
+// TafflynOS weiter und sieht nach, wer dort inzwischen lebt. Lebt ein Bewohner auf seinem Gerät weiter (Fehler bis 1.17.1), holt „beginne“
+// den neueren Koffer von dort und lässt es noch einmal abreisen. Meldet sich das Gerät nicht mehr, entscheidet der Mensch, der es vor sich hat.
 #pragma once
 
 #include <stddef.h>
@@ -22,6 +23,7 @@
 namespace tafflyn {
 
 constexpr unsigned kAusgewachsenTage = 35;                   // letzte Stufe, ab hier darf es ausziehen (EvolutionRules::grossAfter)
+constexpr uint32_t kAbreiseAb = 1 << 16 | 17 << 8 | 2;          // Tafflyns 1.17.2: Ältere Geräte sagen Ja zur Abreise und behalten es trotzdem
 constexpr char kWeltName[] = "Tafflyns Welt";                 // Ziel des Umzugs, steht auch auf dem Display des Geräts
 
 struct EinzugEintrag {

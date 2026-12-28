@@ -70,6 +70,7 @@ bool Radio::spiele(int nr) {
     nr_ = nr, titel_[0] = 0, lage_ = Lage::Laedt;
     for (const unsigned long ab = plattform::ms(); plattform::ms() - ab < 9000;) {
       plattform::warte(400);
+      if (neuer && plattform::ms() - ab > 700 && neuer(wer)) return fehler_[0] = 0, true;  // höchstens ein Wechsel je Sekunde, sonst verschluckt sich der Lautsprecher
       if (lage(z, sizeof z) == 200 && lage_ == Lage::Spielt) return fehler_[0] = 0, true;
       if (lage_ == Lage::Aus && plattform::ms() - ab > 2000) break;
     }
@@ -91,7 +92,7 @@ bool Radio::pause() {
 }
 bool Radio::naechster(int schritt) {
   if (!n) return snprintf(fehler_, sizeof fehler_, "Es ist noch kein Sender da."), false;
-  return spiele(nr_ < 0 || nr_ >= n ? 0 : (nr_ + schritt + n) % n);
+  return spiele(nr_ < 0 || nr_ >= n ? 0 : ((nr_ + schritt) % n + n) % n);
 }
 bool Radio::laut(int v) {
   char b[100];

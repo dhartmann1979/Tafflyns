@@ -127,7 +127,11 @@ void Einzug::nimm(const uint8_t* d, size_t n, uint32_t s) {
     return;
   }
   EinzugEintrag* e = finde(k.kennung);
-  if (e && (e->lage == EinzugEintrag::Wohnt || (e->lage == EinzugEintrag::Rueckweg && k.fassung <= e->fassung))) return bleibt("Es wohnt schon hier.");
+  // Dieselbe Fassung: Es ist nie wirklich ausgezogen und hat dort weitergelebt, der Koffer vom Gerät ist der neuere. Eine höhere kommt aus
+  // einer Sicherung und kann weniger wissen, darüber entscheidet nicht der Funk
+  const bool doppelt = e && e->lage == EinzugEintrag::Wohnt && k.fassung == e->fassung;
+  if (e && ((e->lage == EinzugEintrag::Wohnt && !doppelt) || (e->lage == EinzugEintrag::Rueckweg && k.fassung <= e->fassung)))
+    return bleibt("Es wohnt schon hier. Auf dem Gerät lebt es noch einmal, aus einer Sicherung.");
   if (k.tage < kAusgewachsenTage) return bleibt("Es ist noch nicht ausgewachsen.");
   if (kennung_ && kennung_ != k.kennung) return bleibt("Auf dem Gerät lebt inzwischen jemand anderes.");
   if (!h_.legeKoffer(k.kennung, d, n)) return bleibt("Die Basis konnte den Koffer nicht speichern. Es bleibt, wo es ist.");

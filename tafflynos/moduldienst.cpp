@@ -372,6 +372,7 @@ unsigned CModulDienst::Himmel (u8 *pZiel) const
 void CModulDienst::Radiolauf (void)
 {
 	unsigned nSchau = 0;
+	m_Radio.neuer = [] (void *p) -> bool { return ((CModulDienst *) p)->m_Taste != Keine; }, m_Radio.wer = this;
 	while (1)
 	{
 		CScheduler::Get ()->MsSleep (50);
@@ -405,7 +406,7 @@ void CModulDienst::Radiolauf (void)
 			if (nLaut >= 0) pM->Fern ("laut", m_Radio.sonos, nLaut);
 			if (w == Spiele) pM->Fern ("sender", m_Radio.sonos, nNr);
 			else if (w == Pause) pM->Fern ("pause", m_Radio.sonos, 0);
-			else if (w == Weiter && m_Radio.n) pM->Fern ("sender", m_Radio.sonos, nAlt < 0 ? 0 : (nAlt + nNr + m_Radio.n) % m_Radio.n);
+			else if (w == Weiter && m_Radio.n) pM->Fern ("sender", m_Radio.sonos, nAlt < 0 ? 0 : ((nAlt + nNr) % m_Radio.n + m_Radio.n) % m_Radio.n);
 			else zeige ();
 			continue;
 		}
@@ -433,7 +434,8 @@ void CModulDienst::Radiolauf (void)
 		if (w == Spiele) m_Radio.spiele (n);
 		else if (w == Pause) m_Radio.pause ();
 		else if (w == Weiter) m_Radio.naechster (n);
-		if (w == Keine || !m_Radio.fehler ()[0]) m_Radio.schaue ();
+		if (m_Taste != Keine) nSchau = 0;	// schon wieder etwas Neues
+		else if (w == Keine || !m_Radio.fehler ()[0]) m_Radio.schaue ();
 		else nSchau = t + 20;	// der Grund soll stehen bleiben
 	}
 }
@@ -548,7 +550,12 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 	{
 		if (!modul::An (modul::Radio)) return Aus;
 		if (!m_Radio.sonos[0]) return "Wähle zuerst einen Lautsprecher aus.";
-		if (T == Weiter) m_nTaste = pFeld (pForm, "zurueck", z, sizeof z) && *z == '1' ? -1 : 1;
+		if (T == Weiter)
+		{
+			const int n = pFeld (pForm, "zurueck", z, sizeof z) && *z == '1' ? -1 : 1;
+			if (m_Taste == Spiele && m_Radio.n) return m_nTaste = (m_nTaste + n + m_Radio.n) % m_Radio.n, "";
+			m_nTaste = m_Taste == Weiter ? m_nTaste + n : n;	// schnell hintereinander gedrückt: Jedes Mal zählt
+		}
 		if (T == Spiele && (!pFeld (pForm, "nr", z, sizeof z) || (m_nTaste = Zahl (z, m_Radio.n - 1)) < 0)) return Nicht;
 		if (bLaut) return pFeld (pForm, "wert", z, sizeof z) && Zahl (z, 100) >= 0 ? m_nLaut = Zahl (z, 100), "" : Nicht;
 		m_Taste = T;

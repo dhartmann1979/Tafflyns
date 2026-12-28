@@ -1,10 +1,8 @@
-0.5.39
+0.5.40
 **Neu**
 
-- **Tafflyns Welt sieht schöner aus:** wärmeres Sonnenlicht, klarere Schatten, Wiesen mit Blüten und dichteres Laub, zu jeder Tages- und Jahreszeit.
-- **Gamepad:** Tafflyns Welt, das Menü und die Seiten lassen sich jetzt mit einem Gamepad bedienen, auch das Ringmenü deiner Tafflyns. Verbinde es mit dem Gerät, auf dem dein Browser läuft, und drück eine Taste. Dann zeigt ein gelber Rahmen, was ausgewählt ist, und unten steht kurz, welche Taste was tut. Ohne Gamepad siehst du davon nichts.
-- In der Welt bewegen und drehen die Sticks, A geht zum gewählten Ort oder Tafflyn, B geht zurück, LT und RT zoomen. Auf den Seiten wählt das Steuerkreuz aus, A öffnet, LB und RB blättern im Menü.
+- **Radio schnell umschalten:** Wer oft hintereinander den Sender wechselte, brachte TafflynOS zum Stottern und die CPU-Last nach oben, bis alles stand. Alte Sender liefen im Hintergrund weiter. Jetzt endet der alte Sender sofort, und die Basis holt nur den, bei dem du stehen bleibst. Das gilt für die Lautsprecher und für das Radio auf den Tafflyns.
+- **Nach dem Umzug nicht mehr doppelt:** Ein Tafflyn, das in Tafflyns Welt eingezogen ist, konnte auf seinem Gerät weiterleben. TafflynOS erkennt das jetzt und sagt es auf der Startseite. Hat das Gerät Tafflyns 1.17.2 oder neuer, holt die Basis es von selbst nach, mit allem, was es seitdem erlebt hat. Neue Umzüge vom Gerät gehen erst ab Tafflyns 1.17.2.
+- **Startseite und Zuhören:** Die Startseite lädt auch ohne Funkbrücke richtig, und die kleinen Köpfe in „Zuhören“ bleiben auf langsamen Geräten nicht mehr leer.
 
-Texte eintippen geht weiter nur mit Tastatur oder Finger. Firefox braucht mindestens Version 125.
-
-Geprüft im Browser am PC mit einem nachgebauten Gamepad, noch nicht mit einem echten Gamepad und nicht auf einem echten Raspberry Pi oder Handy.
+Beides, Radio und Umzug, ist in der Emulation geprüft, noch nicht auf einem echten Raspberry Pi.

@@ -449,6 +449,17 @@ void CBruecke::Aussehen (u32 nTafflyn, EinzugEintrag *e) const
 		memcpy (e->bild, b.Bild, e->bildLen = b.nBild);
 	}
 }
+u32 CBruecke::Fassung (u32 nTafflyn) const
+{
+	for (unsigned i = 0; i < m_nGeraete && m_Sitzung.offen (); i++) if (m_Geraet[i].nID == nTafflyn) return m_Geraet[i].nVersion;
+	return 0;
+}
+boolean CBruecke::Hoert (u32 nTafflyn) const
+{
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	for (unsigned i = 0; i < m_nNachbarn && m_Sitzung.offen (); i++) if (m_Nachbar[i].nID == nTafflyn && t - m_Nachbar[i].nGehoert <= 20) return TRUE;
+	return FALSE;
+}
 u32 CBruecke::MoechteAusziehen (void) const
 {
 	for (unsigned i = 0; i < m_nBewohner && m_Sitzung.offen (); i++)

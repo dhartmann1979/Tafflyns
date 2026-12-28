@@ -208,6 +208,19 @@ index eb8417d..e47bfbe 100644
  
  	boolean m_bFirstMeasurement;
  	unsigned m_nSRTT;
+diff --git a/include/circle/net/tcpconnection.h b/include/circle/net/tcpconnection.h
+index 4d6c1ba..3ef010d 100644
+--- a/include/circle/net/tcpconnection.h
++++ b/include/circle/net/tcpconnection.h
+@@ -149,6 +149,8 @@ private:
+ 	volatile boolean m_bSendSYN;		// send SYN when in TCPStateSynSent or TCPStateSynReceived
+ 	volatile boolean m_bFINQueued;		// send FIN when TX and retransmission queues are empty
+ 	TTCPState m_StateAfterFIN;		//	and go to this state
++	boolean m_bAbandoned = FALSE;		// TafflynOS: we have closed it, nobody will read from it any more
++	boolean m_bWindowShut = FALSE;		// TafflynOS: the last segment told the peer to pause
+ 	volatile boolean m_bFINSent;		// FIN was sent, do not increase m_nSND_NXT any more
+ 	volatile boolean m_bFINReceived;	// FIN received, do not increase m_nRCV_NXT any more
+ 
 diff --git a/include/circle/net/transportlayer.h b/include/circle/net/transportlayer.h
 index 74f6ad0..6b49765 100644
 --- a/include/circle/net/transportlayer.h
@@ -255,8 +268,8 @@ index 566e6eb..10524a7 100644
  #endif
  
  // TASK_STACK_SIZE is the stack size for each task.
-diff --git a/lib/net/netdevlayer.cpp b/lib/net/netdevlayer.cpp
-index b706b83..8ab97f0 100644
+diff --git a/lib/net/httpdaemon.cpp b/lib/net/httpdaemon.cpp
+index e9a5a45..5d50694 100644
 --- a/lib/net/httpdaemon.cpp
 +++ b/lib/net/httpdaemon.cpp
 @@ -204,6 +204,7 @@ void CHTTPDaemon::Worker (void)
@@ -310,6 +323,8 @@ index b706b83..8ab97f0 100644
  	{
  		if ((pToken = strtok_r (0, " ", &pSavePtr)) == 0)
  		{
+diff --git a/lib/net/netdevlayer.cpp b/lib/net/netdevlayer.cpp
+index b706b83..8ab97f0 100644
 --- a/lib/net/netdevlayer.cpp
 +++ b/lib/net/netdevlayer.cpp
 @@ -27,6 +27,7 @@
@@ -420,10 +435,19 @@ index 88e6c49..e4e07f2 100644
  			hConnection = m_hListenConnection[i];
  			nIndex = i;
 diff --git a/lib/net/tcpconnection.cpp b/lib/net/tcpconnection.cpp
-index aa934cb..e4ebd35 100644
+index aa934cb..1833741 100644
 --- a/lib/net/tcpconnection.cpp
 +++ b/lib/net/tcpconnection.cpp
-@@ -55,10 +55,10 @@
+@@ -49,16 +49,19 @@
+ #define TCP_CONFIG_MSS			(TCP_MSS_R - TCP_HEADER_LEN)
+ #define TCP_CONFIG_WINDOW		(TCP_CONFIG_MSS * 10)
+ 
++#define TCP_CONFIG_RX_FULL		0x30000	// TafflynOS: So viel ungelesen, und die Gegenstelle soll warten
++#define TCP_CONFIG_RX_FREE		0x18000	// TafflynOS: Bis hierher gelesen, und es geht weiter
++
+ #define TCP_CONFIG_TX_THRESHOLD		0x10000	// TX stops, if this number of bytes is queued
+ #define TCP_CONFIG_RX_THRESHOLD		0x10000	// kicks RX, if this number of bytes is queued
+ 
  #define TCP_MAX_WINDOW			((u16) -1)	// without Window extension option
  #define TCP_QUIET_TIME			30	// seconds after crash before another connection starts
  
@@ -437,7 +461,59 @@ index aa934cb..e4ebd35 100644
  
  struct TTCPHeader
  {
-@@ -667,7 +667,10 @@ void CTCPConnection::Process (void)
+@@ -202,7 +205,7 @@ CTCPConnection::CTCPConnection (CNetConfig	*pNetConfig,
+ 	{
+ 		m_RTOCalculator.SegmentSent (m_nISS);
+ 		NEW_STATE (TCPStateSynSent);
+-		m_nRetransmissionCount = MAX_RETRANSMISSIONS;
++		m_nRetransmissionCount = 3;	// TafflynOS: 45 s. Mit 7 wartete, wer einen toten Sender wählte, zwölf Minuten
+ 		StartTimer (TCPTimerRetransmission, m_RTOCalculator.GetRTO ());
+ 	}
+ }
+@@ -354,6 +357,8 @@ int CTCPConnection::Accept (CIPAddress *pForeignIP, u16 *pForeignPort)
+ 
+ int CTCPConnection::Close (void)
+ {
++	m_bAbandoned = m_bActiveOpen;	// TafflynOS: siehe Process
++
+ 	switch (m_State)
+ 	{
+ 	case TCPStateClosed:
+@@ -601,6 +606,33 @@ void CTCPConnection::Process (void)
+ 		return;
+ 	}
+ 
++	// TafflynOS: Wir haben aufgelegt, und die Gegenstelle schickt weiter. Ein Radiosender hört auf ein FIN hin nicht auf: Er lief bis zu
++	// 15 s weiter, alles kam an und blieb im Speicher. Wer oft umschaltete, empfing so Dutzende Sender zugleich. Darum abbrechen (RFC 1122, 4.2.2.13)
++	if (   m_bAbandoned
++	    && !m_RxQueue.IsEmpty ()
++	    && m_TxQueue.IsEmpty ()
++	    && (   m_State == TCPStateEstablished
++		|| m_State == TCPStateFinWait1
++		|| m_State == TCPStateFinWait2))
++	{
++		m_RxQueue.Flush ();
++		m_ReassemblyQueue.Flush ();
++		StopTimer (TCPTimerRetransmission);
++		StopTimer (TCPTimerTimeWait);
++		SendSegment (TCP_FLAG_RESET | TCP_FLAG_ACK, m_nSND_NXT, m_nRCV_NXT);
++		NEW_STATE (TCPStateClosed);
++		return;
++	}
++
++	// TafflynOS: Es ist wieder Platz
++	if (   m_bWindowShut
++	    && m_State == TCPStateEstablished
++	    && m_RxQueue.GetBytesQueued () <= TCP_CONFIG_RX_FREE)
++	{
++		m_bWindowShut = FALSE;
++		SendSegment (TCP_FLAG_ACK, m_nSND_NXT, m_nRCV_NXT);
++	}
++
+ 	switch (m_State)
+ 	{
+ 	case TCPStateClosed:
+@@ -667,7 +699,10 @@ void CTCPConnection::Process (void)
  		// congestion control (RFC 5681 section 3.1. equation (4))
  		m_nSSThresh = max (FLIGHT_SIZE / 2, 2 * m_nSND_MSS);
  		m_nCWND = m_nSND_MSS;
@@ -449,7 +525,7 @@ index aa934cb..e4ebd35 100644
  		m_nDupAckCount = 0;
  
  		ResendSegment ();
-@@ -695,7 +698,10 @@ boolean CTCPConnection::SendNewSegment (u32 nAdditionalCWND)
+@@ -695,7 +730,10 @@ boolean CTCPConnection::SendNewSegment (u32 nAdditionalCWND)
  	{
  		int nWindowLeft = min (m_nCWND + nAdditionalCWND, m_nSND_WND) - FLIGHT_SIZE;
  		u32 nLength = pNetBuffer->GetLength ();
@@ -461,7 +537,7 @@ index aa934cb..e4ebd35 100644
  		{
  			return FALSE;
  		}
-@@ -1083,6 +1089,8 @@ int CTCPConnection::PacketReceived (CNetBuffer	*pPacket,
+@@ -1083,6 +1121,8 @@ int CTCPConnection::PacketReceived (CNetBuffer	*pPacket,
  				m_TxQueue.Flush ();
  				if (!m_bActiveOpen)
  				{
@@ -470,7 +546,7 @@ index aa934cb..e4ebd35 100644
  					NEW_STATE (TCPStateListen);
  
  					delete pPacket;
-@@ -1214,6 +1222,7 @@ int CTCPConnection::PacketReceived (CNetBuffer	*pPacket,
+@@ -1214,6 +1254,7 @@ int CTCPConnection::PacketReceived (CNetBuffer	*pPacket,
  
  				unsigned nBytesAck = nSEG_ACK-m_nSND_UNA;
  				m_nSND_UNA = nSEG_ACK;
@@ -478,7 +554,7 @@ index aa934cb..e4ebd35 100644
  
  				if (nSEG_ACK == m_nSND_NXT)	// all segments are acknowledged
  				{
-@@ -1260,8 +1269,9 @@ int CTCPConnection::PacketReceived (CNetBuffer	*pPacket,
+@@ -1260,8 +1301,9 @@ int CTCPConnection::PacketReceived (CNetBuffer	*pPacket,
  						// Partial ACK: still recovering
  						ResendSegment ();
  
@@ -490,7 +566,17 @@ index aa934cb..e4ebd35 100644
  					}
  				}
  				else
-@@ -1881,6 +1891,15 @@ void CTCPConnection::TimerHandler (unsigned nTimer)
+@@ -1727,7 +1769,8 @@ boolean CTCPConnection::SendSegment (unsigned nFlags, u32 nSequenceNumber, u32 n
+ 	pHeader->nSequenceNumber 	= le2be32 (nSequenceNumber);
+ 	pHeader->nAcknowledgmentNumber	= nFlags & TCP_FLAG_ACK ? le2be32 (nAcknowledgmentNumber) : 0;
+ 	pHeader->nDataOffsetFlags	= (nDataOffset << TCP_DATA_OFFSET_SHIFT) | nFlags;
+-	pHeader->nWindow		= le2be16 (m_nRCV_WND);
++	if (m_RxQueue.GetBytesQueued () >= TCP_CONFIG_RX_FULL) m_bWindowShut = TRUE;	// TafflynOS: vorher wuchs der Speicher ohne Grenze
++	pHeader->nWindow		= m_bWindowShut ? 0 : le2be16 (m_nRCV_WND);
+ 	pHeader->nUrgentPointer		= le2be16 (m_nSND_UP);
+ 
+ 	if (nFlags & TCP_FLAG_SYN)
+@@ -1881,6 +1924,15 @@ void CTCPConnection::TimerHandler (unsigned nTimer)
  	switch (nTimer)
  	{
  	case TCPTimerRetransmission:

@@ -81,6 +81,8 @@ private:
 
 	void Favoriten (void);
 	void Merken (void);
+	boolean Einreihen (const TAuftrag &a);	// FALSE = zu viele warten
+	boolean Neueres (const char *pBox) const;	// wartet für diesen Lautsprecher schon etwas, das den Sender ablöst?
 	void Ausfuehren (const TAuftrag &a);
 	void Spielen (int nChef, const TAuftrag &a);
 	boolean Vor (const TTitel &a, const TTitel &b) const;

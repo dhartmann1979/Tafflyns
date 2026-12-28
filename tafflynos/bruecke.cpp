@@ -5,6 +5,7 @@
 #include "einzug.h"
 #include "kernel.h"
 #include "funkradio.h"
+#include "matrixdienst.h"
 #include "meshdienst.h"
 #include "moduldienst.h"
 #include "modulschalter.h"
@@ -115,6 +116,7 @@ void CBruecke::Takt (unsigned t)
 		const unsigned l = CModulDienst::Get ()->Himmel (h);
 		Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Himmel, h, l), m_IP);
 	}
+	if (m_Sitzung.offen ()) matrixdienst::Takt ();
 	if (m_Sitzung.offen () && t % 20 == 7) Ahnen (t);
 	// Solange etwas fehlt, alle 5 s rufen, sonst jede Minute, damit die Liste stimmt
 	if (!m_nLetzteSuche || t - m_nLetzteSuche >= (m_Sitzung.offen () ? 60u : 5u))
@@ -286,6 +288,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
+		if (n > 7 && matrixdienst::Funk (p + 7, n - 7)) return;
 		if (n > 7) zuhoeren::Hoere (p + 7, n - 7);
 		if (n > 7 && CBesuch::Get ()) CBesuch::Get ()->Funk (p + 7, n - 7);
 		if (n > 7 && CFunkRadio::Get () && CFunkRadio::Get ()->Funk (p + 7, n - 7)) return;
@@ -681,6 +684,13 @@ void CBruecke::Trennen (void)
 	m_nNachbarn = m_nGemeldet = 0;
 	m_IP = CIPAddress ();
 	DateiWeg (KOPPLUNG);
+}
+
+u32 CBruecke::Kennung (void) const	// wie esp_read_mac und fnv1a in der Firmware der Brücke
+{
+	u32 h = 2166136261u;
+	for (u8 b : m_Partner) h = (h ^ b) * 16777619u;
+	return m_bGekoppelt ? h : 0;
 }
 
 boolean CBruecke::Funk (const u8 *p, unsigned n)

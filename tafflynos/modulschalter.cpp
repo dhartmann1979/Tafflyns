@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "modulschalter.h"
+#include "matrixdienst.h"
 #include "zustand.h"
 #include <circle/logger.h>
 #include <circle/util.h>
@@ -108,5 +109,6 @@ void Kopf (CString *pZiel)
 	pZiel->Append ("const MODUL=");
 	Json (pZiel);
 	pZiel->Append (";\n");
+	if (matrixdienst::Da ()) pZiel->Append ("MODUL.matrix=true;\n");	// kein Schalter: Das Menü gibt es nur mit gekoppelter Uhr
 }
 }

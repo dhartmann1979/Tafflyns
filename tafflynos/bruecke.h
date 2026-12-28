@@ -42,6 +42,7 @@ public:
 	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
 	boolean Neustart (boolean bWerk);	// bWerk: auf Werkseinstellungen, danach muss sie neu gekoppelt werden
 	boolean Meldung (const char *pText);
+	u32 Kennung (void) const;		// unter der die Brücke funkt, 0 = keine gekoppelt
 	const char *Gruppe (void) const { return m_Gruppe; }	// Passwort der Tafflyn-Gruppe, von der Brücke
 	const char *NameVon (u32 nTafflyn) const;
 	unsigned Hier (unsigned i, u32 *pID, const char **ppName, boolean *pDa) const;	// alle bekannten Tafflyns der Reihe nach, liefert ihre Zahl. pDa: gerade in Reichweite

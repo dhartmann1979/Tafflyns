@@ -10,6 +10,8 @@
 #include "kernel.h"
 #include "funkland.h"
 #include "funkkarte.h"
+#include "matrixdienst.h"
+#include "matrixuhr.h"
 #include "mesh/tafflynmesh.h"
 #include "datenbank.h"
 #include "einstellung.h"
@@ -171,6 +173,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	if (CKinoDienst::Get () && !strncmp (pPfad, "/kino-", 6)) return CKinoDienst::Get ()->Befehl (pPfad + 6, pForm, Feld);
 	if (CModulDienst::Get () && !strncmp (pPfad, "/modul-", 7)) return CModulDienst::Get ()->Befehl (pPfad + 7, pForm, Feld);
 	if (!strncmp (pPfad, "/post-", 6) && !g_Zustand.bEinrichten) return postdienst::Befehl (pPfad + 6, pForm, Feld);
+	if (!strncmp (pPfad, "/matrixuhr-", 11) && !g_Zustand.bEinrichten) return matrixdienst::Befehl (pPfad + 11, pForm, Feld);
 	if (!strcmp (pPfad, "/sicherung-holen"))	// auch beim Einrichten
 	{
 		char Tag[12];
@@ -583,6 +586,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		*ppArt = "text/javascript; charset=utf-8";
 		return HTTPOK;
 	}
+	if (!strcmp (pPfad, "/matrixuhr.js"))
+	{
+		memcpy (pZiel, kMatrixuhr, *pLaenge = sizeof kMatrixuhr - 1);
+		*ppArt = "text/javascript; charset=utf-8";
+		return HTTPOK;
+	}
 	if (!strcmp (pPfad, "/anmelden.js"))
 	{
 		CString K;
@@ -596,7 +605,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/zuhoeren-stand"))
 	{
@@ -636,6 +645,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		if (!*pLaenge) return HTTPNotFound;
 		*ppArt = "text/plain; charset=utf-8";
 		return HTTPOK;
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/matrixuhr-stand"))
+	{
+		CString A;
+		matrixdienst::Json (&A);
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/system-stand"))
 	{

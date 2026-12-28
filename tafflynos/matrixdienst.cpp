@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+#include "matrixdienst.h"
+#include "bruecke.h"
+#include "zustand.h"
+#include <circle/logger.h>
+#include <circle/timer.h>
+#include <circle/util.h>
+#include <tafflyn/matrixfunk.hpp>
+
+#define DATEI "SD:/module/matrixuhr.bin"
+namespace matrixdienst
+{
+static tafflyn::MatrixUhren s_U;
+static boolean s_bGeladen;
+static u32 Ms (void) { return CTimer::GetClockTicks64 () / 1000; }
+
+static void Laden (void)
+{
+	if (s_bGeladen) return;
+	s_bGeladen = TRUE;
+	u8 b[tafflyn::MatrixUhren::kBytes];
+	s_U.lade (b, DateiLesen (DATEI, b, sizeof b));
+}
+static void Sichern (void)
+{
+	if (!s_U.holeSichern ()) return;
+	u8 b[tafflyn::MatrixUhren::kBytes];
+	const unsigned n = s_U.packe (b);
+	if (!(n ? DateiSchreiben (DATEI, b, n) : DateiWeg (DATEI))) CLogger::Get ()->Write ("matrixuhr", LogWarning, "Die SD-Karte nimmt nichts an");
+}
+// Die Uhr folgt der Brücke, deren Ruf sie hört. Das Gruppenpasswort kommt ebenfalls von dort
+static void Lage (void)
+{
+	Laden ();
+	s_U.setzeId (CBruecke::Get ()->Kennung ());
+	s_U.schluessel.setze (CBruecke::Get ()->Gruppe ());
+}
+boolean Funk (const u8 *p, unsigned n)
+{
+	if (n < 8 || (p[6] | p[7] << 8) != tafflyn::kMatrixNetzId) return FALSE;
+	Lage ();
+	s_U.paket (p, n, Ms ());
+	Sichern ();
+	return TRUE;
+}
+void Takt (void)
+{
+	Lage ();
+	u8 z[tafflyn::kMatrixPaket];
+	if (const unsigned n = s_U.tick (Ms (), z)) CBruecke::Get ()->Funk (z, n);
+}
+boolean Da (void) { Laden (); return s_U.zahl () > 0; }
+
+void Json (CString *pZiel)
+{
+	Laden ();
+	const u32 ms = Ms ();
+	pZiel->Append ("{\"uhren\":[");
+	for (unsigned i = 0; i < s_U.zahl (); i++)
+	{
+		const tafflyn::MatrixUhren::Uhr &u = s_U.uhr (i);
+		CString T;
+		T.Format ("%s{\"id\":\"%08X\",\"fw\":", i ? "," : "", (unsigned) u.id);
+		pZiel->Append (T);
+		JsonText (pZiel, u.fw);
+		T.Format (",\"da\":%s,\"vor\":%d,\"offen\":%s,\"hell\":%u,\"nacht\":%u,\"von\":%u,\"bis\":%u,\"zeigt\":%u,\"gedreht\":%s}", u.da (ms) ? "true" : "false", u.gehoert ? (int) ((ms - u.ms) / 1000) : -1,
+			  u.offen ? "true" : "false", u.soll.hell, u.soll.nachtAus ? 1 : 0, u.soll.von, u.soll.bis, u.soll.zeigt, u.soll.gedreht ? "true" : "false");
+		pZiel->Append (T);
+	}
+	pZiel->Append ("]}");
+}
+
+const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
+{
+	static const char Nicht[] = "Diese Uhr gibt es hier nicht mehr.";
+	char t[12];
+	Laden ();
+	if (!pFeld (pForm, "id", t, sizeof t)) return Nicht;
+	const u32 nID = strtoul (t, 0, 16);
+	if (!strcmp (pWas, "weg")) { if (!s_U.entferne (nID)) return Nicht; Sichern (); return ""; }
+	if (!strcmp (pWas, "finden")) return s_U.finde (nID, Ms ()) ? "" : "Die Uhr ist gerade nicht erreichbar.";
+	if (strcmp (pWas, "setze")) return Nicht;
+	static const char *const F[] = {"hell", "nacht", "von", "bis", "zeigt", "gedreht"};
+	unsigned w[6];
+	for (unsigned i = 0; i < 6; i++)
+	{
+		if (!pFeld (pForm, F[i], t, sizeof t) || *t < '0' || *t > '9') return "Angaben fehlen.";
+		w[i] = strtoul (t, 0, 10);
+		if (w[i] > 255) return "Diese Einstellung gibt es nicht.";
+	}
+	tafflyn::UhrEinstellung e;
+	e.hell = w[0], e.nachtAus = w[1], e.von = w[2], e.bis = w[3], e.zeigt = w[4], e.gedreht = w[5];
+	if (!e.gueltig ()) return "Diese Einstellung gibt es nicht.";
+	if (!s_U.setze (nID, e)) return Nicht;
+	Sichern ();
+	return "";
+}
+}

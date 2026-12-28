@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.15.0** und **TafflynOS 0.5.37** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.16.0** und **TafflynOS 0.5.37** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -205,7 +205,13 @@ Seit Version 1.5.0 steckt in vielen Eiern noch jemand anderes: Feuer-, Eis-, Was
 
 Ab Version 1.10.0 siehst du dein Tafflyn in der App als echten Körper mit Fell, Schuppen, Federn und Kleidung, am PC und auf dem Handy. Es ist dasselbe Tafflyn mit denselben Genen, Farben und Mustern. Ist dein Rechner oder Handy zu langsam, wird das Bild von selbst etwas weicher, damit es flüssig bleibt.
 
-Ab Version 1.11.0 gilt das auch für das runde Gerät, das T-Deck und das T-Embed. Nach dem Einschalten siehst du dort erst kurz die gezeichnete Fassung, bis der Körper fertig gerechnet ist. Kleine Bilder und Eier bleiben gezeichnet, ebenso die Tafflyns auf allen anderen Boards. Stürzt das Gerät zweimal ab, zeigt es von selbst wieder die gezeichnete Fassung, bis du es ganz ausschaltest.
+Ab Version 1.11.0 gilt das auch für das runde Gerät, das T-Deck und das T-Embed. Nach dem Einschalten siehst du dort erst kurz die gezeichnete Fassung, bis der Körper fertig gerechnet ist. Eier bleiben gezeichnet, ebenso die Tafflyns auf allen anderen Boards. Stürzt das Gerät zweimal ab, zeigt es von selbst wieder die gezeichnete Fassung, bis du es ganz ausschaltest.
+
+Ab Version 1.16.0 sind auf diesen drei Geräten auch die kleinen Ansichten räumlich und bewegt: Freunde-Radar, Freundesliste, Sammelkarten, Karte, Tagebuch und Menü. Alle Wesen haben weichere Kanten. Fasst du das Gerät eine halbe Minute nicht an, stehen die Kleinen auf ruhigen Seiten fast still, das spart Akku. Sind sehr viele Freunde da, bleiben einige gezeichnet, je nach freiem Speicher.
+
+<img src="bilder/firmware/klein-3d.png" width="100%">
+
+*Oben das runde Gerät, unten T-Deck und T-Embed. Am PC aufgenommen, auf echten Geräten noch nicht geprüft.*
 
 Ab TafflynOS 0.5.36 und Tafflyns 1.15.0 sind auch die Tafflyns im Browser räumlich: auf der Startseite, im Stammbaum, im Glossar und bei der Post von TafflynOS und auf allen Seiten von TafflynOS Mini. Gerechnet wird in deinem Browser, die Basis hat damit keine Arbeit. Ist dein Handy langsam, wird das Bild etwas weicher. Im Kino bleiben die Umrisse vor der Leinwand gezeichnet.
 

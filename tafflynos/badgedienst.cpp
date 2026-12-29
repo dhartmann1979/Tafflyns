@@ -151,7 +151,7 @@ const char *CBadge::DateiHolen (void)
 {
 	Nachsehen ();
 	if (!*m_Pfad) return "Die Firmware für das Badge liegt noch nicht auf der SD-Karte. TafflynOS holt sie in den nächsten Stunden von selbst.";
-	if (!m_pDatei) m_pDatei = new u8[PLATZ];	// bleibt: So große Blöcke gibt Circle nicht zurück
+	if (!m_pDatei) m_pDatei = new u8[PLATZ];
 	if (!m_pDatei) return "Der Speicher reicht nicht.";
 	const unsigned n = DateiLesen (m_Pfad, m_pDatei, PLATZ);
 	u8 k[badgedatei::kSchluesselMax];
@@ -317,6 +317,7 @@ void CBadge::Run (void)
 				if (!*pF) CLogger::Get ()->Write (Von, LogNotice, "Aufgespielt in %u s", CTimer::Get ()->GetUptime () - nAb);
 				memset (m_pDatei, 0, PLATZ);
 			}
+			delete [] m_pDatei, m_pDatei = 0, m_nDatei = 0;		// 1,2 MB, nur beim Aufspielen
 			if (*pF) memcpy (m_Pech, m_Adresse, 6), strncpy (m_PechText, pF, sizeof m_PechText - 1);
 			Sag (pF, "Die neue Firmware ist drauf. Das Badge startet neu.");
 			m_Ruf.ruhe ();

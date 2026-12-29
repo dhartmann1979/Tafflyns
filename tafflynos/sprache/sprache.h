@@ -31,6 +31,9 @@ class Sprache {
   enum class Lage : uint8_t { Ruhe, Hoert, Versteht, Denkt, Spricht, Fehler };
   Sprache(Netzleitung& n, char* puffer, size_t max) : http_(n), google(n, http_), p_(puffer), max_(max) {}
 
+  // Geliehen: Er muss da sein, solange eine der Anfragen läuft. 0 = zurückgenommen, dann geht auch der Ton von Google Home
+  void puffer(char* p) { p_ = p; if (!p) delete[] ton_, ton_ = nullptr; }
+
  private:
   Http http_;
 

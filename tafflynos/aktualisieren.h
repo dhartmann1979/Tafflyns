@@ -17,6 +17,7 @@ class CAktualisierung : public CTask
 {
 public:
 	static void Anfang (void);			// ganz am Anfang des Starts, sobald die SD-Karte da ist
+	static void Kartentempo (void);			// misst einmal je Start, wie schnell die SD-Karte liest, für das Protokoll
 	static boolean Probe (void);			// läuft diese Fassung zur Probe?
 	static void Lebt (void);			// aus den Hauptschleifen: Es geht voran
 	static void Starten (CNetSubSystem *pNetz);	// im Heimnetz

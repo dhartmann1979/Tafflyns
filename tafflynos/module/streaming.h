@@ -8,6 +8,7 @@ class Spotify {
  public:
   static const char* const kZurueck;  // dorthin schickt Spotify nach dem Anmelden. Dort lauscht niemand, die Adresse wird kopiert
   Spotify(Http& h, char* p, size_t max) : http_(h), p_(p), max_(max) {}
+  void puffer(char* p) { p_ = p; }    // geliehen: muss da sein, solange eine der Anfragen läuft
   struct Stand { bool spielt = false; char titel[120] = "", kuenstler[100] = "", bild[160] = ""; } stand;
   char kennung[40] = "", geraet[80] = "", geraetName[60] = "";
 

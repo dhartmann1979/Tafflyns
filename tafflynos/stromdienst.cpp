@@ -12,19 +12,28 @@
 CStromDienst *CStromDienst::s_pIch = 0;
 
 CStromDienst::CStromDienst (CNetSubSystem *pNetz)
-:	CTask (0x10000), m_Leitung (pNetz), m_Http (m_Leitung), m_pPuffer (new char[PUFFER]), m_Spotify (m_Http, m_pPuffer, PUFFER), m_nLage (Belegt), m_Fehler (), m_Verloren (), m_pAus (new char[AUSGABE]), m_nAus (0), m_nGesehen (0)
+:	CTask (0x10000), m_Leitung (pNetz), m_Http (m_Leitung), m_pPuffer (0), m_Spotify (m_Http, m_pPuffer, PUFFER), m_nLage (Belegt), m_Fehler (), m_Verloren (), m_pAus (0), m_nAus (0), m_nGesehen (0), m_nGebraucht (0)
 {
 	SetName ("streaming");
 	s_pIch = this;
 }
+boolean CStromDienst::Puffer (void)
+{
+	m_nGebraucht = CTimer::Get ()->GetUptime ();
+	if (!m_pPuffer) m_Spotify.puffer (m_pPuffer = new char[PUFFER]);
+	if (!m_pAus && (m_pAus = new char[AUSGABE])) m_pAus[0] = 0;
+	return m_pPuffer && m_pAus;
+}
 void CStromDienst::Merken (void)
 {
+	if (!m_Spotify.neu || !Puffer ()) return;
 	Schreiber s{m_pPuffer, PUFFER};
 	if (m_Spotify.neu && m_Spotify.merke (s)) DateiSchreiben (SPOTIFY, s.z, s.n), m_Spotify.neu = false;
 }
 void CStromDienst::Tun (void)
 {
 	const auto ist = [&] (const char *p) { return !strcmp (m_Was, p); };
+	if (!Puffer ()) { strcpy (m_Fehler, "Der Speicher reicht nicht."); return; }
 	Schreiber s{m_pAus, AUSGABE};
 	m_pAus[0] = m_Fehler[0] = 0;
 	boolean bGut = FALSE;
@@ -69,7 +78,9 @@ void CStromDienst::Run (void)
 		CScheduler::Get ()->MsSleep (30);
 		if (m_nLage == Wartet) { Tun (); m_nLage = Fertig; nSchau = CTimer::Get ()->GetUptime () + 4; continue; }
 		const unsigned n = CTimer::Get ()->GetUptime ();
+		if (m_nLage == Frei && m_pPuffer && n > m_nGebraucht + 15) m_Spotify.puffer (0), delete [] m_pPuffer, delete [] m_pAus, m_pPuffer = m_pAus = 0;
 		if (m_nLage != Frei || !m_Spotify.da () || !modul::An (modul::Musik) || !m_nGesehen || n > m_nGesehen + 12 || n < nSchau) continue;
+		if (!Puffer ()) { nSchau = n + 30; continue; }
 		m_nLage = Belegt;
 		nSchau = CTimer::Get ()->GetUptime () + (m_Spotify.schaue () ? 5 : 30);
 		if (!m_Spotify.da ()) kopiere (m_Verloren, sizeof m_Verloren, m_Spotify.fehler ());
@@ -90,7 +101,7 @@ const char *CStromDienst::Rufe (const char *pWas, const char *pA, const char *pB
 	m_nLage = Wartet;
 	while (m_nLage != Fertig) CScheduler::Get ()->MsSleep (20);
 	strcpy (Fehler, m_Fehler);
-	if (pZiel) kopiere (pZiel, nMax, m_pAus);
+	if (pZiel) kopiere (pZiel, nMax, m_pAus ? m_pAus : "");
 	m_nLage = Frei;
 	return Fehler;
 }
@@ -101,15 +112,18 @@ const char *CStromDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 	const auto ist = [&] (const char *p) { return !strcmp (pWas, p); };
 	b[0] = 0;
 	if (ist ("sp-start")) return pFeld (pForm, "kennung", b, sizeof b) && m_Spotify.anmeldung (b, pAntwort, 512) ? "" : m_Spotify.fehler ();
-	if (ist ("sp-aus")) { while (m_nLage != Frei) CScheduler::Get ()->MsSleep (20); m_Spotify.vergiss (), m_Verloren[0] = 0; Merken (); return ""; }
+	if (ist ("sp-aus")) { while (m_nLage != Frei) CScheduler::Get ()->MsSleep (20); m_nLage = Belegt; m_Spotify.vergiss (), m_Verloren[0] = 0; Merken (); m_nLage = Frei; return ""; }
 	if (ist ("yt-weg"))
 	{
 		const int n = pFeld (pForm, "nr", b, sizeof b) && *b >= '0' && *b <= '9' ? atoi (b) : -1;
-		if (n < 0 || n >= m_YouTube.n || m_nLage != Frei) return Nicht;
+		if (n < 0 || n >= m_YouTube.n || m_nLage != Frei || !Puffer ()) return Nicht;
+		m_nLage = Belegt;
 		m_YouTube.n--;
 		for (int i = n; i < m_YouTube.n; i++) m_YouTube.l[i] = m_YouTube.l[i + 1];
 		Schreiber s{m_pPuffer, PUFFER};
-		return m_YouTube.merke (s) && DateiSchreiben (YOUTUBE, s.z, s.n) ? "" : "Die SD-Karte nimmt nichts an.";
+		const boolean bGut = m_YouTube.merke (s) && DateiSchreiben (YOUTUBE, s.z, s.n);
+		m_nLage = Frei;
+		return bGut ? "" : "Die SD-Karte nimmt nichts an.";
 	}
 	static const struct { const char *pWas, *pA, *pB; } F[] = {{"sp-code", "adresse", 0}, {"sp-tu", "was", 0}, {"sp-spiele", "uri", 0}, {"sp-geraet", "id", "name"}, {"yt-neu", "link", "name"}};
 	for (const auto &f : F)

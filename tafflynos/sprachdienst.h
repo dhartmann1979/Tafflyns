@@ -58,6 +58,10 @@ private:
 	s16 *m_pTon;				// die Aufnahme, 16 kHz
 	unsigned m_nTon;
 	u8 *Ansage (void);
+	boolean Puffer (void);			// holt den für die Dienste, wenn er fehlt
+	void Aufraeumen (void);			// gibt alles Große zurück, sobald es niemand mehr braucht
+	char *m_pPuffer;
+	unsigned m_nGebraucht, m_nHoeren;	// Sekunde der letzten Arbeit; so viele Lautsprecher holen gerade die Ansage
 	u8 *m_pAnsage;				// die letzte Antwort als WAV
 	size_t m_nAnsage;
 	char m_Pfad[24];			// unter diesem geheimen Namen holt der Sonos sie ab

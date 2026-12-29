@@ -19,7 +19,7 @@
 
 #define ORDNER SD "/sprache"
 #define PORT_ANSAGE 8090
-#define PUFFER 0xC0000	// eine Aufnahme als Base64 muss hineinpassen. Wird nur einmal angelegt
+#define PUFFER 0xC0000	// eine Aufnahme als Base64 muss hineinpassen. Nur da, solange er gebraucht wird
 #define ANSAGE_MAX (3 * 1024 * 1024)
 #define TON_MAX (Ohr::kHz * 14)
 #define SPRACHE_MAX (tafflyn::sprachfunk::kStuecke * tafflyn::sprachfunk::kWerte)
@@ -250,10 +250,11 @@ public:
 			m_pSocket->Send ((const char *) K, K.GetLength (), 0);
 			return;
 		}
+		struct THoert { unsigned &n; THoert (unsigned &z) : n (z) { n++; } ~THoert (void) { n--; } } Hoert (m_p->m_nHoeren);	// so lange bleibt sie
 		const size_t nAlle = m_p->m_nAnsage;
 		K.Format ("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nContent-Length: %u\r\nConnection: close\r\n\r\n", (unsigned) nAlle);
 		m_pSocket->Send ((const char *) K, K.GetLength (), 0);
-		for (size_t o = 0; !bKopf && o < nAlle;)
+		for (size_t o = 0; !bKopf && o < nAlle && m_p->m_pAnsage;)
 		{
 			const size_t m = nAlle - o > 8192 ? 8192 : nAlle - o;
 			if (m_pSocket->Send (m_p->m_pAnsage + o, m, 0) < 0) return;	// wartet, bis Platz ist
@@ -267,9 +268,9 @@ private:
 
 // ---------------------------------------------------------------- Dienst
 CSprachDienst::CSprachDienst (CNetSubSystem *pNetz, CInterruptSystem *pInterrupt)
-:	CTask (0x20000), m_pNetz (pNetz), m_pInterrupt (pInterrupt), m_Leitung (pNetz), m_pS (new Sprache (m_Leitung, new char[PUFFER], PUFFER)),
+:	CTask (0x20000), m_pNetz (pNetz), m_pInterrupt (pInterrupt), m_Leitung (pNetz), m_pS (new Sprache (m_Leitung, 0, PUFFER)),
 	m_GoogleCode (), m_bGoogle (FALSE), m_pGast (0), m_bMikro (FALSE), m_bMikroStumm (FALSE), m_bMikroAufgabe (FALSE), m_bMikroDa (FALSE), m_bLaut (TRUE), m_bNeu (FALSE), m_bTon (FALSE), m_bSuche (FALSE), m_Hoer (Taub), m_nHorchtBis (0),
-	m_Frage (), m_Antwort (), m_nNr (0), m_pTon (0), m_nTon (0), m_pAnsage (0), m_nAnsage (0), m_Pfad (), m_nGelernt (0), m_nSonos (0), m_Mikro {0, 0, 1, 450}, m_nMikroArt (0)
+	m_Frage (), m_Antwort (), m_nNr (0), m_pTon (0), m_nTon (0), m_pPuffer (0), m_nGebraucht (0), m_nHoeren (0), m_pAnsage (0), m_nAnsage (0), m_Pfad (), m_nGelernt (0), m_nSonos (0), m_Mikro {0, 0, 1, 450}, m_nMikroArt (0)
 {
 	SetName ("sprache");
 }
@@ -474,8 +475,22 @@ const char *CSprachDienst::Fragen (const char *pText, boolean bLaut)
 	return "";
 }
 
-// 3 MB erst, wenn wirklich jemand spricht. Danach bleiben sie, ein Lautsprecher holt vielleicht noch daraus
+// 3 MB erst, wenn wirklich jemand spricht. Aufraeumen () gibt sie zurück, wenn kein Lautsprecher mehr daraus holt
 u8 *CSprachDienst::Ansage (void) { return m_pAnsage ? m_pAnsage : m_pAnsage = new u8[ANSAGE_MAX]; }
+
+boolean CSprachDienst::Puffer (void)
+{
+	if (!m_pPuffer) m_pS->puffer (m_pPuffer = new char[PUFFER]);
+	return m_pPuffer != 0;
+}
+void CSprachDienst::Aufraeumen (void)
+{
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	if (t <= m_nGebraucht + 15) return;		// gleich kommt vielleicht die nächste Frage
+	if (m_pPuffer) m_pS->puffer (0), delete [] m_pPuffer, m_pPuffer = 0;
+	if (m_pAnsage && !m_nHoeren) delete [] m_pAnsage, m_pAnsage = 0, m_nAnsage = 0;
+	if (m_pTon && !m_bMikroAufgabe) delete [] m_pTon, m_pTon = 0;
+}
 
 void CSprachDienst::Bearbeiten (void)
 {
@@ -518,6 +533,7 @@ void CSprachDienst::Bearbeiten (void)
 		}
 	}
 	m_bTon = FALSE;
+	m_nGebraucht = CTimer::Get ()->GetUptime ();
 }
 
 // „Licht eingeschaltet“ sagt er oft. Einmal gesprochen, liegt es auf der Karte: Das geht sofort und kostet kein Kontingent
@@ -560,7 +576,7 @@ void CSprachDienst::GastBearbeiten (void)
 	static char a[900];
 	const char *pFehler = 0;
 	if (!m_pTon) m_pTon = new s16[TON_MAX];
-	const unsigned n = g->Ton (m_pTon, TON_MAX);
+	const unsigned n = m_pTon ? g->Ton (m_pTon, TON_MAX) : 0;
 	char Eigener[sizeof m_pS->wahl.name];
 	strcpy (Eigener, m_pS->wahl.name);
 	if (g->Name ()[0]) strcpy (m_pS->wahl.name, g->Name ());	// Es antwortet, wer gefragt wurde
@@ -579,12 +595,14 @@ void CSprachDienst::GastBearbeiten (void)
 	size_t nWav = 0;
 	if (m_pS->wahl.sprechen.da () && Stimme (a, Ansage (), ANSAGE_MAX, &nWav))
 	{
-		static s16 *pSprache = new s16[SPRACHE_MAX];
-		g->Antwort (pSprache, wavNach16k (m_pAnsage, nWav, pSprache, SPRACHE_MAX), bGut, a);
+		s16 *pSprache = new s16[SPRACHE_MAX];
+		g->Antwort (pSprache, pSprache ? wavNach16k (m_pAnsage, nWav, pSprache, SPRACHE_MAX) : 0, bGut, a);	// kehrt erst zurück, wenn alles gesendet ist
+		delete [] pSprache;
 	}
 	else g->Antwort (0, 0, bGut, a);
 	m_pS->melde (bFehler ? Fehler : 0);
 	m_pGast = 0;
+	m_nGebraucht = CTimer::Get ()->GetUptime ();
 }
 
 // Lautsprecher melden sich auf einen Ruf (SSDP). Danach fragt er sie nach ihrem Namen
@@ -637,6 +655,20 @@ void CSprachDienst::Run (void)
 	while (1)
 	{
 		Schalter ();
+		if (m_bGoogle || m_pGast || m_bNeu || m_bTon || m_bSuche)
+		{
+			m_nGebraucht = CTimer::Get ()->GetUptime ();
+			static const char Voll[] = "Der Speicher reicht nicht.";
+			if (!Puffer ())
+			{
+				if (m_bGoogle) strcpy (m_GoogleCode, Voll), m_bGoogle = FALSE;
+				if (m_pGast) m_pGast->Antwort (0, 0, FALSE, "Das hat gerade nicht geklappt. Versuch es gleich noch einmal."), m_pGast = 0;
+				if (m_bNeu || m_bTon) m_pS->melde (Voll), m_bNeu = m_bTon = FALSE;
+				CScheduler::Get ()->MsSleep (1000);
+				continue;
+			}
+		}
+		else Aufraeumen ();
 		if (m_bGoogle)
 		{
 			const char *p = m_pS->googleCode (m_GoogleCode);

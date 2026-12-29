@@ -18,6 +18,7 @@ private:
 	const char *Rufe (const char *pWas, const char *pA, const char *pB, char *pZiel, unsigned nMax);
 	void Tun (void);
 	void Merken (void);
+	boolean Puffer (void);		// holt sie bei Bedarf. Run gibt sie zurück, wenn eine Weile niemand etwas will
 	CModemLeitung m_Leitung;
 	Http m_Http;
 	char *m_pPuffer;
@@ -27,6 +28,6 @@ private:
 	volatile int m_nLage;
 	char m_Was[12], m_A[1400], m_B[80], m_Fehler[200], m_Verloren[200];
 	char *m_pAus;
-	unsigned m_nAus, m_nGesehen;
+	unsigned m_nAus, m_nGesehen, m_nGebraucht;
 	static CStromDienst *s_pIch;
 };

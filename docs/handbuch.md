@@ -2209,6 +2209,7 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 | Lange tippen oder eine Taste drücken | Menü öffnen |
 | Im Menü Taste 1 und Taste 2 | nächster Punkt und auswählen |
 | Eine Taste 3 Sekunden halten | Bluetooth-Seite an und aus |
+| Beide Tasten 8 Sekunden halten | Sichern und neu starten |
 
 ![Statistik und Einstellungen](bilder/kapsel/badge-2.png)
 ![Neustarten, Ausschalten und Akku-Warnung](bilder/kapsel/badge-7.png)
@@ -2217,7 +2218,9 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 
 ![Licht an und Licht aus](bilder/kapsel/badge-licht.png)
 
-**Ausschalten:** Wähle **Einstellungen → Neustarten & Ausschalten**. Eine Taste schaltet das Badge wieder ein. Am Ladekabel lässt es sich nicht ausschalten. Solange es aus ist, steht seine Uhr. Verbinde es danach kurz mit der App, dann stimmt sie wieder.
+**Ausschalten und neu starten:** Beides steht im Menü unter **Neustarten & Ausschalten**, dem Punkt mit dem Einschaltzeichen. Zum Einschalten eine Taste etwa 2 Sekunden halten. Am Ladekabel lässt es sich nicht ausschalten. Solange es aus ist, steht seine Uhr. Einen Neustart übersteht sie. Verbinde es danach kurz mit der App, dann stimmt sie wieder.
+
+**Werkseinstellungen:** Unter **Neustarten & Ausschalten** auf den Papierkorb tippen. Das Badge fragt zweimal nach und löscht dann alles, **auch das Tafflyn und sein Tagebuch**. Soll es weiterleben, hol es vorher mit der App nach Hause.
 
 **Akku fast leer:** Ab 5 % warnt das Badge alle fünf Minuten zehn Sekunden lang, mit pochendem roten Ring. Nachts bleibt es dabei still.
 
@@ -2253,6 +2256,7 @@ Ruht das Badge ohne Ladekabel, zeigt die Basis seinen letzten Stand und wie alt 
 - **Auf der Startseite** steht es ab Badge-Firmware 3.3.
 - **Neustarten & Ausschalten** geht unter **System → Badges** ab Badge-Firmware 3.3. Wieder einschalten kannst du es nur mit der Taste am Badge.
 - Ab TafflynOS 0.5.64 funkt der Raspberry Pi oder Banana Pi **mit seinem eigenen Bluetooth**. Leg das Badge also neben ihn, nicht neben die Funkbrücke. Der Orange Pi Zero 2 kann es ab 0.5.65, auch am Netzwerkkabel. Auf einer echten Platine ist das noch nicht geprüft.
+- Steht dort **Bluetooth startet auf der Basis nicht**, folgt ein **Befund** mit Rechner und Fehlerstelle. Mach davon ein Bild, damit lässt sich die Ursache finden. Die Basis versucht es vorher bis zu viermal auf verschiedenen Wegen, das dauert etwa 15 Sekunden.
 - Schließt du die Seite, endet Bluetooth nach etwa 20 Sekunden, außer beim Aufspielen.
 
 ![Badges in den Einstellungen](bilder/tafflynos/badge-einstellungen.png)

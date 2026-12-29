@@ -37,9 +37,10 @@ enum class Lage : uint8_t {
 class Gespraech {
  public:
   using Senden = bool (*)(void* wer, const uint8_t* d, size_t n);
-  // speicher: kSpeicher Byte, darf erst zum Gespräch belegt werden
+  // speicher: kSpeicher Byte, darf erst zum Gespräch belegt werden. Mit weniger Stücken (mindestens 64) läuft er im Kreis:
+  // Neues hat erst Platz, wenn Altes angekommen oder abgeholt ist
   Gespraech(Senden s, void* wer) : senden_(s), wer_(wer) {}
-  void speicher(uint8_t* p) { ton_ = p; }
+  void speicher(uint8_t* p, int stuecke = kStuecke) { ton_ = p, platz_ = stuecke; }
 
   // Tafflyn: neues Gespräch. zufall: 8 frische Zufallsbyte
   void rufe(uint32_t ich, uint32_t basis, const uint8_t key[32], const uint8_t zufall[8], uint32_t ms);
@@ -78,12 +79,13 @@ class Gespraech {
   bool rufPaket(uint8_t art, const uint8_t* d, size_t n);
   void quittung(uint32_t ms);
   void beginne(bool redet);
-  uint8_t* stueck(int i) { return ton_ + static_cast<size_t>(i) * kTon; }
+  uint8_t* stueck(int i) { return ton_ + static_cast<size_t>(i % platz_) * kTon; }
   bool da(int i) const { return bit_[i / 32] >> (i % 32) & 1; }
 
   Senden senden_;
   void* wer_;
   uint8_t* ton_ = nullptr;
+  int platz_ = kStuecke;
   Lage lage_ = Lage::Ruhe;
   bool basis_ = false, redet_ = false;
   uint32_t ich_ = 0, partner_ = 0;

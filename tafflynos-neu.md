@@ -1,10 +1,8 @@
-0.5.53
+0.5.54
 **Neu**
 
-- **Die Displays der Funkmodems sehen aus wie TafflynOS:** neues Logo, dein Stationsname, Nachbarn und Pakete, dazu ein Systemmonitor mit Kurven. Was zu sehen ist, richtet sich nach Größe und Ausrichtung des Displays.
-- **Live:** Farbdisplays und OLED laufen jede Sekunde, E-Ink zeigt neue Zahlen alle zwei Minuten.
-- **Farbig im Funkland:** Die Vorschau dort und auf der Seite des Modems zeigt das Display jetzt in Farbe und voller Auflösung.
-- **Firmware für 52 Boards** statt bisher sechs: alle Boards von MeshCore mit WLAN. Die Liste steht im Handbuch.
-- Die Modem-Firmware 1.3.0 holen sich Modems im Heimnetz von selbst, wenn „Von selbst aktualisieren“ an ist. TafflynOS lädt dafür einmal rund 115 MB auf die SD-Karte. Auf einer kleinen oder noch nicht erweiterten Karte sind es nur die Modems von Heltec.
+- **Ein Board, zwei Aufgaben:** Der ESP32-S3 N16R8 ist jetzt mit einer Firmware entweder Funkbrücke oder TafflynOS Mini. Übernimmt ihn TafflynOS, wird er Funkbrücke. Richtest du ihn selbst über sein WLAN „Tafflyns-Bruecke“ ein, fragt er dich, was er werden soll. Später wechselst du auf der Seite der Mini oder mit der BOOT-Taste. Vorhandene Geräte bleiben, was sie sind.
+- **Funkbrücke mit rundem Display:** neue Firmware für das ESP32-C6-LCD-1.28 mit Anzeige, Leuchtring, Ton und Mikrofon. Zum Sprechen hältst du die Taste.
+- **Alte Boards:** Für Funkbrücken mit ESP32 und D1 mini gibt es keine neue Firmware mehr. Sie laufen mit ihrer letzten Fassung weiter.
 
-Am PC geprüft, auf echten Modems noch nicht.
+Auf dem ESP32-S3 laufen Start und Wechsel. Im Test riss die Verbindung zu TafflynOS zwischendurch ab, bei der alten Firmware ebenso. Die Ursache ist noch offen. Die Firmware für das runde Display lief noch auf keinem echten Gerät.

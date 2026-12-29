@@ -177,7 +177,7 @@ bool Gespraech::empfang(const uint8_t* d, size_t n, uint32_t ms) {
         beginne(false);
         lage_ = Lage::Zurueck;
       }
-      if (i >= kStuecke || !ton_ || da(i)) break;
+      if (i >= kStuecke || i >= geholt_ + platz_ || !ton_ || da(i)) break;
       memcpy(stueck(i), b + 2, kTon);
       bit_[i / 32] |= 1u << (i % 32);
       if (i >= hoechstes_) hoechstes_ = i + 1;
@@ -236,7 +236,7 @@ void Gespraech::brichAb() {
 
 bool Gespraech::ton(const int16_t* pcm) {
   if (basis_ && lage_ == Lage::Denkt && !redet_) beginne(true), lage_ = Lage::Zurueck;
-  if (!redet_ || !ton_ || endeDa_ || voll_ >= kStuecke) return false;
+  if (!redet_ || !ton_ || endeDa_ || voll_ >= kStuecke || voll_ >= bestaetigt_ + platz_) return false;
   uint8_t* z = stueck(voll_);
   u16(z, static_cast<uint16_t>(adpcm_.wert));
   z[2] = adpcm_.stufe;

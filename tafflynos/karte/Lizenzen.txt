@@ -1,0 +1,39 @@
+TafflynOS: Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+Freie Software unter der GNU General Public License, Version 3 oder spaeter (GPL-3.0.txt). Ohne Gewaehr.
+Quelltext: https://github.com/dhartmann1979/Tafflyns/tree/main/tafflynos
+
+Darin enthalten:
+- Circle, Copyright (c) R. Stange, GPL-3.0      https://github.com/rsta2/circle
+- wpa_supplicant (hostap), Copyright (c) Jouni Malinen und andere, BSD
+- FatFs, Copyright (c) ChaN, BSD-aehnlich
+- SQLite, gemeinfrei      https://sqlite.org
+
+Eigene Werke auf dieser Karte, NICHT unter der GPL:
+- Ordner "wesen": die Figuren der Tafflyns. Copyright (c) 2026 Daniel, alle Rechte vorbehalten.
+- bootcode.bin, start*.elf, fixup*.dat: Raspberry Pi / Broadcom, siehe LICENCE.broadcom
+- bcm27*.dtb, Ordner "overlays": aus dem Linux-Kernel, GPL-2.0, siehe COPYING.linux. Quelltext: https://github.com/raspberrypi/linux
+- Ordner "firmware": Funk-Firmware von Cypress und Synaptics, siehe firmware/LIZENZ.txt
+
+Das Aufspielen auf runde Badges folgt jieli-ble-badge-research, https://github.com/ElectronicCats/jieli-ble-badge-research:
+
+MIT License
+
+Copyright (c) 2026 Electronic Cats
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

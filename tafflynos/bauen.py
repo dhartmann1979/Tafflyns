@@ -163,12 +163,10 @@ def main():
             if c == "43455":  # derselbe Inhalt, am Pi 5 fragt Circle nach diesem Namen
                 shutil.copy(f, karte / "firmware" / f"brcmfmac{c}-sdio.raspberrypi,5-model-b.{e}")
     # Bluetooth im selben Chip (bluetoothchip.cpp). Ältere Karten holen sich das selbst (aktualisieren.cpp)
-    for c in ("BCM43430A1", "SYN43430A1", "BCM43430B0", "BCM4345C0", "BCM4345C5"):
+    for c in ("BCM43430A1", "BCM43430B0", "BCM4345C0", "BCM4345C5"):
         f = lade / "firmware" / f"{c}.hcd"
-        hole(BLAU + f"debian/firmware/{'synaptics' if c[0] == 'S' else 'broadcom'}/{f.name}", f)
+        hole(BLAU + "debian/firmware/broadcom/" + f.name, f)
         shutil.copy(f, karte / "firmware")
-    hole(BLAU + "debian/firmware/synaptics/LICENSE.synaptics", lade / "LICENSE.synaptics")
-    shutil.copy(lade / "LICENSE.synaptics", karte / "firmware" / "LIZENZ-Synaptics.txt")  # zu SYN43430A1.hcd
     hole(BLAU + "debian/copyright", lade / "copyright-bluetooth")
     hole(FUNK.split("debian/")[0] + "debian/copyright", lade / "copyright")
     (karte / "firmware" / "LIZENZ.txt").write_text(funk_lizenz(lade / "copyright") + "\n" + blau_lizenz(lade / "copyright-bluetooth"))

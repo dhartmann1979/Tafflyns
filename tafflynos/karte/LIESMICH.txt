@@ -1,0 +1,26 @@
+TafflynOS fuer Raspberry Pi Zero W, Zero 2 W, 3A+, 3B, 3B+, 4B und 5
+
+1. Karte in den Pi, Strom an (am Zero W und Zero 2 W: Anschluss "PWR IN").
+2. Nach etwa 15 Sekunden mit dem WLAN "Tafflyns-Basis" verbinden (ohne Passwort).
+3. Die Seite oeffnet sich von selbst, sonst http://192.168.4.1
+4. Danach: http://tafflyns-pi.local
+
+Mit Netzwerkkabel (3B, 3B+, 4B, 5): Kabel zum Router vor dem Strom einstecken, dann
+ohne Einrichten gleich http://tafflyns-pi.local. Steckt ein Kabel, bleibt das WLAN aus.
+
+Neu einrichten: Datei wlan.conf auf dieser Karte loeschen.
+Feste IP-Adresse vertippt: Datei netz.txt loeschen, dann vergibt der Router die Adresse.
+Geht etwas nicht: protokoll.txt und protokoll-davor.txt zeigen, woran es lag (ohne Passwoerter).
+WLAN lieber am PC eintragen? Datei wlan.conf mit diesem Inhalt anlegen:
+
+country=DE
+network={
+	ssid="Name deines WLANs"
+	psk="Passwort"
+	proto=WPA2
+	key_mgmt=WPA-PSK
+}
+
+Gruene LED: kurzes Blinken jede Sekunde = Einrichten, langsames Blinken = verbindet,
+2x kurz = SD-Karte nicht lesbar, 3x kurz = Funk startet nicht (Netzwerkkabel einstecken hilft).
+Pi 5: Bei schlechtem WLAN den Bildschirm abziehen, TafflynOS braucht keinen.

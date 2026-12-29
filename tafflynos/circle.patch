@@ -35,30 +35,8 @@ index 1432685..b095d18 100644
  		break;
  
  	default:
-diff --git a/addon/wlan/emmc.c b/addon/wlan/emmc.c
-index 7ecbcd5..9ff0bd7 100644
---- a/addon/wlan/emmc.c
-+++ b/addon/wlan/emmc.c
-@@ -310,6 +310,17 @@ emmcinit(void)
- 	return 0;
- }
- 
-+/* TafflynOS: bis zum Pi 4 laeuft die Leitung zum Funkchip mit 50 statt 25 MHz, wie Linux. Am Pi 5 ist der Grundtakt nicht sicher, dort bleibt sie */
-+void
-+sdiofast(int on)
-+{
-+#if RASPPI <= 4
-+	delay(1);
-+	emmcclk(on ? SDfreqhs : SDfreq);
-+	delay(1);
-+#endif
-+}
-+
- static int
- emmcinquiry(char *inquiry, int inqlen)
- {
 diff --git a/addon/wlan/ether4330.c b/addon/wlan/ether4330.c
-index 7a42469..5dc2522 100644
+index 7a42469..5fb9d28 100644
 --- a/addon/wlan/ether4330.c
 +++ b/addon/wlan/ether4330.c
 @@ -205,6 +205,7 @@ struct Ctlr {
@@ -69,110 +47,7 @@ index 7a42469..5dc2522 100644
  	ether_event_handler_t *evhndlr;
  	void	*evcontext;
  };
-@@ -294,10 +295,9 @@ static struct {
- 	{ 0x4330, 4,	"fw_bcm40183b2.bin", config40183, 0 },
- 	{ 43362, 0,	"fw_bcm40181a0.bin", config40181, 0 },
- 	{ 43362, 1,	"fw_bcm40181a2.bin", config40181, 0 },
-+	{ 43430, 0,	"brcmfmac43430a0-sdio.bin", "brcmfmac43430a0-sdio.txt", 0 },	/* TafflynOS: AP6212 früher Banana Pi, wie brcmfmac */
- 	{ 43430, 1,	"brcmfmac43430-sdio.bin", "brcmfmac43430-sdio.txt", "brcmfmac43430-sdio.clm_blob" },
- 	{ 43430, 2,	"brcmfmac43436-sdio.bin", "brcmfmac43436-sdio.txt", "brcmfmac43436-sdio.clm_blob" },
--	// This may be necessary for newer Raspberry Pi Zero 2 W:
--	// { ???, ???,	"brcmfmac43436s-sdio.bin", "brcmfmac43436s-sdio.txt", 0 },
- #if RASPPI <= 4
- 	{ 0x4345, 6, "brcmfmac43455-sdio.bin", "brcmfmac43455-sdio.txt", "brcmfmac43455-sdio.clm_blob" },
- #else
-@@ -567,6 +567,16 @@ sdioabort(int fn)
- 	sdiowr(Fn0, Ioabort, fn);
- }
- 
-+/* TafflynOS: Der Chip steht seit sdioinit auf „High Speed“, die Leitung darf also bis 50 MHz */
-+void sdiofast(int on);
-+static void
-+linespeed(int fast)
-+{
-+	qlock(&sdiolock);
-+	sdiofast(fast);
-+	qunlock(&sdiolock);
-+}
-+
- /*
-  * Chip register and memory access via SDIO
-  */
-@@ -1198,9 +1208,32 @@ reguload(Ctlr *ctl, char *file)
- 	free(buf);
- }
- 
-+#if RASPPI == 3 && !defined TAFFLYN_LINUX
-+/*
-+ * TafflynOS: Der Zero 2 W trägt je nach Baujahr einen SYN43436S (meldet sich als 43430, Fassung 1 wie im Zero W) oder
-+ * einen SYN43436P (Fassung 2). Der erste braucht seine eigene Firmware, so auch in Raspberry Pi OS. Fehlt sie, bleibt es bei der alten
-+ */
-+int iszero2w(void);
-+static int
-+zero2wfw(Ctlr *ctl)
-+{
-+	Chan *c;
-+
-+	if(ctl->chipid != 43430 || ctl->chiprev != 1 || !iszero2w() || waserror())
-+		return 0;
-+	c = findfirmware("brcmfmac43436s-sdio.bin");
-+	cclose(c);
-+	c = findfirmware("brcmfmac43436s-sdio.txt");
-+	cclose(c);
-+	poperror();
-+	return 1;
-+}
-+#endif
-+
- static void
- fwload(Ctlr *ctl)
- {
-+	char *fwfile, *cfgfile;
- 	uchar buf[4];
- 	uint i, n;
- 
-@@ -1214,15 +1247,38 @@ fwload(Ctlr *ctl)
- 		}
- 	}
- 	ctl->regufile = firmware[i].regufile;
-+	fwfile = firmware[i].fwfile;
-+	cfgfile = firmware[i].cfgfile;
-+#if RASPPI == 3 && !defined TAFFLYN_LINUX
-+	if(zero2wfw(ctl)){
-+		fwfile = "brcmfmac43436s-sdio.bin";
-+		cfgfile = "brcmfmac43436s-sdio.txt";
-+		ctl->regufile = 0;
-+	}
-+#endif
-+	print("ether4330: %s\n", fwfile);
- 	cfgw(Clkcsr, ReqALP);
- 	while((cfgr(Clkcsr) & ALPavail) == 0)
- 		microdelay(10);
- 	memset(buf, 0, 4);
- 	sbmem(1, buf, 4, ctl->rambase + ctl->socramsize - 4);
- 	if(FWDEBUG) print("firmware load...");
--	upload(ctl, firmware[i].fwfile, 0);
-+	/* TafflynOS: upload liest alles zurück und vergleicht, das ist zugleich die Probe für den schnellen Gang */
-+	linespeed(1);
-+	if(waserror()){
-+		print("ether4330: Leitung zum Funkchip nur mit 25 MHz\n");
-+		linespeed(0);
-+		if(!waserror()){
-+			sdioabort(Fn1);
-+			poperror();
-+		}
-+		upload(ctl, fwfile, 0);
-+	}else{
-+		upload(ctl, fwfile, 0);
-+		poperror();
-+	}
- 	if(FWDEBUG) print("config load...");
--	n = upload(ctl, firmware[i].cfgfile, 1);
-+	n = upload(ctl, cfgfile, 1);
- 	n /= 4;
- 	n = (n & 0xFFFF) | (~n << 16);
- 	put4(buf, n);
-@@ -1243,20 +1299,58 @@ fwload(Ctlr *ctl)
+@@ -1243,20 +1244,53 @@ fwload(Ctlr *ctl)
   * Communication of data and control packets
   */
  
@@ -196,15 +71,10 @@ index 7a42469..5dc2522 100644
 +static void
 +halt(int bit, ulong cnt)
 +{
-+	static int faults;
 +	int i;
 +
 +	if(waserror())
 +		return;
-+	if(++faults == 20){	/* wackelt im Betrieb: lieber langsamer */
-+		print("ether4330: Leitung zum Funkchip jetzt mit 25 MHz\n");
-+		linespeed(0);
-+	}
 +	sdioabort(Fn2);
 +	cfgw(Framectl, bit);
 +	for(i = 0; i < 200 && (cfgr(cnt+1) != 0 || cfgr(cnt) != 0); i++)
@@ -233,7 +103,7 @@ index 7a42469..5dc2522 100644
  			continue;
  		}
  		ints = cfgreadl(Fn1, ctlr->sdregs + Intstatus);
-@@ -1284,6 +1378,12 @@ wlreadpkt(Ctlr *ctl)
+@@ -1284,6 +1318,12 @@ wlreadpkt(Ctlr *ctl)
  	b = allocb(2048);
  	p = (Sdpcm*)b->wp;
  	qlock(&ctl->pktlock);
@@ -246,7 +116,7 @@ index 7a42469..5dc2522 100644
  	for(;;){
  		packetrw(0, b->wp, sizeof(*p));
  		len = p->len[0] | p->len[1]<<8;
-@@ -1296,11 +1396,7 @@ wlreadpkt(Ctlr *ctl)
+@@ -1296,11 +1336,7 @@ wlreadpkt(Ctlr *ctl)
  		if(lenck != (len ^ 0xFFFF) ||
  		   len < sizeof(*p) || len > 2048){
  			print("ether4330: wlreadpkt error len %.4x lenck %.4x\n", len, lenck);
@@ -259,7 +129,7 @@ index 7a42469..5dc2522 100644
  			continue;
  		}
  		if(len > sizeof(*p))
-@@ -1308,6 +1404,7 @@ wlreadpkt(Ctlr *ctl)
+@@ -1308,6 +1344,7 @@ wlreadpkt(Ctlr *ctl)
  		b->wp += len;
  		break;
  	}
@@ -267,7 +137,7 @@ index 7a42469..5dc2522 100644
  	qunlock(&ctl->pktlock);
  	return b;
  }
-@@ -1317,7 +1414,7 @@ txstart(Ether *edev)
+@@ -1317,7 +1354,7 @@ txstart(Ether *edev)
  {
  	Ctlr *ctl;
  	Sdpcm *p;
@@ -276,7 +146,7 @@ index 7a42469..5dc2522 100644
  	int len, off;
  
  	ctl = edev->ctlr;
-@@ -1329,7 +1426,7 @@ txstart(Ether *edev)
+@@ -1329,7 +1366,7 @@ txstart(Ether *edev)
  	}
  	for(;;){
  		lock(&ctl->txwinlock);
@@ -285,7 +155,7 @@ index 7a42469..5dc2522 100644
  			//print("f");
  			unlock(&ctl->txwinlock);
  			break;
-@@ -1357,13 +1454,9 @@ txstart(Ether *edev)
+@@ -1357,13 +1394,9 @@ txstart(Ether *edev)
  		if(iodebug) dump("send", b->rp, len);
  		qlock(&ctl->pktlock);
  		if(waserror()){
@@ -301,7 +171,7 @@ index 7a42469..5dc2522 100644
  			nexterror();
  		}
  		packetrw(1, b->rp, len);
-@@ -1405,9 +1498,10 @@ rproc(void *a)
+@@ -1405,9 +1438,10 @@ rproc(void *a)
  		if(p->window != ctl->txwindow || p->fcmask != ctl->fcmask){
  			lock(&ctl->txwinlock);
  			if(p->window != ctl->txwindow){
@@ -314,7 +184,7 @@ index 7a42469..5dc2522 100644
  			}
  			if(p->fcmask != ctl->fcmask){
  				if((p->fcmask & 1<<2) == 0)
-@@ -1424,6 +1518,8 @@ rproc(void *a)
+@@ -1424,6 +1458,8 @@ rproc(void *a)
  			q = (Cmd*)(b->rp + sizeof(*p));
  			if((q->id[0] | q->id[1]<<8) != ctl->reqid)
  				break;
@@ -323,7 +193,7 @@ index 7a42469..5dc2522 100644
  			ctl->rsp = b;
  			wakeup(&ctl->cmdr);
  			continue;
-@@ -1459,6 +1555,8 @@ rproc(void *a)
+@@ -1459,6 +1495,8 @@ rproc(void *a)
  	}
  }
  
@@ -332,7 +202,7 @@ index 7a42469..5dc2522 100644
  static void
  linkdown(Ctlr *ctl)
  {
-@@ -1469,7 +1567,7 @@ linkdown(Ctlr *ctl)
+@@ -1469,7 +1507,7 @@ linkdown(Ctlr *ctl)
  #endif
  
  	edev = ctl->edev;
@@ -341,7 +211,7 @@ index 7a42469..5dc2522 100644
  		return;
  	ctl->status = Disconnected;
  	memset(ctl->bssid, 0, Eaddrlen);
-@@ -1596,6 +1694,20 @@ evstring(uint event)
+@@ -1596,6 +1634,20 @@ evstring(uint event)
  	return eventnames[event];
  }
  
@@ -362,7 +232,7 @@ index 7a42469..5dc2522 100644
  static void
  bcmevent(Ctlr *ctl, uchar *p, int len)
  {
-@@ -1613,7 +1725,7 @@ bcmevent(Ctlr *ctl, uchar *p, int len)
+@@ -1613,7 +1665,7 @@ bcmevent(Ctlr *ctl, uchar *p, int len)
  	event = nhgets(p + 6);
  	status = nhgetl(p + 8);
  	reason = nhgetl(p + 12);
@@ -371,7 +241,7 @@ index 7a42469..5dc2522 100644
  		print("ether4330: [%s] status %ld flags %#x reason %ld\n",
  			evstring(event), status, flags, reason);
  	switch(event){
-@@ -1688,11 +1800,13 @@ cmddone(void *a)
+@@ -1688,11 +1740,13 @@ cmddone(void *a)
  static void
  wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
  {
@@ -387,7 +257,7 @@ index 7a42469..5dc2522 100644
  	if(write)
  		tlen = dlen + rlen;
  	else
-@@ -1701,12 +1815,31 @@ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
+@@ -1701,12 +1755,31 @@ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
  	b = allocb(len);
  	qlock(&ctl->cmdlock);
  	if(waserror()){
@@ -421,7 +291,7 @@ index 7a42469..5dc2522 100644
  	p = (Sdpcm*)b->wp;
  	put2(p->len, len);
  	put2(p->lenck, ~len);
-@@ -1731,19 +1864,22 @@ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
+@@ -1731,19 +1804,22 @@ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
  	if(iodebug) dump("cmd", b->rp, len);
  	packetrw(1, b->rp, len);
  	ctl->txseq++;
@@ -447,7 +317,7 @@ index 7a42469..5dc2522 100644
  		error("wlcmd error");
  	}
  	if(!write)
-@@ -1925,6 +2061,10 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
+@@ -1925,6 +2001,10 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
  	wlcmdint(ctl, 3, 1);		/* DOWN */
  	wlcmdint(ctl, 20, 1);		/* SET_INFRA */
  	wlcmdint(ctl, 118, 1);		/* SET_AP */
@@ -458,7 +328,7 @@ index 7a42469..5dc2522 100644
  	wlcmdint(ctl, 30, channel);
  	wlcmdint(ctl, 2, 1);		/* UP */
  
-@@ -1944,6 +2084,7 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
+@@ -1944,6 +2024,7 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
  	/* TODO? beacon settings */
  
  	ctl->status = Connected;	/* TODO: check return code as in waitjoin() */
@@ -466,7 +336,7 @@ index 7a42469..5dc2522 100644
  }
  
  static void
-@@ -2166,6 +2307,25 @@ lproc(void *a)
+@@ -2166,6 +2247,25 @@ lproc(void *a)
  	}
  }
  
@@ -492,7 +362,7 @@ index 7a42469..5dc2522 100644
  static void
  wlinit(Ether *edev, Ctlr *ctlr)
  {
-@@ -2198,15 +2358,7 @@ wlinit(Ether *edev, Ctlr *ctlr)
+@@ -2198,15 +2298,7 @@ wlinit(Ether *edev, Ctlr *ctlr)
  		wlsetint(ctlr, "btc_mode", 1);
  		wlsetvar(ctlr, "mkeep_alive", keepalive, 11);
  	}
@@ -509,7 +379,7 @@ index 7a42469..5dc2522 100644
  	wlsetvar(ctlr, "event_msgs", eventmask, sizeof eventmask);
  	wlcmdint(ctlr, 0xb9, 0x28);	/* SET_SCAN_CHANNEL_TIME */
  	wlcmdint(ctlr, 0xbb, 0x28);	/* SET_SCAN_UNASSOC_TIME */
-@@ -2657,6 +2809,7 @@ etherbcmpnp(Ether* edev)
+@@ -2657,6 +2749,7 @@ etherbcmpnp(Ether* edev)
  	ctlr = malloc(sizeof(Ctlr));
  	memset(ctlr, 0, sizeof(Ctlr));
  	ctlr->chanid = Wifichan;
@@ -517,7 +387,7 @@ index 7a42469..5dc2522 100644
  	edev->ctlr = ctlr;
  	edev->attach = etherbcmattach;
  	edev->transmit = etherbcmtransmit;
-@@ -2672,6 +2825,24 @@ etherbcmpnp(Ether* edev)
+@@ -2672,6 +2765,24 @@ etherbcmpnp(Ether* edev)
  	return 0;
  }
  
@@ -543,7 +413,7 @@ index 7a42469..5dc2522 100644
  ether4330link(void)
  {
 diff --git a/addon/wlan/p9arch.cpp b/addon/wlan/p9arch.cpp
-index cbcf4bb..33d9336 100644
+index cbcf4bb..5863f4c 100644
 --- a/addon/wlan/p9arch.cpp
 +++ b/addon/wlan/p9arch.cpp
 @@ -3,6 +3,7 @@
@@ -554,21 +424,7 @@ index cbcf4bb..33d9336 100644
  #include <circle/dmachannel.h>
  #include <circle/bcm2712.h>
  #include <circle/memio.h>
-@@ -145,6 +146,13 @@ unsigned get_soc_stepping (void)
- 
- #endif
- 
-+#if RASPPI == 3 && !defined TAFFLYN_LINUX
-+extern "C" int iszero2w (void)	// TafflynOS, siehe ether4330.c
-+{
-+	return CMachineInfo::Get ()->GetMachineModel () == MachineModelZero2W;
-+}
-+#endif
-+
- unsigned getclkrate (unsigned clk)
- {
- #if RASPPI <= 4
-@@ -200,6 +208,22 @@ void dmastart (unsigned chan, unsigned dev, unsigned dir, void *from, void *to,
+@@ -200,6 +201,22 @@ void dmastart (unsigned chan, unsigned dev, unsigned dir, void *from, void *to,
  
  int dmawait (unsigned chan)
  {

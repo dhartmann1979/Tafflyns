@@ -18,7 +18,7 @@
 #define AUFTRAG "SD:/bruecke-auftrag.bin"
 #define FUND "SD:/bruecke-fund.bin"
 #define AP_NAME "Tafflyns-Bruecke"	// einrichten::netz() in firmware/funkbruecke
-#if defined TAFFLYN_LXFUNK && !defined TAFFLYN_H616
+#ifdef TAFFLYN_LXFUNK
 #define OHNE_FUNK			// der kleine Linux-Kern kann keinem offenen WLAN beitreten
 #endif
 

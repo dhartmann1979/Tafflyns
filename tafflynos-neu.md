@@ -1,8 +1,10 @@
-0.5.54
+0.5.55
 **Neu**
 
-- **Ein Board, zwei Aufgaben:** Der ESP32-S3 N16R8 ist jetzt mit einer Firmware entweder Funkbrücke oder TafflynOS Mini. Übernimmt ihn TafflynOS, wird er Funkbrücke. Richtest du ihn selbst über sein WLAN „Tafflyns-Bruecke“ ein, fragt er dich, was er werden soll. Später wechselst du auf der Seite der Mini oder mit der BOOT-Taste. Vorhandene Geräte bleiben, was sie sind.
-- **Funkbrücke mit rundem Display:** neue Firmware für das ESP32-C6-LCD-1.28 mit Anzeige, Leuchtring, Ton und Mikrofon. Zum Sprechen hältst du die Taste.
-- **Alte Boards:** Für Funkbrücken mit ESP32 und D1 mini gibt es keine neue Firmware mehr. Sie laufen mit ihrer letzten Fassung weiter.
+- **Kompass in Tafflyns Welt:** Unten links zeigt ein Kompass, wohin du schaust. Antippen dreht den Blick nach Norden. Wie durchsichtig er ist, stellst du unter „Aussehen“ ein, dort lässt er sich auch ganz ausschalten.
 
-Auf dem ESP32-S3 laufen Start und Wechsel. Im Test riss die Verbindung zu TafflynOS zwischendurch ab, bei der alten Firmware ebenso. Die Ursache ist noch offen. Die Firmware für das runde Display lief noch auf keinem echten Gerät.
+**Behoben**
+
+- Tafflyns Welt lud sich ab und zu von selbst neu, etwa wenn ein Tafflyn die Laune wechselte. Neues Aussehen erscheint jetzt im laufenden Bild.
+
+Geprüft im Browser, noch nicht auf einem echten Raspberry Pi oder Handy.

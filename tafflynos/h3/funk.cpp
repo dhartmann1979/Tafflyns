@@ -60,6 +60,7 @@ static int Befehl (u32int nr, u32int arg, u32int *antwort)
 	if (nr == 52 && (arg & ~0xFFu) == (1u << 31 | 7 << 9)) sd_breite (1, (arg & 3) == 2);	// Breite in Register 7 des Chips
 	return 0;
 }
+void sdiofast (int bAn) { h3_warte (1000), sd_takt (1, bAn ? 50000000 : 25000000), h3_warte (1000); }	// ether4330.c prüft und schaltet zurück
 static void Vorbereiten (int, void *, int nBlock, int nAnzahl) { s_nBlock = nBlock, s_nAnzahl = nAnzahl; }
 static void Schieben (int bSchreiben, uchar *p, int n)
 {

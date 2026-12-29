@@ -29,12 +29,14 @@ struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "musikseite.h"
 #include "kinodienst.h"
 #include "lager.h"
+#include "lernen.h"
 #include "musikdienst.h"
 #include "speicher.h"
 #include "stammbaum.h"
 #include "daten/packen.h"
 #include "chronik.h"
 #include "stammbaumseite.h"
+#include "tafflynsseite.h"
 #include "postseite.h"
 #include "postdienst.h"
 #include "zuhoeren.h"
@@ -203,6 +205,12 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	if (CMiniBasis::Get () && !strncmp (pPfad, "/mini-", 6) && !g_Zustand.bEinrichten) return CMiniBasis::Get ()->Befehl (pPfad + 6, pForm, Feld);
 	if (CFernabgleich::Get () && !strncmp (pPfad, "/basen-", 7) && !g_Zustand.bEinrichten) return CFernabgleich::Get ()->Befehl (pPfad + 7, pForm, Feld);
 	if (!strncmp (pPfad, "/post-", 6) && !g_Zustand.bEinrichten) return postdienst::Befehl (pPfad + 6, pForm, Feld);
+	if (!g_Zustand.bEinrichten && (!strcmp (pPfad, "/lernen-holen") || !strcmp (pPfad, "/nachschlagen-jetzt")))
+	{
+		char ID[12];
+		if (!Feld (pForm, "id", ID, sizeof ID)) return Nicht;
+		return pPfad[1] == 'l' ? lernen::Holen (strtoul (ID, 0, 10)) : lernen::Suchen (strtoul (ID, 0, 10));
+	}
 	if (!strncmp (pPfad, "/matrixuhr-", 11) && !g_Zustand.bEinrichten) return matrixdienst::Befehl (pPfad + 11, pForm, Feld);
 	if (!strcmp (pPfad, "/sicherung-holen"))	// auch beim Einrichten
 	{
@@ -306,7 +314,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		static char Auftrag[601];
 		if (!Feld (pForm, "id", t, sizeof t) || !Feld (pForm, "was", Was, sizeof Was) || !Feld (pForm, "auftrag", Auftrag, sizeof Auftrag)) return Nicht;
 		if (!strcmp (Auftrag, "werkseinstellungen")) return Nicht;	// das geht nur am Tafflyn selbst
-		if (atoi (Was) == 7 || atoi (Was) == 17) return Nicht;	// das macht nur der Einzug, sonst wäre das Tafflyn verloren
+		if (atoi (Was) == 7 || atoi (Was) == 10 || atoi (Was) == 17) return Nicht;	// das macht nur der Einzug, sonst wäre das Tafflyn verloren. 10: Das Tagebuch holt lernen.cpp
 		const u32 nID = strtoul (t, 0, 10);
 		CBesuch *pG = CBesuch::Get ();
 		const boolean bGast = pG && pG->Pflegbar (nID);	// lebt in der Tafflyns-App
@@ -666,7 +674,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/lernen-stand") || !strcmp (pPfad, "/lernen-blatt") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/zuhoeren-stand"))
 	{
@@ -924,6 +932,20 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		return Seite (kWeltseite, pZiel, pLaenge, ppArt);
 	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/stammbaum")) return Seite (kStammbaum, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/tafflyns")) return Seite (kTafflyns, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/lernen-stand"))
+	{
+		if (!(*pLaenge = lernen::Json ((char *) pZiel, *pLaenge))) return HTTPInternalServerError;
+		*ppArt = Json;
+		return HTTPOK;
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/lernen-blatt"))
+	{
+		char ID[12] = "", Tag[8] = "";
+		Feld (pParams, "id", ID, sizeof ID), Feld (pParams, "tag", Tag, sizeof Tag);
+		*ppArt = "application/octet-stream";
+		return (*pLaenge = lernen::Blatt (strtoul (ID, 0, 10), strtoul (Tag, 0, 10), pZiel, *pLaenge)) ? HTTPOK : HTTPNotFound;
+	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/post")) return Seite (kPostseite, pZiel, pLaenge, ppArt);
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/stammbaum-stand"))	// Zeilen, siehe stammbaum.h
 	{
@@ -940,6 +962,9 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
 	if (!strcmp (pPfad, "/kapsel.js")) return Datei ("SD:/wesen/kapsel.js", Skript, pZiel, pLaenge, ppArt);	// das Display der Tafflyns zum Bedienen, gehört zu Tafflyns Welt
+	if (!strcmp (pPfad, "/lernen.js")) return Datei ("SD:/wesen/lernen.js", Skript, pZiel, pLaenge, ppArt);	// Tagebuch, Lernkurve, Üben, Spielen: die Seiten der App
+	if (!strcmp (pPfad, "/lernen.css")) return Datei ("SD:/wesen/lernen.css", "text/css; charset=utf-8", pZiel, pLaenge, ppArt);
+	if (!strcmp (pPfad, "/lernen.wasm")) return Dateistueck ("SD:/wesen/lernen.wasm", pParams, pZiel, pLaenge, ppArt);
 	if (!strcmp (pPfad, "/wesen.js")) return Datei ("SD:/wesen/wesen.js", Skript, pZiel, pLaenge, ppArt);
 	if (!strcmp (pPfad, "/figuren.wasm")) return Dateistueck ("SD:/wesen/figuren.wasm", pParams, pZiel, pLaenge, ppArt);
 	if (!strcmp (pPfad, "/wesen.svg")) return Datei ("SD:/wesen/basis.svg", "image/svg+xml", pZiel, pLaenge, ppArt);

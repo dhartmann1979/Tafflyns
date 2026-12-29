@@ -14,7 +14,7 @@ namespace modul
 static const char Von[] = "schalter";
 static const struct { const char *pName; int nBraucht; } L[Zahl] = {
 	{"wetter", -1}, {"sprache", -1}, {"ki", Sprache}, {"google", Sprache}, {"haus", Sprache}, {"radio", -1}, {"ansage", Sprache}, {"mikro", Sprache}, {"ruf", Sprache},
-	{"mesh", -1}, {"observer", Mesh}, {"luecke", Mesh}, {"musik", -1}, {"aprs", Mesh}, {"himmel", -1}, {"zeitung", -1}, {"kino", -1}, {"flug", Wetter}};
+	{"mesh", -1}, {"observer", Mesh}, {"luecke", Mesh}, {"musik", -1}, {"aprs", Mesh}, {"himmel", -1}, {"zeitung", -1}, {"kino", -1}, {"flug", Wetter}, {"nachschlagen", -1}};
 static boolean s_bAn[Zahl], s_bGeladen;
 static u8 s_Reihe[Zahl];
 static unsigned s_nReihe;

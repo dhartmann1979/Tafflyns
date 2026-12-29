@@ -11,6 +11,8 @@
 #include "tafflyn/draht.hpp"
 #include "tafflyn/einzug.hpp"
 
+struct Lernwesen;	// module/lernplan.h
+
 class CBruecke : public CTask
 {
 public:
@@ -39,6 +41,8 @@ public:
 	unsigned Fern (u32 nTafflyn, u8 nWas, const void *pAngaben, unsigned nAngaben);
 	void FernJson (unsigned nNr, CString *pZiel);
 	boolean FernFertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsigned *pn);	// FALSE = läuft noch. Die Daten gelten bis zum nächsten Fern()
+	boolean FunkFrei (void) const;		// kein Auftrag unterwegs, kein Update: Platz für etwas, das Zeit hat
+	unsigned FuersLernen (Lernwesen *pZiel, unsigned nMax) const;	// bekannte Tafflyns auf Geräten, die gerade da sind
 	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
 	boolean Neustart (boolean bWerk);	// bWerk: auf Werkseinstellungen, danach muss sie neu gekoppelt werden
 	boolean Meldung (const char *pText);

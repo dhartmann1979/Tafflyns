@@ -125,6 +125,7 @@ jobs:
           cp quelle/build-firmware/paket/tafflyns-funkbruecke-*.bin release/
           cp modem/tafflynmesh-modem-* release/
           for f in welt.html himmel.js figuren.wasm kapsel.js; do cp "quelle/pi/karte/welt/$f" "release/TafflynOS-v$VERSION-$f"; done
+          for f in lernen.js lernen.css lernen.wasm; do cp "quelle/pi/karte/lernen/$f" "release/TafflynOS-v$VERSION-$f"; done
           python3 -I .github/skripte/pruefen.py release
           bash .github/skripte/summen.sh
           ls -l release
@@ -143,6 +144,7 @@ jobs:
             "- \`tafflyns-funkbruecke-…-v$VERSION.bin\`: Funkbrücke für leere ESP32, ab Adresse 0x0." \
             "- \`tafflynmesh-modem-….bin\`: Firmware für Funkmodems, je Board eine, ab Adresse 0x0. Modems im Heimnetz bekommen sie von selbst. Baut auf [MeshCore](https://github.com/meshcore-dev/MeshCore) auf (MIT-Lizenz)." \
             "- \`…-welt.html\`, \`…-himmel.js\`, \`…-figuren.wasm\` und \`…-kapsel.js\`: Tafflyns Welt, eigenes Werk, alle Rechte vorbehalten. Holt sich TafflynOS selbst." \
+            "- \`…-lernen.js\`, \`…-lernen.css\` und \`…-lernen.wasm\`: die Seite „Tafflyns“, eigenes Werk, alle Rechte vorbehalten. Holt sich TafflynOS selbst." \
             "- \`…-update.bin\` und \`…-kernel….img\`: holen sich die Geräte selbst." \
             "- \`SHA256SUMS….txt\` und \`….sig\`: Prüfsummen und Unterschriften, die der Funkmodems in eigenen Listen." "" \
             "Quelltext von TafflynOS: [tafflynos/](https://github.com/$GITHUB_REPOSITORY/tree/tafflynos-v$VERSION/tafflynos), GNU GPL 3 oder später." > text.md

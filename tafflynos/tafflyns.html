@@ -1,0 +1,6 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1"><title>Tafflyns</title>
+<link rel="stylesheet" href="/lernen.css"><style>main{padding:0 10px 10px}</style>
+<main><div class="reihe"><h1>Tafflyns</h1><nav id="tabs" aria-label="Seiten"><a href="#tagebuch">Tagebuch</a><a href="#lernkurve">Lernkurve</a><a href="#ueben">Üben</a><a href="#spielen">Spielen</a><a href="#nachgeschlagen">Nachgeschlagen</a><a href="/stammbaum">Stammbaum</a></nav></div>
+<nav id="leute" class="karte" aria-label="Alle Tafflyns" hidden></nav>
+<div id="s-tagebuch" hidden></div><div id="s-lernkurve" hidden></div><div id="s-ueben" hidden></div><div id="s-spielen" hidden></div><div id="s-nachgeschlagen" hidden></div></main><div id="meldungen" aria-live="polite"></div>
+<script src="/anmelden.js"></script><script>addEventListener('error',e=>{if(e.target.src?.includes('/lernen.js'))document.getElementById('meldungen').insertAdjacentHTML('beforebegin','<main><p class="karte">Diese Seite wird noch geladen. Schau in ein paar Minuten noch einmal vorbei.</p></main>')},true)</script><script type="module" src="/lernen.js"></script>

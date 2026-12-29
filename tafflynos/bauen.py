@@ -43,7 +43,7 @@ def circle(modell):
 def kernel(modell):
     c = f"CIRCLEHOME={CIRCLE[modell]}"
     los("make", "-s", "clean", c, cwd=HIER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite kinoseite stammbaumseite postseite anmelden funkkarte matrixuhr".split():
+    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite kinoseite stammbaumseite tafflynsseite postseite anmelden funkkarte matrixuhr".split():
         (HIER / f"{f}.h").unlink(missing_ok=True)
     los("make", "-s", f"-j{os.environ.get('KERNE', os.cpu_count())}", c, cwd=HIER, stdout=subprocess.DEVNULL)
     # Circle hält für das Programm 8 MB frei (circle.patch) und merkt nicht, wenn es größer wird
@@ -176,6 +176,9 @@ def beilagen(karte):
         (karte / "wesen").mkdir(exist_ok=True)
         for n in ("welt.html", "himmel.js", "figuren.wasm", "kapsel.js"):
             shutil.copy(HIER / "karte" / "welt" / n, karte / "wesen")
+        for n in ("lernen.js", "lernen.css", "lernen.wasm"):  # die Seite „Tafflyns“
+            shutil.copy(HIER / "karte" / "lernen" / n, karte / "wesen")
+        shutil.copy(HIER / "karte" / "lernen" / "LIZENZ.txt", karte / "wesen" / "LIZENZ-lernen.txt")
         shutil.copy(HIER / "karte" / "welt" / "LIZENZ.txt", karte / "wesen")
     shutil.copy(CIRCLE["3"] / "LICENSE", karte / "GPL-3.0.txt")
 

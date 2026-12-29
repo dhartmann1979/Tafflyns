@@ -403,11 +403,11 @@ static boolean Platz (unsigned nMB = 60)	// genug für die Firmware einer Fassun
 	return f_getfree (SD, &nFrei, &pF) != FR_OK || (u64) nFrei * pF->csize * 512 >= (u64) nMB << 20;
 }
 static boolean Endet (const char *p, const char *e) { const unsigned n = strlen (p), l = strlen (e); return n >= l && !strcmp (p + n - l, e); }
-static boolean Gewollt (const char *pName)	// alle Firmware für Brücken und Modems, dazu Tafflyns Welt
+static boolean Gewollt (const char *pName)	// alle Firmware für Brücken und Modems, dazu Tafflyns Welt und die Seite „Tafflyns“
 {
 	if (strlen (pName) > 100) return FALSE;
 	for (const char *p = pName; *p; p++) if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '-' || *p == '_' || *p == '.')) return FALSE;
-	return ((!strncmp (pName, "tafflyns-", 9) || !strncmp (pName, "tafflynmesh-", 12)) && (Endet (pName, ".bin") || Endet (pName, ".uf2") || Endet (pName, ".hex"))) || Endet (pName, "-welt.html") || Endet (pName, "-figuren.wasm") || Endet (pName, "-kapsel.js") || Endet (pName, "-himmel.js");
+	return ((!strncmp (pName, "tafflyns-", 9) || !strncmp (pName, "tafflynmesh-", 12)) && (Endet (pName, ".bin") || Endet (pName, ".uf2") || Endet (pName, ".hex"))) || Endet (pName, "-welt.html") || Endet (pName, "-lernen.js") || Endet (pName, "-lernen.css") || Endet (pName, "-lernen.wasm") || Endet (pName, "-figuren.wasm") || Endet (pName, "-kapsel.js") || Endet (pName, "-himmel.js");
 }
 static boolean FuerGeraete (const char *pName)	// aus dem Release der Geräte: alles außer Funkbrücken und Modems, die kommen mit TafflynOS
 {
@@ -540,7 +540,7 @@ boolean CAktualisierung::Laden (const char *pOrdner, const char *pOrt, boolean (
 			if (!bGut) bGut = Holen (Url, 900000) == 200;
 			if (bGut) Summe (m_p, m_n, s), bGut = !memcmp (s, Soll, 32) && DateiSchreiben (Pfad, m_p, m_n);
 		}
-		static const char *const Welt[] = {"welt.html", "himmel.js", "figuren.wasm", "kapsel.js"};
+		static const char *const Welt[] = {"welt.html", "himmel.js", "figuren.wasm", "kapsel.js", "lernen.js", "lernen.css", "lernen.wasm"};
 		for (const char *w : Welt)
 		{
 			CString Ende ("-"), Ziel (SD "/wesen/");

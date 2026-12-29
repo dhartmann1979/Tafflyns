@@ -7,6 +7,7 @@
 #include "funkradio.h"
 #include "datenbank.h"
 #include "kernel.h"
+#include "lernen.h"
 #include "modulschalter.h"
 #include "sprachdienst.h"
 #include "zustand.h"
@@ -432,6 +433,7 @@ void CModulDienst::Run (void)
 		if (plattform::uhrzeit ()) Galaxielauf ();
 		if (modul::An (modul::Zeitung) && plattform::uhrzeit ()) Zeitungslauf (t);
 		if (modul::An (modul::Himmel) && plattform::uhrzeit ()) Himmelslauf (t);
+		if (plattform::uhrzeit ()) lernen::Nachschlagen (m_HttpNetz, m_pNetzPuffer, PUFFER, t);
 		CScheduler::Get ()->MsSleep (50);
 	}
 }
@@ -698,7 +700,7 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 	modul::Json (&An, [] (modul::TModul m) -> boolean
 	{
 		if (m == modul::Wetter) return s_pIch->m_Wetter.ort.da ();
-		if (m == modul::Himmel) return TRUE;
+		if (m == modul::Himmel || m == modul::Nachschlagen) return TRUE;
 		if (m == modul::Flug) return s_pIch->m_Wetter.ort.da ();
 		if (m == modul::Zeitung) return s_pIch->m_Zeitung.n > 0;
 		if (m == modul::Musik) return CMusikDienst::Get () && CMusikDienst::Get ()->Fertig ();

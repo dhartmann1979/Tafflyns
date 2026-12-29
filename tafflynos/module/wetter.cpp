@@ -318,6 +318,14 @@ bool Wetter::himmel(tafflyn::Himmel& h, uint32_t jetzt) const {
   return true;
 }
 
+bool Wetter::morgen(char* z, size_t max, uint32_t jetzt) const {
+  tafflyn::Himmel h;
+  if (!himmel(h, jetzt) || h.minMorgen == tafflyn::Himmel::kOhneGrad || h.maxMorgen == tafflyn::Himmel::kOhneGrad || ortszeit(jetzt) / 86400 != ortszeit(stand_) / 86400) return false;
+  const int r = h.regenMorgen;
+  snprintf(z, max, "Morgen wird es %d bis %d Grad.%s", h.minMorgen, h.maxMorgen, r == tafflyn::Himmel::kOffen ? "" : r >= 60 ? (h.maxMorgen <= 1 ? " Vielleicht schneit es!" : " Nimm lieber einen Schirm mit!") : r < 20 ? " Es bleibt wohl trocken." : "");
+  return true;
+}
+
 static void zahl(Schreiber& s, const char* name, int v) { if (v == Wetter::kNichts) s.f(",\"%s\":null", name); else s.f(",\"%s\":%d", name, v); }
 void Wetter::json(Schreiber& s) const {
   s.f("{\"ort\":"), s.text(ort.name), s.f(",\"land\":"), s.text(ort.land), s.f(",\"stand\":%u,\"fehler\":", static_cast<unsigned>(stand_)), s.text(fehler_);

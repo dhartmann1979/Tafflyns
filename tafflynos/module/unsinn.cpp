@@ -25,6 +25,7 @@
 #include "tresor.h"
 #include "umgebung.h"
 #include "xmltext.h"
+#include "nachschlagen.h"
 #include "zeitung.h"
 
 // Die Uhr läuft bei jedem Blick weiter, so enden auch alle Fristen. Sie steht hinter dem Überlauf von 32 Bit (49,7 Tage)
@@ -136,6 +137,12 @@ static void text(const std::string& z, const uint8_t* d, size_t n) {
   k.push_back(0);
   if (z == "json") alles(Json(k.data()), 0);
   else if (z == "zeitung") { static Zeitung zg; Zeitung::Quelle q; strcpy(q.url, "https://www.zeitung.example/seite/"); char f[Zeitung::kUrl]; zg.lies(q, k.data(), 1798380000, f); }
+  else if (z == "artikel") {
+    static Nachschlag na; char a[Nachschlag::kText + 1];
+    for (uint8_t t = 0; t < Nachschlag::kThemen; ++t) { std::vector<char> c = k; if (Nachschlag::aus(t, n & 1 ? "Kochbuch/ Brot" : "Igel", c.data(), static_cast<uint32_t>(n), a) && strlen(a) > Nachschlag::kText) abort(); }
+    na.lies(k.data()); Schreiber s{aus, sizeof aus}; na.json(s);
+    if (n < Zeitung::kTitel) { Nachschlag::schlagzeile(k.data(), k.data(), a); if (strlen(a) > Nachschlag::kText) abort(); }
+  }
   else if (z == "worte") {
     char a[Zeitung::kUrl], b[60];
     Zeitung::adresse(k.data(), a, sizeof a), Zeitung::zeit(k.data()), senderbild::taugt(k.data()), senderbild::art(k.data());

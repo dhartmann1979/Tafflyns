@@ -4,12 +4,12 @@ MESHCORE ?= ../build-pi/MeshCore
 CRYPTO ?= ../build-pi/arduinolibs/libraries/Crypto
 BEARSSL ?= ../build-pi/bearssl
 SQLITE ?= ../build-pi/sqlite
-MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o aprs.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o zeitung.o umgebung.o galaxie.o flugzeuge.o radio.o senderbild.o boxen.o guss.o echo.o dlna.o etikett.o smb.o sammlung.o nasleser.o filmbau.o filmliste.o filmleser.o highlights.o streaming.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
+MESH = $(addprefix mesh/o/,tafflynmesh.o modemfunk.o mqttnetz.o aprs.o faehrmann.o tls.o mqtt.o http.o google.o sprache.o ton.o ohr.o wetter.o zeitung.o nachschlagen.o lernplan.o umgebung.o galaxie.o flugzeuge.o radio.o senderbild.o boxen.o guss.o echo.o dlna.o etikett.o smb.o sammlung.o nasleser.o filmbau.o filmliste.o filmleser.o highlights.o streaming.o tresor.o crypto_zufall.o minic.o $(notdir $(MESHCORE_CPP:.cpp=.o) $(CRYPTO_CPP:.cpp=.o) $(MESHCORE_C:.c=.o)))
 BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL)/src/*.c $(BEARSSL)/src/*/*.c))))
 POST = $(addprefix mesh/o/post/,postwerk.o bibliothek.o postamt.o poststelle.o meshcore.o funkfreunde.o siegel.o umschlag.o util.o)
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o brueckensuche.o besuch.o stammbaum.o lager.o kofferlager.o chronik.o zuhoeren.o postdienst.o gespraech.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o minibasis.o fernabgleich.o fern.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o matrixfunk.o matrixdienst.o modemupdate.o uhrdienst.o $(MESH) $(POST)
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o brueckensuche.o besuch.o stammbaum.o lernen.o lager.o kofferlager.o chronik.o zuhoeren.o postdienst.o gespraech.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o minibasis.o fernabgleich.o fern.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o matrixfunk.o matrixdienst.o modemupdate.o uhrdienst.o $(MESH) $(POST)
 EXTRAINCLUDE += -I $(SQLITE) -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
@@ -24,7 +24,7 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/post/*.o mesh/o/post/*.d mesh/o/libbear.a
 include $(if $(LINUX),linux,$(CIRCLEHOME))/Rules.mk
-web.o: matrixuhr.h postseite.h kinoseite.h stammbaumseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
+web.o: matrixuhr.h postseite.h kinoseite.h stammbaumseite.h tafflynsseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
 # Die Seiten liegen gepackt im Kernel, siehe einbetten.py
 musikseite.h: musik.html einbetten.py
 	@python3 einbetten.py kMusikseite $@ musik.html
@@ -38,6 +38,8 @@ systemseite.h: einstellungen.html einbetten.py
 	@python3 einbetten.py kSystemseite $@ einstellungen.html
 stammbaumseite.h: stammbaum.html einbetten.py
 	@python3 einbetten.py kStammbaum $@ stammbaum.html
+tafflynsseite.h: tafflyns.html einbetten.py
+	@python3 einbetten.py kTafflyns $@ tafflyns.html
 monitorseite.h: monitor.html einbetten.py
 	@python3 einbetten.py kMonitorseite $@ monitor.html
 modulseite.h: module.html einbetten.py

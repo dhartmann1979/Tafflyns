@@ -36,6 +36,7 @@ class Wetter {
   void json(Schreiber& s) const;
   // Für die Tafflyns, über die Funkbrücke. Ohne frisches Wetter nur der Ort. false = kein Ort oder keine Uhrzeit
   bool himmel(tafflyn::Himmel& h, uint32_t jetzt) const;
+  bool morgen(char* z, size_t max, uint32_t jetzt) const;  // „Morgen wird es 2 bis 7 Grad. …“ zum Vorlesen
 
  private:
   static void grund(char* z, size_t max, int status);

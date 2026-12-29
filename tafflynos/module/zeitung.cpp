@@ -120,25 +120,35 @@ void Zeitung::klartext(char* t) {
     t[n] = 0;
   }
 }
-bool Zeitung::fuerKinder(const char* titel) {
-  // Wortteile in Kleinbuchstaben. Lieber eine Meldung zu wenig: Das hier lesen Kinder
-  static const char* const kNicht[] = {
+// Wortteile in Kleinbuchstaben. Lieber ein Text zu wenig: Das hier lesen Kinder
+static const char* const kNie[] = {
     "krieg", " tote", " tot ", " tot.", "töt", "töd", " tod", "starb", "stirbt", "sterb", "leiche", "mord", "mörder", "anschlag", "terror", "attentat", "opfer", "verletzt",
     "waffen", "bombe", "rakete", "explosion", "militär", "soldat", "truppen", "angriff", "gefecht", "schlacht", "hinricht", "folter", "geisel", "entführ",
     "missbrauch", "vergewalt", "sexu", "porno", "erotik", "prostitu", "drogen", "alkohol", "suizid", "selbstmord", "gewalt", " haft", "inhaftier", "verhaft", "gefängnis",
     "verurteil", "freiheitsstrafe", "epstein", "nazi", "nationalsozial", "holocaust", "völkermord", "rassis", "absturz", "abgestürzt", "unglück", "katastroph",
-    "erdbeben", "amok", "schieß", " schüsse", "erschoss", "putsch", "krebs", "seuche", "epidemie", "skandal", "abtreib", "sklav", "blut",
+    "erdbeben", "amok", "schieß", " schüsse", "erschoss", "putsch", "krebs", "seuche", "epidemie", "skandal", "abtreib", "sklav", "blut"};
+static const char* const kNichtInMeldungen[] = {  // anderswo harmlos: „Gericht“ ist im Kochbuch etwas zu essen
     "unfall", "unfäll", "verungl", "kollision", "zusammenstoß", "überschl", "lebensgefahr", "leblos", "vermisst", "reanim", "schwer verl", "gestorben", "verstorben",
     "überfall", "überfäll", "raubüber", "räuber", "einbruch", "einbrech", "messer", "pistole", " schuss", "schüsse", "prügel", "schläger", "bedroh", "betrunken", "promille",
     "razzia", "polizei", "festgenommen", "festnahme", "staatsanwalt", "prozess", "angeklagt", "gericht", "ermittl", "großbrand", "wohnungsbrand", "brandstift", "flammen",
     "trauer", "bestatt", "todes", "nackt", "sex", "bordell", "cannabis", "kokain", "krank", "hetze", "extremis", "ukraine", "gaza", "bundeswehr", "drohne"};
-  char k[kTitel + 3];
-  size_t n = 1;
-  k[0] = ' ';
-  for (; *titel && n + 2 < sizeof k; ++titel, ++n) k[n] = k[n - 1] == '\xC3' && static_cast<uint8_t>(*titel) >= 0x80 && static_cast<uint8_t>(*titel) <= 0x9E ? static_cast<char>(*titel + 0x20) : klein(*titel);  // auch Ä Ö Ü
-  k[n++] = ' ', k[n] = 0;
-  for (const char* w : kNicht) if (strstr(k, w)) return false;
-  return true;
+bool Zeitung::fuerKinder(const char* t, bool meldung) {
+  // In Stücken, die sich überlappen, so geht auch ein langer Text
+  constexpr size_t kStueck = 200, kNoch = 40;
+  for (;;) {
+    char k[kStueck + 3];
+    size_t n = 1, l = 0;
+    k[0] = ' ';
+    for (; t[l] && l < kStueck; ++l, ++n) k[n] = k[n - 1] == '\xC3' && static_cast<uint8_t>(t[l]) >= 0x80 && static_cast<uint8_t>(t[l]) <= 0x9E ? static_cast<char>(t[l] + 0x20) : leer(t[l]) ? ' ' : klein(t[l]);  // auch Ä Ö Ü
+    if (!t[l]) k[n++] = ' ';
+    k[n] = 0;
+    for (const char* w : kNie) if (strstr(k, w)) return false;
+    if (meldung) for (const char* w : kNichtInMeldungen) if (strstr(k, w)) return false;
+    if (!t[l]) return true;
+    size_t weiter = kStueck - kNoch;
+    while (weiter > kStueck / 2 && !leer(t[weiter])) --weiter;  // am Wortanfang, sonst fände es „tot“ in „Schrotot“
+    t += weiter + 1;
+  }
 }
 // „Sun, 27 Dec 2026 14:05:00 +0100“, „27 Dec 2026 13:05 GMT“ oder „2026-12-27T14:05:00+01:00“
 uint32_t Zeitung::zeit(const char* t) {

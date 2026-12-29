@@ -5,6 +5,8 @@
 #include "einzug.h"
 #include "kernel.h"
 #include "lager.h"
+#include "lernen.h"
+#include "module/lernplan.h"
 #include "funkradio.h"
 #include "matrixdienst.h"
 #include "meshdienst.h"
@@ -120,6 +122,7 @@ void CBruecke::Takt (unsigned t)
 	if (m_Sitzung.offen ()) matrixdienst::Takt ();
 	if (m_Sitzung.offen () && t % 20 == 7) Ahnen (t);
 	if (m_Sitzung.offen () && t % 20 == 17) Sichern (t);
+	if (m_Sitzung.offen ()) lernen::Takt (t);
 	// Solange etwas fehlt, alle 5 s rufen, sonst jede Minute, damit die Liste stimmt
 	if (!m_nLetzteSuche || t - m_nLetzteSuche >= (m_Sitzung.offen () ? 60u : 5u))
 	{
@@ -818,6 +821,21 @@ boolean CBruecke::FernFertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsig
 }
 
 // Fragt die Tafflyns der Reihe nach ihrer Familie, jedes alle sechs Stunden. Ältere Firmware kennt die Frage nicht und sagt nur Nein
+boolean CBruecke::FunkFrei (void) const
+{
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	for (const TFern &F : m_Fern) if (F.nNr && !F.bFertig && t - F.nSeit <= 200) return FALSE;	// der Mensch und ein Umzug gehen vor
+	for (const TGeraet &G : m_Geraet) if (G.nID && G.nLage == 2) return FALSE;			// ein Update braucht den Funk für sich
+	return m_Sitzung.offen ();
+}
+unsigned CBruecke::FuersLernen (Lernwesen *pZiel, unsigned nMax) const
+{
+	unsigned n = 0;
+	for (unsigned i = 0; i < m_nNachbarn && n < nMax && m_Sitzung.offen (); i++)
+		for (unsigned k = 0; k < m_nBewohner; k++)
+			if (m_Nachbar[i].nID && m_Bewohner[k].nID == m_Nachbar[i].nID) { pZiel[n++] = {m_Nachbar[i].nID, m_Nachbar[i].Name[0] ? m_Nachbar[i].Name : "Tafflyn", (m_Nachbar[i].nMerkmal & 1) != 0}; break; }
+	return n;
+}
 void CBruecke::Ahnen (unsigned t)
 {
 	if (m_nAhnenNr)
@@ -868,8 +886,7 @@ void CBruecke::Sichern (unsigned t)
 		m_nSicherNr = 0;
 		return;
 	}
-	for (const TFern &F : m_Fern) if (F.nNr && !F.bFertig && t - F.nSeit <= 200) return;	// der Mensch und ein Umzug gehen vor
-	for (const TGeraet &G : m_Geraet) if (G.nID && G.nLage == 2) return;			// ein Update braucht den Funk für sich
+	if (!FunkFrei ()) return;
 	for (unsigned i = 0; i < m_nNachbarn; i++)
 	{
 		const TNachbar &N = m_Nachbar[i];

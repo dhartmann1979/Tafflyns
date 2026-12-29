@@ -25,8 +25,10 @@ canvas{display:block;width:100%;aspect-ratio:1}
 #leer{max-width:560px;margin:40px auto;text-align:center}#leer p{color:var(--l);margin-top:8px}
 @media(max-width:900px){.zwei{grid-template-columns:minmax(0,1fr)}.kopf{padding-top:12px}.kopf h1{flex-basis:100%}.wahl{width:100%}.wahl button{flex:1}#baum{padding:16px 6px 18px;gap:32px}.bk{width:23%}.bk .glas{width:min(78px,100%);border-width:3px}.bk>b{font-size:15px}.bk>span{display:none}#arten{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.bk .glas{transition:none}}
+#tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}#tabs a{all:unset;box-sizing:border-box;flex:none;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;color:var(--l);cursor:pointer;display:grid;place-items:center;white-space:nowrap}#tabs a[aria-current]{background:var(--a);color:var(--auf)}#tabs a:focus-visible{outline:3px solid var(--a);outline-offset:-3px}.zweite{padding:0 0 10px}.zweite .fort{margin-left:8px;flex:0 1 240px}.zweite .wahl{order:-1}@media(max-width:900px){#tabs a{padding:0 15px}}
 </style>
-<main><div class="kopf"><h1>Stammbaum</h1><div class="fort" id="fort" role="img" hidden><i></i></div><div class="wahl"><button id="t0">Familie</button><button id="t1">Glossar</button></div></div>
+<main><div class="kopf"><h1>Tafflyns</h1><nav class="wahl" id="tabs" aria-label="Seiten"><a href="/tafflyns#tagebuch">Tagebuch</a><a href="/tafflyns#lernkurve">Lernkurve</a><a href="/tafflyns#ueben">Üben</a><a href="/tafflyns#spielen">Spielen</a><a href="/tafflyns#nachgeschlagen">Nachgeschlagen</a><a href="/stammbaum" aria-current="page">Stammbaum</a></nav></div>
+<div class="kopf zweite"><div class="fort" id="fort" role="img" hidden><i></i></div><div class="wahl"><button id="t0">Familie</button><button id="t1">Glossar</button></div></div>
 <section id="leer" class="karte" hidden><h2></h2><p></p></section>
 <div id="familie" hidden><nav id="leute" class="karte" aria-label="Alle Tafflyns"></nav><div class="zwei"><section class="karte" id="baum" aria-label="Stammbaum"></section><aside class="karte" id="wer" aria-live="polite"></aside></div></div>
 <div id="glossar" class="zwei" hidden><section id="arten" aria-label="Alle Arten"></section><aside class="karte" id="misch"></aside></div></main>

@@ -19,7 +19,7 @@ class Zeitung {
   int n = 0;
 
   static bool adresse(const char* eingabe, char* ziel, size_t max);  // was jemand eintippt -> https://…, false = keine Adresse im Internet
-  static bool fuerKinder(const char* titel);                         // Wortliste. Sie versteht den Sinn nicht
+  static bool fuerKinder(const char* text, bool meldung = true);     // Wortliste, für Meldungen strenger. Sie versteht den Sinn nicht
   static uint32_t zeit(const char* t);                               // RSS oder Atom -> Unix, 0 = unlesbar
   static void klartext(char* t);                                     // ohne HTML, Zeichenverweise aufgelöst, eine Zeile, gültiges UTF-8. Wird nie länger
   int neu(const char* url);                                          // Platz in quelle, -1 = voll, -2 = schon da

@@ -682,7 +682,6 @@ Neue Firmware gibt es für das runde Gerät, T-Embed, T-Deck, das ESP32-S3-Board
 
 | Nicht mehr dabei | Letzte Fassung | Stattdessen |
 |---|---|---|
-| ESP32-Entwicklerboard (WROOM-32) und MINI D1 ESP32 als Basis | Tafflyns 1.24.0, holt es sich von selbst | [ESP32-S3 N16R8](#eine-firmware-zwei-aufgaben-tafflynos-mini-oder-funkbrücke) |
 | MINI D1 ESP32 und ESP32-Entwicklerboard als Funkbrücke | TafflynOS 0.5.53 | ESP32-S3 N16R8 oder [rundes Display](#funkbrücke-mit-rundem-display) |
 | Display-Basis mit 3,5 Zoll, Speicherbasis | Tafflyns 1.19.0 | [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) |
 | Poststelle mit Heltec V3, V4, T190, E290 | Tafflyns 1.19.0 | dasselbe Heltec als TafflynMesh-Modem an TafflynOS |

@@ -2544,6 +2544,14 @@ Ab TafflynOS 0.5.19 ist in **Tafflyns Welt** alles räumlich: Tafflyns, Drachen,
 
 ![Tafflyns mit Kleidung, Frisuren und Uniformen](bilder/welt/wesen.jpg)
 
+**Gemalt oder Original:** Ab TafflynOS 0.5.52 sieht die Welt aus wie gemalt: Pinselstriche auf Fell, Stein und Dächern, dicke Grashalme, Wege aus Erde und Steinplatten, einzelne rosa Bäume. Möchtest du das frühere Aussehen, tippst du unter **System**, **Tafflyns Welt** auf **Tafflyns Original**. Das gilt für alle Geräte, eine offene Welt wechselt nach wenigen Sekunden von selbst.
+
+![Links Tafflyns Original, rechts gemalt](bilder/welt/aussehen.jpg)
+
+![Die Wahl unter System, Tafflyns Welt](bilder/welt/aussehen-basis.jpg)
+
+Soll nur ein Handy oder Computer anders aussehen, wählst du es dort in der Welt oben rechts unter **Aussehen**: **Wie die Basis**, **Gemalt** oder **Original**. Wird es auf einem Gerät zu langsam, nimmt die Welt von selbst weniger Einzelheiten.
+
 **Licht und Wiese:** Ab TafflynOS 0.5.39 hat die Welt wärmeres Sonnenlicht, klarere Schatten, blühende Wiesen und dichteres Laub.
 
 **Der See spiegelt:** Ab TafflynOS 0.5.45 siehst du im Wasser, was gerade am Ufer los ist: Himmel, Häuser, Laternen, Bäume, deine Tafflyns und an Silvester das Feuerwerk. Tipp dafür auf das Schild **See**. Auf einem langsamen Gerät folgt das Spiegelbild der Bewegung etwas später, damit die Welt flüssig bleibt.

@@ -6,12 +6,18 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "tafflyn/crypto.hpp"
+
 namespace tafflyn {
 
 constexpr uint16_t kMatrixNetzId = 0xFA55;  // eigenes „Netz“: Tafflyns halten die Uhr sonst für einen Artgenossen
 constexpr uint8_t kMatrixStand = 0x75;      // Uhr an Basis
 constexpr uint8_t kMatrixSetze = 0x76;      // Basis an Uhr
-constexpr size_t kMatrixPaket = 80;         // länger ist keines
+constexpr uint8_t kMatrixAngebot = 0x77;    // Basis an Uhr: Es gibt neue Firmware
+constexpr uint8_t kMatrixHole = 0x79;       // Uhr an Basis: Diese Teile fehlen (0x78 gehört den Sicherungen)
+constexpr uint8_t kMatrixTeil = 0x7A;       // Basis an Uhr
+constexpr size_t kMatrixPaket = 80;         // länger ist keines außer kMatrixTeil
+constexpr size_t kMatrixTeilPaket = 250;
 constexpr size_t kPaketKopf = 25, kPaketMac = 8;
 
 enum UhrZeigt : uint8_t { kZeigtDatum = 1, kZeigtWetter = 2, kZeigtHunger = 4, kZeigtPost = 8, kZeigtBesuch = 16, kZeigtEi = 32, kZeigtAlles = 63 };
@@ -63,6 +69,75 @@ size_t baue(uint8_t* ziel, const UhrSetze& s, uint16_t nr, const Gruppenschluess
 bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrStand& s);
 bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrSetze& s);
 
+// ---------------------------------------------------------------- Firmware per Funk
+// Datei „tafflyns-matrixuhr-esp8266-vX.Y.Z-update.bin“: Kopf und Abbild (firmware/matrixuhr/updatedatei.py). Die Uhr holt sie der Reihe
+// nach in Blöcken, fehlende Teile fragt sie nach. Der Kopf ist unterschrieben, die Uhr prüft ihn selbst, bevor sie etwas schreibt
+constexpr size_t kUhrTeil = 192, kUhrTeile = 8, kUhrBlock = kUhrTeil * kUhrTeile;
+
+constexpr const char* kUhrBoard = "esp8266";
+
+struct UhrBildKopf {
+  static constexpr size_t kBytes = 128, kSigniert = 64;  // danach die Unterschrift: ECDSA P-256 über SHA-256, r und s
+  static constexpr uint32_t kHoechstens = 0xF0000;       // so viel passt neben die laufende Firmware
+  uint32_t version = 0, groesse = 0;        // 1.23.0 = 0x011700; Größe des Abbilds ohne Kopf
+  uint8_t sha[32] = {};
+  bool lies(const uint8_t* d);              // d fasst kBytes. false = keine Firmware für diese Uhr
+};
+uint32_t uhrVersion(const char* text);      // „1.23.0“, 0 = keine
+
+struct UhrAngebot { uint32_t basis = 0, uhr = 0, version = 0, bytes = 0; };  // bytes: die ganze Datei
+struct UhrHole { uint32_t uhr = 0, basis = 0, version = 0; uint16_t block = 0; uint8_t fehlt = 0; };
+struct UhrTeil { uint32_t basis = 0, uhr = 0, version = 0; uint16_t nr = 0; const uint8_t* daten = nullptr; size_t n = 0; };
+size_t baue(uint8_t* ziel, const UhrAngebot& a, uint16_t nr, const Gruppenschluessel& g);
+size_t baue(uint8_t* ziel, const UhrHole& h, uint16_t nr, const Gruppenschluessel& g);
+size_t baue(uint8_t* ziel, const UhrTeil& t, uint16_t nr, const Gruppenschluessel& g);  // ziel fasst kMatrixTeilPaket
+bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrAngebot& a);
+bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrHole& h);
+bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrTeil& t);          // daten zeigt in d
+
+// Was der Lader vom Gerät braucht. Stellen zählen ab dem Anfang des Abbilds
+class IUhrFlash {
+ public:
+  virtual bool echt(const uint8_t kopf[UhrBildKopf::kBytes]) = 0;       // Unterschrift
+  virtual bool schreibe(uint32_t stelle, const uint8_t* d, size_t n) = 0;  // der Reihe nach, n durch 4 teilbar
+  virtual bool lies(uint32_t stelle, uint8_t* d, size_t n) = 0;
+  virtual void uebernimm(uint32_t groesse) = 0;                         // Neustart in die neue Firmware
+ protected:
+  ~IUhrFlash() = default;
+};
+
+// Seite der Uhr
+class UhrLader {
+ public:
+  static constexpr uint32_t kStill = 30000;      // so lange kommt nichts: Schluss, beim nächsten Angebot geht es an derselben Stelle weiter
+  static constexpr uint32_t kSperre = 3600000;   // eine Datei, die nicht passt, eine Stunde lang nicht noch einmal
+  void start(uint32_t uhr, uint32_t version, IUhrFlash* flash) { uhr_ = uhr, version_ = version, flash_ = flash; }
+  void angebot(const UhrAngebot& a, uint32_t ms);
+  void teil(const UhrTeil& t, uint32_t ms);
+  size_t tick(uint8_t* ziel, const Gruppenschluessel& g, uint32_t ms);  // Länge der Anfrage, die jetzt hinaus soll. ziel fasst kMatrixPaket
+  bool laeuft() const { return lage_ != Lage::Ruhe; }
+  uint8_t prozent() const { return lage_ == Lage::Prueft ? 100 : bytes_ ? static_cast<uint8_t>(ab_ * 100ull / bytes_) : 0; }
+
+ private:
+  enum class Lage : uint8_t { Ruhe, Laedt, Prueft };
+  size_t blockBytes() const { return bytes_ - ab_ < kUhrBlock ? bytes_ - ab_ : kUhrBlock; }
+  void naechster(uint32_t ms);
+  bool fertigerBlock();
+  void verwirf(uint32_t ms);
+  IUhrFlash* flash_ = nullptr;
+  uint32_t uhr_ = 0, version_ = 0;
+  Lage lage_ = Lage::Ruhe;
+  uint32_t basis_ = 0, neu_ = 0, bytes_ = 0;     // was gerade kommt
+  uint32_t ab_ = 0;                              // alles davor ist geschrieben
+  uint8_t fehlt_ = 0, versuch_ = 0;
+  uint16_t nr_ = 0;
+  uint32_t gehoert_ = 0, gefragt_ = 0;
+  uint32_t schlecht_ = 0, schlechtMs_ = 0;
+  uint8_t soll_[32] = {};
+  Sha256 sha_;
+  alignas(4) uint8_t block_[kUhrBlock];
+};
+
 // Seite der Basis: welche Uhren ihr folgen
 class MatrixUhren {
  public:
@@ -76,6 +151,10 @@ class MatrixUhren {
     bool offen = false, blinken = false;    // noch nicht bestätigt
     bool gehoert = false;                   // seit dem Start der Basis
     uint32_t ms = 0, frage = 0, gesendet = 0, versuche = 0;
+    uint8_t bietet = 0;                     // so viele Angebote stehen aus
+    uint16_t block = 0;
+    uint8_t fehlt = 0;                      // diese Teile von block will sie noch
+    uint32_t holtMs = 0, stelle = 0;        // stelle: alles davor hat sie. 0 = holt nichts
     bool da(uint32_t jetzt) const { return gehoert && jetzt - ms < kDa; }
   };
 
@@ -90,6 +169,16 @@ class MatrixUhren {
   bool finde(uint32_t id, uint32_t ms);     // false = nicht erreichbar
   bool entferne(uint32_t id);               // Meldet sie sich wieder, ist sie wieder gekoppelt
 
+  // Firmware für die Uhren. bytes = Größe der ganzen Datei, 0 = gerade keine
+  void firmware(uint32_t version, uint32_t bytes);
+  uint32_t neue() const { return bytes_ ? neu_ : 0; }
+  bool veraltet(const Uhr& u) const { return neue() && uhrVersion(u.fw) < neu_; }
+  int prozent(const Uhr& u, uint32_t ms) const;  // -1 = holt gerade nichts
+  bool holt(uint32_t ms) const;             // irgendeine
+  // Das nächste Teil, nach dem eine Uhr gefragt hat: so oft rufen, bis 0 kommt. lies() füllt d aus der Datei, false = noch nicht da
+  using Lies = bool (*)(void* wer, uint32_t stelle, uint8_t* d, size_t n);
+  size_t teil(uint8_t* ziel, Lies lies, void* wer, uint32_t ms);  // ziel fasst kMatrixTeilPaket
+
   uint32_t fassung() const { return fassung_; }     // steigt mit allem, was die Oberfläche wissen will
   bool holeSichern() { const bool s = sichern_; sichern_ = false; return s; }
   size_t packe(uint8_t* ziel) const;        // kBytes genügen
@@ -98,6 +187,7 @@ class MatrixUhren {
  private:
   Uhr* such(uint32_t id);
   uint32_t ich_ = 0, fassung_ = 0;
+  uint32_t neu_ = 0, bytes_ = 0;
   uint16_t nr_ = 0;
   size_t n_ = 0;
   bool sichern_ = false;

@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "matrixdienst.h"
+#include "aktualisieren.h"
 #include "bruecke.h"
 #include "zustand.h"
 #include <circle/logger.h>
+#include <circle/sched/scheduler.h>
 #include <circle/timer.h>
 #include <circle/util.h>
+#include <fatfs/ff.h>
 #include <tafflyn/matrixfunk.hpp>
 
 #define DATEI "SD:/module/matrixuhr.bin"
@@ -35,17 +38,69 @@ static void Lage (void)
 	s_U.setzeId (CBruecke::Get ()->Kennung ());
 	s_U.schluessel.setze (CBruecke::Get ()->Gruppe ());
 }
+
+// ---------------------------------------------------------------- Firmware für die Uhren, aus dem Firmware-Archiv auf der SD-Karte
+static CString s_Datei;
+static boolean Stueck (u32 nStelle, u8 *p, unsigned n)
+{
+	FIL D;
+	UINT nDa = 0;
+	if (f_open (&D, s_Datei, FA_READ) != FR_OK) return FALSE;
+	const boolean bGut = f_lseek (&D, nStelle) == FR_OK && f_read (&D, p, n, &nDa) == FR_OK && nDa == n;
+	f_close (&D);
+	return bGut;
+}
+static void Nachsehen (void)
+{
+	CString Ordner, Fassung;
+	FILINFO I;
+	u8 k[tafflyn::UhrBildKopf::kBytes];
+	tafflyn::UhrBildKopf K;
+	if (CAktualisierung::GeraeteOrdner (&Ordner, &Fassung))
+	{
+		s_Datei = Ordner, s_Datei.Append ("/tafflyns-matrixuhr-esp8266-v"), s_Datei.Append (Fassung), s_Datei.Append ("-update.bin");
+		if (f_stat (s_Datei, &I) == FR_OK && Stueck (0, k, sizeof k) && K.lies (k) && K.groesse + sizeof k == I.fsize) return s_U.firmware (K.version, I.fsize);
+	}
+	s_U.firmware (0, 0);
+}
+static bool Lies (void *, uint32_t nStelle, uint8_t *p, size_t n)
+{
+	static u8 b[tafflyn::kUhrBlock];		// ein Block auf einmal, nicht achtmal die Datei öffnen
+	static u32 nVon = 0, nFuer = 0;
+	static unsigned nDa = 0;
+	const u32 nAb = nStelle - nStelle % sizeof b;
+	if (nFuer != s_U.neue () || nVon != nAb || !nDa)
+	{
+		nVon = nAb, nFuer = s_U.neue (), nDa = sizeof b;
+		FILINFO I;
+		if (f_stat (s_Datei, &I) != FR_OK || I.fsize <= nAb) return nDa = 0, false;
+		if (I.fsize - nAb < nDa) nDa = I.fsize - nAb;
+		if (!Stueck (nAb, b, nDa)) return nDa = 0, false;
+	}
+	if (nStelle - nVon + n > nDa) return false;
+	memcpy (p, b + nStelle - nVon, n);
+	return true;
+}
+
 boolean Funk (const u8 *p, unsigned n)
 {
 	if (n < 8 || (p[6] | p[7] << 8) != tafflyn::kMatrixNetzId) return FALSE;
 	Lage ();
 	s_U.paket (p, n, Ms ());
 	Sichern ();
+	u8 z[tafflyn::kMatrixTeilPaket];
+	while (const unsigned l = s_U.teil (z, Lies, 0, Ms ()))
+	{
+		CBruecke::Get ()->Funk (z, l);
+		CScheduler::Get ()->MsSleep (3);	// so lange braucht der Funk für eins, mehr stauen sich nur in der Brücke
+	}
 	return TRUE;
 }
 void Takt (void)
 {
 	Lage ();
+	static u32 nGesehen = 0;
+	if (s_U.zahl () && !s_U.holt (Ms ()) && (!nGesehen || Ms () - nGesehen >= 60000)) nGesehen = Ms () | 1, Nachsehen ();
 	u8 z[tafflyn::kMatrixPaket];
 	if (const unsigned n = s_U.tick (Ms (), z)) CBruecke::Get ()->Funk (z, n);
 }
@@ -63,6 +118,12 @@ void Json (CString *pZiel)
 		T.Format ("%s{\"id\":\"%08X\",\"fw\":", i ? "," : "", (unsigned) u.id);
 		pZiel->Append (T);
 		JsonText (pZiel, u.fw);
+		if (const int k = s_U.prozent (u, ms); k >= 0 || (s_U.veraltet (u) && u.da (ms)))
+		{
+			const unsigned v = s_U.neue ();
+			T.Format (",\"neu\":\"%u.%u.%u\",\"prozent\":%d", v >> 16, v >> 8 & 255, v & 255, k);
+			pZiel->Append (T);
+		}
 		T.Format (",\"da\":%s,\"vor\":%d,\"offen\":%s,\"hell\":%u,\"nacht\":%u,\"von\":%u,\"bis\":%u,\"zeigt\":%u,\"gedreht\":%s,\"spass\":%s}", u.da (ms) ? "true" : "false", u.gehoert ? (int) ((ms - u.ms) / 1000) : -1,
 			  u.offen ? "true" : "false", u.soll.hell, u.soll.nachtAus ? 1 : 0, u.soll.von, u.soll.bis, u.soll.zeigt, u.soll.gedreht ? "true" : "false", u.soll.ernst ? "false" : "true");
 		pZiel->Append (T);

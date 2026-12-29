@@ -373,6 +373,21 @@ static unsigned TafflynsFassungen (unsigned *v, unsigned nMax)	// dasselbe für 
 	Absteigend (v, n);
 	return n;
 }
+boolean CAktualisierung::GeraeteOrdner (CString *pOrdner, CString *pFassung)
+{
+	unsigned v[32];
+	const unsigned n = TafflynsFassungen (v, 32);
+	for (unsigned i = 0; i < n; i++)
+	{
+		VersionText (pFassung, v[i]);
+		*pOrdner = VORRAT "/" TAFFLYNS, pOrdner->Append (*pFassung);
+		CString F (*pOrdner);
+		F.Append ("/fertig.txt");
+		FILINFO I;
+		if (f_stat (F, &I) == FR_OK) return TRUE;
+	}
+	return FALSE;
+}
 // Einen Ordner legt nur an, wer hier auch gelaufen ist. Die Vorversion ist darum die höchste Nummer unter der eigenen
 static unsigned Vorversion (const unsigned *v, unsigned n) { for (unsigned i = 0; i < n; i++) if (v[i] < Version (TAFFLYN_VERSION)) return v[i]; return 0; }
 static boolean Platz (unsigned nMB = 60)	// genug für die Firmware einer Fassung

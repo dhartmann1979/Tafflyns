@@ -104,6 +104,132 @@ bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrSetze& s) {
   return true;
 }
 
+size_t baue(uint8_t* ziel, const UhrAngebot& a, uint16_t nr, const Gruppenschluessel& g) {
+  uint8_t* p = ziel + kPaketKopf;
+  w32(p, a.version), w32(p + 4, a.bytes);
+  return fertig(ziel, kMatrixAngebot, a.basis, a.uhr, nr, 8, g);
+}
+size_t baue(uint8_t* ziel, const UhrHole& h, uint16_t nr, const Gruppenschluessel& g) {
+  uint8_t* p = ziel + kPaketKopf;
+  w32(p, h.version), w16(p + 4, h.block), p[6] = h.fehlt;
+  return fertig(ziel, kMatrixHole, h.uhr, h.basis, nr, 7, g);
+}
+size_t baue(uint8_t* ziel, const UhrTeil& t, uint16_t nr, const Gruppenschluessel& g) {
+  uint8_t* p = ziel + kPaketKopf;
+  w32(p, t.version), w16(p + 4, t.nr);
+  if (p + 6 != t.daten) memcpy(p + 6, t.daten, t.n);
+  return fertig(ziel, kMatrixTeil, t.basis, t.uhr, nr, 6 + t.n, g);
+}
+bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrAngebot& a) {
+  if (!meins(d, n, kMatrixAngebot) || !g.echt(d, n) || d[24] < 8) return false;
+  const uint8_t* p = d + kPaketKopf;
+  a.basis = u32(d + 8), a.uhr = u32(d + 20), a.version = u32(p), a.bytes = u32(p + 4);
+  return true;
+}
+bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrHole& h) {
+  if (!meins(d, n, kMatrixHole) || !g.echt(d, n) || d[24] < 7) return false;
+  const uint8_t* p = d + kPaketKopf;
+  h.uhr = u32(d + 8), h.basis = u32(d + 20), h.version = u32(p), h.block = u16(p + 4), h.fehlt = p[6];
+  return true;
+}
+bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrTeil& t) {
+  if (!meins(d, n, kMatrixTeil) || !g.echt(d, n) || d[24] < 7) return false;
+  const uint8_t* p = d + kPaketKopf;
+  t.basis = u32(d + 8), t.uhr = u32(d + 20), t.version = u32(p), t.nr = u16(p + 4), t.daten = p + 6, t.n = d[24] - 6u;
+  return true;
+}
+
+// ---------------------------------------------------------------- Firmware
+
+uint32_t uhrVersion(const char* t) {
+  uint32_t v = 0;
+  for (int i = 0; i < 3; ++i) {
+    uint32_t z = 0, n = 0;
+    for (; *t >= '0' && *t <= '9' && n < 3; ++t, ++n) z = z * 10 + static_cast<uint32_t>(*t - '0');
+    if (!n || z > 255 || (i < 2 && *t++ != '.')) return 0;
+    v = v << 8 | z;
+  }
+  return *t ? 0 : v;
+}
+
+bool UhrBildKopf::lies(const uint8_t* d) {
+  if (memcmp(d, "TFMU", 4) || u16(d + 4) != 1 || u16(d + 6) != kBytes || memcmp(d + 48, "esp8266\0\0\0\0\0\0\0\0", 16)) return false;
+  const uint32_t v = u32(d + 8), g = u32(d + 12);
+  if (!v || v >> 24 || g < 4096 || g > kHoechstens || g % 4) return false;
+  version = v, groesse = g;
+  memcpy(sha, d + 16, 32);
+  return true;
+}
+
+void UhrLader::angebot(const UhrAngebot& a, uint32_t ms) {
+  if (!flash_ || a.uhr != uhr_ || lage_ != Lage::Ruhe || a.version <= version_) return;
+  if (a.bytes <= UhrBildKopf::kBytes || a.bytes > UhrBildKopf::kHoechstens + UhrBildKopf::kBytes) return;
+  if (schlecht_ == a.version && ms - schlechtMs_ < kSperre) return;
+  if (a.version != neu_ || a.bytes != bytes_) ab_ = 0, neu_ = a.version, bytes_ = a.bytes;
+  basis_ = a.basis, lage_ = Lage::Laedt, gehoert_ = ms;
+  naechster(ms);
+}
+
+void UhrLader::naechster(uint32_t ms) {
+  const size_t teile = (blockBytes() + kUhrTeil - 1) / kUhrTeil;
+  fehlt_ = static_cast<uint8_t>((1u << teile) - 1);
+  versuch_ = 0, gefragt_ = ms - 5000;            // sofort fragen
+}
+
+void UhrLader::verwirf(uint32_t ms) {
+  schlecht_ = neu_, schlechtMs_ = ms;
+  lage_ = Lage::Ruhe, ab_ = neu_ = bytes_ = 0;
+}
+
+bool UhrLader::fertigerBlock() {
+  const size_t n = blockBytes();
+  if (ab_) return flash_->schreibe(ab_ - UhrBildKopf::kBytes, block_, n);
+  UhrBildKopf k;
+  if (!k.lies(block_) || k.version != neu_ || k.groesse + UhrBildKopf::kBytes != bytes_ || !flash_->echt(block_)) return false;
+  memcpy(soll_, k.sha, 32);
+  return flash_->schreibe(0, block_ + UhrBildKopf::kBytes, n - UhrBildKopf::kBytes);
+}
+
+void UhrLader::teil(const UhrTeil& t, uint32_t ms) {
+  if (lage_ != Lage::Laedt || t.uhr != uhr_ || t.basis != basis_ || t.version != neu_ || t.nr / kUhrTeile != ab_ / kUhrBlock) return;
+  const size_t i = t.nr % kUhrTeile, stelle = i * kUhrTeil;
+  if (!(fehlt_ >> i & 1) || t.n != (blockBytes() - stelle < kUhrTeil ? blockBytes() - stelle : kUhrTeil)) return;
+  memcpy(block_ + stelle, t.daten, t.n);
+  fehlt_ &= static_cast<uint8_t>(~(1u << i));
+  gehoert_ = gefragt_ = ms, versuch_ = 0;        // solange etwas kommt, fragt sie nicht dazwischen
+  if (fehlt_) return;
+  if (!fertigerBlock()) return verwirf(ms);
+  ab_ += blockBytes();
+  if (ab_ < bytes_) return naechster(ms);
+  lage_ = Lage::Prueft, ab_ = 0, sha_ = Sha256();  // zurücklesen: Es zählt, was wirklich im Flash steht
+}
+
+size_t UhrLader::tick(uint8_t* ziel, const Gruppenschluessel& g, uint32_t ms) {
+  if (lage_ == Lage::Prueft) {
+    const uint32_t alles = bytes_ - UhrBildKopf::kBytes;
+    const size_t n = alles - ab_ < kUhrBlock ? alles - ab_ : kUhrBlock;
+    if (!flash_->lies(ab_, block_, n)) { verwirf(ms); return 0; }
+    sha_.update(block_, n);
+    ab_ += static_cast<uint32_t>(n);
+    if (ab_ < alles) return 0;
+    uint8_t ist[32];
+    sha_.final(ist);
+    const bool gut = gleichKonstant(ist, soll_, 32);
+    verwirf(ms);                                 // auch wenn der Neustart ausbleibt, nicht gleich noch einmal
+    if (gut) flash_->uebernimm(alles);
+    return 0;
+  }
+  if (lage_ != Lage::Laedt) return 0;
+  if (ms - gehoert_ >= kStill) { lage_ = Lage::Ruhe; return 0; }
+  const uint32_t warten = versuch_ < 2 ? 250 : versuch_ < 6 ? 500 : 2000;
+  if (ms - gefragt_ < warten) return 0;
+  gefragt_ = ms;
+  if (versuch_ < 255) ++versuch_;
+  UhrHole h;
+  h.uhr = uhr_, h.basis = basis_, h.version = neu_, h.block = static_cast<uint16_t>(ab_ / kUhrBlock), h.fehlt = fehlt_;
+  return baue(ziel, h, ++nr_, g);
+}
+
 // ---------------------------------------------------------------- Basis
 
 MatrixUhren::Uhr* MatrixUhren::such(uint32_t id) {
@@ -112,7 +238,17 @@ MatrixUhren::Uhr* MatrixUhren::such(uint32_t id) {
 }
 
 bool MatrixUhren::paket(const uint8_t* d, size_t n, uint32_t ms) {
-  if (!meins(d, n, kMatrixStand) && !meins(d, n, kMatrixSetze)) return false;
+  if (n < kPaketKopf + kPaketMac || u16(d + 6) != kMatrixNetzId) return false;
+  if (d[3] == kMatrixHole) {
+    UhrHole h;
+    Uhr* u;
+    if (!ich_ || !lies(d, n, schluessel, h) || h.basis != ich_ || !(u = such(h.uhr)) || h.version != neue()) return true;
+    const uint32_t stelle = h.block * static_cast<uint32_t>(kUhrBlock);
+    if (stelle >= bytes_) return true;
+    if (prozent(*u, ms) != static_cast<int>(stelle * 100ull / bytes_)) ++fassung_;
+    u->block = h.block, u->fehlt = h.fehlt, u->stelle = stelle, u->holtMs = ms ? ms : 1;
+    return true;
+  }
   UhrStand s;
   if (!ich_ || !lies(d, n, schluessel, s)) return true;
   Uhr* u = such(s.uhr);
@@ -135,6 +271,7 @@ bool MatrixUhren::paket(const uint8_t* d, size_t n, uint32_t ms) {
     anders = merken = true;
   }
   anders |= !u->da(ms);
+  if (uhrVersion(s.fw) < neue() && prozent(*u, ms) < 0) u->bietet = 1;
   if (u->gesendet && s.frage != u->frage) u->blinken = false;  // angekommen
   u->gehoert = true, u->ms = ms, u->frage = s.frage;
   if (strcmp(u->fw, s.fw)) memcpy(u->fw, s.fw, sizeof u->fw), anders = merken = true;
@@ -150,6 +287,15 @@ bool MatrixUhren::paket(const uint8_t* d, size_t n, uint32_t ms) {
 size_t MatrixUhren::tick(uint32_t ms, uint8_t* ziel) {
   for (size_t i = 0; i < n_; ++i) {
     Uhr& u = u_[i];
+    if (u.holtMs && prozent(u, ms) < 0) u.holtMs = 0, u.fehlt = 0, ++fassung_;
+    if (u.bietet) {
+      u.bietet = 0;
+      if (veraltet(u)) {
+        UhrAngebot a;
+        a.basis = ich_, a.uhr = u.id, a.version = neu_, a.bytes = bytes_;
+        return baue(ziel, a, ++nr_, schluessel);
+      }
+    }
     if (!(u.offen || u.blinken) || !u.da(ms)) continue;
     if (u.gesendet && ms - u.gesendet < (u.versuche < 10 ? kNochmal : kSelten)) continue;
     if (u.versuche >= 10) u.blinken = false;  // wer jetzt noch blinkt, sucht keiner mehr
@@ -158,6 +304,38 @@ size_t MatrixUhren::tick(uint32_t ms, uint8_t* ziel) {
     UhrSetze s;
     s.basis = ich_, s.uhr = u.id, s.frage = u.frage, s.e = u.soll, s.blinken = u.blinken;
     return baue(ziel, s, ++nr_, schluessel);
+  }
+  return 0;
+}
+
+void MatrixUhren::firmware(uint32_t version, uint32_t bytes) {
+  if (version == neu_ && bytes == bytes_) return;
+  neu_ = version, bytes_ = bytes;
+  for (size_t i = 0; i < n_; ++i) u_[i].holtMs = 0, u_[i].fehlt = 0, u_[i].bietet = 0;
+  ++fassung_;
+}
+int MatrixUhren::prozent(const Uhr& u, uint32_t ms) const {
+  return u.holtMs && bytes_ && ms - u.holtMs < 20000 ? static_cast<int>(u.stelle * 100ull / bytes_) : -1;
+}
+bool MatrixUhren::holt(uint32_t ms) const {
+  for (size_t i = 0; i < n_; ++i) if (prozent(u_[i], ms) >= 0) return true;
+  return false;
+}
+size_t MatrixUhren::teil(uint8_t* ziel, Lies lies, void* wer, uint32_t ms) {
+  for (size_t i = 0; i < n_; ++i) {
+    Uhr& u = u_[i];
+    if (!u.fehlt || prozent(u, ms) < 0) continue;
+    size_t t = 0;
+    while (!(u.fehlt >> t & 1)) ++t;
+    const uint32_t stelle = u.stelle + static_cast<uint32_t>(t * kUhrTeil);
+    if (stelle >= bytes_) { u.fehlt = 0; continue; }
+    UhrTeil p;
+    uint8_t* d = ziel + kPaketKopf + 6;
+    p.n = bytes_ - stelle < kUhrTeil ? bytes_ - stelle : kUhrTeil;
+    if (!lies(wer, stelle, d, p.n)) continue;
+    u.fehlt &= static_cast<uint8_t>(~(1u << t));
+    p.basis = ich_, p.uhr = u.id, p.version = neu_, p.nr = static_cast<uint16_t>(u.block * kUhrTeile + t), p.daten = d;
+    return baue(ziel, p, ++nr_, schluessel);
   }
   return 0;
 }

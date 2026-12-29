@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Menü der LED-Matrix-Uhr (docs/63-matrix-uhr.md), eine Datei für TafflynOS und Mini-Basis. Es gibt sie nur mit gekoppelter Uhr.
 //   const m = matrixuhr(element, tu);  m.zeige(uhren);  tu(was, felder) schickt „setze“, „finden“ oder „weg“ an die Basis
-// uhren: [{id, name, fw, da, vor, offen, hell, nacht, von, bis, zeigt, gedreht, spass}], Bits von zeigt wie UhrZeigt in matrixfunk.hpp
+// uhren: [{id, name, fw, da, vor, offen, hell, nacht, von, bis, zeigt, gedreht, spass, neu, prozent}], neu und prozent nur, wenn Firmware aussteht (-1: noch nicht unterwegs), Bits von zeigt wie UhrZeigt in matrixfunk.hpp
 globalThis.matrixuhr = (() => {
   // Schrift und Bilder wie in firmware/matrixuhr/matrixuhr.cpp
   const GROSS = { 0: [6, 9, 9, 9, 9, 9, 6], 1: [2, 6, 2, 2, 2, 2, 7], 2: [6, 9, 1, 2, 4, 8, 15], 3: [6, 9, 1, 6, 1, 9, 6], 4: [9, 9, 9, 15, 1, 1, 1], 5: [15, 8, 14, 1, 1, 9, 6], 6: [6, 9, 8, 14, 9, 9, 6], 7: [15, 1, 1, 2, 2, 4, 4], 8: [6, 9, 9, 6, 9, 9, 6], 9: [6, 9, 9, 7, 1, 9, 6] };
@@ -66,6 +66,7 @@ globalThis.matrixuhr = (() => {
       const u = ist();
       if (fehler) return `<span class="rot">${e(fehler)}</span>`;
       if (!u.da) return `<span class="rot">Nicht erreichbar.</span> ${u.vor < 0 ? 'Seit dem Neustart der Basis noch nicht gehört.' : `Zuletzt gehört ${dauer(u.vor)}.`}`;
+      if (u.prozent >= 0) return `Neue Firmware ${e(u.neu)} kommt per Funk, ${e(u.prozent)} %. Danach startet die Uhr neu.`;
       return u.offen || eigen ? 'Ich gebe es an die Uhr weiter …' : '<span class="gut">Verbunden.</span> Alles übernommen.';
     }
     function male() {

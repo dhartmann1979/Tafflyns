@@ -29,6 +29,7 @@ public:
 	const char *Zurueck (void);			// zur Vorversion. Leer = es geht los
 	void Raeume (void) { m_bRaeumen = TRUE; }	// alles außer der laufenden Fassung und der davor
 	void Json (CString *pZiel);
+	static boolean GeraeteOrdner (CString *pOrdner, CString *pFassung);	// neueste Firmware der Geräte, die ganz auf der SD-Karte liegt
 	static void VorratJson (CString *pZiel);	// was auf der SD-Karte liegt, neueste Fassung zuerst
 
 private:

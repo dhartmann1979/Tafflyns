@@ -207,6 +207,14 @@ Ab Version 1.10.0 siehst du dein Tafflyn in der App als echten Körper mit Fell,
 
 Ab Version 1.11.0 gilt das auch für das runde Gerät, das T-Deck und das T-Embed. Nach dem Einschalten siehst du dort erst kurz die gezeichnete Fassung, bis der Körper fertig gerechnet ist. Auf allen anderen Boards bleiben die Tafflyns gezeichnet. Stürzt das Gerät zweimal ab, zeigt es von selbst wieder die gezeichnete Fassung, bis du es ganz ausschaltest.
 
+Ab Version 1.22.0 sind die Tafflyns auf diesen drei Geräten **so scharf wie das Display**, mit klaren Mustern, Schuppen und Fell. Vorher wurden sie kleiner gerechnet und vergrößert, am runden Gerät nur halb so groß. Schafft ein Gerät das nicht schnell genug, rechnet es von selbst etwas gröber.
+
+<img src="bilder/geraete/schaerfer-rund.jpg" width="100%">
+
+<img src="bilder/geraete/schaerfer-t-deck.jpg" width="100%">
+
+*Ausschnitte vom runden Gerät und vom T-Deck, vergrößert. Am PC aufgenommen, auf echten Geräten noch nicht geprüft.*
+
 Ab Version 1.18.0 sind auch die **Eier** räumlich, überall dort, wo die Tafflyns es sind, in TafflynOS ab 0.5.48. Die Schale zeigt, was darin steckt: Schuppen, Fell, Kristall oder Glut. Das Ei wendet sich langsam hin und her, so siehst du mehr vom Muster. Kurz vor dem Schlupf bekommt es Risse, erst einen, dann mehr, und zuletzt leuchtet es golden heraus.
 
 Ab Version 1.16.0 sind auf diesen drei Geräten auch die kleinen Ansichten räumlich und bewegt: Freunde-Radar, Freundesliste, Sammelkarten, Karte, Tagebuch und Menü. Alle Wesen haben weichere Kanten. Fasst du das Gerät eine halbe Minute nicht an, stehen die Kleinen auf ruhigen Seiten fast still, das spart Akku. Sind sehr viele Freunde da, bleiben einige gezeichnet, je nach freiem Speicher.
@@ -3125,8 +3133,14 @@ Grün ist gut, orange brauchbar, rot knapp. Gestrichelte Strecken wurden bisher 
 **APRS** ist das weltweite Positionsnetz der Funkamateure. Ab Werk ist es aus.
 
 1. Schalte unter **System**, **Module** das Modul **APRS** ein.
-2. Trag im Funkland unter **APRS** dein Rufzeichen und den Passcode ein. Ohne Passcode hörst du nur zu.
-3. Wähl aus, was gemeldet wird. **APRS ist öffentlich:** Name, Ort und Empfang kann weltweit jeder sehen. Deine eigene Station steht dort auf etwa einen Kilometer genau. Teilnehmer meldet die Basis nur, wenn du es einschaltest.
+2. Trag im Funkland unter **APRS** dein Rufzeichen ein, zum Beispiel `DL1ABC-10`.
+3. Hast du schon einen Passcode, trag ihn dazu ein. Sonst setz das Häkchen bei **Das Rufzeichen ist mir zugeteilt** und tipp auf **Erstellen**: Die Basis rechnet ihn aus dem Rufzeichen aus. Ohne Passcode hörst du nur zu.
+4. Wähl aus, was gemeldet wird. **APRS ist öffentlich:** Name, Ort und Empfang kann weltweit jeder sehen. Deine eigene Station steht dort auf etwa einen Kilometer genau. Teilnehmer meldet die Basis nur, wenn du es einschaltest.
+5. Tipp auf **Speichern**.
+
+![Rufzeichen eintragen und Passcode erstellen](bilder/funkland/aprs-einrichten.png)
+
+Ein Rufzeichen kann die Basis nicht erfinden. In Deutschland teilt es dir die [Bundesnetzagentur](https://www.bundesnetzagentur.de/amateurfunk) nach der Amateurfunkprüfung zu.
 
 Danach siehst du Stationen in deiner Umgebung mit allem, was sie melden: Akku, Temperatur, Wind, Luftfeuchte und mehr.
 

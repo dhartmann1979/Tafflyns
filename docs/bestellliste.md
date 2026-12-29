@@ -16,6 +16,7 @@
 |  | [Mini-Basis mit Display und Sprache](#mini-basis-mit-display-und-sprache) | Basis mit Gesicht, Ohren und Stimme | einfache Basis und Zubehör | ungetestet |
 | <img src="bilder/geraete/display-basis.png" width="40" alt=""> | [Display-Basis](#display-basis-35-zoll) | Basis mit Touch und Akku | 98 € | ungetestet |
 | <img src="bilder/marke/tafflynos-icon.png" width="40" alt=""> | [TafflynOS mit Funkbrücke](#tafflynos-mit-funkbrücke) | Basis auf dem Raspberry Pi | wechselt | **läuft** auf dem Pi 4 |
+|  | [Brücke mit rundem Auge](#brücke-mit-rundem-auge) | Funkbrücke mit rundem Display, Licht und Stimme | nicht geprüft | ungetestet |
 | <img src="bilder/geraete/poststelle.png" width="40" alt=""> | [Poststelle](#poststelle-heltec-e290) | Modul: Briefe über LoRa | 45 bis 81 € | als Modul ungetestet |
 | <img src="bilder/geraete/postkasten.png" width="40" alt=""> | [Postkasten](#postkasten) | Modul: leuchtet bei Post | 21 oder 59 € | ungetestet |
 | <img src="bilder/geraete/speicherbasis.png" width="40" alt=""> | [Speicherbasis](#speicherbasis) | Modul: Lager auf microSD | 39 € | ungetestet |
@@ -68,7 +69,7 @@ Dasselbe Board wie bei der [einfachen Basis](#einfache-basis), N16R8 oder N8R8.
 
 ## Sprach-Brücke
 
-Board, Mikrofon, Verstärker und Lautsprecher wie bei der [Sprachstation](#sprachstation), aber nur mit **N16R8**, zwei USB-C-Buchsen und angelöteten Stiftleisten. Der Lautsprecher muss rund sein, 40 mm Durchmesser und höchstens 20 mm hoch. Dazu:
+Board, Mikrofon, Verstärker und Lautsprecher wie bei der [Sprachstation](#sprachstation), aber nur mit **N16R8**, zwei USB-C-Buchsen und angelöteten Stiftleisten. Ins Gehäuse passt der flache Lautsprecher **Waveshare 2030 Typ B** (20 × 30 × 6,8 mm, Link bei der [Brücke mit rundem Auge](#brücke-mit-rundem-auge)) oder ein runder mit 40 mm Durchmesser und höchstens 20 mm Höhe. Dazu:
 
 | Teil | Worauf achten |
 |---|---|
@@ -76,6 +77,27 @@ Board, Mikrofon, Verstärker und Lautsprecher wie bei der [Sprachstation](#sprac
 | LED-Streifen WS2812, 5 V, 5 mm breit, 166 LEDs je Meter | gebraucht werden 8 LEDs, ohne Silikonhülle |
 | Widerstand 330 Ohm | in die Datenleitung des Streifens |
 | 5-V-Netzteil mit Kabel, höchstens 6 mm dick | nur für den Streifen, 1 A genügt |
+
+## Brücke mit rundem Auge
+
+> Links vom 29.12.2026 aus der Suche bei Amazon.de. **Preis, Lieferbarkeit, Prime und Maße sind nicht geprüft**, sieh vor dem Kauf selbst nach.
+
+Für den [Kopf mit rundem Display](bauanleitung.md#brücke-mit-rundem-auge). Alles ungetestet.
+
+| Teil | Wo bestellen | Worauf achten |
+|---|---|---|
+| Board **ESP32-C6-LCD-1.28** | [Amazon, diymore](https://www.amazon.de/dp/B0HL847ZVY) | **ohne** Metallgehäuse und mit 14-poligem Kabel (SH1.0). Ob das Kabel beiliegt, steht im Angebot |
+| Lautsprecher **Waveshare 2030 Typ B**, 8 Ohm, 2 W | [Amazon](https://www.amazon.de/Waveshare-Speaker-2W-Compact-Connector/dp/B0D9B7LQHK) | 20 × 30 × 6,8 mm. Den Stecker schneidest du ab |
+| Mikrofon **INMP441** | [Amazon, 3 Stück](https://www.amazon.de/dp/B09G4RNT3G) | runde Platine, 14 mm |
+| Verstärker **MAX98357A** | [Amazon, 3 Stück](https://www.amazon.de/AZDelivery-I2S-Class-Amplifier-Breakout/dp/B09PL8XKPX) | höchstens 21 × 21 mm |
+| LED-Streifen **WS2812**, 5 V, 5 mm breit, 160 oder 166 LEDs je Meter | [Amazon, 1 m](https://www.amazon.de/dp/B0G1T5MJTF) | gebraucht werden 17 LEDs, rund 11 cm. Ohne Silikonhülle |
+| USB-C-Buchse auf Platine, 6-polig | [Amazon, 10 Stück](https://www.amazon.de/dp/B0H49CC9PY) | mit Pull-down-Widerständen, mit D+ und D−, höchstens 15 mm breit |
+| USB-C-Winkelstecker mit 4 offenen Adern | [Amazon, 2 Stück](https://www.amazon.de/dp/B0D8KL1V4Y) | 90 Grad, **mit Datenadern**. Steht höchstens 12 mm über die Buchse hinaus |
+| Taster 6 × 6 × 4,3 mm | [Amazon](https://www.amazon.de/Momentary-Touch-Button-Switches-6x6x4-3mm/dp/B0D6G43ZGC) | genau 4,3 mm hoch |
+| Widerstand 330 Ohm | | in die Datenleitung des LED-Rings |
+| USB-C-Netzteil, 5 V, mindestens 1 A | | versorgt alles |
+
+Dazu dünne Litze, Schaumstoffklebeband, ein Kabelbinder und PETG in Lila, Creme, Gold, Weiß und einer dunklen Farbe.
 
 ## Rundes Gerät mit Gehäuse
 
@@ -123,7 +145,7 @@ Das gilt für jedes Gerät mit Akku, hier am Beispiel des runden Boards:
 | **ESP32-S3-DevKitC-1 N16R8** oder ein baugleiches Board | [TinyTronics](https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/espressif-esp32-s3-devkitc-1-n16r8-16mb-flash-8mb-psram) | im Shop prüfen | **N16R8**: 16 MB Flash und 8 MB PSRAM. Kleinere Fassungen reichen nicht |
 | **USB-Netzteil 5 V, ab 1 A** | vorhanden? | – | Die Basis läuft dauernd |
 
-Hast du schon ein **ESP32-Entwicklerboard mit WROOM-32** oder einen **MINI D1 ESP32** (D1 mini32, 4 MB), geht das auch, nur ohne Tafflyns Welt. Neu kaufen lohnt sich nur das ESP32-S3.
+Boards mit 4 MB wie das ESP32-Entwicklerboard oder der MINI D1 ESP32 bekommen seit Tafflyns 1.20.0 keine neue Firmware mehr.
 
 Kein Akku, kein Löten, kein Gehäuse nötig.
 
@@ -140,7 +162,7 @@ Zur [einfachen Basis](#einfache-basis) mit **N16R8** kommt dazu, was du davon m�
 | Widerstand 330 Ohm | in die Datenleitung des Streifens |
 | 5-V-Netzteil, 1 A | nur für den Streifen |
 
-Soll alles ins [gedruckte Gehäuse](bauanleitung.md#kopf-auf-dem-haus), muss der Lautsprecher rund sein, 40 mm Durchmesser und höchstens 20 mm hoch. Es gibt Platz für acht LEDs auf 5 mm breitem Streifen mit 166 LEDs je Meter.
+Soll alles ins [gedruckte Gehäuse](bauanleitung.md#kopf-auf-dem-haus), nimm den flachen Lautsprecher mit 20 × 30 × 6,8 mm oder einen runden mit 40 mm Durchmesser und höchstens 20 mm Höhe. Es gibt Platz für acht LEDs auf 5 mm breitem Streifen mit 166 LEDs je Meter.
 
 ## Display-Basis (3,5 Zoll)
 
@@ -177,7 +199,7 @@ Vieles davon liegt vielleicht schon in der Schublade. Feste Preise stehen hier n
 | **Raspberry Pi** Zero W, Zero 2 W, 3A+, 3B, 3B+, 4B oder 5 | Beim Zero unbedingt mit **W**. Auf echter Hardware läuft bisher der Pi 4. Der Pi 5 braucht einen Kühlkörper |
 | **Netzteil für genau dieses Modell** | Ein zu schwaches bremst den Pi |
 | **microSD-Karte** | Für eigene Musik eine größere |
-| **Board für die Funkbrücke** | MINI D1 ESP32 oder ein [ESP32-S3-Board](#einfache-basis), beide laufen. Ein ESP32-Entwicklerboard mit WROOM-32 geht auch. |
+| **Board für die Funkbrücke** | ein [ESP32-S3-Board](#einfache-basis), es läuft auf echter Hardware. Oder das runde Display ESP32-C6-LCD-1.28, noch ungetestet. |
 | **USB-Netzteil 5 V, ab 1 A** | für die Funkbrücke |
 | auf Wunsch: Netzwerkkabel | bei Modellen mit Buchse der einfachste Weg ins Heimnetz |
 

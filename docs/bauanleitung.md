@@ -23,6 +23,7 @@ Hier steht zu jedem Gerät, was du brauchst, wie du es verdrahtest, wie die Firm
 | <img src="bilder/geraete/speicherbasis.png" width="40" alt=""> | [Speicherbasis (Modul)](#speicherbasis) | Lager auf microSD | drucken, stecken | ungetestet, Gehäuse noch nie gedruckt |
 |  | [Kopf auf dem Haus](#kopf-auf-dem-haus) | Gehäuse für Hauptbasis und Mini-Basis | drucken, stecken, Display löten | noch nie gedruckt |
 |  | [Sprach-Brücke](#sprach-brücke) | Funkbrücke mit Ohren, Stimme und Gesicht | drucken, stecken, Display löten | ungetestet, Gehäuse noch nie gedruckt |
+|  | [Brücke mit rundem Auge](#brücke-mit-rundem-auge) | Funkbrücke mit rundem Display, Leuchtring, Ohren und Stimme | drucken, stecken, löten | ungetestet, Gehäuse noch nie gedruckt |
 |  | [Nest-Sockel](#nest-sockel) | hält zwei runde Geräte | drucken | noch nie gedruckt |
 
 **Ungetestet** heißt: am PC und zum Teil im Emulator geprüft, aber noch nie auf diesem Gerät gelaufen. **Noch nie gedruckt** heißt: am PC konstruiert und auf Überschneidungen geprüft. Rechne dort mit Nacharbeit, drucke zuerst das genannte Probeteil und bestelle nicht gleich mehrere Sätze.
@@ -276,7 +277,7 @@ Ein ESP32-S3-Entwicklerboard N16R8 mit zwei USB-C-Buchsen und einer LED. **Läuf
 2. Basis an ein USB-Netzteil stecken, nicht an einen schwachen USB-Hub.
 3. Mit dem Handy das WLAN **Tafflyns-Basis** wählen und die Basis [einrichten](handbuch.md#einrichten-mit-dem-handy).
 
-**Mit einem ESP32-Entwicklerboard (WROOM-32) oder MINI D1 ESP32 (D1 mini32)** geht es genauso, Board **ESP32-Entwicklerboard oder D1 mini32 (WROOM-32)**. Der D1 mini32 hat keine BOOT-Taste, dort verbindest du IO0 mit GND. Als Basis ist er noch ungetestet. Dort fehlt nur Tafflyns Welt, und die Adresse ist <http://tafflyns-buero.local>.
+**Nur noch bis Tafflyns 1.19.0:** Mit einem ESP32-Entwicklerboard (WROOM-32) oder MINI D1 ESP32 (D1 mini32) geht es genauso, Board **ESP32-Entwicklerboard oder D1 mini32 (WROOM-32)**. Der D1 mini32 hat keine BOOT-Taste, dort verbindest du IO0 mit GND. Als Basis ist er noch ungetestet. Dort fehlt nur Tafflyns Welt, und die Adresse ist <http://tafflyns-buero.local>.
 
 **Es läuft, wenn** <http://tafflyns.local> im Browser das Webinterface zeigt. Was die LED bedeutet, steht im [Handbuch](handbuch.md#die-led-der-basis).
 
@@ -466,7 +467,7 @@ Das Modem steckt im [Gehäuse der Poststelle](#poststelle-heltec-e290). Dazu `mo
 
 Der Raspberry Pi versteht den Funk der Tafflyns nicht. Ein kleines ESP32-Board übersetzt. Kabel und Lötkolben brauchst du nicht.
 
-1. Board aussuchen: ESP32-S3 N16R8, MINI D1 ESP32 oder ein ESP32-Entwicklerboard mit WROOM-32. D1 mini und ESP32-S3 laufen auf echter Hardware.
+1. Board aussuchen: ESP32-S3 N16R8 oder das runde Display ESP32-C6-LCD-1.28. Das ESP32-S3 läuft auf echter Hardware, das runde Display ist noch ungetestet. Ein MINI D1 ESP32, der schon läuft, läuft weiter, bekommt aber keine neue Firmware mehr.
 2. Firmware aufspielen, ins WLAN bringen und koppeln: [Handbuch, Funkbrücke aufspielen und koppeln](handbuch.md#funkbrücke-aufspielen-und-koppeln).
 3. An ein USB-Netzteil stecken, nicht an einen schwachen USB-Hub. Beim Einschalten braucht der Funk kurz viel Strom. Stell sie nicht hinter Metall.
 
@@ -700,13 +701,13 @@ Netzteil und Netzwerkkabel abziehen. Kiste von der Palette nehmen. Die zwei brei
 
 ## Kopf auf dem Haus
 
-Eine Gehäusefamilie für alle Basen. Die **Hauptbasis** ist ein flaches Haus mit dem Raspberry Pi, darauf sitzt der Kopf mit der Funkbrücke. Die **Mini-Basis** ist derselbe Kopf allein, mit Display oder mit Leuchtaugen.
+Eine Gehäusefamilie für alle Basen. Die **Hauptbasis** ist ein flaches Haus mit dem Raspberry Pi, darauf sitzt der Kopf mit der Funkbrücke. Die **Mini-Basis** ist derselbe Kopf allein, mit Display oder mit Leuchtaugen. Für das runde Display gibt es die [Brücke mit rundem Auge](#brücke-mit-rundem-auge).
 
 | Hauptbasis | Mini-Basen |
 |---|---|
 | ![Haus mit Kopf](bilder/basis-familie/1-hauptbasis-vorne.png) | ![Kopf mit Display und Kopf mit Leuchtaugen](bilder/basis-familie/3-mini-basen.png) |
 
-> **Noch nie gedruckt.** Drucke zuerst das [Klips-Teststück](#zuerst-das-klips-teststück) und die zwei Passproben der [Sprach-Brücke](#sprach-brücke). Der Platz für den Lautsprecher (40 mm rund, höchstens 20 mm hoch), Verstärker und Mikrofon ist angenommen, nicht an echten Teilen gemessen.
+> **Noch nie gedruckt.** Drucke zuerst das [Klips-Teststück](#zuerst-das-klips-teststück) und die zwei Passproben der [Sprach-Brücke](#sprach-brücke). Der Platz für Lautsprecher, Verstärker und Mikrofon ist angenommen, nicht an echten Teilen gemessen.
 
 Die Hauptbasis ist mit Pi 3B, 4B oder 5 etwa 101 × 90 mm groß und mit Hörnern 130 mm hoch. Der Kopf misst 78 × 83 × 85 mm. Darin steckt ein ESP32-S3 N16R8 mit den Teilen der [Mini-Basis mit Display und Sprache](#mini-basis-mit-display-und-sprache).
 
@@ -717,7 +718,7 @@ PETG, 0,2 mm Schichten, 3 Wände, 20 % Füllung, ohne Stützen. Alle Dateien lie
 | Für | Teile |
 |---|---|
 | **Haus** (nur Hauptbasis) | `haus_unterteil_…`, `haus_dach_…` und `haus_blende_…` passend zu deinem Pi, `haus_tuer`, 2 × `haus_fensterrahmen`, 4 × `haus_klemmhuelse`, 4 × `fuss` |
-| **Kopf, immer** | `gehaeuse`, `leuchttaste`, `lautsprecherschlitten_40`, `kopf_horn_links`, `kopf_horn_rechts`, 4 × `fuss`, `oeffner` |
+| **Kopf, immer** | `gehaeuse`, `leuchttaste`, ein Lautsprecherschlitten (welcher, steht bei der [Sprach-Brücke](#sprach-brücke)), `kopf_horn_links`, `kopf_horn_rechts`, 4 × `fuss`, `oeffner` |
 | **Kopf mit Display** | `kopf_front_display`, `kopf_traeger_display`, `kopf_lichtscheibe_display` |
 | **Kopf mit Leuchtaugen** | `kopf_front_augen`, `kopf_traeger_augen`, `kopf_lichtscheibe_augen`, `kopf_auge_links`, `kopf_auge_rechts`, 2 × `kopf_pupille` |
 
@@ -778,7 +779,14 @@ Passt etwas nicht, melde das Maß, bevor du den Rest druckst.
 
 ### 2. Drucken
 
-`gehaeuse.stl`, `front.stl`, `traeger.stl`, `lautsprecherschlitten_40.stl`, viermal `fuss.stl`, dazu `lichtscheibe.stl` und `leuchttaste.stl` in Weiß. Der Schlitten passt zu runden Lautsprechern mit 40 mm Durchmesser und höchstens 20 mm Höhe.
+`gehaeuse.stl`, `front.stl`, `traeger.stl`, `lautsprecherschlitten_40.stl`, viermal `fuss.stl`, dazu `lichtscheibe.stl` und `leuchttaste.stl` in Weiß. Statt `lautsprecherschlitten_40` geht auch der flache Schlitten.
+
+| Lautsprecher | Schlitten |
+|---|---|
+| flach, 20 × 30 × 6,8 mm (empfohlen, hat seinen Resonanzraum schon dabei) | `lautsprecherschlitten_20x30` im Ordner [„basis-familie“](../druck/basis-familie) |
+| rund, 40 mm Durchmesser, höchstens 20 mm hoch | `lautsprecherschlitten_40` |
+
+![Aufteilung des Kopfes mit dem ESP32-S3, die Teile sind nummeriert](bilder/gehaeuse/s3-innen.jpg)
 
 ### 3. Zusammenbau
 
@@ -812,6 +820,87 @@ Der Streifen bekommt seine 5 Volt vom eigenen Netzteil. **GND von Netzteil und B
 ### 5. Öffnen
 
 Haken durch die Schlitze links und rechts eindrücken und die Front unten an der Kerbe mit dem Öffner abheben. Vor dem Herausziehen des Boards die Zunge vorn nach unten drücken.
+
+## Brücke mit rundem Auge
+
+Eine Funkbrücke mit rundem Display (ESP32-C6-LCD-1.28), Leuchtring, Mikrofon und Lautsprecher. Gehäuse, Leuchttaste, Hörner und Füße sind dieselben wie beim [Kopf auf dem Haus](#kopf-auf-dem-haus), nur die Front ist neu. 78 × 83 × 85 mm, passt auch auf das Haus mit dem Raspberry Pi.
+
+![Links die Brücke mit rundem Auge, rechts der Kopf mit dem ESP32-S3](bilder/gehaeuse/brueckenkoepfe.jpg)
+
+> **Noch nie gedruckt.** Gehäuse und Firmware sind nur am PC geprüft. Die Dicke des Boards (4,2 mm vom Displayglas bis zur Rückseite der Platine) ist angenommen. Drucke zuerst nur die Passproben.
+
+**Du brauchst** die Teile aus der [Bestellliste](bestellliste.md#brücke-mit-rundem-auge), einen Lötkolben, dünne Litze, Schaumstoffklebeband und einen Kabelbinder.
+
+### 1. Passproben
+
+![Passprobe: Fassung für das runde Board und Ring für das Mikrofon](bilder/basis-familie/9-passprobe-rund.png)
+
+`passprobe_rund` und `passprobe_usb`, dazu gleich `rund_einschub`, den brauchst du später sowieso. Teile mit `rund` liegen im Ordner [„basis-familie“](../druck/basis-familie), `passprobe_usb` in [„bruecke-sprache“](../druck/bruecke-sprache).
+
+1. Board mit dem Display nach oben in die Fassung legen, USB-C in die Lücke. Es muss auf den vier Stützen aufliegen. **Das Glas soll mit dem Rand der Fassung abschließen.** Liegt es tiefer, kommt später Schaumstoff auf die Stützen. Steht es mehr als 0,5 mm heraus, melde das Maß, bevor du den Rest druckst.
+2. Winkelstecker anstecken. Er darf höchstens 12 mm über die Buchse hinausstehen.
+3. Mikrofon in den kleinen Ring legen. Das Schallloch muss hinter den sieben Löchern liegen.
+4. USB-C-Buchse in die Mulde des Einschubs legen und ihn in `passprobe_usb` schieben. Ein USB-C-Kabel muss sich von hinten ganz einstecken lassen.
+
+### 2. Drucken
+
+PETG, 0,2 mm Schichten, 3 Wände, 20 % Füllung, ohne Stützen. Alle Dateien liegen richtig auf dem Druckbett.
+
+| Farbe | Teile |
+|---|---|
+| Lila | `rund_front` |
+| Creme | `gehaeuse` |
+| Gold | `kopf_horn_links`, `kopf_horn_rechts` |
+| **Weiß, sonst leuchtet nichts** | `rund_leuchtring`, `rund_traeger`, `leuchttaste` |
+| Dunkel | `rund_augenring`, 4 × `fuss` |
+| beliebig | `rund_einschub`, `lautsprecherschlitten_20x30`, `oeffner` |
+
+### 3. Firmware zuerst
+
+Das Board noch **vor** dem Einbau mit einem normalen USB-C-Kabel an den PC anschließen und die [Funkbrücke](#funkbrücke) aufspielen. Nimm die Datei mit `bruecke-c6-rund` im Namen. Fehlt sie bei den Downloads noch, kommt sie mit dem nächsten Release. Geht das Display an, das Board wieder abziehen. Bleibt es dunkel, bau noch nichts ein.
+
+### 4. Löten
+
+![Verdrahtung der Brücke mit rundem Auge](bilder/verdrahtung/rundes-auge.png)
+
+| Teil | Wohin |
+|---|---|
+| Mikrofon INMP441 | VDD an **3V3**, GND und L/R an GND, SCK an IO1, WS an IO2, SD an IO3 |
+| Verstärker MAX98357A | VIN an **5 Volt der USB-C-Buchse**, GND, BCLK an IO1, LRC an IO2, DIN an IO4, SD an IO23, GAIN bleibt frei |
+| LED-Ring | DIN über 330 Ohm an IO6, 5V an die USB-C-Buchse, GND |
+| Taster | ein Bein an BOOT, das Bein schräg gegenüber an GND |
+| Winkelstecker | seine vier Adern an VBUS, GND, D+ und D− der USB-C-Buchse |
+
+IO1 und IO2 gehen an Mikrofon **und** Verstärker. Alle GND werden verbunden.
+
+- **Miss die vier Adern des Winkelsteckers nach**, bevor du ihn ansteckst. Die Farben (meist Rot 5 Volt, Schwarz GND, Grün D+, Weiß D−) stimmen nicht immer. Vertauschte 5 Volt zerstören das Board.
+- An die 14-polige Leiste kommen niemals 5 Volt.
+- Die Leuchttaste leuchtet, wenn du zwei LEDs vom Rest des Streifens unter sie klebst. Ihr DIN kommt an dieselbe Stelle wie der DIN des Rings, hinter den Widerstand. Sie zeigen dann dasselbe wie die ersten zwei LEDs. Das ist freiwillig.
+- Stecke alles einmal offen zusammen und probiere es aus, bevor du es einbaust.
+
+### 5. Zusammenbau
+
+![Aufteilung der Brücke mit rundem Auge, die Teile sind nummeriert](bilder/gehaeuse/rundes-auge-innen.jpg)
+
+Alles ohne Strom.
+
+1. Hörner auf die Laschen der Front (1) schieben, bis sie anliegen.
+2. Den LED-Streifen (6) mit 17 LEDs außen um die Fassung des Trägers (7) kleben. Die Lücke bleibt dort, wo die Fassung offen ist. Die Kabel gehen durch den Schlitz nach hinten.
+3. Das 14-polige Kabel ans Board stecken und durch den Träger führen. Das Board (4) von vorn in die Fassung legen, USB-C zeigt von vorn gesehen nach **rechts**. Winkelstecker anstecken, sein Kabel geht nach hinten.
+4. Die Front mit dem Gesicht nach unten auf ein weiches Tuch legen. Zuerst den Leuchtring (2), dann den Augenring (3) einlegen. Das Mikrofon (5) kommt mit einem Ring aus Schaumstoff hinter die Löcher.
+5. Den Träger mit dem Board auf die drei Säulen der Front drücken. Das Display darf nicht unter Druck stehen.
+6. Den Verstärker (9) in den Rahmen an der Rückwand des Gehäuses (12) kleben.
+7. Das Gehäuse auf den Kopf stellen und die Leuchttaste (11) von innen einlegen.
+8. USB-C-Buchse und Taster in den Einschub (10) setzen, das Kabel der Buchse mit dem Kabelbinder am Schlitz sichern. Den Einschub mit der Buchse voran einschieben, bis die Zunge einrastet.
+9. Den Lautsprecher (8) mit der Schallseite nach unten in den Schlitten legen und einschieben.
+10. Kabel ordnen, die Front aufdrücken, bis beide Seiten klicken. Füße einstecken.
+11. Das Netzteil (5 Volt, mindestens 1 A) hinten an die USB-C-Buchse stecken.
+
+**Es läuft, wenn** das Display ein Bild zeigt und der Ring leuchtet. Danach geht es bei der [Funkbrücke](#funkbrücke) mit dem Koppeln weiter. Zum Sprechen hältst du die Leuchttaste gedrückt. Auf einen Namen hört diese Brücke nicht.
+
+### 6. Öffnen
+
+Wie bei der [Sprach-Brücke](#sprach-brücke): Haken durch die Schlitze links und rechts eindrücken und die Front unten an der Kerbe mit dem Öffner abheben. Vor dem Herausziehen des Einschubs die Zunge vorn nach unten drücken.
 
 # Zubehör
 

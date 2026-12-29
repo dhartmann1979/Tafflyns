@@ -654,18 +654,31 @@ eingetragen, löscht die App ihn. Du kannst ihn auch [bei GitHub entfernen](http
 
 ## 15. Geräte ohne neue Firmware
 
-Ab Tafflyns 1.13.0 gibt es für die meisten Boards mit 4 MB Speicher keine neue Firmware mehr. Das einfache ESP32-Entwicklerboard (WROOM-32) und der MINI D1 ESP32 bleiben: als [Basis](#17-probelauf-mit-fertigen-boards) und als [Funkbrücke für TafflynOS](#funkbrücke-aufspielen-und-koppeln).
+Neue Firmware gibt es für das runde Gerät, T-Embed, T-Deck, das ESP32-S3-Board N16R8, das runde Display mit ESP32-C6 und die TafflynMesh-Modems. Alles andere behält seine letzte Fassung.
+
+**Seit Tafflyns 1.20.0 und TafflynOS 0.5.54 eingestellt:**
+
+| Nicht mehr dabei | Letzte Fassung | Stattdessen |
+|---|---|---|
+| ESP32-Entwicklerboard (WROOM-32) und MINI D1 ESP32 als Basis | Tafflyns 1.19.0 | [ESP32-S3 N16R8](#eine-firmware-zwei-aufgaben-tafflynos-mini-oder-funkbrücke) |
+| MINI D1 ESP32 und ESP32-Entwicklerboard als Funkbrücke | TafflynOS 0.5.53 | ESP32-S3 N16R8 oder [rundes Display](#funkbrücke-mit-rundem-display) |
+| Display-Basis mit 3,5 Zoll, Speicherbasis | Tafflyns 1.19.0 | [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) |
+| Poststelle mit Heltec V3, V4, T190, E290 | Tafflyns 1.19.0 | dasselbe Heltec als TafflynMesh-Modem an TafflynOS |
+| Postkasten mit M5Stack AtomS3 Lite | Tafflyns 1.19.0 | vorerst nichts |
+| Tafflyn ohne Display, Sprachstation | Tafflyns 1.19.0 | T-Embed, T-Deck oder das runde Gerät |
+
+**Schon seit Tafflyns 1.13.0 eingestellt:**
 
 | Nicht mehr dabei | Stattdessen |
 |---|---|
-| TV-Basis (Nerdminer TV) | ein ESP32-S3 N16R8 als Basis, die [Display-Basis](#display-basis) oder [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) |
-| Büro-Basis auf dem LILYGO T7 | ein ESP32-Entwicklerboard oder ESP32-S3 N16R8 als Basis |
+| TV-Basis (Nerdminer TV) | ein ESP32-S3 N16R8 als Basis oder [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) |
+| Büro-Basis auf dem LILYGO T7 | ESP32-S3 N16R8 als Basis |
 | Luftsensor BME680 und die Suche nach I²C-Sensoren | nichts, Sensoren unterstützt die Basis nicht mehr. Die Büro-Basis auf dem ESP32-Entwicklerboard läuft als einfache Basis weiter, Adresse und Einstellungen bleiben |
 | CYD 2,8 Zoll | T-Embed oder T-Deck |
-| ESP32-Entwicklerboard ohne Display | [ESP32-S3 ohne Display](#tafflyn-ohne-display) |
-| Postkasten mit kleinem Display (Postamt) | [Postkasten](#postkasten-und-postamt) mit M5Stack AtomS3 Lite, das Postamt läuft dort im Browser |
+| ESP32-Entwicklerboard ohne Display | T-Embed oder T-Deck |
+| Postkasten mit kleinem Display (Postamt) | vorerst nichts |
 | Fahrmodul, Brücke zur Reisekapsel | vorerst nichts |
-| Funkbrücke auf Nerdminer TV oder ESP32-C3 | MINI D1 ESP32 oder ESP32-S3 |
+| Funkbrücke auf Nerdminer TV oder ESP32-C3 | ESP32-S3 N16R8 oder rundes Display |
 
 **Hast du so ein Gerät?** Es läuft mit seiner jetzigen Version weiter, bekommt aber keine Updates mehr. Tafflyns mit neuerer Firmware verstehen sich vorerst weiter mit ihm.
 
@@ -675,7 +688,7 @@ Ab Tafflyns 1.13.0 gibt es für die meisten Boards mit 4 MB Speicher keine neue 
 2. Richte die [neue Basis](#17-probelauf-mit-fertigen-boards) ein und mach deine Tafflyns [mit ihr bekannt](#tafflyns-mit-der-basis-bekannt-machen).
 3. Schalte die alte Basis erst aus, wenn auf der neuen alle da sind.
 
-Die alte Firmware bis 1.12.1 bleibt bei den [Releases auf GitHub](https://github.com/dhartmann1979/Tafflyns/releases) liegen.
+Alle alten Fassungen bleiben bei den [Releases auf GitHub](https://github.com/dhartmann1979/Tafflyns/releases) liegen. In der Tafflyns-App wählst du sie unter **Flashen**, **Welche Firmware?**.
 
 ## 16. Wesen, Künste und Köpfchen
 
@@ -1074,21 +1087,20 @@ In einem Testlauf am PC war das Tafflyn nach einem Monat Grübelmeister (65 %). 
 | <img src="bilder/geraete/basis.png" width="72" alt=""><br>Einfache Basis | <img src="bilder/geraete/display-basis.png" width="72" alt=""><br>Display-Basis | <img src="bilder/geraete/speicherbasis.png" width="72" alt=""><br>Speicherbasis | |
 | <img src="bilder/geraete/poststelle.png" width="72" alt=""><br>Poststelle | <img src="bilder/geraete/postkasten.png" width="72" alt=""><br>Postkasten | | |
 
-Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards gehen auch, Schritt für Schritt in der [Bauanleitung](bauanleitung.md):
+Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards gehen auch. Was mit * steht, bekommt [keine neue Firmware mehr](#15-geräte-ohne-neue-firmware). Schritt für Schritt in der [Bauanleitung](bauanleitung.md):
 
 | Aufgabe | Board | Bedienung | Stand |
 |---|---|---|---|
 | Mainmodul (das Wesen) | LilyGO T-Embed CC1101 | Drehrad, OK, Zurück | läuft auf echter Hardware |
 | Mainmodul | Waveshare ESP32-S3-Touch-AMOLED-1.75 (rundes Gerät) | Touch | gebaut, noch nicht eingeschaltet |
 | Mainmodul | [LilyGO T-Deck oder T-Deck Plus](#bedienung-am-t-deck) | Tastatur, Rollkugel, Touch | läuft auf echter Hardware (T-Deck Plus) |
-| Mainmodul [ohne Display](#tafflyn-ohne-display) | ESP32-S3-Entwicklerboard N16R8 oder N8R8 mit WS2812 | über Basis und Webinterface; am Board BOOT-Taste, Status-LED | gebaut, am Gerät noch ungeprüft |
-| Mainmodul mit Mikrofon und Lautsprecher | ESP32-S3-Entwicklerboard N16R8 oder N8R8, INMP441, MAX98357A | mit der Stimme, sonst wie oben | Versuch, am Gerät noch ungeprüft |
+| Mainmodul [ohne Display](#tafflyn-ohne-display) * | ESP32-S3-Entwicklerboard N16R8 oder N8R8 mit WS2812 | über Basis und Webinterface; am Board BOOT-Taste, Status-LED | gebaut, am Gerät noch ungeprüft |
+| Mainmodul mit Mikrofon und Lautsprecher * | ESP32-S3-Entwicklerboard N16R8 oder N8R8, INMP441, MAX98357A | mit der Stimme, sonst wie oben | Versuch, am Gerät noch ungeprüft |
 | Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812, auf Wunsch mit [Display, Ton und Mikrofon](#display-ton-und-sprache-an-der-basis) | BOOT-Taste, Status-LED | Board läuft auf echter Hardware, Display, Ton und Mikrofon ungeprüft |
-| Basis, ohne Tafflyns Welt | ESP32-Entwicklerboard mit WROOM-32 oder MINI D1 ESP32 (4 MB) | BOOT-Taste (am D1 mini IO0 mit GND verbinden), blaue LED | Entwicklerboard läuft auf echter Hardware, D1 mini als Basis ungetestet |
-| [Display-Basis](#display-basis) | Waveshare ESP32-S3-Touch-LCD-3.5 | Touch, zwei Tasten | gebaut, noch nicht eingeschaltet |
-| [Poststelle (Modul)](#poststelle) | Heltec Vision Master E290, WiFi LoRa 32 V3, V4, Vision Master T190 | Tasten USER und BOOT | als Modul noch nicht am Gerät geprüft |
-| [Postkasten, Postamt (Modul)](#postkasten-und-postamt) | M5Stack AtomS3 Lite | eine Taste | gebaut, noch nicht eingeschaltet |
-| [Speicherbasis (Modul)](#speicherbasis) | Waveshare ESP32-S3-ETH mit microSD | Status-LED | gebaut, noch nicht eingeschaltet |
+| [Display-Basis](#display-basis) * | Waveshare ESP32-S3-Touch-LCD-3.5 | Touch, zwei Tasten | gebaut, noch nicht eingeschaltet |
+| [Poststelle (Modul)](#poststelle) * | Heltec Vision Master E290, WiFi LoRa 32 V3, V4, Vision Master T190 | Tasten USER und BOOT | als Modul noch nicht am Gerät geprüft |
+| [Postkasten, Postamt (Modul)](#postkasten-und-postamt) * | M5Stack AtomS3 Lite | eine Taste | gebaut, noch nicht eingeschaltet |
+| [Speicherbasis (Modul)](#speicherbasis) * | Waveshare ESP32-S3-ETH mit microSD | Status-LED | gebaut, noch nicht eingeschaltet |
 
 ### Das runde Gerät im Gehäuse
 
@@ -2287,8 +2299,10 @@ Als Brücke geht eines dieser beiden Boards:
 
 | Board | Datei im Release |
 |---|---|
-| ESP32-S3, zum Beispiel N16R8 | `…-bruecke-esp32s3-v….bin` |
-| ESP32 mit 4 MB, zum Beispiel MINI D1 ESP32 oder ESP32-Entwicklerboard (WROOM-32) | `…-bruecke-esp32-v….bin` |
+| ESP32-S3 N16R8, umschaltbar zu [TafflynOS Mini](#eine-firmware-zwei-aufgaben-tafflynos-mini-oder-funkbrücke) | `…-bruecke-esp32s3-v….bin` |
+| [rundes Display ESP32-C6-LCD-1.28](#funkbrücke-mit-rundem-display) | `…-bruecke-c6-rund-v….bin` |
+
+Hast du schon eine Brücke mit MINI D1 ESP32 oder ESP32-Entwicklerboard, läuft sie weiter. Neue Firmware gibt es dafür nicht mehr, siehe [Kapitel 15](#15-geräte-ohne-neue-firmware).
 
 1. Lade die Datei **ohne** `update` im Namen aus dem Release von TafflynOS und schließ das Board per USB an den PC an.
 2. Öffne in der Tafflyns-App **Einstellungen**, **Flashen**, **Board per USB**. Wähle dein Board, unter **Welche Firmware?** dann **Eigene Datei** und **An Adresse schreiben**, die Adresse bleibt `0x0`. **Alles, was vorher auf dem Board war, ist danach weg.**
@@ -2298,7 +2312,36 @@ Als Brücke geht eines dieser beiden Boards:
 
 ![Knopf zum Suchen und Einrichten der Funkbrücke](bilder/tafflynos/bruecke-einrichten.png)
 
-**Gut zu wissen:**
+#### Eine Firmware, zwei Aufgaben: TafflynOS Mini oder Funkbrücke
+
+Das ESP32-S3-Board N16R8 kann beides. Übernimmt TafflynOS es wie oben beschrieben, wird es von selbst zur Funkbrücke. Richtest du es mit dem Handy oder PC im WLAN **Tafflyns-Bruecke** ein, fragt es dich:
+
+![Frage beim Einrichten: Was soll ich bei dir werden?](bilder/bruecke/frage.png)
+
+- **TafflynOS Mini** ist eine eigene kleine Basis mit [Webinterface](#18-webinterface-der-basis). Danach erreichst du sie unter <http://tafflyns.local>.
+- **Funkbrücke** verbindet TafflynOS auf dem Raspberry Pi mit den Tafflyns.
+
+**Später wechseln:** Von TafflynOS Mini zur Brücke geht es unter **System**, Karte **Basis**, mit **Als Funkbrücke benutzen**. Zurück: an der Brücke **BOOT** fünf Sekunden halten, mit **Tafflyns-Bruecke** verbinden und **TafflynOS Mini** wählen. WLAN, Name und bekannte Tafflyns bleiben dabei.
+
+![Knopf Als Funkbrücke benutzen in TafflynOS Mini](bilder/bruecke/umschalten.png)
+
+Ein Board, das du schon benutzt, bleibt nach dem Update, was es war.
+
+#### Funkbrücke mit rundem Display
+
+![Das runde Display zeigt Himmel und Uhr, Tafflyns, Nachrichten und die Zahl zum Koppeln](bilder/bruecke/rund.png)
+
+Das ESP32-C6-LCD-1.28 zeigt auf seinem runden Display Himmel, Uhrzeit, wer da ist, und Meldungen. Einrichten und koppeln geht wie oben.
+
+- **Mit TafflynOS sprechen:** Taste gedrückt halten, sprechen, loslassen, höchstens acht Sekunden. Dafür braucht es Mikrofon und Lautsprecher, und in TafflynOS muss **Sprache** eingerichtet sein. Auf einen Namen hört diese Brücke nicht, dafür fehlt ihr der Speicher.
+- **Kurz drücken** bestätigt eine Zahl beim Koppeln.
+- **WLAN neu einrichten:** Taste fünf Sekunden halten, bei eingerichteter Sprache zehn.
+- **LED-Ring, Mikrofon und Lautsprecher** sind freiwillig. Fehlt etwas, läuft der Rest trotzdem.
+- **Gehäuse und Verdrahtung:** Schritt für Schritt in der [Bauanleitung](bauanleitung.md#brücke-mit-rundem-auge).
+
+> **Ehrlicher Stand:** Das ESP32-S3 startete und wechselte auf echter Hardware, die Verbindung hatte dabei aber noch Aussetzer. Die Firmware für das runde Display ist nur am PC geprüft.
+
+#### Gut zu wissen
 
 - Hängt der Pi am Netzwerkkabel, kennt er dein WLAN nicht. Dann fragt die Seite nach Name und Passwort.
 - Dein WLAN-Passwort geht dabei kurz über das offene WLAN der Brücke, genau wie beim Einrichten mit dem Handy.

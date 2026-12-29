@@ -2359,6 +2359,34 @@ Auf einer neuen Karte ist jedes Modul aus. Du entscheidest unter **System**, **M
 
 Manche Module brauchen ein anderes, etwa **Ansagen** das Modul **Sprache**. Dann steht dort **Wartet auf Sprache**. Schaltest du ein Modul aus, bleiben seine Einstellungen erhalten.
 
+### Alles gleich halten: App, Geräte und TafflynOS Mini
+
+TafflynOS ist die Sammelstelle. Ab TafflynOS 0.5.49 und Tafflyns 1.19.0 liegt dort der letzte Stand jedes Tafflyns, gleich ob es auf einem Gerät oder in der App lebt. Den Überblick findest du unter **System**, **Abgleich**.
+
+![Seite Abgleich mit Tafflyns und einer Mini-Basis, hier mit erfundenen Namen](bilder/tafflynos/abgleich.png)
+
+**Ein Tafflyn lebt immer nur an einem Ort.** Der Stand auf der Basis ist eine Sicherung und wacht nie von selbst auf. Besuche und Umzüge gehen wie bisher. Zurückholen kannst du ihn dort noch nicht, das kommt mit einem späteren Update.
+
+| Was | Wann |
+| --- | --- |
+| Tafflyns auf Geräten sichern sich | alle sechs Stunden, am Ladekabel jede Stunde |
+| Tafflyns in der App sichern sich | jede halbe Stunde, solange die App läuft und an der Basis angemeldet ist |
+| TafflynOS Mini gibt ihre Sicherungen weiter | jede Viertelstunde |
+| Standort und Zeitungen | gleichen sich dabei mit ab, die letzte Änderung gilt überall |
+
+Den Standort übernimmt die App nur, wenn dort Ort und Internet eingeschaltet sind.
+
+**TafflynOS Mini verbinden:**
+
+1. Bring die Mini-Basis auf Tafflyns 1.19.0 oder neuer.
+2. Öffne in TafflynOS **System**, **Abgleich** und drück auf **Mini-Basis suchen**. Findet sich keine, trägst du ihre Adresse selbst ein.
+3. Drück bei der gefundenen Mini auf **Verbinden**. Es erscheint eine vierstellige Zahl.
+4. Öffne die Seite der Mini-Basis im Browser. Steht dort dieselbe Zahl, drück auf **Ja, dieselbe Zahl**. Dafür hast du zwei Minuten.
+
+![Die Anfrage auf TafflynOS Mini, hier mit erfundenen Werten](bilder/tafflynos/abgleich-mini.png)
+
+Bis zu vier Mini-Basen gehen. Hatten beide Seiten schon Zeitungen, kommen sie beim ersten Mal zusammen, höchstens drei. Trennen kannst du auf beiden Seiten mit **Entfernen**. Was schon gesichert ist, bleibt.
+
 ### In der Galaxie leuchten
 
 Auf der [Galaxiekarte](https://www.tafkardarso.de/galaxie) ist jedes Zuhause von Tafflyns ein Stern, wenn sein Besitzer das möchte. Ab Werk ist das aus, und dann schickt TafflynOS auch nichts dorthin.
@@ -2431,6 +2459,10 @@ Einen Befehl bekommt immer zuerst Home Assistant. Erst wenn es nichts damit anfa
 
 **Updates** kommen von selbst. Der Pi sieht zu jeder vollen Stunde nach und prüft die Unterschrift. Die neue Fassung läuft erst zur Probe, klappt sie nicht, kommt die alte zurück. Auch Funkbrücke und Funkmodem holen sich ihre Firmware. Weitere Funkmodems im Heimnetz bekommen sie ebenfalls, wenn sie gerade frei sind und kein Token verlangen. Der LoRa-Funk ist dabei etwa eine Minute weg. Ein Tafflyn fragt dich vorher, oder du drückst hier **Update**. Das Laden und Funken übernimmt dann die Funkbrücke, der Pi zeigt nur den Fortschritt. Bleibt die Brücke am Strom, geht es auch weiter, wenn der Pi neu startet. Wer selbst entscheiden will, schaltet **Von selbst aktualisieren** aus.
 
+**Firmware-Archiv:** Unter **System**, **Updates** siehst du, welche Firmware auf der SD-Karte liegt: für Funkbrücke und Funkmodem, für alle Tafflyn-Geräte und für TafflynOS Mini. Die Basis holt sie von selbst und prüft jede Datei. Für die Geräte sieht sie alle sechs Stunden nach und bei **Jetzt nachsehen**. Dafür braucht die Karte rund 140 MB. Ist sie dafür zu klein, bleibt nur das, was TafflynOS selbst braucht.
+
+![Firmware für alle Geräte auf der SD-Karte](bilder/tafflynos/updates-archiv.png)
+
 **Aufräumen:** Auf der SD-Karte bleiben immer nur die laufende Fassung und die Vorversion. Ältere Firmware verschwindet nach jedem Update von selbst. Liegt noch etwas Altes da, räumst du es unter **System**, **SD-Karte** mit **Jetzt aufräumen** weg. Tafflyns, Sicherungen und Musik bleiben davon unberührt.
 
 ![Seite SD-Karte mit alter Firmware zum Aufräumen](bilder/tafflynos/firmware-aufraeumen.png)
@@ -2490,6 +2522,10 @@ Ab TafflynOS 0.5.19 ist in **Tafflyns Welt** alles räumlich: Tafflyns, Drachen,
 ![Feuerwerk und Lichter im See](bilder/welt/see-spiegel-silvester.jpg)
 
 **Umsehen:** Ziehen dreht, zwei Finger oder das Mausrad zoomen. Tipp auf ein Schild, um hinzugehen, dort auf einen Raum oder ein Tafflyn. Mit dem [Gamepad](#mit-dem-gamepad-steuern) geht es auch. Während du zuschaust, bleibt der Blick, wo er ist.
+
+**Vollbild:** Ab TafflynOS 0.5.49 füllt der Knopf mit den vier Ecken oben rechts den ganzen Bildschirm, am PC auch die Taste F. Noch einmal drücken oder Escape beendet es. Auf dem iPhone fehlt der Knopf, weil Safari das dort nicht kann.
+
+![Tafflyns Welt mit dem Knopf für Vollbild oben rechts](bilder/welt/vollbild.jpg)
 
 **Die Schilder** stehen ab TafflynOS 0.5.42 richtig in der Welt: Ist ein Haus, ein Baum oder der Ballon davor, verdeckt er das Schild. Dreh die Welt ein Stück, dann siehst du es wieder.
 
@@ -2864,6 +2900,17 @@ Daneben suchst du aus, was laufen soll: **Sammlung**, **Radio** oder **Streaming
 
 Die Lieder bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jede Nacht sieht sie nach Neuem. Am besten kann die NAS SMB 2 oder 3. Ältere, die nur SMB 1 kennen, gehen ab TafflynOS 0.5.44 auch, siehe [Ältere NAS mit SMB 1](#ältere-nas-mit-smb-1). Verlangt die NAS Verschlüsselung, geht es nicht.
 
+**Mehrere Lieder oder Alben löschen** (ab TafflynOS 0.5.49)
+
+![Drei Alben sind mit einem Haken markiert, darüber stehen Alle auswählen, Löschen und Fertig](bilder/musik/auswahl.png)
+
+1. Drück in der **Sammlung** auf **Auswählen**. Das geht auch in einem offenen Album und bei Suchtreffern.
+2. Tipp an, was weg soll, oder drück auf **Alle auswählen**. Am PC markiert ein Klick mit gedrückter Umschalttaste alles dazwischen.
+3. Drück auf **Löschen** und bestätige. **Fertig** oder Escape beendet das Auswählen, ohne etwas zu löschen.
+
+> - Lieder auf der SD-Karte sind danach wirklich weg.
+> - Lieder von der NAS verschwinden nur aus der Sammlung. Die Dateien bleiben auf der NAS, und auch das nächtliche Einlesen bringt sie nicht wieder. Im Fenster **NAS** holst du sie mit **Zurückholen** alle wieder.
+
 > **Tipp:** Leg auf der NAS einen eigenen Benutzer an, der nur die Musik lesen darf. Das Passwort steht auf der SD-Karte der Basis und in ihrer nächtlichen Sicherung.
 
 **Streaming**
@@ -2925,9 +2972,21 @@ Gibt es kein Plakat, malt das Kino selbst eins. Als Film zählt, was mindestens 
 
 Tippe auf ein Plakat und dann auf **Film ab**. Der Vorhang geht auf, das Licht im Saal folgt dem Film, und deine Tafflyns sitzen im Publikum. Der Film läuft im Browser auf deinem Handy, Tablet oder PC. Hörst du mittendrin auf, geht es beim nächsten Mal dort weiter, auch auf einem anderen Gerät.
 
-![Ein Film läuft im Kinosaal](bilder/kino/film.png)
+![Ein Film läuft im Kinosaal, unten rechts die Knöpfe Vollbild und Vorstellung beenden](bilder/kino/vollbild.png)
+
+**Vollbild:** Ab TafflynOS 0.5.49 füllt der Film mit **Vollbild** den ganzen Bildschirm, am PC auch mit der Taste F. Escape oder am Handy „Zurück“ beendet es.
 
 > **Kein Bild oder kein Ton?** Der Raspberry Pi rechnet Filme nicht um. Sicher laufen MP4-Dateien mit H.264 und AAC. HEVC, AC-3 oder DTS kann nicht jeder Browser. Drück dann auf **In VLC öffnen**, dafür muss VLC auf dem Gerät installiert sein.
+
+**Mehrere Filme löschen** (ab TafflynOS 0.5.49)
+
+![Drei Filme sind mit einem Haken markiert](bilder/kino/auswahl.png)
+
+Drück auf **Auswählen**, markiere Filme, Serien oder eigene Videos oder nimm **Alle auswählen**, dann auf **Löschen**. In einer offenen Serie geht es auch für einzelne Folgen.
+
+> Gelöscht wird nur der Eintrag im Kino. Die Dateien bleiben auf der NAS, und auch das nächtliche Einlesen bringt sie nicht wieder. Im Fenster **NAS** holst du sie mit **Zurückholen** alle wieder.
+
+![Fenster NAS mit dem Knopf Zurückholen](bilder/kino/nas-weg.png)
 
 **YouTube-Highlights**
 

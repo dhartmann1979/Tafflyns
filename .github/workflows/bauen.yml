@@ -484,6 +484,8 @@ jobs:
           # Die Funkmodems gehören in jedes Release
           cp teile/modem/tafflynmesh-modem-*.bin release/
           cp teile/matrixuhr/tafflyns-matrixuhr-* release/
+          # Rundes Badge: liegt fertig und verschlüsselt im Quellcode
+          for f in quelle/firmware/kapsel/badge/Tafflyns-Badge-BG02-v*.tbf; do if [ -e "$f" ]; then cp "$f" release/; fi; done
           ls "release/tafflyns-matrixuhr-esp8266-v$VERSION"{,-update}.bin "release/tafflyns-matrixuhr-"{neulinken-v$VERSION.zip,flasher-v$VERSION.html} >/dev/null
           ls release/Tafflyns.apk release/Tafflyn-Uhr-v"$VERSION".rpk >/dev/null
           # Unter diesem Namen sucht die Companion-App das Update-Abbild des Hauptgeräts

@@ -136,6 +136,14 @@ Am Anfang plappert es nur nach. Je älter, desto mehr Wörter versteht es und be
 
 <br clear="right">
 
+### ♀ oder ♂ vor dem Namen
+
+Vor dem Namen steht ein kleines Zeichen: rosa ♀ für weiblich, blau ♂ für männlich, auf E-Ink-Displays schwarz. Du siehst es auf dem Startbildschirm, bei Freunden und Sammelkarten, in der App, in TafflynOS, in TafflynOS Mini und in Tafflyns Welt.
+
+Das Geschlecht steht mit dem Ei fest und ändert sich nie. Es folgt aus den Genen, darum haben es auch Tafflyns, die schon lange bei dir leben, und überall dasselbe. Es ist nur ein Zeichen: Wesen und Aussehen hängen nicht davon ab, und zwei Tafflyns können in jeder Verbindung ein Ei legen. Ein Ei verrät es noch nicht.
+
+Das gibt es ab Tafflyns 1.27.0 und TafflynOS 0.5.62. Fehlt das Zeichen bei einem Tafflyn, hat sein Gerät noch eine ältere Version.
+
 ## 5. Freunde und Mesh
 
 <img src="bilder/firmware/freunde.png" width="260" align="right">
@@ -308,6 +316,10 @@ Tafflyns aus der Ei-Auswahl beim ersten Start haben keine Eltern. Eier aus der Z
 
 - Laden über **USB-C** (5 V). Den Ladestand zeigt der T-Embed unten auf dem Startbildschirm, sonst siehst du ihn im Webinterface der Basis.
 - Der T-Embed lädt bis 100 % (4,2 V, höchstens 512 mA) und hört dann von selbst auf. Ganz leer dauert das rund drei bis vier Stunden.
+- **Akku fast leer?** Ab 5 % geht der Bildschirm an und zeigt zehn Sekunden lang die Warnung, dazu rotes Licht und ein kurzer Ton. Tippen oder eine Taste schließt sie. Sie kommt alle fünf Minuten wieder, bis das Ladekabel steckt. In der Nachtruhe oder mit abgeschaltetem Ton bleibt sie still. Unter 3 % speichert das Gerät alles und schaltet sich aus. TafflynOS und TafflynOS Mini zeigen es auf der Startseite.
+
+  ![Akkuwarnung auf rundem Gerät, T-Deck und T-Embed](bilder/akkuwarnung.png)
+
 - Akku ganz leer? Die Kreatur „schläft“ – nichts geht verloren (Gedächtnis auf SD-Karte und im Flash).
 - SD-Karte nicht im Betrieb entfernen.
 
@@ -331,6 +343,19 @@ Tafflyns aus der Ei-Auswahl beim ersten Start haben keine Eltern. Eier aus der Z
 ![Einstellungen am runden Gerät](bilder/geraete/einstellungen-rundes-geraet.png)
 ![Einstellungen am T-Deck](bilder/geraete/einstellungen-t-deck.png)
 ![Einstellungen am T-Embed](bilder/geraete/einstellungen-t-embed.png)
+
+**Startwerte ab Version 1.27.0:** Helligkeit 30 %, Lautstärke 30 %, LED-Licht 15 %. Beim Funk hört dein Tafflyn 6 Sekunden je Minute zu und meldet sich dabei alle 30 Sekunden mit „Ich bin da“. Sie gelten für neue und zurückgesetzte Geräte. Hat dein Gerät schon Einstellungen gespeichert, bleiben sie, wie sie sind.
+
+**Entwickler (ab Version 1.27.0):** Unter **Gerät → Entwickler** liegen zwei Dinge nur für Entwickler, beide hinter dem **DEV-PIN** mit sieben Zeichen:
+
+- **Bedürfnisse:** wie schnell Hunger, Müdigkeit und Langeweile kommen, von 0,5-fach bis 24-fach.
+- **Nächste Stufe:** Dein Tafflyn wächst sofort eine Stufe weiter, zum Beispiel vom Kind zum Teen. Danach geht es im normalen Tempo weiter. Vorher fragt das Gerät einmal nach, denn zurück geht es nicht.
+
+Den PIN tippst du am runden Gerät und am T-Deck an, am T-Deck geht auch die Tastatur. Am T-Embed wählst du die Zeichen mit dem Rad und OK. Verlässt du die Einstellungen, ist alles wieder gesperrt.
+
+![Startwerte, DEV-PIN und Sprung am runden Gerät](bilder/geraete/entwickler-rundes-geraet.png)
+![Startwerte, DEV-PIN und Sprung am T-Deck](bilder/geraete/entwickler-t-deck.png)
+![Startwerte, DEV-PIN und Sprung am T-Embed](bilder/geraete/entwickler-t-embed.png)
 
 - **Jede Änderung wirkt sofort** und ist kurz nach dem Loslassen gespeichert. Du musst nichts bestätigen, und sie bleibt auch nach dem Ausschalten.
 - **Lautstärke:** Danach sagt dein Tafflyn „Hallo“, damit du hörst, wie laut das ist. Die Display-Basis spielt einen Klang.
@@ -460,7 +485,7 @@ Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du
 
 | Gruppe | Was dort ist |
 |---|---|
-| **Name deines Tafflyns** | Schlaf und Tempo. Am PC auch Ton und Mikrofon, Bildschirm, Funk, Entwicklungstempo zum Ausprobieren, Übertragen und Zurücksetzen. Bei mehreren Tafflyns wählst du daneben, um wessen Einstellungen es geht |
+| **Name deines Tafflyns** | Schlaf. Am PC auch Ton und Mikrofon, Bildschirm, Funk, Entwicklungstempo und Bedürfnis-Tempo zum Ausprobieren, Übertragen und Zurücksetzen. Bei mehreren Tafflyns wählst du daneben, um wessen Einstellungen es geht |
 | **App** | Aussehen, mit oder ohne Basis, Ort und Internet, Updates, Über die App. Am PC auch Im Hintergrund, Bildschirmschoner, Bewegter Hintergrund und Berechtigungen, am Handy Ton und Mikrofon sowie Bescheid sagen und Besuch |
 | **Geräte und Technik** | Umziehen, Protokoll. Am PC auch Flashen und HomeStation, am Handy die Uhr |
 
@@ -562,6 +587,10 @@ Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Sei
 **Einstellungen:** Zeitzone, Nachtruhe, Helligkeit, Bildschirm-aus-Zeit, Ton, Lautstärke, Mikrofontest, Funk an/aus, Gruppen-Passwort (nur Tafflyns mit gleichem Passwort verstehen sich), Funkkanal, Funkfenster und nur in der PC-App das Entwicklungstempo (24 = ein Tag dauert eine Stunde). Auf Geräten wachsen Tafflyns immer in Echtzeit. **einstellungen.bin** ist genau die Datei, die das Gerät beim Start liest.
 
 **Bedürfnis-Tempo:** wie schnell Hunger, Müdigkeit und Langeweile kommen, für jedes Tafflyn von 0,1-fach bis 24-fach. Normal ist 1. Bei 24-fach hat es nach einer halben bis ganzen Stunde wieder Hunger. Damit ihm das nicht schadet, gilt ab mehr als 3-fach: Im Schlaf vergeht alles höchstens so schnell wie bei 3-fach, es ruht sich schneller aus, wird vom Warten nicht krank und meldet sich im Hintergrund nicht mit Hunger. Wie schnell es wächst, ändert sich nicht. Geräte brauchen dafür Version 1.4.0, ältere bleiben bei höchstens 10-fach.
+
+**DEV-PIN:** Das Bedürfnis-Tempo und **Nächste Stufe** sind ab Version 1.27.0 nur mit dem DEV-PIN zu ändern, am PC unter **Zum Ausprobieren**, am Handy unter **Schlaf**. Einmal eingegeben, gilt er, bis die App neu startet. Bei einem Gerät prüft das Tafflyn den PIN selbst, auch wenn der Auftrag aus dem Webinterface der Basis kommt. Aus einer Datei, beim Übertragen und mit **Alles auf Standard** ändert sich das Bedürfnis-Tempo ohne den PIN nicht. **Nächste Stufe** springt sofort zum Beispiel vom Kind zum Teen und stellt das Entwicklungstempo dabei wieder auf normal.
+
+<img src="bilder/app/zum-ausprobieren.png" width="720" alt="Zum Ausprobieren in der Tafflyns-App, freigeschaltet mit dem DEV-PIN">
 
 **Ton testen** und **Mikrofon testen** prüfen hier Lautsprecher und Mikrofon deines Computers.
 
@@ -1312,6 +1341,7 @@ Ab 1.24.0 sind Farben, Zeichen, Knöpfe und das Menü am Handy dieselben wie in 
 
 - **Die Bühne** zeigt alle deine Tafflyns unter dem Himmel, der gerade draußen ist, dazu Uhrzeit, Wetter und wann die Sonne auf- und untergeht.
 - **Darunter hat jedes Tafflyn seine Karte:** groß sein Display mit dem, was es gerade tut, dazu sein letzter Gedanke oder was ihm fehlt, sein Akku und wie nah es ist. Der grüne Punkt heißt: Es ist in Reichweite. Tipp auf das Display, dann öffnet sich die [Fernbedienung](#fernbedienung-am-runden-display). Das geht, sobald [Basis und Tafflyn sich kennen](#tafflyn-und-basis-bekannt-machen).
+- **Auch die Tafflyns aus der App stehen hier** (ab 1.27.0), vom PC und vom Handy, mit dem Vermerk **in der App**. Mehr dazu unter [Tafflyns aus der App](#tafflyns-aus-der-app).
 - **Himmel, Zeitung und Flugzeuge** haben ihre eigenen Seiten im Menü. Bis 1.25.0 standen sie in Kürze auch hier. Amtliche Warnungen findest du unter **Zeitung**.
 - **Die schmale Leiste am unteren Rand** gibt es auf jeder Seite. Links stehen vier Werte der Basis in kleinen Displays: Prozessor, Temperatur, freier Speicher und Funkpakete. Ihre Kurven laufen live mit und zeigen die letzte Minute, rund drei Sekunden versetzt. Steht dort **–**, antwortet die Basis gerade nicht. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
@@ -1330,6 +1360,28 @@ Schläft ein Tafflyn, das mit der Basis bekannt ist, siehst du seinen **Traum al
 Beim links ausgewählten Tafflyn kommen auch **kurze Reaktionen** live an: Es mampft, schüttelt den Kopf, hüpft oder zeigt eine Kunst, meist ein bis zwei Sekunden nach dem Gerät. Dafür brauchen Basis und Tafflyn beide diese Version, und das Tafflyn muss mit der Basis bekannt sein. Hast du im Browser oder Betriebssystem „weniger Bewegung“ eingestellt, stehen die Bilder still.
 
 > Die Bilder stammen aus dem Emulator mit erfundenen Tafflyns und einem nachgebauten Modul. Diese Oberfläche ist neu und lief noch auf keiner echten Basis.
+
+### Tafflyns aus der App
+
+Ab 1.27.0 sieht TafflynOS Mini die Tafflyns aus der Tafflyns-App wie die auf deinen Geräten. App und Mini müssen im selben Heimnetz sein, anmelden musst du dich nicht. Beide brauchen mindestens 1.27.0.
+
+![Startseite mit Tafflyns aus der App](bilder/webinterface/app-tafflyns.png)
+
+**Einmal bekannt machen,** damit du sie von hier aus fernwarten kannst:
+
+1. In der App das Menü auf dem Display des Tafflyns öffnen, die Basis (Häuschen) wählen und dort **Bekannt machen**.
+2. App und Basis zeigen dieselbe Zahl mit vier Ziffern. Vergleiche sie und bestätige auf beiden Seiten.
+
+Danach geht fast alles wie bei einem Gerät: füttern, spielen und pflegen an der [Fernbedienung](#fernbedienung-am-runden-display), Einstellungen, Tagebuch, Lernkurve, Sicherungen. Unter **Fernwartung** steht als Gerät **Tafflyns-App**.
+
+![Fernwartung mit Geräten und App](bilder/webinterface/app-fernwartung.png)
+
+- **Nicht möglich** sind Update, Neustart, Ausschalten und Werkseinstellungen. Darum kümmert sich die App selbst.
+- **Die App muss laufen.** Am PC reicht sie im Hintergrund, am Handy hilft der Schalter **Immer zu Besuch**.
+- **Unterwegs zueinander:** Über die Mini treffen die Tafflyns aus der App auch die auf deinen Geräten.
+- Hast du außerdem TafflynOS auf einem Raspberry Pi, erscheinen sie auf beiden.
+
+> Am PC und im Emulator geprüft, mit echten Geräten noch nicht.
 
 ### Einrichten mit dem Handy
 
@@ -1408,6 +1460,14 @@ Das Menü steht oben, auf dem Handy unten. Hat ein Bereich mehrere Seiten, stehe
 ![Systemmonitor mit Kurven](bilder/webinterface/monitor.png)
 
 **Cache aufräumen** steht unten im Systemmonitor. Die Basis vergisst dann Schlagzeilen, Funde aus Wikipedia, Flugzeuge, Treffer der Sendersuche und Reste alter Versionen, und zeigt, wie viel Speicher das gebracht hat. Was sie braucht, holt sie gleich neu. Tafflyns, Sicherungen, Briefe, Warnungen und Einstellungen bleiben.
+
+### Seiten anordnen auf der Mini-Basis
+
+Unter **System**, **Ansichten** bestimmst du, was auf Startseite, Himmel, Zeitung und Post steht, in welcher Reihenfolge, und wie das Menü neben deinem Tafflyn sortiert ist. Zieh die Zeilen am Griff, mit dem Schalter blendest du etwas aus. Es funktioniert wie in [TafflynOS auf dem Raspberry Pi](#seiten-anordnen-ansichten). Das geht ab Tafflyns 1.27.0.
+
+![Ansichten auf TafflynOS Mini, Reiter Himmel](bilder/webinterface/ansichten.png)
+
+Amtliche Warnungen erscheinen immer, auch wenn die Schlagzeilen aus sind.
 
 ### Himmel, Sonne, Mond und Flugzeuge
 
@@ -1627,7 +1687,7 @@ Um Strom zu sparen, hört ein Tafflyn nur ab und zu hin. **Die erste Antwort kan
 | **Freunde** | Artgenossen, Sammelkarten und Funk-Statistik |
 | **Entdeckungen** | fremde Funkgeräte ansehen, benennen, vergessen und weiter erforschen lassen ([Kapitel 16](#fremde-funkgeräte-entdecken)) |
 | **Lebensraum** | gelernten Orten Namen geben |
-| **Einstellungen** | Nachtruhe, Helligkeit, Lautstärke, LED, Bedürfnis-Tempo und mehr. Funk, Kanal und Gruppen-Passwort gehen nur am Gerät, sonst könnte es den Kontakt zur Basis verlieren |
+| **Einstellungen** | Nachtruhe, Helligkeit, Lautstärke, LED und mehr. Bedürfnis-Tempo und nächste Stufe nur mit dem DEV-PIN. Funk, Kanal und Gruppen-Passwort gehen nur am Gerät, sonst könnte es den Kontakt zur Basis verlieren |
 | **Protokoll** | **Fehlerprotokoll:** Warnungen, Fehler und jeder Neustart mit seinem Grund. Es übersteht einen Absturz, aber nicht das Ausschalten |
 | **Update und Wartung** | siehe unten |
 
@@ -2003,7 +2063,7 @@ Sonst sieht alles aus wie in der Tafflyns-App am PC. Unten wechselst du den Bere
 | **Lernen** | Lernkurve, Köpfchen, Künste, Wörter und Sätze üben, Tagebuch |
 | **Freizeit** | Spielen, Stil, Hobbys |
 | **Welt** | Menschen, Freunde, Familie, Entdeckungen, Lebensraum |
-| **Einstellungen** | Eine Liste mit Suche: Schlaf und Tempo, Ton, Bescheid sagen und Besuch, Aussehen, Updates, Umziehen und sichern, Uhr, andere Basen, Protokoll |
+| **Einstellungen** | Eine Liste mit Suche: Schlaf, Ton, Bescheid sagen und Besuch, Aussehen, Updates, Umziehen und sichern, Uhr, andere Basen, Protokoll |
 
 Innerhalb eines Bereichs wischst du zur Seite, um zum nächsten Reiter zu kommen. In den Einstellungen führt der Pfeil oben oder **Zurück** wieder zur Liste.
 
@@ -2031,7 +2091,7 @@ Du brauchst kein Gerät, um anzufangen. Tippe oben auf das **Ei** oder unter **E
 
 ![Neues Ei, Umziehen und Einstellungen](bilder/handy/neues-ei.png)
 
-Wohnen mehrere Tafflyns auf dem Handy, leben alle gleichzeitig und lernen sich kennen. Nachtruhe und Bedürfnis-Tempo stellst du für jedes einzeln unter **Einstellungen → Schlaf und Tempo** ein ([mehr zum Tempo](#einstellungen-ton-und-dateien)), unter **Einstellungen → Protokoll** steht, was es zuletzt gesagt und getan hat.
+Wohnen mehrere Tafflyns auf dem Handy, leben alle gleichzeitig und lernen sich kennen. Die Nachtruhe stellst du für jedes einzeln unter **Einstellungen → Schlaf** ein, mit dem DEV-PIN auch das Bedürfnis-Tempo ([mehr dazu](#einstellungen-ton-und-dateien)), unter **Einstellungen → Protokoll** steht, was es zuletzt gesagt und getan hat.
 
 ### Als Datei sichern und zurückholen
 
@@ -2124,9 +2184,14 @@ Schritte, Puls und Training brauchen **Android 14** und kommen aus **Health Conn
 
 <img src="bilder/handy/uhr-badges.png" width="240" align="right">
 
-Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte) lebt ein eigenes Tafflyn. Du brütest dort ein Ei aus, fütterst, spielst und pflegst. Es läuft immer in echter Zeit. Ein Tafflyn vom Handy oder von einem Gerät kann noch nicht aufs Badge umziehen.
+Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte) lebt ein eigenes Tafflyn. Du brütest dort ein Ei aus, fütterst, spielst und pflegst. Es läuft immer in echter Zeit. Ab Tafflyns 1.27.0 zieht auch ein Tafflyn aus der Handy-App aufs Badge und wieder zurück, samt allem, was es dort erlebt hat.
 
-> **Ehrlicher Stand:** Fassung 2.4 läuft auf einem echten Badge. Beim ersten Öffnen der Statistik startet es noch neu, danach öffnet sie sich. Wie lange der Akku hält, ist noch nicht gemessen.
+**Reise aufs Badge:** In der App **Einstellungen → Uhr & Badges → Badge verbinden**, am Badge im Menü den **Koffer** öffnen. Beim ersten Mal zeigen beide dieselbe Zahl: in der App bestätigen, am Badge mit der unteren Taste. Dann aussuchen, wer mitdarf. Zurück geht es mit **nach Hause holen**. Ein Tafflyn wohnt immer nur an einem Ort. Geht das Badge verloren, kommt es aus dem gepackten Koffer auf dem Handy zurück, so wie am Tag der Abreise.
+
+![Zahl vergleichen, aussuchen, unterwegs](bilder/kapsel/badge-koffer-1.png)
+![Nach Hause holen, Badge verloren](bilder/kapsel/badge-koffer-2.png)
+
+> **Ehrlicher Stand:** Wie lange der Akku hält, ist noch nicht gemessen. Die Reise ist nur mit einem nachgebildeten Badge geprüft.
 
 > **Wer die Firmware bekommt:** Sie liegt jedem Release verschlüsselt bei (`Tafflyns-Badge-BG02-v….tbf`). Öffnen kann sie nur eine Tafflyns-App, die den Schlüssel schon hat. Öffentlich gibt es ihn nicht. In der Firmware stecken Bibliotheken des Chipherstellers JieLi (Zhuhai Jieli Technology). Die Rechte daran liegen bei JieLi, unsere Nutzungsbedingungen gelten dafür nicht.
 
@@ -2143,6 +2208,20 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 | Taste 8 Sekunden halten | Neustart |
 
 ![Statistik und Einstellungen](bilder/kapsel/badge-2.png)
+![Neustarten, Ausschalten und Akku-Warnung](bilder/kapsel/badge-7.png)
+
+**Licht aus:** Unter **Pflegen → Licht aus** wird es um dein Tafflyn dunkel. Uhr, Akku und Bögen bleiben hell. **Licht an** macht es wieder hell. Schläft es von selbst ein, geht das Licht mit aus.
+
+![Licht an und Licht aus](bilder/kapsel/badge-licht.png)
+
+**Ausschalten:** Wähle **Einstellungen → Neustarten & Ausschalten**. Eine Taste schaltet das Badge wieder ein. Am Ladekabel lässt es sich nicht ausschalten. Solange es aus ist, steht seine Uhr. Verbinde es danach kurz mit der App, dann stimmt sie wieder.
+
+**Akku fast leer:** Ab 5 % warnt das Badge alle fünf Minuten zehn Sekunden lang, mit pochendem roten Ring. Nachts bleibt es dabei still.
+
+**Strom sparen:** Nach 15 Sekunden ohne Berührung wird der Bildschirm dunkler, auch am Ladekabel. Tippe ihn an, dann ist er wieder hell.
+
+**Zurücksetzen:** Startet das Badge dreimal nicht richtig, zeigt es das Tafflyns-Logo mit orangem Ring (Notbetrieb). Ein kurzer Druck auf eine Taste startet es neu. Hältst du sie, wird der Ring rot: Loslassen bricht ab, nach 6 Sekunden ist alles gelöscht, **auch das Tafflyn auf dem Badge**.
+
 ![Neues Ei, Wärmen und Schlüpfen](bilder/kapsel/badge-3.png)
 
 **Monitor:** Dieser Menüpunkt zeigt, wie es deinen Tafflyns in der Handy-App und auf der Basis geht. Tippe links oder rechts, um zu blättern, und in die Mitte, um zurückzugehen. Den Stand schickt die App, wenn sie sich mit dem Badge verbindet. Unten steht, wie alt er ist.
@@ -2158,6 +2237,23 @@ Steckt es am Ladekabel, bleibt der Bildschirm gedimmt an und zeigt den Ladestand
 **Firmware aufspielen:** Das Badge vorher ganz laden, in SuperBand trennen und aus den Bluetooth-Einstellungen des Handys entfernen. Dann **Aufspielen** oder **Aktualisieren** antippen. Lass die App offen und das Badge daneben liegen, es startet zwischendurch neu. Zur Firmware des Herstellers gibt es keinen Weg zurück, und geht etwas schief, kann das Badge kaputt sein. Probier es zuerst nur mit einem. Bricht es ab, such das Badge neu und spiel noch einmal auf.
 
 Startet das Badge dreimal nicht richtig, zeigt es ein Tafflyn mit orangem Ring und wartet auf Firmware. Eine Taste kurz drücken startet es normal.
+
+**Von TafflynOS aus (ab 0.5.61):** Das Tafflyn auf dem Badge steht auf der Startseite bei allen anderen. Tippe es an, dann siehst du seine Werte und kannst es füttern, waschen, streicheln und mit ihm spielen. Dafür verbindest du das Badge einmal: Leg es neben die Funkbrücke (ESP32-S3 oder rundes C6), am besten ans Ladekabel, und drück unter **System → Badges** auf **Badge suchen**. Dort gibst du ihm auch einen Namen, stellst Bildschirm, Helligkeit und Ton ein und spielst Firmware auf.
+
+![Startseite, rechts das Tafflyn auf dem Badge](bilder/tafflynos/badge.png)
+
+![Menü des Tafflyns auf dem Badge](bilder/tafflynos/badge-menue.png)
+
+Ruht das Badge ohne Ladekabel, zeigt die Basis seinen letzten Stand und wie alt er ist. Tippe es an oder steck es ans Ladekabel, dann kommt ein neuer. In Tafflyns Welt erscheint es noch nicht.
+
+- **Firmware aufspielen** braucht einmal den Schlüssel: Wähle unter **System → Badges** deine Test-App (`Tafflyns-Badge-Test-….apk`) aus. Der Schlüssel bleibt danach auf der SD-Karte deiner Basis.
+- **Auf der Startseite** steht es ab Badge-Firmware 3.3.
+- **Neustarten & Ausschalten** geht unter **System → Badges** ab Badge-Firmware 3.3. Wieder einschalten kannst du es nur mit der Taste am Badge.
+- Solange Bluetooth läuft, kann die Funkbrücke deine Tafflyns schlechter hören. Schließt du die Seite, endet es nach etwa 20 Sekunden, außer beim Aufspielen.
+
+![Badges in den Einstellungen](bilder/tafflynos/badge-einstellungen.png)
+
+Geprüft ist das am PC mit einem nachgebildeten Badge, noch nicht mit einem echten.
 
 ### Updates der App
 
@@ -2472,13 +2568,28 @@ Manche Module brauchen ein anderes, etwa **Ansagen** das Modul **Sprache**. Dann
 
 Schneller geht es mit einem Rechtsklick oder langem Drücken auf ein Modul, dort steht zum Beispiel **An den Anfang**. Die Reihenfolge liegt auf der Basis und gilt für alle deine Geräte.
 
-**Karten unter „Ansehen“:** Dort liegen Wetter, Feste und Märkte, Flugzeuge, Zeitung und Radio nebeneinander.
+**Himmel, Zeitung und Radio** haben oben auf der Seite **Module** eigene Reiter: unter **Himmel** stehen Wetter, Feste und Märkte sowie Flugzeuge, unter **Zeitung** Schlagzeilen und Quellen. In welcher Reihenfolge, bestimmst du unter [Ansichten](#seiten-anordnen-ansichten). **Anordnen** führt dorthin.
 
-- **Automatisch sortieren** verteilt die Karten so auf die Spalten, dass wenig Platz leer bleibt. So kommt TafflynOS von Haus aus.
-- **Anordnen** klappt die Karten klein zusammen. Zieh sie an ihren Platz, auch in eine leere Spalte, und drück auf **Fertig**. Damit schaltet sich das automatische Sortieren aus. Schaltest du es wieder ein, vergisst die Basis deine Anordnung.
-- Am Handy liegen alle Karten untereinander. Diese Reihenfolge merkt sich die Basis extra, die am PC bleibt, wie sie ist. **Automatisch sortieren** findest du dort nach einem Druck auf **Anordnen**.
+### Seiten anordnen: Ansichten
 
-![Karten anordnen: Radio wandert in die erste Spalte](bilder/tafflynos/module-karten.png)
+Unter **System**, **Ansichten** legst du fest, was auf den Seiten steht und in welcher Reihenfolge. Das geht ab TafflynOS 0.5.63 und auf [TafflynOS Mini](#seiten-anordnen-auf-der-mini-basis) ab Tafflyns 1.27.0.
+
+![Ansichten: Ein Tafflyn wandert an die erste Stelle, links die Vorschau](bilder/tafflynos/ansichten.png)
+
+1. Wähl oben die Seite: **Dashboard**, **Tafflyns**, **Himmel**, **Zeitung** oder **Post**.
+2. Zieh eine Zeile am Griff links an ihren Platz. Mit der Tastatur wählst du den Griff und nimmst die Pfeiltasten.
+3. Mit dem Schalter rechts blendest du etwas aus. Ein Teil bleibt immer sichtbar.
+4. **Vorschau** zeigt gleich, wie die Seite aussieht. **Seite öffnen** bringt dich hin, gespeichert ist schon.
+
+| Reiter | Was du ordnest |
+|---|---|
+| **Dashboard** | Uhr und Himmel, deine Tafflyns. Dazu, was auf der Wiese zu sehen ist: Wetter, Tafflyns, Sprechblase. Und die Reihenfolge der Tafflyns |
+| **Tafflyns** | die Reiter Tagebuch, Lernkurve, Üben, Spielen, Nachgeschlagen, Stammbaum. Der erste öffnet sich von selbst |
+| **Himmel** | Wetter, Feste und Märkte, Flugzeuge |
+| **Zeitung** | Schlagzeilen und Quellen |
+| **Post** | die Reiter Briefe und Zuhören. Der erste öffnet sich von selbst |
+
+Anfragen und Warnungen stehen immer ganz oben und lassen sich nicht ausblenden. **Zurücksetzen** stellt die Seite wieder her, wie sie geliefert wird. Die Anordnung liegt auf der Basis und gilt für alle deine Geräte, aber nur für diese Basis.
 
 ### Alles gleich halten: App, Geräte und TafflynOS Mini
 
@@ -2494,6 +2605,7 @@ TafflynOS ist die Sammelstelle. Ab TafflynOS 0.5.49 und Tafflyns 1.19.0 liegt do
 | Tafflyns in der App sichern sich | jede halbe Stunde, solange die App läuft und an der Basis angemeldet ist |
 | TafflynOS Mini gibt ihre Sicherungen weiter | jede Viertelstunde |
 | Standort und Zeitungen | gleichen sich dabei mit ab, die letzte Änderung gilt überall |
+| Radiosender, Zeitung, Nachschlagen, Flugzeuge und automatische Updates | eine Änderung in TafflynOS geht sofort an die Mini, eine auf der Mini kommt mit der nächsten Viertelstunde |
 
 Den Standort übernimmt die App nur, wenn dort Ort und Internet eingeschaltet sind.
 
@@ -2507,6 +2619,24 @@ Den Standort übernimmt die App nur, wenn dort Ort und Internet eingeschaltet si
 ![Die Anfrage auf TafflynOS Mini, hier mit erfundenen Werten](bilder/tafflynos/abgleich-mini.png)
 
 Bis zu vier Mini-Basen gehen. Hatten beide Seiten schon Zeitungen, kommen sie beim ersten Mal zusammen, höchstens drei. Trennen kannst du auf beiden Seiten mit **Entfernen**. Was schon gesichert ist, bleibt.
+
+**Einstellungen gelten auf beiden Basen** (ab TafflynOS 0.5.60 und Tafflyns 1.27.0). Du stellst sie einmal ein, egal wo:
+
+- Radiosender. Die Mini merkt sich die ersten acht.
+- Zeitung, Nachschlagen und Flugzeuge, jeweils an oder aus
+- Von selbst aktualisieren, an oder aus
+
+Beim ersten Mal führt TafflynOS und schaltet auf der Mini nur ein, nie aus. Danach gilt immer die letzte Änderung. Name, WLAN, Passwörter, Display und Ton bleiben auf jeder Basis eigen.
+
+**Auch über das Funkland:** Steht die Mini in einem anderen Heimnetz, reicht es, dass beide Basen am selben MQTT-Server hängen.
+
+1. Richte auf der Mini [TafflynMesh über MQTT](#tafflynmesh-über-mqtt) ein, mit derselben Brücke und demselben Geheimwort wie in TafflynOS unter **Lücken überbrücken**.
+2. Öffne in TafflynOS **System**, **Abgleich**. Die Mini steht dort nach kurzer Zeit von selbst.
+3. Drück auf **Verbinden** und bestätige auf der Mini die vierstellige Zahl wie oben. War sie im Heimnetz schon verbunden, brauchst du das nicht noch einmal.
+
+![TafflynOS hat eine Mini-Basis im Funkland gefunden, hier mit erfundenen Namen](bilder/tafflynos/abgleich-funkland.png)
+
+Der Server und Freunde an derselben Brücke können die Einstellungen weder lesen noch ändern. Standort und Sicherungen gleichen sich nur im Heimnetz ab. Geprüft im Emulator, auf echten Geräten noch nicht.
 
 **Ein zweites TafflynOS verbinden** (ab TafflynOS 0.5.50), zum Beispiel im Ferienhaus. Ab Werk ist das aus.
 
@@ -2609,7 +2739,7 @@ Einen Befehl bekommt immer zuerst Home Assistant. Erst wenn es nichts damit anfa
 
 **Zugang:** Unter **System**, **Zugang** siehst du, welche Geräte sich angemeldet haben, und meldest sie ab. Dort änderst du auch das Passwort.
 
-**Ausschalten:** Drück unter **System**, **Ein und aus** auf **Herunterfahren** und warte zehn Sekunden, bevor du den Stecker ziehst.
+**Ausschalten:** Drück unter **System**, **Neustarten & Ausschalten** auf **Ausschalten** und warte zehn Sekunden, bevor du den Stecker ziehst.
 
 ### Der Systemmonitor
 
@@ -2631,7 +2761,7 @@ Er zeigt Prozessor, Temperatur, Arbeitsspeicher und Netzwerk von einer Minute bi
 | Ein Tafflyn taucht nicht auf | Näher an die Brücke holen und bis zu zwei Minuten warten. Bekannt machen nicht vergessen |
 | Am Pi 5 ist das WLAN wacklig | Bildschirm vom HDMI abziehen oder ein Netzwerkkabel nehmen |
 | Musik, Kino oder Funkland fehlen im Menü | Das Modul dazu ist aus |
-| Etwas klemmt | Unter **System**, **Ein und aus** speicherst du das Protokoll als Datei. Passwörter stehen nie darin |
+| Etwas klemmt | Unter **System**, **Neustarten & Ausschalten** speicherst du das Protokoll als Datei. Passwörter stehen nie darin |
 
 > **Ehrlicher Stand:** TafflynOS läuft auf einem Raspberry Pi 4 mit Funkbrücke. Die anderen Modelle und vieles in diesem Kapitel sind im Emulator geprüft, am echten Gerät noch nicht. Tafflyns, Werte und Namen auf den Bildern sind erfunden.
 
@@ -3274,6 +3404,7 @@ Ab Modem-Firmware 1.3.0 sieht das Display aus wie TafflynOS. Wie viel es zeigt, 
 
 - **Oben:** Logo und Zustand. Grün heißt verbunden, gold heißt, das Modem sucht noch die Basis oder will eingerichtet werden.
 - **Mitte:** Name deiner Station, Nachbarn, heute weitergegebene Pakete, Sendezeit und Frequenz.
+- **Akku fast leer:** Ab 3,5 V, etwa 5 %, füllt die Warnung alle fünf Minuten für zehn Sekunden das Display, auf E-Ink für eine Minute. Dafür muss das Modem seit dem Einschalten schon einmal mehr als 3,6 V gemessen haben, sonst hält es den Eingang für unbenutzt.
 - **Unten:** Systemmonitor mit Paketen je Minute, belegtem Kanal, WLAN-Empfang, Temperatur, Akku und freiem Speicher. Die Kurven zeigen die letzten zehn Minuten.
 
 ![E-Ink und OLED](bilder/funkmodem/displays-eink-oled.png)

@@ -1,10 +1,9 @@
-0.5.69
-**Funk und Leistung auf allen Einplatinenrechnern**
+0.5.70
+**SD-Karte schneller, Arbeitsspeicher sparsamer, auf allen Einplatinenrechnern**
 
-- **Zero 2 W:** Ältere Baujahre haben einen anderen Funkchip und bekommen jetzt ihre eigene Firmware für WLAN und Bluetooth, wie in Raspberry Pi OS.
-- **WLAN:** Die Leitung zum Funkchip läuft am Raspberry Pi bis zum 4, am Banana Pi M2 Zero und am Orange Pi Zero 2 mit doppeltem Tempo. Bis zum Raspberry Pi 4 und am Banana Pi prüft TafflynOS sie beim Start und schaltet bei Fehlern zurück.
-- **Raspberry Pi 5:** Ein Lüfter am eigenen Anschluss läuft nach Temperatur, unter 50 Grad steht er still.
-- **Banana Pi und Orange Pi:** Der Prozessortakt folgt der Last genauer. Der Orange Pi braucht weniger Spannung.
-- **Orange Pi Zero 2:** Der Funkchip startet sich nach einem Hänger selbst neu, und die Funkbrücke lässt sich auch hier suchen und einrichten.
+- **SD-Karte:** TafflynOS liest und schreibt in großen Stücken statt in halben Kilobytes. Gerechnet dauert das Schreiben von 3 MB auf einer frischen Karte 0,9 statt 9,8 Sekunden. Geschrieben wird weiter sofort, nichts wartet im Arbeitsspeicher.
+- **Datenbank:** Sie springt direkt an die richtige Stelle der Karte, statt sich vom Anfang der Datei durchzuhangeln.
+- **Arbeitsspeicher:** Was nicht mehr gebraucht wird, ist sofort wieder am Stück frei. Sprache, Ansagen, Spotify, Funkradio und das Aufspielen aufs Badge belegen ihre großen Puffer nur noch bei Bedarf.
+- **Protokoll:** Nach jedem Start steht dort, wie schnell die SD-Karte liest.
 
-Geprüft am PC, an echten Geräten noch nicht.
+Geprüft am PC und im Emulator, an echten Geräten noch nicht.

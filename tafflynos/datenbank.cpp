@@ -46,18 +46,40 @@ static unsigned s_nSicherung, s_nSicherungKB;	// letzte Sicherung, Uhrzeit und G
 static boolean s_bSicherungFehler;
 
 // ---------------------------------------------------------------- Dateien für SQLite
-struct TDatei { sqlite3_file Basis; FIL F; boolean bOffen; };
+struct TDatei { sqlite3_file Basis; FIL F; boolean bOffen; DWORD *pTafel; unsigned nRuhe; };
+// FatFs hangelt sich zu jeder Stelle vom Anfang der Datei durch, Eintrag für Eintrag von der Karte. Eine Tafel der Stücke, aus denen die Datei
+// besteht, spart das. Wächst die Datei, stimmt sie nicht mehr und FatFs braucht seinen alten Weg. Neu gebaut wird sie nach ein paar Zugriffen ohne Wachstum
+static void TafelWeg (TDatei *d) { d->F.cltbl = 0; delete [] d->pTafel; d->pTafel = 0; d->nRuhe = 0; }
+static void Tafel (TDatei *d)
+{
+	if (d->pTafel || ++d->nRuhe < 8) return;
+	d->nRuhe = 0;
+	if (f_size (&d->F) < 65536) return;
+	for (DWORD n = 64; n <= 16384;)
+	{
+		if (!(d->pTafel = new DWORD[n])) return;
+		d->pTafel[0] = n;
+		d->F.cltbl = d->pTafel;
+		const FRESULT r = f_lseek (&d->F, CREATE_LINKMAP);
+		if (r == FR_OK) return;
+		const DWORD nSoll = d->pTafel[0];
+		TafelWeg (d);
+		if (r != FR_NOT_ENOUGH_CORE || nSoll <= n) return;
+		n = nSoll + 16;
+	}
+}
 static void Luft (void)
 {
 	static unsigned n;
 	if (s_bPause && ++n % 8 == 0) CScheduler::Get ()->Yield ();
 }
-static int fZu (sqlite3_file *p) { TDatei *d = (TDatei *) p; if (d->bOffen) f_close (&d->F); d->bOffen = FALSE; return SQLITE_OK; }
+static int fZu (sqlite3_file *p) { TDatei *d = (TDatei *) p; TafelWeg (d); if (d->bOffen) f_close (&d->F); d->bOffen = FALSE; return SQLITE_OK; }
 static int fLies (sqlite3_file *p, void *z, int n, sqlite3_int64 o)
 {
 	FIL *f = &((TDatei *) p)->F;
 	UINT k = 0;
 	Luft ();
+	Tafel ((TDatei *) p);
 	if ((u64) o < f_size (f) && (f_lseek (f, o) != FR_OK || f_read (f, z, n, &k) != FR_OK)) return SQLITE_IOERR_READ;
 	if (k == (UINT) n) return SQLITE_OK;
 	memset ((u8 *) z + k, 0, n - k);
@@ -68,11 +90,12 @@ static int fSchreib (sqlite3_file *p, const void *q, int n, sqlite3_int64 o)
 	FIL *f = &((TDatei *) p)->F;
 	UINT k = 0;
 	Luft ();
+	if ((u64) o + n > f_size (f)) TafelWeg ((TDatei *) p); else Tafel ((TDatei *) p);
 	if (f_lseek (f, o) != FR_OK || f_tell (f) != (FSIZE_t) o) return SQLITE_FULL;
 	if (f_write (f, q, n, &k) != FR_OK) return SQLITE_IOERR_WRITE;
 	return k == (UINT) n ? SQLITE_OK : SQLITE_FULL;
 }
-static int fKuerze (sqlite3_file *p, sqlite3_int64 n) { FIL *f = &((TDatei *) p)->F; return f_lseek (f, n) == FR_OK && f_truncate (f) == FR_OK ? SQLITE_OK : SQLITE_IOERR_TRUNCATE; }
+static int fKuerze (sqlite3_file *p, sqlite3_int64 n) { FIL *f = &((TDatei *) p)->F; TafelWeg ((TDatei *) p); return f_lseek (f, n) == FR_OK && f_truncate (f) == FR_OK ? SQLITE_OK : SQLITE_IOERR_TRUNCATE; }
 static int fSicher (sqlite3_file *p, int) { return f_sync (&((TDatei *) p)->F) == FR_OK ? SQLITE_OK : SQLITE_IOERR_FSYNC; }
 static int fGroesse (sqlite3_file *p, sqlite3_int64 *n) { *n = f_size (&((TDatei *) p)->F); return SQLITE_OK; }
 static int fNichts (sqlite3_file *, int) { return SQLITE_OK; }
@@ -431,6 +454,7 @@ static u8 *Abzug (unsigned *pLaenge)
 		}
 		s_bPause = FALSE;
 		Los ("DETACH k");
+		sqlite3_db_release_memory (s_p);	// was die Sicherung alles gelesen hat, braucht danach niemand
 		*pLaenge = n;
 	});
 	return z;
@@ -651,6 +675,7 @@ static void Pflegen (void)
 		Satz s ("PRAGMA integrity_check(1)");
 		if (!s.zeile () || strcmp ((const char *) sqlite3_column_text (s.p, 0), "ok")) r = 3;
 		s_bPause = FALSE;
+		sqlite3_db_release_memory (s_p);
 	});
 	s_Pflege.nVorher = nVorher, s_Pflege.nNachher = KB (), s_Pflege.nZuletzt = CTimer::Get ()->GetUniversalTime (), s_Pflege.nDauer = CTimer::Get ()->GetUptime () - t0, s_Pflege.nErgebnis = r;
 	PflegeMerken ();

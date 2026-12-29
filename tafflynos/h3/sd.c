@@ -222,7 +222,7 @@ static int alle (int schreiben, unsigned long long ort, void *p, unsigned n)
 	uint8_t *b = p;
 	for (uint32_t block = ort / 512; n;)
 	{
-		const unsigned k = n > 65536 ? 128 : n / 512;
+		const unsigned k = n > 262144 ? 512 : n / 512;	// ein Befehl für viel: Jeder neue kostet die Karte Zeit
 		if (!blocks (schreiben, block, b, k)) return 0;
 		block += k, b += k * 512, n -= k * 512;
 	}

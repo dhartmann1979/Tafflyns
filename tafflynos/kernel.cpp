@@ -222,6 +222,7 @@ boolean CKernel::Initialize (void)
 	CAktualisierung::Anfang ();		// zuerst: Ab hier passt der Wächter auf, falls eine neue Fassung hängen bleibt
 	if (!datenbank::Oeffnen ()) m_Logger.Write (Von, LogError, "Ohne Datenbank: Diese Karte laesst sich nicht beschreiben");
 	new CProtokoll;
+	CAktualisierung::Kartentempo ();
 	einstellung::Laden ();
 	sicherung::Vollenden ();
 	if (brueckensuche::Faellig ())

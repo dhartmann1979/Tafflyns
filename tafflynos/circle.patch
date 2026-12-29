@@ -1,3 +1,342 @@
+diff --git a/addon/fatfs/diskio.cpp b/addon/fatfs/diskio.cpp
+index 086bfdb..f2fb26c 100644
+--- a/addon/fatfs/diskio.cpp
++++ b/addon/fatfs/diskio.cpp
+@@ -38,8 +38,20 @@ static const char *s_pVolumeName[FF_VOLUMES] =
+ 
+ static CDevice *s_pVolume[FF_VOLUMES] = {0};
+ 
+-static u8 *s_pBuffer = 0;
+-static unsigned s_nBufferSize = 0;
++
++/* TafflynOS: FatFs reads the FAT and directories sector by sector, often taking turns. So we keep the last sectors at two places
++   on the card. When the next one is asked for after such a place, we read a bunch at once. Writing always goes to the card immediately. */
++#define AHEAD			16		/* sectors */
++#define BOUNCE			0x10000		/* bytes */
++static struct TAhead
++{
++	u8	 Data[AHEAD * SECTOR_SIZE] __attribute__ ((aligned (64)));
++	LBA_t	 nSector;
++	unsigned nCount;				/* 0: empty */
++	BYTE	 nDrive;
++}
++s_Ahead[2];
++static unsigned s_nAheadUsed = 0;			/* most recently used */
+ 
+ 
+ 
+@@ -89,6 +101,8 @@ DSTATUS disk_initialize (
+ 		return STA_NOINIT;
+ 	}
+ 
++	s_Ahead[0].nCount = s_Ahead[1].nCount = 0;
++
+ 	s_pVolume[pdrv] = CDeviceNameService::Get ()->GetDevice (s_pVolumeName[pdrv], TRUE);
+ 	if (s_pVolume[pdrv] != 0)
+ 	{
+@@ -124,39 +138,88 @@ DRESULT disk_read (
+ 		return RES_NOTRDY;
+ 	}
+ 
+-	/* Ensure that the transfer buffer is word aligned */
+-	BYTE *pBuffer = buff;
+-	unsigned nSize = count * SECTOR_SIZE;
+-	if (((uintptr) pBuffer & 3) != 0)
++	if (count == 1)
+ 	{
+-		if (s_nBufferSize < nSize)
++		unsigned nCount = 1;
++		unsigned nSlot = s_nAheadUsed ^ 1;
++		for (unsigned i = 0; i < 2; i++)
+ 		{
+-			delete [] s_pBuffer;
++			TAhead *p = &s_Ahead[i];
++			if (p->nCount > 0 && p->nDrive == pdrv && sector - p->nSector <= p->nCount)
++			{
++				nSlot = i;
++				if (sector - p->nSector < p->nCount)
++				{
++					break;
++				}
+ 
+-			s_nBufferSize = nSize;
++				if (((QWORD) sector + AHEAD) * SECTOR_SIZE <= pDevice->GetSize ())
++				{
++					nCount = AHEAD;
++				}
++			}
++		}
++
++		TAhead *p = &s_Ahead[nSlot];
++		s_nAheadUsed = nSlot;
++		if (p->nCount == 0 || p->nDrive != pdrv || sector - p->nSector >= p->nCount)
++		{
++			p->nCount = 0;
++			pDevice->Seek ((QWORD) sector * SECTOR_SIZE);
++			if (pDevice->Read (p->Data, nCount * SECTOR_SIZE) < 0)
++			{
++				return RES_ERROR;
++			}
+ 
+-			s_pBuffer = new u8[s_nBufferSize];
+-			assert (s_pBuffer != 0);
++			p->nSector = sector;
++			p->nDrive = pdrv;
++			p->nCount = nCount;
+ 		}
+ 
+-		pBuffer = s_pBuffer;
++		memcpy (buff, p->Data + (sector - p->nSector) * SECTOR_SIZE, SECTOR_SIZE);
++
++		return RES_OK;
+ 	}
+ 
+ 	QWORD offset = sector;
+ 	offset *= SECTOR_SIZE;
+ 	pDevice->Seek (offset);
+ 
+-	if (pDevice->Read (pBuffer, nSize) < 0)
++	/* Ensure that the transfer buffer is word aligned */
++	unsigned nSize = count * SECTOR_SIZE;
++	if (((uintptr) buff & 3) == 0)
+ 	{
+-		return RES_ERROR;
++		return pDevice->Read (buff, nSize) < 0 ? RES_ERROR : RES_OK;
+ 	}
+ 
+-	if (pBuffer != buff)
++	/* TafflynOS: in pieces, the buffer goes back afterwards */
++	unsigned nPiece = nSize < BOUNCE ? nSize : BOUNCE;
++	u8 *pBuffer = new u8[nPiece];
++	DRESULT Result = pBuffer != 0 ? RES_OK : RES_ERROR;
++	while (nSize > 0 && Result == RES_OK)
+ 	{
+-		memcpy (buff, pBuffer, nSize);
++		if (nPiece > nSize)
++		{
++			nPiece = nSize;
++		}
++
++		pDevice->Seek (offset);
++		if (pDevice->Read (pBuffer, nPiece) < 0)
++		{
++			Result = RES_ERROR;
++		}
++		else
++		{
++			memcpy (buff, pBuffer, nPiece);
++		}
++
++		buff += nPiece;
++		offset += nPiece;
++		nSize -= nPiece;
+ 	}
++	delete [] pBuffer;
+ 
+-	return RES_OK;
++	return Result;
+ }
+ 
+ 
+@@ -185,36 +248,51 @@ DRESULT disk_write (
+ 		return RES_NOTRDY;
+ 	}
+ 
+-	/* Ensure that the transfer buffer is word aligned */
+-	const BYTE *pBuffer = buff;
+-	unsigned nSize = count * SECTOR_SIZE;
+-	if (((uintptr) pBuffer & 3) != 0)
++	for (unsigned i = 0; i < 2; i++)
+ 	{
+-		if (s_nBufferSize < nSize)
++		TAhead *p = &s_Ahead[i];
++		if (p->nDrive == pdrv && sector < p->nSector + p->nCount && p->nSector < sector + count)
+ 		{
+-			delete [] s_pBuffer;
+-
+-			s_nBufferSize = nSize;
+-
+-			s_pBuffer = new u8[s_nBufferSize];
+-			assert (s_pBuffer != 0);
++			p->nCount = 0;
+ 		}
+-
+-		memcpy (s_pBuffer, buff, nSize);
+-
+-		pBuffer = s_pBuffer;
+ 	}
+ 
+ 	QWORD offset = sector;
+ 	offset *= SECTOR_SIZE;
+ 	pDevice->Seek (offset);
+ 
+-	if (pDevice->Write (pBuffer, nSize) < 0)
++	/* Ensure that the transfer buffer is word aligned */
++	unsigned nSize = count * SECTOR_SIZE;
++	if (((uintptr) buff & 3) == 0)
++	{
++		return pDevice->Write (buff, nSize) < 0 ? RES_ERROR : RES_OK;
++	}
++
++	/* TafflynOS: in pieces, the buffer goes back afterwards */
++	unsigned nPiece = nSize < BOUNCE ? nSize : BOUNCE;
++	u8 *pBuffer = new u8[nPiece];
++	DRESULT Result = pBuffer != 0 ? RES_OK : RES_ERROR;
++	while (nSize > 0 && Result == RES_OK)
+ 	{
+-		return RES_ERROR;
++		if (nPiece > nSize)
++		{
++			nPiece = nSize;
++		}
++
++		memcpy (pBuffer, buff, nPiece);
++		pDevice->Seek (offset);
++		if (pDevice->Write (pBuffer, nPiece) < 0)
++		{
++			Result = RES_ERROR;
++		}
++
++		buff += nPiece;
++		offset += nPiece;
++		nSize -= nPiece;
+ 	}
++	delete [] pBuffer;
+ 
+-	return RES_OK;
++	return Result;
+ }
+ 
+ #endif
+diff --git a/addon/fatfs/ff.c b/addon/fatfs/ff.c
+index 4c4f916..a71b727 100644
+--- a/addon/fatfs/ff.c
++++ b/addon/fatfs/ff.c
+@@ -1639,6 +1639,54 @@ static DWORD create_chain (	/* 0:No free cluster, 1:Internal error, 0xFFFFFFFF:D
+ 
+ 
+ 
++#if !FF_FS_READONLY
++/*-----------------------------------------------------------------------*/
++/* TafflynOS: Stretch a chain by a run of following clusters             */
++/*-----------------------------------------------------------------------*/
++/* create_chain() alone would write the FAT sectors on both sides of a boundary again and again.
++/  Here each one is written once, the link from the old end comes last. Until then the old chain stays valid. */
++
++static FRESULT stretch_run (	/* FR_OK (also if nothing was to be done) or an error */
++	FFOBJID* obj,		/* Corresponding object */
++	DWORD clst,			/* Current cluster */
++	DWORD want			/* Number of clusters wanted after it */
++)
++{
++	FATFS *fs = obj->fs;
++	DWORD n, val;
++	FRESULT res = FR_OK;
++
++
++	if (want < 2 || fs->fs_type != FS_FAT32) return FR_OK;
++	val = get_fat(obj, clst);
++	if (val == 0xFFFFFFFF) return FR_DISK_ERR;
++	if (val < fs->n_fatent) return FR_OK;	/* Not the end of the chain */
++	if (want > fs->n_fatent - 1 - clst) want = fs->n_fatent - 1 - clst;
++	if (fs->free_clst <= fs->n_fatent - 2 && want > fs->free_clst) want = fs->free_clst;
++	for (n = 0; n < want; n++) {			/* How many of them are free? */
++		val = get_fat(obj, clst + 1 + n);
++		if (val == 0xFFFFFFFF) return FR_DISK_ERR;
++		if (val != 0) break;
++	}
++	if (n < 2) return FR_OK;
++	for (val = 1; val <= n && res == FR_OK; val++) {
++		res = put_fat(fs, clst + val, val < n ? clst + val + 1 : 0xFFFFFFFF);
++	}
++	if (res == FR_OK) res = put_fat(fs, clst, clst + 1);
++	if (res == FR_OK) {
++		fs->last_clst = clst + n;
++		if (fs->free_clst <= fs->n_fatent - 2) {
++			fs->free_clst -= n;
++			fs->fsi_flag |= 1;
++		}
++	}
++	return res;
++}
++#endif
++
++
++
++
+ #if FF_USE_FASTSEEK
+ /*-----------------------------------------------------------------------*/
+ /* FAT handling - Convert offset into cluster with link map table        */
+@@ -4047,8 +4095,25 @@ FRESULT f_read (
+ 			sect += csect;
+ 			cc = btr / SS(fs);					/* When remaining bytes >= sector size, */
+ 			if (cc > 0) {						/* Read maximum contiguous sectors directly */
+-				if (csect + cc > fs->csize) {	/* Clip at cluster boundary */
+-					cc = fs->csize - csect;
++				if (cc > FF_MAX_RUN) cc = FF_MAX_RUN;
++				if (csect + cc > fs->csize) {	/* TafflynOS: go on, as long as the next cluster follows on the card */
++					UINT run = fs->csize - csect;
++					DWORD ncl;
++
++					while (run < cc) {
++#if FF_USE_FASTSEEK
++						if (fp->cltbl) {
++							ncl = clmt_clust(fp, fp->fptr + (FSIZE_t)run * SS(fs));
++						} else
++#endif
++						{
++							ncl = get_fat(&fp->obj, fp->clust);
++						}
++						if (ncl != fp->clust + 1 || ncl >= fs->n_fatent) break;	/* Errors are found in the next round */
++						fp->clust = ncl;
++						run += fs->csize;
++					}
++					if (cc > run) cc = run;
+ 				}
+ 				if (disk_read(fs->pdrv, rbuff, sect, cc) != RES_OK) ABORT(fs, FR_DISK_ERR);
+ #if !FF_FS_READONLY && FF_FS_MINIMIZE <= 2		/* Replace one of the read sectors with cached data if it contains a dirty sector */
+@@ -4162,8 +4227,25 @@ FRESULT f_write (
+ 			sect += csect;
+ 			cc = btw / SS(fs);				/* When remaining bytes >= sector size, */
+ 			if (cc > 0) {					/* Write maximum contiguous sectors directly */
+-				if (csect + cc > fs->csize) {	/* Clip at cluster boundary */
+-					cc = fs->csize - csect;
++				if (cc > FF_MAX_RUN) cc = FF_MAX_RUN;
++				if (csect + cc > fs->csize) {	/* TafflynOS: go on, as long as the next cluster follows on the card */
++					UINT run = fs->csize - csect;
++
++					while (run < cc) {
++#if FF_USE_FASTSEEK
++						if (fp->cltbl) {
++							clst = clmt_clust(fp, fp->fptr + (FSIZE_t)run * SS(fs));
++						} else
++#endif
++						{
++							if (stretch_run(&fp->obj, fp->clust, (cc - run + fs->csize - 1) / fs->csize) != FR_OK) ABORT(fs, FR_DISK_ERR);
++							clst = create_chain(&fp->obj, fp->clust);
++						}
++						if (clst != fp->clust + 1 || clst >= fs->n_fatent) break;	/* Errors are found in the next round */
++						fp->clust = clst;
++						run += fs->csize;
++					}
++					if (cc > run) cc = run;
+ 				}
+ 				if (disk_write(fs->pdrv, wbuff, sect, cc) != RES_OK) ABORT(fs, FR_DISK_ERR);
+ #if FF_FS_MINIMIZE <= 2
+diff --git a/addon/fatfs/ffconf.h b/addon/fatfs/ffconf.h
+index 9011a9a..942204f 100644
+--- a/addon/fatfs/ffconf.h
++++ b/addon/fatfs/ffconf.h
+@@ -34,7 +34,8 @@
+ /* This option switches f_mkfs(). (0:Disable or 1:Enable) */
+ 
+ 
+-#define FF_USE_FASTSEEK	0
++#define FF_USE_FASTSEEK	1	/* TafflynOS: for the database */
++#define FF_MAX_RUN		1024	/* TafflynOS: sectors per command, 512 KB is the limit of the SDHOST driver */
+ /* This option switches fast seek feature. (0:Disable or 1:Enable) */
+ 
+ 
 diff --git a/addon/wlan/bcm4343.cpp b/addon/wlan/bcm4343.cpp
 index 1432685..b095d18 100644
 --- a/addon/wlan/bcm4343.cpp
@@ -692,47 +1031,104 @@ index 2e118ef..59fa1c7 100644
  	/// \brief Get status of the DMA transfer, to be called in the completion routine
  	/// \return Has the transfer been successful?
 diff --git a/include/circle/heapallocator.h b/include/circle/heapallocator.h
-index e82cb51..40d39ad 100644
+index e82cb51..721a98d 100644
 --- a/include/circle/heapallocator.h
 +++ b/include/circle/heapallocator.h
-@@ -40,6 +40,8 @@ ASSERT_STATIC (DATA_CACHE_LINE_LENGTH_MAX >= 16);
+@@ -38,33 +38,26 @@ ASSERT_STATIC (DATA_CACHE_LINE_LENGTH_MAX >= 16);
+ #define HEAP_BLOCK_ALIGN	DATA_CACHE_LINE_LENGTH_MAX
+ #define HEAP_ALIGN_MASK		(HEAP_BLOCK_ALIGN-1)
  
- #define HEAP_BLOCK_MAX_BUCKETS	20
+-#define HEAP_BLOCK_MAX_BUCKETS	20
++// TafflynOS: Two-level lists of free blocks. Free neighbours are joined at once, so that
++// released memory is available for any other size again. All operations take constant time.
++#define HEAP_FINE		16		// lists per power of 2
++#define HEAP_COARSE		32
  
-+#define HEAP_LARGE_MASK		((size_t) 0xFFFF)	// TafflynOS: Raster der Blöcke über der größten Bucket-Größe
-+
  struct THeapBlockHeader
  {
  	u32			 nMagic;
-@@ -95,8 +97,7 @@ public:
+ #define HEAP_BLOCK_ALLOC_MAGIC	0x424C4D41	// Block is allocated
+ #define HEAP_BLOCK_FREE_MAGIC	0x424C4D46	// Block is on freelist
+-	u32			 nSize;
+-	THeapBlockHeader	*pNext;
+-#if AARCH == 32
+-	u32			 nPadding;
+-#endif
+-	u8			 Align[HEAP_BLOCK_ALIGN-16];
+-	u8			 Data[0];
+-}
+-PACKED;
+-
+-struct THeapBlockBucket
+-{
+-	u32			 nSize;
+-#ifdef HEAP_DEBUG
+-	unsigned		 nCount;
+-	unsigned		 nMaxCount;
+-#endif
+-	THeapBlockHeader	*pFreeList;
++#define HEAP_BLOCK_END_MAGIC	0x424C4D45	// Behind the last block
++	size_t			 nSize;		// in bytes, without header
++	THeapBlockHeader	*pBefore;	// block in front of this one in memory
++	THeapBlockHeader	*pNext;		// on freelist only
++	THeapBlockHeader	*pPrev;
++	u8			 Data[0] __attribute__ ((aligned (HEAP_BLOCK_ALIGN)));
+ };
+ 
++ASSERT_STATIC (sizeof (THeapBlockHeader) == HEAP_BLOCK_ALIGN);
++
+ class CHeapAllocator	/// Allocates blocks from a flat memory region
+ {
+ public:
+@@ -80,7 +73,7 @@ public:
+ 	void Setup (uintptr nBase, size_t nSize, size_t nReserve);
+ 
+ 	/// \return Free space of the memory region, which is not allocated by blocks
+-	/// \note Unused blocks on a free list do not count here.
++	/// \note Includes all free blocks (TafflynOS)
+ 	size_t GetFreeSpace (void) const;
+ 
+ 	/// \param nSize Block size to be allocated
+@@ -95,8 +88,7 @@ public:
  	void *ReAllocate (void *pBlock, size_t nSize);
  
  	/// \param pBlock Memory block to be freed
 -	/// \note Memory space of blocks, which are bigger than the largest bucket size,\n
 -	///	  cannot be returned to a free list and is lost.
-+	/// \note Blocks, which are bigger than the largest bucket size, are joined with free neighbours (TafflynOS)
++	/// \note The block is joined with free neighbours (TafflynOS)
  	void Free (void *pBlock);
  
  #ifdef HEAP_DEBUG
-@@ -108,6 +109,10 @@ private:
+@@ -108,18 +100,24 @@ private:
  	void *DoReAllocate (void *pBlock, size_t nSize);
  	void DoFree (void *pBlock);
  
-+	THeapBlockHeader *TakeLarge (size_t nSize);	// TafflynOS
-+	void GiveLarge (THeapBlockHeader *pBlock);
-+	void MoveToLarge (size_t nNeeded);
++	static void GetList (size_t nSize, unsigned *pCoarse, unsigned *pFine);
++	THeapBlockHeader *Find (size_t nSize);
++	void Insert (THeapBlockHeader *pBlock);
++	void Remove (THeapBlockHeader *pBlock);
++	void Release (THeapBlockHeader *pBlock);
++	void Cut (THeapBlockHeader *pBlock, size_t nSize);
 +
  	friend void *KasanAllocateHook (CHeapAllocator& rHeapAllocator, size_t nSize);
  	friend void *KasanReAllocateHook (CHeapAllocator& rHeapAllocator, void *pBlock, ssize_t nSize);
  	friend void KasanFreeHook (CHeapAllocator& rHeapAllocator, void *pBlock);
-@@ -116,6 +121,7 @@ private:
- 	u8		*m_pNext;
- 	u8		*m_pLimit;
- 	size_t	 	 m_nReserve;
-+	THeapBlockHeader *m_pLargeList;
- 	THeapBlockBucket m_Bucket[HEAP_BLOCK_MAX_BUCKETS+1];
- 	CSpinLock	 m_SpinLock;
  
+ 	const char	*m_pHeapName;
+-	u8		*m_pNext;
+-	u8		*m_pLimit;
++	size_t	 	 m_nFree;
+ 	size_t	 	 m_nReserve;
+-	THeapBlockBucket m_Bucket[HEAP_BLOCK_MAX_BUCKETS+1];
++	u32		 m_nCoarse;			// bit set: there are free blocks
++	u32		 m_nFine[HEAP_COARSE];
++	THeapBlockHeader *m_pList[HEAP_COARSE][HEAP_FINE];
+ 	CSpinLock	 m_SpinLock;
+-
+-	static u32 s_nBucketSize[];
+ };
+ 
+ #endif
 diff --git a/include/circle/net/http.h b/include/circle/net/http.h
 index 28a3779..de12605 100644
 --- a/include/circle/net/http.h
@@ -835,7 +1231,7 @@ index 74f6ad0..6b49765 100644
  	CSpinLock m_SpinLock;
  
 diff --git a/include/circle/sysconfig.h b/include/circle/sysconfig.h
-index 566e6eb..a9b4576 100644
+index 566e6eb..10524a7 100644
 --- a/include/circle/sysconfig.h
 +++ b/include/circle/sysconfig.h
 @@ -35,7 +35,7 @@
@@ -847,15 +1243,6 @@ index 566e6eb..a9b4576 100644
  #endif
  
  // KERNEL_STACK_SIZE is the size of the stack set on startup for the
-@@ -85,7 +85,7 @@
- // multiple of 64. Up to 20 sizes can be defined.
- 
- #ifndef HEAP_BLOCK_BUCKET_SIZES
--#define HEAP_BLOCK_BUCKET_SIZES	0x40,0x400,0x1000,0x4000,0x10000,0x40000,0x80000
-+#define HEAP_BLOCK_BUCKET_SIZES	0x40,0x80,0x100,0x200,0x400,0x800,0x1000,0x2000,0x4000,0x8000,0x10000,0x20000,0x40000,0x80000	// TafflynOS: feiner, vorher belegten 65 Byte gleich 1024
- #endif
- 
- ///////////////////////////////////////////////////////////////////////
 @@ -273,7 +273,7 @@
  // MAX_TASKS is the maximum number of tasks in the system.
  
@@ -890,214 +1277,447 @@ index af6fb21..fd7c597 100644
  {
  #if RASPPI >= 4
 diff --git a/lib/heapallocator.cpp b/lib/heapallocator.cpp
-index f1f9383..a1716e0 100644
+index f1f9383..749ddb8 100644
 --- a/lib/heapallocator.cpp
 +++ b/lib/heapallocator.cpp
-@@ -28,7 +28,8 @@ CHeapAllocator::CHeapAllocator (const char *pHeapName)
- :	m_pHeapName (pHeapName),
- 	m_pNext (0),
- 	m_pLimit (0),
--	m_nReserve (0)
-+	m_nReserve (0),
-+	m_pLargeList (0)
- {
- 	memset (m_Bucket, 0, sizeof m_Bucket);
+@@ -22,26 +22,20 @@
+ #include <circle/util.h>
+ #include <assert.h>
  
-@@ -57,7 +58,14 @@ void CHeapAllocator::Setup (uintptr nBase, size_t nSize, size_t nReserve)
+-u32 CHeapAllocator::s_nBucketSize[] = { HEAP_BLOCK_BUCKET_SIZES };
++#define BLOCK_BEHIND(p, size)	((THeapBlockHeader *) ((p)->Data + (size)))
++
++// Blocks from this size on are cut from the end of a free block, smaller ones from its start.
++// So the small ones do not break up the room for the big ones.
++#define HEAP_LARGE		0x10000
+ 
+ CHeapAllocator::CHeapAllocator (const char *pHeapName)
+ :	m_pHeapName (pHeapName),
+-	m_pNext (0),
+-	m_pLimit (0),
+-	m_nReserve (0)
++	m_nFree (0),
++	m_nReserve (0),
++	m_nCoarse (0)
+ {
+-	memset (m_Bucket, 0, sizeof m_Bucket);
+-
+-	unsigned nBuckets = sizeof s_nBucketSize / sizeof s_nBucketSize[0];
+-	if (nBuckets > HEAP_BLOCK_MAX_BUCKETS)
+-	{
+-		nBuckets = HEAP_BLOCK_MAX_BUCKETS;
+-	}
+-
+-	for (unsigned i = 0; i < nBuckets; i++)
+-	{
+-		m_Bucket[i].nSize = s_nBucketSize[i];
+-	}
++	memset (m_nFine, 0, sizeof m_nFine);
++	memset (m_pList, 0, sizeof m_pList);
+ }
+ 
+ CHeapAllocator::~CHeapAllocator (void)
+@@ -50,14 +44,29 @@ CHeapAllocator::~CHeapAllocator (void)
+ 
+ void CHeapAllocator::Setup (uintptr nBase, size_t nSize, size_t nReserve)
+ {
+-	m_pNext = (u8 *) nBase;
+-	m_pLimit = (u8 *) (nBase + nSize);
++	uintptr nStart = (nBase + HEAP_ALIGN_MASK) & ~(uintptr) HEAP_ALIGN_MASK;
++	uintptr nEnd = (nBase + nSize) & ~(uintptr) HEAP_ALIGN_MASK;
++	if (nEnd <= nStart || nEnd - nStart < 4 * sizeof (THeapBlockHeader))
++	{
++		return;
++	}
++
++	THeapBlockHeader *pBlock = (THeapBlockHeader *) nStart;
++	pBlock->nSize = nEnd - nStart - 2 * sizeof (THeapBlockHeader);
++	pBlock->pBefore = 0;
++
++	THeapBlockHeader *pEnd = BLOCK_BEHIND (pBlock, pBlock->nSize);
++	pEnd->nMagic = HEAP_BLOCK_END_MAGIC;
++	pEnd->nSize = 0;
++	pEnd->pBefore = pBlock;
++
+ 	m_nReserve = nReserve;
++	Insert (pBlock);
+ }
  
  size_t CHeapAllocator::GetFreeSpace (void) const
  {
 -	return m_pLimit - m_pNext;
-+	size_t nResult = m_pLimit - m_pNext;
-+
-+	for (const THeapBlockHeader *p = m_pLargeList; p != 0; p = p->pNext)	// TafflynOS
-+	{
-+		nResult += p->nSize;
-+	}
-+
-+	return nResult;
++	return m_nFree;
  }
  
  void *CHeapAllocator::Allocate (size_t nSize)
-@@ -96,8 +104,26 @@ void *CHeapAllocator::DoAllocate (size_t nSize)
- 		}
- 	}
+@@ -71,83 +80,60 @@ void *CHeapAllocator::Allocate (size_t nSize)
  
-+	// TafflynOS: Circle gab Blöcke über der größten Bucket-Größe nie wieder her. Sie kommen jetzt in eine Liste
-+	if (pBucket->nSize == 0)
-+	{
-+		if (nSize > 0xF0000000U)
-+		{
-+			m_SpinLock.Release ();
-+
+ void *CHeapAllocator::DoAllocate (size_t nSize)
+ {
+-	if (m_pNext == 0)
+-	{
+-		return 0;
+-	}
++	const size_t nWanted = nSize;
++	nSize = nSize > 0 ? (nSize + HEAP_ALIGN_MASK) & ~(size_t) HEAP_ALIGN_MASK : HEAP_BLOCK_ALIGN;
+ 
+ 	m_SpinLock.Acquire ();
+ 
+-	THeapBlockBucket *pBucket;
+-	for (pBucket = m_Bucket; pBucket->nSize > 0; pBucket++)
++	THeapBlockHeader *pBlock = nSize >= nWanted ? Find (nSize) : 0;
++	if (   pBlock == 0
++	    || m_nFree < nSize + m_nReserve)
+ 	{
+-		if (nSize <= pBucket->nSize)
+-		{
+-			nSize = pBucket->nSize;
++		const boolean bPanic = m_nReserve != 0;
++		m_nReserve = 0;
+ 
+-#ifdef HEAP_DEBUG
+-			if (++pBucket->nCount > pBucket->nMaxCount)
+-			{
+-				pBucket->nMaxCount = pBucket->nCount;
+-			}
+-#endif
++		m_SpinLock.Release ();
+ 
+-			break;
+-		}
+-	}
+-
+-	THeapBlockHeader *pBlockHeader;
+-	if (   pBucket->nSize > 0
+-	    && (pBlockHeader = pBucket->pFreeList) != 0)
+-	{
+-		assert (pBlockHeader->nMagic == HEAP_BLOCK_FREE_MAGIC);
+-		pBucket->pFreeList = pBlockHeader->pNext;
+-	}
+-	else
+-	{
+-		pBlockHeader = (THeapBlockHeader *) m_pNext;
+-
+-		u8 *pNextBlock = m_pNext;
+-		pNextBlock += (sizeof (THeapBlockHeader) + nSize + HEAP_BLOCK_ALIGN-1) & ~HEAP_ALIGN_MASK;
+-
+-		if (   pNextBlock <= m_pNext			// may have wrapped
+-		    || pNextBlock > m_pLimit-m_nReserve)
++		if (!bPanic)
+ 		{
+-			if (m_nReserve == 0)
+-			{
+-				m_SpinLock.Release ();
+-
+-				return 0;
+-			}
+-
+-			m_nReserve = 0;
+-
+-			m_SpinLock.Release ();
 +			return 0;
 +		}
-+
-+		nSize = ((sizeof (THeapBlockHeader) + nSize + HEAP_LARGE_MASK) & ~HEAP_LARGE_MASK) - sizeof (THeapBlockHeader);
+ 
+ #ifdef HEAP_DEBUG
+-			DumpStatus ();
++		DumpStatus ();
+ #endif
+ #if STDLIB_SUPPORT >= 3
+-			// C++ exception should be thrown after returning 0
+-			CLogger::Get ()->WriteNoAlloc (m_pHeapName, LogWarning, "Out of memory");
++		// C++ exception should be thrown after returning 0
++		CLogger::Get ()->WriteNoAlloc (m_pHeapName, LogWarning, "Out of memory");
+ #else
+-			CLogger::Get ()->Write (m_pHeapName, LogPanic, "Out of memory");
++		CLogger::Get ()->Write (m_pHeapName, LogPanic, "Out of memory");
+ #endif
+ 
+-			return 0;
+-		}
++		return 0;
 +	}
 +
- 	THeapBlockHeader *pBlockHeader;
--	if (   pBucket->nSize > 0
-+	if (   pBucket->nSize == 0
-+	    && (pBlockHeader = TakeLarge (nSize)) != 0)
++	Remove (pBlock);
++
++	if (   nSize >= HEAP_LARGE
++	    && pBlock->nSize >= nSize + sizeof (THeapBlockHeader) + HEAP_BLOCK_ALIGN)
 +	{
-+		assert (pBlockHeader->nMagic == HEAP_BLOCK_FREE_MAGIC);
-+	}
-+	else if (   pBucket->nSize > 0
- 	    && (pBlockHeader = pBucket->pFreeList) != 0)
- 	{
- 		assert (pBlockHeader->nMagic == HEAP_BLOCK_FREE_MAGIC);
-@@ -105,10 +131,16 @@ void *CHeapAllocator::DoAllocate (size_t nSize)
++		THeapBlockHeader *pRest = pBlock;
++		pRest->nSize -= nSize + sizeof (THeapBlockHeader);
+ 
+-		m_pNext = pNextBlock;
++		pBlock = BLOCK_BEHIND (pRest, pRest->nSize);
++		pBlock->nSize = nSize;
++		pBlock->pBefore = pRest;
++		BLOCK_BEHIND (pBlock, nSize)->pBefore = pBlock;
+ 
+-		pBlockHeader->nSize = (u32) nSize;
++		Insert (pRest);
  	}
- 	else
+ 
+-	m_SpinLock.Release ();
++	pBlock->nMagic = HEAP_BLOCK_ALLOC_MAGIC;
++	Cut (pBlock, nSize);
+ 
+-	pBlockHeader->nMagic = HEAP_BLOCK_ALLOC_MAGIC;
+-	pBlockHeader->pNext = 0;
++	m_SpinLock.Release ();
+ 
+-	void *pResult = pBlockHeader->Data;
++	void *pResult = pBlock->Data;
+ 	assert (((uintptr) pResult & HEAP_ALIGN_MASK) == 0);
+ 
+ 	return pResult;
+@@ -176,14 +162,45 @@ void *CHeapAllocator::DoReAllocate (void *pBlock, size_t nSize)
+ 		return 0;
+ 	}
+ 
++	const size_t nRounded = (nSize + HEAP_ALIGN_MASK) & ~(size_t) HEAP_ALIGN_MASK;
++	if (nRounded < nSize)
++	{
++		return 0;
++	}
++
+ 	THeapBlockHeader *pBlockHeader =
+ 		(THeapBlockHeader *) ((uintptr) pBlock - sizeof (THeapBlockHeader));
++
++	m_SpinLock.Acquire ();
++
+ 	assert (pBlockHeader->nMagic == HEAP_BLOCK_ALLOC_MAGIC);
+-	if (pBlockHeader->nSize >= nSize)
++
++	if (pBlockHeader->nSize < nRounded)		// is there enough room behind it?
  	{
-+		const size_t nNeeded = (sizeof (THeapBlockHeader) + nSize + HEAP_BLOCK_ALIGN-1) & ~HEAP_ALIGN_MASK;
-+		if (nNeeded > (size_t) (m_pLimit - m_pNext) || (size_t) (m_pLimit - m_pNext) - nNeeded < m_nReserve)
++		THeapBlockHeader *pNext = BLOCK_BEHIND (pBlockHeader, pBlockHeader->nSize);
++		const size_t nMore = nRounded - pBlockHeader->nSize;
++		if (   pNext->nMagic == HEAP_BLOCK_FREE_MAGIC
++		    && pNext->nSize + sizeof (THeapBlockHeader) >= nMore
++		    && m_nFree >= nMore + m_nReserve)
 +		{
-+			MoveToLarge (nNeeded + m_nReserve);	// TafflynOS: vorn ist alles vergeben, dann dort weiter, wo Großes frei wurde
++			Remove (pNext);
++			pNext->nMagic = 0;
++			pBlockHeader->nSize += sizeof (THeapBlockHeader) + pNext->nSize;
++			BLOCK_BEHIND (pBlockHeader, pBlockHeader->nSize)->pBefore = pBlockHeader;
++		}
++	}
++
++	if (pBlockHeader->nSize >= nRounded)
++	{
++		Cut (pBlockHeader, nRounded);
++
++		m_SpinLock.Release ();
++
+ 		return pBlock;
+ 	}
+ 
++	m_SpinLock.Release ();
++
+ 	void *pNewBlock = Allocate (nSize);
+ 	if (pNewBlock == 0)
+ 	{
+@@ -216,44 +233,181 @@ void CHeapAllocator::DoFree (void *pBlock)
+ 	THeapBlockHeader *pBlockHeader =
+ 		(THeapBlockHeader *) ((uintptr) pBlock - sizeof (THeapBlockHeader));
+ 	assert (pBlockHeader->nMagic == HEAP_BLOCK_ALLOC_MAGIC);
+-	pBlockHeader->nMagic = HEAP_BLOCK_FREE_MAGIC;
+ 
+-	for (THeapBlockBucket *pBucket = m_Bucket; pBucket->nSize > 0; pBucket++)
++	m_SpinLock.Acquire ();
++
++	Release (pBlockHeader);
++
++	m_SpinLock.Release ();
++}
++
++// The list, which has blocks of this size and a little above
++void CHeapAllocator::GetList (size_t nSize, unsigned *pCoarse, unsigned *pFine)
++{
++	const size_t nUnits = nSize / HEAP_BLOCK_ALIGN;
++	if (nUnits < HEAP_FINE)
++	{
++		*pCoarse = 0;
++		*pFine = nUnits;
++
++		return;
++	}
++
++	const unsigned nBit = 8 * sizeof (unsigned long) - 1 - __builtin_clzl (nUnits);	// 4..
++	*pCoarse = nBit - 3;
++	*pFine = (nUnits >> (nBit - 4)) & (HEAP_FINE-1);
++}
++
++THeapBlockHeader *CHeapAllocator::Find (size_t nSize)
++{
++	// round up, so that every block in the list is big enough
++	size_t nSearch = nSize;
++	const size_t nUnits = nSize / HEAP_BLOCK_ALIGN;
++	if (nUnits >= HEAP_FINE)
++	{
++		const unsigned nBit = 8 * sizeof (unsigned long) - 1 - __builtin_clzl (nUnits);
++		nSearch += (((size_t) 1 << (nBit - 4)) - 1) * HEAP_BLOCK_ALIGN;
++		if (nSearch < nSize)
++		{
++			return 0;
++		}
++	}
++
++	unsigned nCoarse, nFine;
++	GetList (nSearch, &nCoarse, &nFine);
++	if (nCoarse < HEAP_COARSE)
++	{
++		u32 nBits = m_nFine[nCoarse] & (~(u32) 0 << nFine);
++		if (nBits == 0)
++		{
++			const u32 nAbove = nCoarse + 1 < HEAP_COARSE ? m_nCoarse & (~(u32) 0 << (nCoarse + 1)) : 0;
++			if (nAbove != 0)
++			{
++				nCoarse = __builtin_ctz (nAbove);
++				nBits = m_nFine[nCoarse];
++			}
 +		}
 +
- 		pBlockHeader = (THeapBlockHeader *) m_pNext;
++		if (nBits != 0)
++		{
++			return m_pList[nCoarse][__builtin_ctz (nBits)];
++		}
++	}
++
++	// Nearly full: maybe one of the blocks in the list below the rounded size fits
++	GetList (nSize, &nCoarse, &nFine);
++	if (nCoarse < HEAP_COARSE)
+ 	{
+-		if (pBlockHeader->nSize == pBucket->nSize)
++		for (THeapBlockHeader *p = m_pList[nCoarse][nFine]; p != 0; p = p->pNext)
+ 		{
+-			m_SpinLock.Acquire ();
++			if (p->nSize >= nSize)
++			{
++				return p;
++			}
++		}
++	}
  
- 		u8 *pNextBlock = m_pNext;
--		pNextBlock += (sizeof (THeapBlockHeader) + nSize + HEAP_BLOCK_ALIGN-1) & ~HEAP_ALIGN_MASK;
-+		pNextBlock += nNeeded;
+-			pBlockHeader->pNext = pBucket->pFreeList;
+-			pBucket->pFreeList = pBlockHeader;
++	return 0;
++}
  
- 		if (   pNextBlock <= m_pNext			// may have wrapped
- 		    || pNextBlock > m_pLimit-m_nReserve)
-@@ -237,12 +269,127 @@ void CHeapAllocator::DoFree (void *pBlock)
+-#ifdef HEAP_DEBUG
+-			pBucket->nCount--;
+-#endif
++void CHeapAllocator::Insert (THeapBlockHeader *pBlock)
++{
++	unsigned nCoarse, nFine;
++	GetList (pBlock->nSize, &nCoarse, &nFine);
++	assert (nCoarse < HEAP_COARSE);
++
++	THeapBlockHeader *pFirst = m_pList[nCoarse][nFine];
++	pBlock->nMagic = HEAP_BLOCK_FREE_MAGIC;
++	pBlock->pPrev = 0;
++	pBlock->pNext = pFirst;
++	if (pFirst != 0)
++	{
++		pFirst->pPrev = pBlock;
++	}
+ 
+-			m_SpinLock.Release ();
++	m_pList[nCoarse][nFine] = pBlock;
++	m_nFine[nCoarse] |= 1U << nFine;
++	m_nCoarse |= 1U << nCoarse;
++	m_nFree += pBlock->nSize;
++}
+ 
+-			return;
++void CHeapAllocator::Remove (THeapBlockHeader *pBlock)
++{
++	assert (pBlock->nMagic == HEAP_BLOCK_FREE_MAGIC);
++
++	if (pBlock->pNext != 0)
++	{
++		pBlock->pNext->pPrev = pBlock->pPrev;
++	}
++
++	if (pBlock->pPrev != 0)
++	{
++		pBlock->pPrev->pNext = pBlock->pNext;
++	}
++	else
++	{
++		unsigned nCoarse, nFine;
++		GetList (pBlock->nSize, &nCoarse, &nFine);
++		m_pList[nCoarse][nFine] = pBlock->pNext;
++		if (pBlock->pNext == 0)
++		{
++			m_nFine[nCoarse] &= ~(1U << nFine);
++			if (m_nFine[nCoarse] == 0)
++			{
++				m_nCoarse &= ~(1U << nCoarse);
++			}
  		}
  	}
  
 -#ifdef HEAP_DEBUG
 -	CLogger::Get ()->Write (m_pHeapName, LogDebug, "Trying to free large block (size %u)",
 -				pBlockHeader->nSize);
-+	m_SpinLock.Acquire ();
++	m_nFree -= pBlock->nSize;
++}
  
 -	pBlockHeader->nMagic = 0;
 -#endif
-+	GiveLarge (pBlockHeader);
++void CHeapAllocator::Release (THeapBlockHeader *pBlock)
++{
++	THeapBlockHeader *pNext = BLOCK_BEHIND (pBlock, pBlock->nSize);
++	if (pNext->nMagic == HEAP_BLOCK_FREE_MAGIC)
++	{
++		Remove (pNext);
++		pNext->nMagic = 0;
++		pBlock->nSize += sizeof (THeapBlockHeader) + pNext->nSize;
++	}
 +
-+	m_SpinLock.Release ();
++	THeapBlockHeader *pBefore = pBlock->pBefore;
++	if (   pBefore != 0
++	    && pBefore->nMagic == HEAP_BLOCK_FREE_MAGIC)
++	{
++		Remove (pBefore);
++		pBlock->nMagic = 0;
++		pBefore->nSize += sizeof (THeapBlockHeader) + pBlock->nSize;
++		pBlock = pBefore;
++	}
++
++	BLOCK_BEHIND (pBlock, pBlock->nSize)->pBefore = pBlock;
++	Insert (pBlock);
 +}
 +
-+// TafflynOS: Freie große Blöcke, nach Adresse geordnet. Nachbarn wachsen wieder zusammen, was am Ende liegt, geht an den Rest zurück.
-+// Ihre Länge samt Kopf ist immer ein Vielfaches von HEAP_LARGE_MASK+1
-+
-+#define LARGE_LENGTH(p)		(sizeof (THeapBlockHeader) + (size_t) (p)->nSize)
-+
-+THeapBlockHeader *CHeapAllocator::TakeLarge (size_t nSize)
++// Gives back, what an allocated block does not need
++void CHeapAllocator::Cut (THeapBlockHeader *pBlock, size_t nSize)
 +{
-+	THeapBlockHeader **ppBest = 0;
-+	for (THeapBlockHeader **pp = &m_pLargeList; *pp != 0; pp = &(*pp)->pNext)
-+	{
-+		if ((*pp)->nSize >= nSize && (ppBest == 0 || (*pp)->nSize < (*ppBest)->nSize))
-+		{
-+			ppBest = pp;
-+		}
-+	}
-+
-+	if (ppBest == 0)
-+	{
-+		return 0;
-+	}
-+
-+	THeapBlockHeader *pBlock = *ppBest;
-+	if (pBlock->nSize > nSize)
-+	{
-+		THeapBlockHeader *pRest = (THeapBlockHeader *) ((u8 *) pBlock + sizeof (THeapBlockHeader) + nSize);
-+		pRest->nMagic = HEAP_BLOCK_FREE_MAGIC;
-+		pRest->nSize = (u32) (pBlock->nSize - nSize - sizeof (THeapBlockHeader));
-+		pRest->pNext = pBlock->pNext;
-+		pBlock->nSize = (u32) nSize;
-+		*ppBest = pRest;
-+	}
-+	else
-+	{
-+		*ppBest = pBlock->pNext;
-+	}
-+
-+	return pBlock;
-+}
-+
-+void CHeapAllocator::GiveLarge (THeapBlockHeader *pBlock)
-+{
-+	THeapBlockHeader *pPrev = 0;
-+	THeapBlockHeader **pp = &m_pLargeList;
-+	while (*pp != 0 && *pp < pBlock)
-+	{
-+		pPrev = *pp;
-+		pp = &pPrev->pNext;
-+	}
-+
-+	pBlock->pNext = *pp;
-+	*pp = pBlock;
-+
-+	THeapBlockHeader *pNext = pBlock->pNext;
-+	if (   pNext != 0
-+	    && (u8 *) pBlock + LARGE_LENGTH (pBlock) == (u8 *) pNext
-+	    && LARGE_LENGTH (pBlock) + LARGE_LENGTH (pNext) < 0xF0000000U)
-+	{
-+		pBlock->nSize += (u32) LARGE_LENGTH (pNext);
-+		pBlock->pNext = pNext->pNext;
-+	}
-+
-+	if (   pPrev != 0
-+	    && (u8 *) pPrev + LARGE_LENGTH (pPrev) == (u8 *) pBlock
-+	    && LARGE_LENGTH (pPrev) + LARGE_LENGTH (pBlock) < 0xF0000000U)
-+	{
-+		pPrev->nSize += (u32) LARGE_LENGTH (pBlock);
-+		pPrev->pNext = pBlock->pNext;
-+		pBlock = pPrev;
-+	}
-+
-+	if ((u8 *) pBlock + LARGE_LENGTH (pBlock) == m_pNext)
-+	{
-+		for (pp = &m_pLargeList; *pp != pBlock; pp = &(*pp)->pNext)
-+		{
-+			// just search
-+		}
-+
-+		*pp = pBlock->pNext;
-+		m_pNext = (u8 *) pBlock;
-+	}
-+}
-+
-+void CHeapAllocator::MoveToLarge (size_t nNeeded)
-+{
-+	THeapBlockHeader **ppBest = 0;
-+	for (THeapBlockHeader **pp = &m_pLargeList; *pp != 0; pp = &(*pp)->pNext)
-+	{
-+		if (LARGE_LENGTH (*pp) >= nNeeded && (ppBest == 0 || (*pp)->nSize < (*ppBest)->nSize))
-+		{
-+			ppBest = pp;
-+		}
-+	}
-+
-+	if (ppBest == 0)
++	if (pBlock->nSize < nSize + sizeof (THeapBlockHeader) + HEAP_BLOCK_ALIGN)
 +	{
 +		return;
 +	}
 +
-+	THeapBlockHeader *pBlock = *ppBest;
-+	*ppBest = pBlock->pNext;
++	THeapBlockHeader *pRest = BLOCK_BEHIND (pBlock, nSize);
++	pRest->nMagic = HEAP_BLOCK_ALLOC_MAGIC;
++	pRest->nSize = pBlock->nSize - nSize - sizeof (THeapBlockHeader);
++	pRest->pBefore = pBlock;
++	pBlock->nSize = nSize;
 +
-+	u8 *pRest = m_pNext;
-+	const size_t nRest = (size_t) (m_pLimit - m_pNext) & ~HEAP_LARGE_MASK;
-+
-+	m_pNext = (u8 *) pBlock;
-+	m_pLimit = m_pNext + LARGE_LENGTH (pBlock);
-+
-+	if (nRest > 0 && nRest < 0xF0000000U)
-+	{
-+		THeapBlockHeader *pHeader = (THeapBlockHeader *) pRest;
-+		pHeader->nMagic = HEAP_BLOCK_FREE_MAGIC;
-+		pHeader->nSize = (u32) (nRest - sizeof (THeapBlockHeader));
-+		GiveLarge (pHeader);
-+	}
++	Release (pRest);
  }
  
  #ifdef HEAP_DEBUG
+ 
+ void CHeapAllocator::DumpStatus (void)
+ {
+-	for (THeapBlockBucket *pBucket = m_Bucket; pBucket->nSize > 0; pBucket++)
+-	{
+-		CLogger::Get ()->Write (m_pHeapName, LogDebug, "malloc(%lu): %u blocks (max %u)",
+-					pBucket->nSize, pBucket->nCount, pBucket->nMaxCount);
+-	}
++	CLogger::Get ()->Write (m_pHeapName, LogDebug, "%lu bytes free", (unsigned long) m_nFree);
+ }
+ 
+ #endif
 diff --git a/lib/net/httpdaemon.cpp b/lib/net/httpdaemon.cpp
 index e9a5a45..0a88e0c 100644
 --- a/lib/net/httpdaemon.cpp

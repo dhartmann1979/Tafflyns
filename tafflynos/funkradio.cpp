@@ -38,7 +38,7 @@ static u32 Kennung (CNetSubSystem *pNetz)	// eine eigene, wie sie auch Tafflyns 
 void CFunkRadio::Starten (CNetSubSystem *pNetz) { if (!s_pIch) s_pIch = new CFunkRadio (pNetz), new CFunkTakt (s_pIch); }
 CFunkRadio::CFunkRadio (CNetSubSystem *pNetz)
 :	CTask (0x10000), m_Netz (pNetz), m_Tls (m_Netz), m_Sender (Kennung (pNetz), [] (void *, const uint8_t *p, size_t n) { return (bool) (CBruecke::Get () && CBruecke::Get ()->Funk (p, n)); }, 0),
-	m_pVorrat (new u8[Vorrat]), m_nEin (0), m_nAus (0), m_nAuftrag (0), m_nStrom (0), m_bAn (TRUE), m_bSpielt (FALSE), m_Url (), m_nKbit (0), m_pFehler (""), m_Titel ()
+	m_pVorrat (0), m_nEin (0), m_nAus (0), m_nAuftrag (0), m_nStrom (0), m_bAn (TRUE), m_bSpielt (FALSE), m_Url (), m_nKbit (0), m_pFehler (""), m_Titel ()
 {
 	SetName (Von);
 	Laden ();
@@ -144,7 +144,7 @@ void CFunkRadio::Run (void)
 			Schlaf (100);
 			if (n != m_nAuftrag) t = 0; else if (t == 2) nZuletzt = n;
 		}
-		if (!Hoert ()) { m_pFehler = "", nPause = 0; if (m_Titel[0]) m_Titel[0] = 0; continue; }
+		if (!Hoert ()) { m_pFehler = "", nPause = 0; if (m_Titel[0]) m_Titel[0] = 0; m_nEin = m_nAus = 0, delete [] m_pVorrat, m_pVorrat = 0; continue; }
 		const Radio &r = CModulDienst::Get ()->DasRadio ();
 		int i = 0;
 		while (i < r.n && strcmp (r.sender[i].url, m_Url)) i++;
@@ -155,7 +155,8 @@ void CFunkRadio::Run (void)
 		m_nEin = m_nAus = 0, m_nStrom++, m_nKbit = 0, m_Titel[0] = 0, m_pFehler = "";
 		m_Sender.Info (funkton::Lage::Verbindet, Name, "");
 		CLogger::Get ()->Write (Von, LogNotice, "Spielt %s", Name);
-		const boolean bGut = Spielen (Url);
+		if (!m_pVorrat) m_pVorrat = new u8[Vorrat];
+		const boolean bGut = m_pVorrat ? Spielen (Url) : (m_pFehler = "Der Speicher reicht nicht.", FALSE);
 		m_Netz.trenne ();
 		if (nAuftrag != m_nAuftrag || !Hoert ()) { nPause = 0; continue; }
 		if (bGut) { nPause = 0; Schlaf (1000); continue; }	// lief und ist abgerissen

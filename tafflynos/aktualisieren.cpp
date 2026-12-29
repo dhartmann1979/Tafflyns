@@ -135,6 +135,24 @@ static void Waechter (TKernelTimerHandle, void *, void *)
 #endif
 }
 
+void CAktualisierung::Kartentempo (void)
+{
+	const unsigned nStueck = 0x80000;
+	FIL *f = new FIL;
+	u8 *p = new u8[nStueck];
+	if (f && p && f_open (f, SD "/" KERNEL ".img", FA_READ) == FR_OK)
+	{
+		UINT n = 0;
+		unsigned nDa = 0;
+		const u64 t = CTimer::GetClockTicks64 ();
+		while (nDa < 4 * nStueck && f_read (f, p, nStueck, &n) == FR_OK && n) nDa += n;
+		const unsigned nMs = (CTimer::GetClockTicks64 () - t) / 1000;
+		f_close (f);
+		if (nDa && nMs) CLogger::Get ()->Write (Von, LogNotice, "SD-Karte liest %u,%u MB je Sekunde", nDa / nMs / 1000, nDa / nMs / 100 % 10);
+	}
+	delete [] p;
+	delete f;
+}
 void CAktualisierung::Anfang (void)
 {
 	StandLesen ();
@@ -849,7 +867,7 @@ boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion, boolea
 	if (!bDa && f_open (&D, pFrei, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) return FALSE;
 	for (size_t o = 0; !bDa && bGut && o < m_n; o += n)
 	{
-		const UINT m = m_n - o < 32768 ? m_n - o : 32768;
+		const UINT m = m_n - o < 262144 ? m_n - o : 262144;
 		bGut = f_write (&D, m_p + o, m, &n) == FR_OK && n == m;
 		CScheduler::Get ()->Yield ();
 	}
@@ -859,7 +877,7 @@ boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion, boolea
 	memset (m_p, 0, nSoll);
 	if (!bDa && bGut && (bGut = f_open (&D, pFrei, FA_READ) == FR_OK))
 	{
-		for (size_t o = 0; bGut && o < nSoll; o += n) bGut = f_read (&D, m_p + o, nSoll - o < 32768 ? nSoll - o : 32768, &n) == FR_OK && n, CScheduler::Get ()->Yield ();
+		for (size_t o = 0; bGut && o < nSoll; o += n) bGut = f_read (&D, m_p + o, nSoll - o < 262144 ? nSoll - o : 262144, &n) == FR_OK && n, CScheduler::Get ()->Yield ();
 		f_close (&D);
 		Summe (m_p, nSoll, s);
 		bGut = bGut && !memcmp (s, Soll, 32);

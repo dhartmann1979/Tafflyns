@@ -59,6 +59,7 @@ enum class Inhalt : uint8_t {
   Koffer = 18,    // Basis -> Brücke: ein Stück des Koffers, siehe kofferKopf(), verschleiert
   Himmel = 19,    // Basis -> Brücke, alle paar Sekunden: Wetter und Ort für den Ruf an die Tafflyns, Himmel::packe (himmel.hpp). Leer = nichts mehr da
   Werte = 20,     // Brücke -> Basis, alle zwei Sekunden: ihre Hardware, siehe HardwareWerte
+  Badge = 21,     // beide Richtungen: Bluetooth zum runden Badge, siehe badge_draht.hpp
 };
 
 struct Paket {

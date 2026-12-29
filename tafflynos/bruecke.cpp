@@ -8,6 +8,7 @@
 #include "lernen.h"
 #include "module/lernplan.h"
 #include "funkradio.h"
+#include "badgedienst.h"
 #include "matrixdienst.h"
 #include "meshdienst.h"
 #include "moduldienst.h"
@@ -290,6 +291,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		G.nID = nID, G.nVersion = zahl (p + 4), G.nNeu = zahl (p + 8), G.nLage = p[12], G.nProzent = p[13], G.nGesehen = CTimer::Get ()->GetUptime ();
 		memcpy (G.Board, p + 14, n - 14), G.Board[n - 14] = 0;
 	}
+	else if (i == d::Inhalt::Badge) badgedienst::Empfangen (p, n);
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
@@ -717,6 +719,12 @@ boolean CBruecke::Funk (const u8 *p, unsigned n)
 	return l > 0;
 }
 
+void CBruecke::Badge (const u8 *p, unsigned n)
+{
+	u8 z[d::kPaketMax];
+	if (m_Sitzung.offen ()) Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Badge, p, n), m_IP);
+}
+
 void CBruecke::Rueckweg (const d::Rueckweg *r)
 {
 	u8 a[d::kInhaltMax], z[d::kPaketMax];
@@ -1070,6 +1078,7 @@ void CBruecke::Json (CString *pZiel)
 		pZiel->Append ("}");
 	}
 	if (CBesuch::Get ()) CBesuch::Get ()->NachbarnJson (pZiel, bErster);
+	badgedienst::NachbarnJson (pZiel);
 	pZiel->Append ("],\"neulinge\":[");
 	const char *pTrenner = "";
 	const unsigned nJetzt = CTimer::Get ()->GetUptime ();

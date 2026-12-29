@@ -12,6 +12,8 @@ struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "kernel.h"
 #include "funkland.h"
 #include "funkkarte.h"
+#include "badgedienst.h"
+#include "badgeseite.h"
 #include "matrixdienst.h"
 #include "fernabgleich.h"
 #include "minibasis.h"
@@ -212,6 +214,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		return pPfad[1] == 'l' ? lernen::Holen (strtoul (ID, 0, 10)) : lernen::Suchen (strtoul (ID, 0, 10));
 	}
 	if (!strncmp (pPfad, "/matrixuhr-", 11) && !g_Zustand.bEinrichten) return matrixdienst::Befehl (pPfad + 11, pForm, Feld);
+	if (!strncmp (pPfad, "/badge-", 7) && !g_Zustand.bEinrichten) return badgedienst::Befehl (pPfad + 7, pForm, Feld);
 	if (!strcmp (pPfad, "/sicherung-holen"))	// auch beim Einrichten
 	{
 		char Tag[12];
@@ -322,13 +325,15 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		if (atoi (Was) == 7 || atoi (Was) == 10 || atoi (Was) == 17) return Nicht;	// das macht nur der Einzug, sonst wäre das Tafflyn verloren. 10: Das Tagebuch holt lernen.cpp
 		const u32 nID = strtoul (t, 0, 10);
 		CBesuch *pG = CBesuch::Get ();
+		const boolean bBadge = badgedienst::Kennt (nID);	// auf einem runden Badge
+		if (bBadge && atoi (Was) != 1 && atoi (Was) != 6) return "Das geht auf dem Badge nicht.";
 		const boolean bGast = pG && pG->Pflegbar (nID);	// lebt in der Tafflyns-App
 		if (bGast && ((atoi (Was) != 1 && atoi (Was) != 6) || strlen (Auftrag) > CBesuch::AngabenMax)) return "Das geht nur in der App.";
-		const unsigned nNr = bGast ? pG->Pflege (nID, atoi (Was), Auftrag, strlen (Auftrag)) : pB->Fern (nID, atoi (Was), Auftrag, strlen (Auftrag));
+		const unsigned nNr = bBadge ? badgedienst::Fern (nID, atoi (Was), Auftrag) : bGast ? pG->Pflege (nID, atoi (Was), Auftrag, strlen (Auftrag)) : pB->Fern (nID, atoi (Was), Auftrag, strlen (Auftrag));
 		CString N;
 		N.Format ("%u", nNr);
 		strcpy (pAntwort, N);
-		return nNr ? "" : bGast ? "Gerade ist viel los. Versuch es gleich noch einmal." : "Die Funkbrücke ist gerade nicht verbunden.";
+		return nNr ? "" : bGast || bBadge ? "Gerade ist viel los. Versuch es gleich noch einmal." : "Die Funkbrücke ist gerade nicht verbunden.";
 	}
 	if (!strcmp (pPfad, "/einzug"))		// Tafflyn eines Geräts zieht in Tafflyns Welt
 		return Feld (pForm, "id", t, sizeof t) && CEinzug::Get () ? CEinzug::Get ()->Bitte (strtoul (t, 0, 10)) : Nicht;
@@ -669,6 +674,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	if (!strcmp (pPfad, "/senderbild.js")) return Seite (kSenderbild, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/funkkarte.js")) return Seite (kFunkkarte, pZiel, pLaenge, ppArt, "");
+	if (!strcmp (pPfad, "/badge.js")) return Seite (kBadgeseite, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/matrixuhr.js")) return Seite (kMatrixuhr, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/anmelden.js"))
 	{
@@ -679,7 +685,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/lernen-stand") || !strcmp (pPfad, "/lernen-blatt") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/lernen-stand") || !strcmp (pPfad, "/lernen-blatt") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand") || !strcmp (pPfad, "/badge-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/zuhoeren-stand"))
 	{
@@ -719,6 +725,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		if (!*pLaenge) return HTTPNotFound;
 		*ppArt = "text/plain; charset=utf-8";
 		return HTTPOK;
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/badge-stand"))
+	{
+		CString A;
+		badgedienst::Json (&A);
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/matrixuhr-stand"))
 	{
@@ -824,7 +836,8 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		char Nr[8] = "";
 		CString A;
 		Feld (pParams, "nr", Nr, sizeof Nr);
-		if (atoi (Nr) > CBesuch::PflegeAb && CBesuch::Get ()) CBesuch::Get ()->PflegeJson (atoi (Nr), &A);
+		if (atoi (Nr) > badgedienst::FernAb) badgedienst::FernJson (atoi (Nr), &A);
+		else if (atoi (Nr) > CBesuch::PflegeAb && CBesuch::Get ()) CBesuch::Get ()->PflegeJson (atoi (Nr), &A);
 		else CBruecke::Get ()->FernJson (atoi (Nr), &A);
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}

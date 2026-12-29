@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "aktualisieren.h"
+#include "badgedienst.h"
 #include "bruecke.h"
 #include "datenbank.h"
 #include "einstellung.h"
@@ -208,7 +209,7 @@ void CAktualisierung::Run (void)
 	{
 		pS->Sleep (1);
 		const unsigned nUp = pT->GetUptime (), nUhr = plattform::uhrzeit (), nHer = nUp - nLetzt;
-		if (g_Zustand.bNeustart || s_bProbe) continue;
+		if (g_Zustand.bNeustart || s_bProbe || badgedienst::SpieltAuf ()) continue;	// ein Badge braucht seine Firmware ohne Unterbrechung
 		if (m_bZurueck) { Zurueckgehen (); continue; }
 		if (m_bRaeumen) m_bRaeumen = FALSE, Aufraeumen (FALSE);
 		if (!nUhr) continue;			// ohne Uhrzeit lässt sich kein Zertifikat prüfen
@@ -411,6 +412,7 @@ static boolean Gewollt (const char *pName)	// alle Firmware für Brücken und Mo
 }
 static boolean FuerGeraete (const char *pName)	// aus dem Release der Geräte: alles außer Funkbrücken und Modems, die kommen mit TafflynOS
 {
+	if (!strncmp (pName, "Tafflyns-Badge-BG02-v", 21) && Endet (pName, ".tbf") && strlen (pName) == 28 && !strchr (pName, '/')) return TRUE;	// rundes Badge, verschlüsselt (badgedienst.cpp)
 	return Gewollt (pName) && !strncmp (pName, "tafflyns-", 9) && Endet (pName, ".bin") && strncmp (pName, "tafflyns-funkbruecke-", 21);
 }
 static boolean Knapp (const char *pName)	// ist die Karte klein oder noch nicht erweitert: Modems nur für die verbreiteten Boards
@@ -446,6 +448,16 @@ boolean CAktualisierung::VorratHolen (void)
 	if (bGut) DateiSchreiben (F, "ja\n", 3);
 	return bGut;
 }
+static boolean BadgeDa (const char *pOrdner)
+{
+	DIR D;
+	FILINFO I;
+	boolean bDa = FALSE;
+	if (f_opendir (&D, pOrdner) != FR_OK) return FALSE;
+	while (!bDa && f_readdir (&D, &I) == FR_OK && I.fname[0]) bDa = !strncmp (I.fname, "Tafflyns-Badge-BG02-v", 21);
+	f_closedir (&D);
+	return bDa;
+}
 // Das neueste Release der Geräte. TRUE: Es liegt ganz auf der Karte, oder dort ist kein Platz dafür
 boolean CAktualisierung::TafflynsHolen (void)
 {
@@ -470,7 +482,7 @@ boolean CAktualisierung::TafflynsHolen (void)
 	Ordner.Append (Nummer), Ort.Append (Nummer);
 	F = Ordner, F.Append ("/fertig.txt");
 	FILINFO I;
-	if (f_stat (F, &I) == FR_OK) return TRUE;
+	if (f_stat (F, &I) == FR_OK && (BadgeDa (Ordner) || !strstr (m_p, "  Tafflyns-Badge-BG02-v"))) return TRUE;	// vor 0.5.61 kam die Firmware fürs Badge nicht mit
 	if (f_stat (Ordner, &I) != FR_OK)
 	{	// rund 65 MB, und TafflynOS braucht seine 60 MB weiter
 		for (unsigned nBleibt = 2; nBleibt-- && !Platz (140); ) TafflynsRaeumen (nBleibt);

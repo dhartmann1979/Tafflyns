@@ -4,6 +4,7 @@
 #include "anmeldung.h"
 #include "uhrdienst.h"
 #include "besuch.h"
+#include "badgedienst.h"
 #include "bruecke.h"
 #include "brueckensuche.h"
 #include "einzug.h"
@@ -424,6 +425,7 @@ void CKernel::Heimnetz (void)
 	CAktualisierung::Starten (m_pNetz);
 	CmDNSDaemon::Get ();
 	CBruecke::Starten (m_pNetz);
+	badgedienst::Starten ();
 	CBesuch::Starten (m_pNetz);
 	CEinzug::Starten ();
 	CSpeicher::Starten ();

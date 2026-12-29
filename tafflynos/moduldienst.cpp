@@ -22,6 +22,7 @@
 #define SATELLITEN SD "/wesen/satelliten.csv"	// davor eine Zeile mit der Uhrzeit. Nicht bei den Einstellungen, damit sie in keine Sicherung kommen
 #define HEIMAT SD "/wesen/heimat.json"
 #define GALAXIE ORDNER "/galaxie.txt"
+#define FLUG ORDNER "/flug.txt"
 #define GEFUNDEN ORDNER "/zeitung-gefunden.txt"	// Feeds, die die Basis schon einmal selbst eingetragen hat, je Zeile eine Adresse
 static const char Von[] = "module";
 CModulDienst *CModulDienst::s_pIch = 0;
@@ -108,7 +109,7 @@ private:
 
 CModulDienst::CModulDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_Netz (pNetz), m_Heim (pNetz), m_HttpNetz (m_Netz), m_HttpHeim (m_Heim), m_pNetzPuffer (new char[PUFFER]), m_pHeimPuffer (new char[PUFFER]),
-	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nUmgebung (0), m_bFeeds (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
+	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nFlug (0), m_nFlugGesehen (0), m_nUmgebung (0), m_bFeeds (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
 	m_Taste (Keine), m_nLaut (-1), m_nTaste (0), m_nGesehen (0)
 {
 	SetName ("module");
@@ -128,6 +129,8 @@ void CModulDienst::Laden (void)
 	char *f[4];
 	t[DateiLesen (GALAXIE, t, 600)] = 0;
 	m_Galaxie.lies (t);
+	t[DateiLesen (FLUG, t, 200)] = 0;
+	m_Flug.lies (t);
 	t[DateiLesen (ORDNER "/wetter.txt", t, 300)] = 0;
 	if (char *e = strchr (t, '\n')) *e = 0;
 	Wetter::Ort &o = m_Wetter.ort;
@@ -233,6 +236,28 @@ void CModulDienst::Galaxielauf (void)
 	if (CEinzug::Get ()) n += CEinzug::Get ()->Wer (Wer, 64);
 	m_Galaxie.melde (m_HttpNetz, m_pNetzPuffer, PUFFER, plattform::uhrzeit (), n);
 	GalaxieSichern ();
+}
+// Nur solange jemand hinsieht. Der Zähler liegt auf der Karte, bevor ein bezahlter Abruf hinausgeht
+boolean CModulDienst::FlugSichern (void)
+{
+	char t[200];
+	if (!m_Flug.schreibe (t, sizeof t)) return FALSE;
+	return *t ? DateiSchreiben (FLUG, t, strlen (t)) : DateiWeg (FLUG);
+}
+void CModulDienst::Fluglauf (unsigned t)
+{
+	if (!m_nFlugGesehen || t > m_nFlugGesehen + 30 || t < m_nFlug) return;
+	const unsigned nJetzt = plattform::uhrzeit ();
+	if (m_Flug.vormerken (nJetzt) && !FlugSichern ()) { m_nFlug = t + 60; return; }
+	const unsigned n = m_Flug.hole (m_HttpNetz, m_pNetzPuffer, PUFFER, m_Wetter.ort, nJetzt);
+	m_nFlug = CTimer::Get ()->GetUptime () + n;
+}
+unsigned CModulDienst::FlugJson (char *pZiel, unsigned nMax)
+{
+	Schreiber s = {pZiel, nMax};
+	m_nFlugGesehen = CTimer::Get ()->GetUptime () + 1;
+	if (modul::An (modul::Flug)) m_Flug.json (s, m_Wetter.ort, plattform::uhrzeit ()); else s.f ("{\"liste\":[]}");
+	return s.passt () ? s.n : 0;
 }
 // Kp-Wert alle halbe Stunde. Bahnen alle sechs Stunden: CelesTrak sperrt aus, wer öfter als alle zwei Stunden fragt, darum gilt das auch nach einem Neustart
 void CModulDienst::Himmelslauf (unsigned t)
@@ -365,6 +390,7 @@ void CModulDienst::Run (void)
 			}
 		}
 		// Ohne Uhr geht keine verschlüsselte Verbindung, darum erst danach
+		if (modul::An (modul::Flug) && m_Wetter.ort.da () && plattform::uhrzeit ()) Fluglauf (t);
 		if (modul::An (modul::Wetter) && m_Wetter.ort.da () && (m_bWetterNeu || t >= nWetter) && plattform::uhrzeit ())
 		{
 			m_bWetterNeu = FALSE;
@@ -503,12 +529,20 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		if (o.name[0]) T.Append (o.name), T.Append ("\t"), T.Append (o.land), T.Append ("\t"), T.Append (o.breite), T.Append ("\t"), T.Append (o.laenge), T.Append ("\n");
 		if (!DateiSchreiben (ORDNER "/wetter.txt", (const char *) T, T.GetLength ())) return Voll;
 		if (strcmp (o.breite, m_Wetter.ort.breite) || strcmp (o.laenge, m_Wetter.ort.laenge)) DateiWeg (HEIMAT), m_Umgebung = Umgebung (), m_nUmgebung = 0;	// Landschaft, Märkte und Feste gehören zum alten Ort
-		m_Wetter.vergiss ();
+		m_Wetter.vergiss (), m_Flug.vergiss (), m_nFlug = 0;
 		m_Wetter.ort = o;
 		m_bWetterNeu = TRUE;
 		m_Suche = Nichts;
 		m_bSucht = FALSE;
 		return "";
+	}
+	if (!strcmp (pWas, "flug-schluessel"))	// leer = wieder ohne
+	{
+		if (!pFeld (pForm, "schluessel", a, sizeof a)) return Nicht;
+		const char *pFehler = m_Flug.schluessel (a);
+		if (*pFehler) return pFehler;
+		m_nFlug = 0;
+		return FlugSichern () ? "" : Voll;
 	}
 	if (!strcmp (pWas, "galaxie-an"))
 	{
@@ -604,6 +638,7 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 	{
 		if (m == modul::Wetter) return s_pIch->m_Wetter.ort.da ();
 		if (m == modul::Himmel) return TRUE;
+		if (m == modul::Flug) return s_pIch->m_Wetter.ort.da ();
 		if (m == modul::Zeitung) return s_pIch->m_Zeitung.n > 0;
 		if (m == modul::Musik) return CMusikDienst::Get () && CMusikDienst::Get ()->Fertig ();
 		if (m == modul::Kino) return CKinoDienst::Get () && CKinoDienst::Get ()->Fertig ();

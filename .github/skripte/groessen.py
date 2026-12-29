@@ -32,7 +32,7 @@ vorher = {m[1]: a["size"] for a in alt["assets"] if (m := MUSTER.fullmatch(a["na
 zeilen = [f"| Board | Programm | frei | seit {alt['tag_name'] or 'dem letzten Release'} |", "| --- | ---: | ---: | ---: |"]
 for p in sorted(pathlib.Path(sys.argv[1]).glob("*-update.bin")):
     m = MUSTER.fullmatch(p.name)
-    if not m:
+    if not m or m[1].startswith("matrixuhr-"):  # ESP8266, ohne Partitionstabelle
         continue
     n = p.stat().st_size
     frei = (platz(p.with_name(p.name.replace("-update.bin", ".bin"))) - n) / 1024

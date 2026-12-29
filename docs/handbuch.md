@@ -466,7 +466,7 @@ Ab Tafflyns 1.18.0 geht das alles auch ohne Basis, am PC wie am Handy.
 
 ![Tafflyns Welt in der App](bilder/app/draussen-welt.png)
 
-- **Tafflyns Welt:** Deine Tafflyns laufen dort herum, sobald sie geschlüpft sind. Tipp auf ein Haus oder ein Schild, um hinzugehen, und auf ein Tafflyn, um ihm zu folgen. Über den Knopf oben rechts probierst du Uhrzeit, Wetter und Feste aus. Wetter, Zeitung und Landschaft wie bei dir zu Hause gibt es, sobald du der App das Internet erlaubst. **Landschaft holen** lädt sie einmal, danach bleibt sie auf deinem Gerät.
+- **Tafflyns Welt:** Deine Tafflyns laufen dort herum, sobald sie geschlüpft sind. Tipp auf ein Haus oder ein Schild, um hinzugehen, und auf ein Tafflyn, um ihm zu folgen. Der Kompass unten links zeigt die Himmelsrichtung, antippen dreht nach Norden. Über den Knopf oben rechts probierst du Uhrzeit, Wetter und Feste aus. Wetter, Zeitung und Landschaft wie bei dir zu Hause gibt es, sobald du der App das Internet erlaubst. **Landschaft holen** lädt sie einmal, danach bleibt sie auf deinem Gerät.
 - **Himmel:** wo Sonne, Mond und Planeten gerade stehen, dazu Wetter und die Flugzeuge im Umkreis von 50 km.
 - **Zeitung:** amtliche Warnungen, Wetter und Schlagzeilen deiner Zeitungen. Schlagzeilen, die nichts für Kinder sind, bleiben weg. Ein Klick öffnet den Artikel bei der Zeitung. Das ersetzt keine Warn-App.
 - **Radio:** Sender suchen, in deiner Nähe finden und bis zu acht merken. Am Handy spielt es bei dunklem Bildschirm weiter, ausschalten kannst du es auch in der Benachrichtigung.
@@ -563,6 +563,11 @@ Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Sei
 ![Tafflyns Welt auf dem Schreibtisch](bilder/app/bewegter-hintergrund.jpg)
 
 - **Am PC** schaltest du ihn unter **Einstellungen → Bewegter Hintergrund** ein. **Sparsam**, **Normal** und **Flüssig** heißt 15, 30 oder 60 Bilder in der Sekunde. Verdeckt ein Fenster den ganzen Bildschirm, steht die Welt still und braucht fast keine Leistung. Zu sehen ist sie, solange die App läuft, auch als Symbol in der Leiste.
+- **Mehrere Bildschirme:** Unter dem Schalter siehst du sie, wie sie bei dir stehen. Tippe an, wo die Welt laufen soll. Auf den anderen bleibt dein eigenes Bild. Ein neu angesteckter Bildschirm macht von selbst mit.
+- **Einzeln oder erweitert:** Bei **Einzeln** zeigt jeder Bildschirm seine eigene Fahrt durch die Welt. Bei **Erweitert** läuft ein großes Bild über alle gewählten. Stehen sie auf deinem Tisch anders, als das System es weiß, zieh sie im Bild zurecht, sie rasten aneinander ein. **Anordnung vom System übernehmen** stellt es zurück. An deinen Bildschirmeinstellungen ändert das nichts. Erweitert gibt es unter Windows, GNOME und X11, noch nicht unter macOS und KDE Plasma. GNOME braucht dafür nach dem Update einmal Ab- und Anmelden.
+
+  ![Bildschirme wählen und anordnen](bilder/app/hintergrund-bildschirme.png)
+
 - **KDE Plasma:** Hier läuft der Hintergrund auch ohne die App weiter. Er braucht das Paket Qt WebEngine (`qt6-webengine`), fehlt es, sagt die App Bescheid. Beim Ausschalten kommt dein altes Bild zurück.
 - **GNOME:** Die App richtet beim Einschalten eine kleine Erweiterung ein. Melde dich danach einmal ab und wieder an und öffne die App.
 - **Andere Linux-Desktops:** Unter X11 geht es, dort kann die Welt aber über den Symbolen auf dem Schreibtisch liegen. Unter Wayland geht es nur mit KDE und GNOME.
@@ -1427,7 +1432,7 @@ Eine Basis mit dem **ESP32-S3 N16R8** kann mehr als funken: Schließ ein kleines
 
 ![Tafflyns Welt im Webinterface](bilder/webinterface/welt.jpg)
 
-Dieselbe Stadt wie in TafflynOS, mit deinen Tafflyns, dem Wetter und der Zeitung deiner Basis. Ziehen dreht, zwei Finger oder Mausrad zoomen, antippen öffnet. Junge Tafflyns wachsen in ihrer Kapsel auf, erwachsene haben eine Wohnung und einen Beruf.
+Dieselbe Stadt wie in TafflynOS, mit deinen Tafflyns, dem Wetter und der Zeitung deiner Basis. Ziehen dreht, zwei Finger oder Mausrad zoomen, antippen öffnet. Der Kompass unten links zeigt die Himmelsrichtung. Junge Tafflyns wachsen in ihrer Kapsel auf, erwachsene haben eine Wohnung und einen Beruf.
 
 - Es gibt sie auf Basen mit mindestens 8 MB Speicher (ESP32-S3). Auf ESP32-Boards mit 4 MB fehlt der Menüpunkt.
 - **Landschaft wie zu Hause:** Dein Browser fragt einmal, ob er Berge, Gewässer und Wälder deiner Gegend holen darf. Er merkt sie sich nur auf diesem Gerät.
@@ -2604,6 +2609,12 @@ Soll nur ein Handy oder Computer anders aussehen, wählst du es dort in der Welt
 ![Feuerwerk und Lichter im See](bilder/welt/see-spiegel-silvester.jpg)
 
 **Umsehen:** Ziehen dreht, zwei Finger oder das Mausrad zoomen. Tipp auf ein Schild, um hinzugehen, dort auf einen Raum oder ein Tafflyn. Mit dem [Gamepad](#mit-dem-gamepad-steuern) geht es auch. Während du zuschaust, bleibt der Blick, wo er ist.
+
+**Kompass:** Ab TafflynOS 0.5.55 siehst du unten links, wohin du schaust: Oben am Kompass steht deine Blickrichtung, die rote Spitze zeigt nach Norden. Tipp ihn an, dann dreht sich der Blick nach Norden. Mit der Landschaft deiner Gegend stimmen die Himmelsrichtungen mit der echten Welt überein, auch oben auf dem Sternenhügel. Wie durchsichtig er ist, stellst du über den Regler-Knopf oben rechts ein, ganz unten unter **Kompass, Transparenz**. Bei 100 % ist er aus. Jedes Gerät merkt sich seine eigene Einstellung.
+
+![Der Kompass unten links, am PC und am Handy](bilder/welt/kompass.jpg)
+
+![Der Regler für die Transparenz](bilder/welt/kompass-transparenz.jpg)
 
 **Vollbild:** Ab TafflynOS 0.5.49 füllt der Knopf mit den vier Ecken oben rechts den ganzen Bildschirm, am PC auch die Taste F. Noch einmal drücken oder Escape beendet es. Auf dem iPhone fehlt der Knopf, weil Safari das dort nicht kann.
 

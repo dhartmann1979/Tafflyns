@@ -1,1 +1,1 @@
-53b7bbc543248ecb30ea1603a037cefa8bfdd112 heltec_e290 heltec_ct62 heltec_t190 heltec_v2 heltec_v4_tft heltec_v3 heltec_rc32 heltec_v4 heltec_wireless_tracker heltec_e213 thinknode_m5 station_g2 thinknode_m9 xiao_c6
+11680f9890424d52c33cb301f4c66f184541bab2 thinknode_m9 xiao_c6 lilygo_tlora_c6 m5stack_unit_c6l

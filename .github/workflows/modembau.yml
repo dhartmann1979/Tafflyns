@@ -1,5 +1,6 @@
 # Baut das TafflynMesh-Modem für einzelne Boards zum Ausprobieren und veröffentlicht nichts. Startet, wenn jemand mit Schreibrecht in
 # modembau.txt eine Zeile „<ganzer Commit> <Board> [<Board> …]“ einträgt. Das Ergebnis liegt 14 Tage als Artefakt beim Lauf.
+# Viele Boards verteilen sich auf bis zu acht Baumaschinen.
 name: Modembau
 
 on:
@@ -10,20 +11,22 @@ on:
 permissions: {}
 
 concurrency:
-  group: modembau
-  cancel-in-progress: true
+  group: modembau-${{ github.sha }}
 
 defaults:
   run:
     shell: bash
 
 jobs:
-  bauen:
-    name: Modem bauen
+  auftrag:
+    name: Auftrag lesen
     if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 5
     permissions: { contents: read }
+    outputs:
+      stand: ${{ steps.a.outputs.stand }}
+      teile: ${{ steps.a.outputs.teile }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -34,15 +37,33 @@ jobs:
           [[ "$stand" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Commit ist ungültig"; exit 1; }
           [[ "$boards" =~ ^[a-z0-9_-]+( [a-z0-9_-]+){0,119}$ ]] || { echo "::error::Boards sind ungültig"; exit 1; }
           echo "stand=$stand" >> "$GITHUB_OUTPUT"
-          echo "boards=$boards" >> "$GITHUB_OUTPUT"
+          read -ra b <<< "$boards"
+          n=$(( (${#b[@]} + 7) / 8 ))  # so viele Boards je Maschine
+          teile=()
+          for ((i = 0; i < ${#b[@]}; i += n)); do teile+=("${b[*]:i:n}"); done
+          echo "teile=$(printf '%s\n' "${teile[@]}" | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
+  bauen:
+    name: Modem bauen
+    needs: auftrag
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions: { contents: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        boards: ${{ fromJSON(needs.auftrag.outputs.teile) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - name: Quellcode holen
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
-          STAND: ${{ steps.a.outputs.stand }}
+          STAND: ${{ needs.auftrag.outputs.stand }}
         run: bash .github/skripte/quellcode.sh
       - name: Bauen
         env:
-          BOARDS: ${{ steps.a.outputs.boards }}
+          BOARDS: ${{ matrix.boards }}
         run: |
           pip install -q platformio==6.1.18
           read -ra b <<< "$BOARDS"
@@ -53,7 +74,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: modem
+          name: modem-${{ strategy.job-index }}
           path: quelle/build-modem/paket/
           if-no-files-found: error
           retention-days: 14

@@ -17,6 +17,7 @@ public:
 	static CSpeicher *Get (void) { return s_pIch; }
 	void Run (void) override;
 	const char *Erweitern (void);		// leer = es geht los
+	boolean Laeuft (void) const { return m_bLos || (m_Lage != Bereit && m_Lage != Gescheitert); }
 	void Json (CString *pZiel);
 
 private:

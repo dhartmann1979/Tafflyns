@@ -249,6 +249,8 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	{
 		if (!strcmp (pPfad, "/nachsehen")) { pA->Nachsehen (); if (CBruecke::Get ()) CBruecke::Get ()->Nachsehen (); return ""; }
 		if (!strcmp (pPfad, "/trotzdem")) return pA->Trotzdem ();
+		if (!strcmp (pPfad, "/vorversion")) return pA->Zurueck ();
+		if (!strcmp (pPfad, "/firmware-aufraeumen")) return pA->Raeume (), "";
 	}
 	CBruecke *pB = CBruecke::Get ();
 	if (!pB) return Nicht;

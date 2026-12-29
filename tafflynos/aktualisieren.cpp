@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "aktualisieren.h"
 #include "bruecke.h"
+#include "datenbank.h"
 #include "einstellung.h"
 #include "kernel.h"
 #include "protokoll.h"
+#include "speicher.h"
 #include "zustand.h"
 #include <bearssl.h>
 #include <circle/bcmpropertytags.h>
@@ -54,6 +56,7 @@
 #endif
 #define VORRAT SD "/vorrat"		// je Fassung ein Ordner mit allen Firmware-Dateien
 #define VORRAT_MAX (MAX + (1u << 20))
+#define WARAUTO VORRAT "/auto.txt"	// Der Rückweg hat „Von selbst aktualisieren“ ausgeschaltet
 
 static const char Von[] = "update";
 CAktualisierung *CAktualisierung::s_pIch = 0;
@@ -149,7 +152,7 @@ boolean CAktualisierung::Probe (void) { return s_bProbe; }
 void CAktualisierung::Lebt (void) { s_nLebt = CTimer::Get ()->GetUptime (); }
 
 CAktualisierung::CAktualisierung (CNetSubSystem *pNetz)
-:	CTask (0x20000), m_Leitung (pNetz), m_Http (m_Leitung), m_p (0), m_n (0), m_bSofort (FALSE), m_Lage (Wartet), m_nGeprueft (0), m_nNeueste (0), m_nMax (MAX), m_Vorrat (Fehlt)
+:	CTask (0x20000), m_Leitung (pNetz), m_Http (m_Leitung), m_p (0), m_n (0), m_bSofort (FALSE), m_bZurueck (FALSE), m_bRaeumen (FALSE), m_Lage (Wartet), m_nGeprueft (0), m_nNeueste (0), m_nMax (MAX), m_Vorrat (Fehlt)
 {
 	SetName (Von);
 }
@@ -171,6 +174,7 @@ void CAktualisierung::Run (void)
 		if (bGut)
 		{
 			f_unlink (PROBE);
+			f_unlink (WARAUTO);
 			s_Stand.lief = 2;
 			StandSchreiben ();
 			s_bProbe = FALSE;
@@ -182,6 +186,17 @@ void CAktualisierung::Run (void)
 		CLogger::Get ()->Write (Von, LogWarning, s_Stand.lief ? "Die neue Fassung lief hier nicht, zurueck zur alten" : "Der Pi hat die neue Fassung nicht zur Probe gestartet");
 		if (!s_Stand.lief && s_Stand.mal >= 2) m_Lage = OhneProbe, m_nNeueste = s_Stand.v;
 	}
+	else if (s_Stand.v && s_Stand.v < Version (TAFFLYN_VERSION) && s_Stand.lief < 2)
+	{	// Der Rückweg zur Vorversion ging schief, diese Fassung läuft weiter. Gemeldet wird das nur einmal
+		CLogger::Get ()->Write (Von, LogWarning, s_Stand.lief ? "Die Vorversion lief hier nicht mehr" : "Der Pi hat die Vorversion nicht zur Probe gestartet");
+		const auto Alt = s_Stand;
+		m_Lage = s_Stand.lief ? NichtZurueck : OhneProbe, m_nNeueste = s_Stand.v;
+		s_Stand.v = Version (TAFFLYN_VERSION), s_Stand.mal = 0, s_Stand.lief = 2;
+		StandSchreiben ();
+		if (!Alt.lief) s_Stand = Alt;		// „Trotzdem“ braucht es noch
+		FILINFO I;
+		if (f_stat (WARAUTO, &I) == FR_OK) einstellung::SetzeAuto (TRUE), f_unlink (WARAUTO);
+	}
 	unsigned nFehl = 0, nLetzt = 0, nStunde = 0;
 	u8 z;
 	ZufallsBytes (&z, 1);
@@ -191,11 +206,13 @@ void CAktualisierung::Run (void)
 	{
 		pS->Sleep (1);
 		const unsigned nUp = pT->GetUptime (), nUhr = plattform::uhrzeit (), nHer = nUp - nLetzt;
-		if (!nUhr || g_Zustand.bNeustart || s_bProbe) continue;	// ohne Uhrzeit lässt sich kein Zertifikat prüfen
+		if (g_Zustand.bNeustart || s_bProbe) continue;
+		if (m_bZurueck) { Zurueckgehen (); continue; }
+		if (m_bRaeumen) m_bRaeumen = FALSE, Aufraeumen (FALSE);
+		if (!nUhr) continue;			// ohne Uhrzeit lässt sich kein Zertifikat prüfen
 		if (m_Vorrat != Da && nUp >= nVorrat && nUp >= UPDATE_NACH_START / 2 && (einstellung::Auto () || s_Stand.v == Version (TAFFLYN_VERSION)))
 		{
 			nVorrat = nUp + 900;
-			Aufraeumen (3);
 			m_Vorrat = Holt;
 			m_nMax = VORRAT_MAX;
 			m_p = new char[m_nMax + 1];
@@ -203,6 +220,7 @@ void CAktualisierung::Run (void)
 			delete [] m_p;
 			m_p = 0;
 			m_nMax = MAX;
+			if (m_Vorrat == Da) Aufraeumen (FALSE);	// erst jetzt: Vorher ist die neue Fassung nicht ganz da
 			continue;
 		}
 		const unsigned nJetzt = (nUhr - nVersatz) / 3600;
@@ -278,7 +296,7 @@ boolean CAktualisierung::Pruefen (void)
 	const unsigned v = Version (m_p);
 	if (!v) return TRUE;
 	m_nNeueste = v;
-	if (v <= Version (TAFFLYN_VERSION)) return m_Lage = Wartet, TRUE;
+	if (v <= Version (TAFFLYN_VERSION)) return m_Lage = m_Lage == OhneProbe && s_Stand.v < v ? OhneProbe : Wartet, TRUE;
 	if (v == s_Stand.v && (s_Stand.mal >= 3 || m_Lage == OhneProbe)) return m_Lage = s_Stand.lief ? Fehler : OhneProbe, TRUE;
 	CString Neu;
 	VersionText (&Neu, v);
@@ -303,7 +321,39 @@ boolean CAktualisierung::Summen (const char *pOrt)
 	return FALSE;
 }
 
+boolean CAktualisierung::SummenVomVorrat (const char *pFassung)
+{
+	CString P (VORRAT "/");
+	P.Append (pFassung), P.Append ("/pruefsummen.txt");
+	m_n = DateiLesen (P, m_p, m_nMax);
+	if (m_n <= 128) return FALSE;
+	memcpy (m_Sig, m_p + (m_n -= 128), 128);
+	m_Sig[128] = m_p[m_n] = 0;
+	u8 s[32];
+	Summe (m_p, m_n, s);
+	return Echt (s, m_Sig);
+}
+
 // ---------------------------------------------------------------- Vorrat
+static unsigned Fassungen (unsigned *v, unsigned nMax)	// was auf der SD-Karte liegt, neueste zuerst
+{
+	unsigned n = 0;
+	DIR D;
+	FILINFO I;
+	if (f_opendir (&D, VORRAT) != FR_OK) return 0;
+	while (n < nMax && f_readdir (&D, &I) == FR_OK && I.fname[0]) if (I.fattrib & AM_DIR && Version (I.fname)) v[n++] = Version (I.fname);
+	f_closedir (&D);
+	for (unsigned i = 1; i < n; i++) for (unsigned j = i; j && v[j] > v[j - 1]; j--) { const unsigned x = v[j]; v[j] = v[j - 1], v[j - 1] = x; }
+	return n;
+}
+// Einen Ordner legt nur an, wer hier auch gelaufen ist. Die Vorversion ist darum die höchste Nummer unter der eigenen
+static unsigned Vorversion (const unsigned *v, unsigned n) { for (unsigned i = 0; i < n; i++) if (v[i] < Version (TAFFLYN_VERSION)) return v[i]; return 0; }
+static boolean Platz (void)		// genug für die Firmware einer Fassung
+{
+	DWORD nFrei;
+	FATFS *pF;
+	return f_getfree (SD, &nFrei, &pF) != FR_OK || (u64) nFrei * pF->csize * 512 >= 60u << 20;
+}
 static boolean Endet (const char *p, const char *e) { const unsigned n = strlen (p), l = strlen (e); return n >= l && !strcmp (p + n - l, e); }
 static boolean Gewollt (const char *pName)	// alle Firmware für Brücken und Modems, dazu Tafflyns Welt
 {
@@ -321,10 +371,9 @@ boolean CAktualisierung::VorratHolen (void)
 	f_mkdir (VORRAT);
 	f_mkdir (Ordner);
 	if (!Summen (Ort)) return FALSE;
-	// Auf einer noch nicht erweiterten Karte ist wenig Platz: dann bleibt nur, was zu dieser Fassung gehört
-	DWORD nFrei;
-	FATFS *pF;
-	if (f_getfree (SD, &nFrei, &pF) == FR_OK && (u64) nFrei * pF->csize * 512 < 60u << 20) Aufraeumen (0);
+	// Auf einer noch nicht erweiterten Karte ist wenig Platz
+	if (!Platz ()) Aufraeumen (FALSE);
+	if (!Platz ()) Aufraeumen (TRUE);
 	const unsigned nText = m_n;
 	{	// Funkmodems prüfen die Unterschrift noch einmal selbst
 		CString P (Ordner);
@@ -343,6 +392,7 @@ boolean CAktualisierung::VorratHolen (void)
 		pNaechste = strchr (z, '\n');
 		if (pNaechste) *pNaechste++ = 0; else pNaechste = z + strlen (z);
 		u8 Soll[32], s[32];
+		if (m_bZurueck) { bGut = FALSE; break; }	// der Mensch wartet
 		if (strlen (z) < 67 || !AusHex (z, Soll, 32) || !Gewollt (z + 66)) continue;
 		CString Pfad (Ordner), Url (Ort);
 		Pfad.Append ("/"), Pfad.Append (z + 66), Url.Append ("/"), Url.Append (z + 66);
@@ -367,56 +417,41 @@ boolean CAktualisierung::VorratHolen (void)
 	delete [] pText;
 	return bGut;
 }
-static void OrdnerLoeschen (const char *pOrdner)	// nur Dateien darin, keine Unterordner
+static void OrdnerLoeschen (const char *pOrdner, const char *pBleibt = 0)	// nur Dateien darin, keine Unterordner. Bleibt eine Datei, bleibt der Ordner
 {
 	DIR D;
 	FILINFO I;
 	if (f_opendir (&D, pOrdner) != FR_OK) return;
-	while (f_readdir (&D, &I) == FR_OK && I.fname[0]) if (!(I.fattrib & AM_DIR)) { CString P (pOrdner); P.Append ("/"), P.Append (I.fname); f_unlink (P); }
+	while (f_readdir (&D, &I) == FR_OK && I.fname[0]) if (!(I.fattrib & AM_DIR) && (!pBleibt || strcmp (I.fname, pBleibt))) { CString P (pOrdner); P.Append ("/"), P.Append (I.fname); f_unlink (P); }
 	f_closedir (&D);
-	f_unlink (pOrdner);
+	if (!pBleibt) f_unlink (pOrdner);
 }
-void CAktualisierung::Aufraeumen (unsigned nBleibt)	// nBleibt: so viele Fassungen, 0 = nur die laufende, und das sofort
+void CAktualisierung::Aufraeumen (boolean bEng)
 {
-	CTime Heute;
-	Heute.Set (plattform::uhrzeit ());
-	CString Monat;
-	Monat.Format ("%u-%02u\n", Heute.GetYear (), Heute.GetMonth ());
-	char t[16];
-	t[DateiLesen (VORRAT "/aufgeraeumt.txt", t, sizeof t - 1)] = 0;
-	if (nBleibt && !strcmp (t, Monat)) return;
-	unsigned v[32], n = 0;
-	DIR D;
-	FILINFO I;
-	f_mkdir (VORRAT);
-	if (f_opendir (&D, VORRAT) != FR_OK) return;
-	while (n < 32 && f_readdir (&D, &I) == FR_OK && I.fname[0]) if (I.fattrib & AM_DIR && Version (I.fname)) v[n++] = Version (I.fname);
-	f_closedir (&D);
-	for (unsigned i = 1; i < n; i++) for (unsigned j = i; j && v[j] > v[j - 1]; j--) { const unsigned x = v[j]; v[j] = v[j - 1], v[j - 1] = x; }
-	for (unsigned i = nBleibt; i < n; i++)
+	unsigned v[32], nWeg = 0;
+	const unsigned n = Fassungen (v, 32), nIch = Version (TAFFLYN_VERSION);
+	unsigned nBleibt = Vorversion (v, n);
+	if (!nBleibt) for (unsigned i = 0; i < n; i++) if (v[i] > nIch) nBleibt = v[i];	// nach dem Rückweg: die, von der wir kommen
+	for (unsigned i = 0; i < n; i++)
 	{
-		if (v[i] == Version (TAFFLYN_VERSION)) continue;
+		if (v[i] == nIch || (v[i] == nBleibt && !bEng)) continue;
 		CString N, P (VORRAT "/");
 		VersionText (&N, v[i]);
 		P.Append (N);
-		OrdnerLoeschen (P);
+		OrdnerLoeschen (P, v[i] == nBleibt ? "pruefsummen.txt" : 0);
+		nWeg++;
 	}
-	if (nBleibt) DateiSchreiben (VORRAT "/aufgeraeumt.txt", (const char *) Monat, Monat.GetLength ());
-	if (n > (nBleibt ? nBleibt : 1)) CLogger::Get ()->Write (Von, LogNotice, "Vorrat aufgeraeumt");
+	f_unlink (VORRAT "/aufgeraeumt.txt");
+	if (nWeg) CLogger::Get ()->Write (Von, LogNotice, "Vorrat aufgeraeumt, %u alte Fassungen", nWeg);
 }
 
 void CAktualisierung::VorratJson (CString *pZiel)
 {
-	unsigned v[8], n = 0;
+	unsigned v[32];
+	const unsigned n = Fassungen (v, 32);
 	DIR D;
 	FILINFO I;
 	pZiel->Append ("[");
-	if (f_opendir (&D, VORRAT) == FR_OK)
-	{
-		while (n < 8 && f_readdir (&D, &I) == FR_OK && I.fname[0]) if (I.fattrib & AM_DIR && Version (I.fname)) v[n++] = Version (I.fname);
-		f_closedir (&D);
-	}
-	for (unsigned i = 1; i < n; i++) for (unsigned j = i; j && v[j] > v[j - 1]; j--) { const unsigned x = v[j]; v[j] = v[j - 1], v[j - 1] = x; }
 	for (unsigned i = 0; i < n; i++)
 	{
 		CString N, P (VORRAT "/"), T;
@@ -440,45 +475,51 @@ void CAktualisierung::VorratJson (CString *pZiel)
 	pZiel->Append ("]");
 }
 
-boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion)
+boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion, boolean bZurueck)
 {
 	m_Lage = Laedt;
-	CLogger::Get ()->Write (Von, LogNotice, "Neue Fassung %s, ich lade sie", pNeu);
+	CLogger::Get ()->Write (Von, LogNotice, bZurueck ? "Zurueck zur Vorversion %s" : "Neue Fassung %s, ich lade sie", pNeu);
 	CString Ort (UPDATE_ORT), Url, Datei;
 	Ort.Append (pNeu);
 	u8 s[32], Soll[32];
-	if (!Summen (Ort)) return m_Lage == Unecht;
+	if (!(bZurueck && SummenVomVorrat (pNeu)) && !Summen (Ort)) return m_Lage == Unecht;
 	Datei.Format ("TafflynOS-v%s-" KERNEL ".img", pNeu);
 	const char *p = m_p, *q = 0;
 	const unsigned l = Datei.GetLength ();
 	for (; p && *p; p = strchr (p, '\n') ? strchr (p, '\n') + 1 : 0)
 		if (strlen (p) >= 66 + l && !strncmp (p + 66, Datei, l) && (u8) p[66 + l] <= ' ') q = p;
 	if (!q || !AusHex (q, Soll, 32)) return m_Lage = Wartet, TRUE;		// für dieses Modell ist nichts dabei
-	Url.Format ("%s/%s", (const char *) Ort, (const char *) Datei);
-	if (Holen (Url, 600000) != 200) return FALSE;
-	Summe (m_p, m_n, s);
-	if (m_n < 100000 || memcmp (s, Soll, 32)) return CLogger::Get ()->Write (Von, LogError, "Die Pruefsumme stimmt nicht"), FALSE;
-
 	char t[513];
 	ConfigLesen (t);
 	if (!Zeile (t)) return CLogger::Get ()->Write (Von, LogError, "config.txt ist zu alt, bitte einmal die SD-Karte neu schreiben"), m_Lage = Fehler, TRUE;
 	const char *pFrei = NeuGilt (t) ? SD "/" KERNEL ".img" : SD "/" KERNEL ".neu";
+	// Nach einem Wechsel liegt die andere Fassung meist noch daneben
+	m_n = DateiLesen (pFrei, m_p, m_nMax);
+	if (m_n) Summe (m_p, m_n, s);
+	const boolean bDa = m_n && !memcmp (s, Soll, 32);
+	if (!bDa)
+	{
+		Url.Format ("%s/%s", (const char *) Ort, (const char *) Datei);
+		if (Holen (Url, 600000) != 200) return FALSE;
+		Summe (m_p, m_n, s);
+		if (m_n < 100000 || memcmp (s, Soll, 32)) return CLogger::Get ()->Write (Von, LogError, "Die Pruefsumme stimmt nicht"), FALSE;
+	}
 	FIL D;
 	UINT n = 0;
 	f_unlink (PROBE);
-	if (f_open (&D, pFrei, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) return FALSE;
 	boolean bGut = TRUE;
-	for (size_t o = 0; bGut && o < m_n; o += n)
+	if (!bDa && f_open (&D, pFrei, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) return FALSE;
+	for (size_t o = 0; !bDa && bGut && o < m_n; o += n)
 	{
 		const UINT m = m_n - o < 32768 ? m_n - o : 32768;
 		bGut = f_write (&D, m_p + o, m, &n) == FR_OK && n == m;
 		CScheduler::Get ()->Yield ();
 	}
-	bGut = f_close (&D) == FR_OK && bGut;
+	if (!bDa) bGut = f_close (&D) == FR_OK && bGut;
 	// Zurücklesen: Alte SD-Karten nehmen manchmal alles an und behalten es nicht
 	const size_t nSoll = m_n;
 	memset (m_p, 0, nSoll);
-	if (bGut && (bGut = f_open (&D, pFrei, FA_READ) == FR_OK))
+	if (!bDa && bGut && (bGut = f_open (&D, pFrei, FA_READ) == FR_OK))
 	{
 		for (size_t o = 0; bGut && o < nSoll; o += n) bGut = f_read (&D, m_p + o, nSoll - o < 32768 ? nSoll - o : 32768, &n) == FR_OK && n, CScheduler::Get ()->Yield ();
 		f_close (&D);
@@ -491,7 +532,7 @@ boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion)
 	s_Stand.lief = 0;
 	StandSchreiben ();
 	m_Lage = Neustart;
-	CLogger::Get ()->Write (Von, LogNotice, "Geladen, Neustart zur Probe");
+	CLogger::Get ()->Write (Von, LogNotice, "Bereit, Neustart zur Probe");
 	// Einmal tryboot.txt lesen, dann wieder config.txt
 	CBcmPropertyTags Tags;
 	TPropertyTagSimple Flagge;
@@ -507,6 +548,7 @@ boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion)
 const char *CAktualisierung::Trotzdem (void)
 {
 	if (m_Lage != OhneProbe) return "Das geht gerade nicht.";
+	if (s_Stand.v < Version (TAFFLYN_VERSION) && *einstellung::SetzeAuto (FALSE)) return "Die SD-Karte nimmt nichts an.";
 	f_unlink (PROBE);
 	s_Stand.lief = 0;
 	s_Stand.mal = 3;
@@ -517,13 +559,55 @@ const char *CAktualisierung::Trotzdem (void)
 	return "";
 }
 
+const char *CAktualisierung::Zurueck (void)
+{
+	if (s_bProbe) return "Diese Fassung läuft noch zur Probe. Versuch es in ein paar Minuten noch einmal.";
+	if (m_bZurueck || Beschaeftigt () || m_Lage == Sucht || (CSpeicher::Get () && CSpeicher::Get ()->Laeuft ())) return "Gerade ist die Basis beschäftigt. Versuch es in ein paar Minuten noch einmal.";
+	unsigned v[32];
+	if (!Vorversion (v, Fassungen (v, 32))) return "Auf der SD-Karte liegt keine Vorversion.";
+	m_bZurueck = TRUE;
+	return "";
+}
+
+void CAktualisierung::Zurueckgehen (void)
+{
+	unsigned v[32];
+	const unsigned nVor = Vorversion (v, Fassungen (v, 32));
+	const boolean bAuto = einstellung::Auto ();
+	CString N, P (VORRAT "/");
+	VersionText (&N, nVor);
+	datenbank::Sichern ();
+	// Sonst holt sich die Vorversion zur nächsten vollen Stunde wieder diese Fassung
+	boolean bGut = nVor && (!bAuto || (DateiSchreiben (WARAUTO, "ja\n", 3) && !*einstellung::SetzeAuto (FALSE)));
+	if (bGut)
+	{
+		m_p = new char[MAX + 1];
+		bGut = m_p && Einspielen (N, nVor, TRUE) && m_Lage == Neustart;
+		delete [] m_p;
+		m_p = 0;
+	}
+	if (bGut)
+	{	// Beide sollen beim nächsten Start ihre eigene Welt nach wesen/ legen, das tun sie nur ohne fertig.txt
+		P.Append (N), P.Append ("/fertig.txt");
+		f_unlink (P);
+		f_unlink (VORRAT "/" TAFFLYN_VERSION "/fertig.txt");
+		return;
+	}
+	if (bAuto) einstellung::SetzeAuto (TRUE), f_unlink (WARAUTO);
+	m_Lage = NichtZurueck, m_nNeueste = nVor, m_bZurueck = FALSE;
+}
+
 void CAktualisierung::Json (CString *pZiel)
 {
 	CString N;
 	VersionText (&N, m_nNeueste);
 	const unsigned t = CTimer::Get ()->GetUptime ();
 	CString T;
-	T.Format (",\"update\":{\"lage\":%u,\"probe\":%s,\"neueste\":\"%s\",\"vor\":%d,\"uhr\":%d,\"vorrat\":%u}", (unsigned) m_Lage, s_bProbe ? "true" : "false", m_nNeueste ? (const char *) N : "",
+	unsigned v[32];
+	CString V;
+	const unsigned nVor = Vorversion (v, Fassungen (v, 32));
+	if (nVor) VersionText (&V, nVor);
+	T.Format (",\"update\":{\"lage\":%u,\"zurueck\":\"%s\",\"geht\":%s,\"probe\":%s,\"neueste\":\"%s\",\"vor\":%d,\"uhr\":%d,\"vorrat\":%u}", (unsigned) m_Lage, nVor ? (const char *) V : "", m_bZurueck ? "true" : "false", s_bProbe ? "true" : "false", m_nNeueste ? (const char *) N : "",
 		  m_nGeprueft ? (int) (t - m_nGeprueft) : -1, CZeitDienst::Gestellt () ? (int) (t - CZeitDienst::Gestellt ()) : -1, (unsigned) m_Vorrat);
 	pZiel->Append (T);
 }

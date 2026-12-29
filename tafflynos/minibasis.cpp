@@ -327,12 +327,13 @@ static int Auf100 (const char *p)		// Grad als Text, genauer führt sie ihn nich
 	return bMinus ? -n : n;
 }
 static boolean AusJson (const char *pForm, const char *pName, char *pZiel, unsigned nMax) { return Json (pForm)[pName].text (pZiel, nMax); }
-const char *CMiniBasis::Einstellungen (int i)		// m_pText: ihr Stand. Die jüngste Änderung gewinnt, wie in companion/app/src/abgleich.ts
+// pStand: was die andere Basis hat. Die jüngste Änderung gewinnt, wie in companion/app/src/abgleich.ts. pHin: was sie von hier braucht, erst der Ort, dann die Zeitungen
+const char *CMiniBasis::Uebernimm (const char *pStand, CString *pHin)
 {
 	CModulDienst *pD = CModulDienst::Get ();
-	const Json S (m_pText), O = S["ort"], Z = S["zeitungen"];
-	if (!pD || !O) return "";
-	CString Hin[2], T;		// erst alles ausrechnen, jede Frage überschreibt m_pText
+	const Json S (pStand), O = S["ort"], Z = S["zeitungen"];
+	if (!pD) return "";
+	CString T;
 	char Name[33], Breite[16], Laenge[16], t[16];
 	const auto Zeit = [&t] (const Json &j) { return j["seit"].roh (t, sizeof t) ? (unsigned) strtoul (t, 0, 10) : 0; };
 	const boolean bDort = O["breite"].text (Breite, sizeof Breite) && O["laenge"].text (Laenge, sizeof Laenge);
@@ -348,12 +349,12 @@ const char *CMiniBasis::Einstellungen (int i)		// m_pText: ihr Stand. Die jüngs
 		F.Append (T);
 		if (const char *p = pD->Befehl ("ort", F, AusJson); *p) return p;
 	}
-	else if (W.da ())
+	else if (O && W.da ())
 	{
-		Hin[0] = "{\"t\":\"ort\",\"name\":";
-		JsonText (&Hin[0], W.name);
+		pHin[0] = "{\"t\":\"ort\",\"name\":";
+		JsonText (&pHin[0], W.name);
 		T.Format (",\"breite\":\"%s\",\"laenge\":\"%s\",\"seit\":%u}", W.breite, W.laenge, nHier ? nHier : 1);
-		Hin[0].Append (T);
+		pHin[0].Append (T);
 	}
 	if (Z)
 	{
@@ -373,12 +374,18 @@ const char *CMiniBasis::Einstellungen (int i)		// m_pText: ihr Stand. Die jüngs
 		}
 		if (pD->ZeitungSeit () > nDort)
 		{
-			Hin[1] = "{\"t\":\"zeitungen\",\"liste\":[";
-			for (int k = 0; k < B.n; k++) { if (k) Hin[1].Append (","); JsonText (&Hin[1], B.quelle[k].url); }
+			pHin[1] = "{\"t\":\"zeitungen\",\"liste\":[";
+			for (int k = 0; k < B.n; k++) { if (k) pHin[1].Append (","); JsonText (&pHin[1], B.quelle[k].url); }
 			T.Format ("],\"seit\":%u}", pD->ZeitungSeit ());
-			Hin[1].Append (T);
+			pHin[1].Append (T);
 		}
 	}
+	return "";
+}
+const char *CMiniBasis::Einstellungen (int i)
+{
+	CString Hin[2];		// erst alles ausrechnen, jede Frage überschreibt m_pText
+	if (const char *p = Uebernimm (m_pText, Hin); *p) return p;
 	for (const CString &H : Hin) if (H.GetLength ()) if (const char *p = Frage (i, H); *p) return p;
 	return "";
 }

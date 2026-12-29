@@ -33,7 +33,7 @@ public:
 	const Zeitung &DieZeitung (void) const { return m_Zeitung; }
 	unsigned OrtSeit (void) const { return m_nOrtSeit; }
 	unsigned ZeitungSeit (void) const { return m_nZeitungSeit; }
-	void AbgleichJson (CString *pZiel) const;				// {"ort":{…,"seit":…},"zeitungen":{"seit":…,"liste":[…]}}, docs/65-abgleich.md
+	void AbgleichJson (CString *pZiel, boolean bOrt = TRUE) const;			// {"ort":{…,"seit":…},"zeitungen":{"seit":…,"liste":[…]}}, docs/65-abgleich.md
 	const Galaxie &DieGalaxie (void) const { return m_Galaxie; }
 	unsigned FlugJson (char *pZiel, unsigned nMax);				// merkt sich, dass jemand hinsieht: Nur dann wird geholt
 	const Umgebung &DieUmgebung (void) const { return m_Umgebung; }		// Märkte und Feste rund um den Ort

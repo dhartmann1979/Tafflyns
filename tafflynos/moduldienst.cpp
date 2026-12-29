@@ -174,12 +174,18 @@ void CModulDienst::Geaendert (unsigned *pSeit, const char *pForm, TFeld *pFeld)
 	T.Format ("%u\t%u", m_nOrtSeit, m_nZeitungSeit);
 	DateiSchreiben (ORDNER "/abgleich.txt", (const char *) T, T.GetLength ());
 }
-void CModulDienst::AbgleichJson (CString *pZiel) const
+void CModulDienst::AbgleichJson (CString *pZiel, boolean bOrt) const
 {
 	CString T;
-	pZiel->Append ("{\"ort\":{\"name\":");
-	JsonText (pZiel, m_Wetter.ort.name);
-	T.Format (",\"breite\":\"%s\",\"laenge\":\"%s\",\"seit\":%u},\"zeitungen\":{\"seit\":%u,\"liste\":[", m_Wetter.ort.breite, m_Wetter.ort.laenge, m_nOrtSeit, m_nZeitungSeit);
+	pZiel->Append ("{");
+	if (bOrt)
+	{
+		pZiel->Append ("\"ort\":{\"name\":");
+		JsonText (pZiel, m_Wetter.ort.name);
+		T.Format (",\"breite\":\"%s\",\"laenge\":\"%s\",\"seit\":%u},", m_Wetter.ort.breite, m_Wetter.ort.laenge, m_nOrtSeit);
+		pZiel->Append (T);
+	}
+	T.Format ("\"zeitungen\":{\"seit\":%u,\"liste\":[", m_nZeitungSeit);
 	pZiel->Append (T);
 	for (int i = 0; i < m_Zeitung.n; i++) { if (i) pZiel->Append (","); JsonText (pZiel, m_Zeitung.quelle[i].url); }
 	pZiel->Append ("]}}");

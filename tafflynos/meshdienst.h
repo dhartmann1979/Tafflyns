@@ -70,6 +70,7 @@ public:
 
 	boolean Laeuft (void) const { return m_bLaeuft; }
 	boolean Modem (const char *pIP, unsigned nPort, const char *pToken);	// merken und verbinden. Leere IP: vergessen
+	const MqttZiel &ModulZiel (void) const { return m_Modul.ziel; }
 	boolean ModulSetzen (const MqttModul::Wahl &rWahl);		// MQTT-Modul. Leerer Host: aus
 	static const unsigned Observers = 4;
 	boolean ObserverSetzen (unsigned nNr, const Observer::Wahl &rWahl);	// Leerer Host: weg

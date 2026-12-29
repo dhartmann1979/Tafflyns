@@ -11,6 +11,7 @@
 #include "funkland.h"
 #include "funkkarte.h"
 #include "matrixdienst.h"
+#include "fernabgleich.h"
 #include "minibasis.h"
 #include "matrixuhr.h"
 #include "mesh/tafflynmesh.h"
@@ -175,6 +176,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	if (CKinoDienst::Get () && !strncmp (pPfad, "/kino-", 6)) return CKinoDienst::Get ()->Befehl (pPfad + 6, pForm, Feld);
 	if (CModulDienst::Get () && !strncmp (pPfad, "/modul-", 7)) return CModulDienst::Get ()->Befehl (pPfad + 7, pForm, Feld);
 	if (CMiniBasis::Get () && !strncmp (pPfad, "/mini-", 6) && !g_Zustand.bEinrichten) return CMiniBasis::Get ()->Befehl (pPfad + 6, pForm, Feld);
+	if (CFernabgleich::Get () && !strncmp (pPfad, "/basen-", 7) && !g_Zustand.bEinrichten) return CFernabgleich::Get ()->Befehl (pPfad + 7, pForm, Feld);
 	if (!strncmp (pPfad, "/post-", 6) && !g_Zustand.bEinrichten) return postdienst::Befehl (pPfad + 6, pForm, Feld);
 	if (!strncmp (pPfad, "/matrixuhr-", 11) && !g_Zustand.bEinrichten) return matrixdienst::Befehl (pPfad + 11, pForm, Feld);
 	if (!strcmp (pPfad, "/sicherung-holen"))	// auch beim Einrichten
@@ -701,6 +703,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		lager::Json (&A);
 		if (CModulDienst::Get ()) A.Append (",\"einstellungen\":"), CModulDienst::Get ()->AbgleichJson (&A);
 		if (CMiniBasis::Get ()) A.Append (",\"mini\":"), CMiniBasis::Get ()->Angaben (&A);
+		if (CFernabgleich::Get ()) A.Append (",\"basen\":"), CFernabgleich::Get ()->Angaben (&A);
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}

@@ -18,6 +18,7 @@ public:
 	void Run (void) override;
 
 	const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// suchen, koppeln (ip), nein, weg (k), jetzt. Leer = hat geklappt
+	static const char *Uebernimm (const char *pStand, CString *pHin);	// Ort und Zeitungen einer anderen Basis: {"ort":{…},"zeitungen":{…}}, der Ort darf fehlen
 	void Angaben (CString *pZiel) const;		// {"liste":[…],"funde":[…],"sucht":…,"zahl":"1234","fehler":"…"}
 
 private:

@@ -13,6 +13,7 @@
 #include "monitor.h"
 #include "takt.h"
 #include "funkradio.h"
+#include "fernabgleich.h"
 #include "minibasis.h"
 #include "moduldienst.h"
 #include "kinodienst.h"
@@ -437,6 +438,7 @@ void CKernel::Heimnetz (void)
 	CSprachDienst::Starten (m_pNetz, &m_Interrupt);
 	CModulDienst::Starten (m_pNetz);
 	CMiniBasis::Starten (m_pNetz);
+	CFernabgleich::Starten (m_pNetz);
 	CFunkRadio::Starten (m_pNetz);
 	CMusikDienst::Starten (m_pNetz);
 	CKinoDienst::Starten (m_pNetz);

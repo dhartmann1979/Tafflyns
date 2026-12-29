@@ -100,6 +100,23 @@ const char *Nimm (const u8 *p, unsigned n, u32 nTafflyn, boolean bApp, u32 nStan
 	return pFehler;
 }
 
+unsigned Liste (TStand *pZiel, unsigned nMax)
+{
+	unsigned n = 0;
+	for (; Das () && n < Das ()->anzahl () && n < nMax; n++)
+	{
+		const LagerEintrag &e = Das ()->eintraege ()[n];
+		pZiel[n] = {e.kennung, e.fassung, e.zeit, e.bytes, e.quelle == LagerEintrag::App};
+	}
+	return n;
+}
+unsigned Lies (u32 nKennung, u8 *pZiel, unsigned nMax)
+{
+	CString N;
+	Name (&N, nKennung, FALSE);
+	return datenbank::Lesen (N, pZiel, nMax);
+}
+
 void Json (CString *pZiel)
 {
 	pZiel->Append ("[");

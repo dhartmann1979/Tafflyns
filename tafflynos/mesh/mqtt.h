@@ -30,7 +30,7 @@ class Mqtt {
 
  private:
   static constexpr uint16_t kHalten = 30;  // Sekunden
-  static constexpr size_t kThema = 128, kLesen = 600, kSchreiben = 1700;
+  static constexpr size_t kThema = 128, kLesen = 1300, kSchreiben = 1700;
   void paket(uint8_t art);
   void ende(Stand s);
   bool raus(uint8_t art, size_t n);  // Inhalt steht ab b_ + 5

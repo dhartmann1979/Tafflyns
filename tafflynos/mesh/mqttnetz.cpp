@@ -114,16 +114,18 @@ void MqttModul::takt(uint32_t ms) {
   snprintf(kennung, sizeof kennung, "tafflynmesh_%.32s_%s", tafflynmesh::kennung(), wahl_.bruecke);
   snprintf(da_, sizeof da_, "tafflyn/mesh/%s/da/%.8s", wahl_.bruecke, tafflynmesh::kennung());
   if (z_.takt(ms, kennung, da_, "", true)) {
-    n_ = 0, f_.alleWeg();
+    n_ = m_ = 0, f_.alleWeg();
     char t[64];
     snprintf(t, sizeof t, "tafflyn/mesh/%s/funk", wahl_.bruecke);
     z_.mqtt.abonniere(t);
     snprintf(t, sizeof t, "tafflyn/mesh/%s/da/+", wahl_.bruecke);
     z_.mqtt.abonniere(t);
+    static const char* const kMini[] = {"her", "da"};
+    for (const char* was : kMini) snprintf(t, sizeof t, "tafflyn/mesh/%s/mini/+/%s", wahl_.bruecke, was), z_.mqtt.abonniere(t);
     const char* name = tafflynmesh::name();
     z_.mqtt.sende(da_, name, strlen(name), true);
   }
-  if (!z_.mqtt.da()) n_ = 0;
+  if (!z_.mqtt.da()) n_ = m_ = 0;
 }
 
 void MqttModul::ende() {
@@ -142,6 +144,16 @@ void MqttModul::sende(const uint8_t* d, int n, uint32_t dauer) {
   char th[64];
   snprintf(th, sizeof th, "tafflyn/mesh/%s/funk", wahl_.bruecke);
   z_.mqtt.sende(th, b, static_cast<size_t>(18 + n));
+}
+
+bool MqttModul::istMini(int i) const {
+  for (int k = 0; k < m_; ++k) if (!strcmp(minis_[k], a_[i].kennung)) return true;
+  return false;
+}
+bool MqttModul::zurMini(const char* mini, const uint8_t* d, size_t n) {
+  char t[64];
+  snprintf(t, sizeof t, "tafflyn/mesh/%s/mini/%.8s/hin", wahl_.bruecke, mini);
+  return da() && z_.mqtt.sende(t, d, n);
 }
 
 void MqttModul::post(const char* thema, const uint8_t* d, size_t n) {
@@ -164,6 +176,17 @@ void MqttModul::post(const char* thema, const uint8_t* d, size_t n) {
     plattform::zufall(reinterpret_cast<uint8_t*>(&z), sizeof z);
     const int l = static_cast<int>(n) - 18;
     return f_.herueber(d + 10, l, d + 2, tafflynmesh::sendedauer(l), z, ms_);
+  }
+  if (!strcmp(s, "/her") || !strcmp(s, "/da")) {
+    char mini[9];
+    if (s - thema < 14 || memcmp(s - 14, "/mini/", 6)) return;
+    memcpy(mini, s - 8, 8), mini[8] = 0;
+    if (s[1] == 'h') { if (mini_) mini_(miniWer_, mini, d, n); return; }
+    int i = 0;
+    while (i < m_ && strcmp(minis_[i], mini)) ++i;
+    if (!n) { if (i < m_) memmove(minis_[i], minis_[--m_], 9); }
+    else if (i == m_ && m_ < 16) memcpy(minis_[m_++], mini, 9);
+    return;
   }
   if (strlen(s + 1) != 8 || !strncmp(s + 1, tafflynmesh::kennung(), 8)) return;
   int i = 0;

@@ -71,6 +71,12 @@ class MqttModul : public Zweitmodem {
   struct Fund { char kennung[9], name[33]; };
   int funde() const { return n_; }  // wer sonst noch an der Brücke ist
   const Fund& fund(int i) const { return a_[i]; }
+  // TafflynOS Mini an derselben Brücke (firmware/components/tafflyn_core/include/tafflyn/minitunnel.hpp). Hier fahren nur fertige Pakete
+  using MiniHoerer = void (*)(void* wer, const char* mini, const uint8_t* d, size_t n);
+  void hoerer(MiniHoerer f, void* wer) { mini_ = f, miniWer_ = wer; }
+  bool istMini(int i) const;  // beherrscht den Abgleich über den Server
+  bool zurMini(const char* mini, const uint8_t* d, size_t n);
+  const char* geheim() const { return wahl_.geheim; }
   const Faehrmann& faehrmann() const { return f_; }
 
   bool da() override { return z_.mqtt.da() && plattform::uhrzeit(); }
@@ -87,6 +93,10 @@ class MqttModul : public Zweitmodem {
   Faehrmann f_;
   Fund a_[16];
   int n_ = 0;
+  char minis_[16][9];
+  int m_ = 0;
+  MiniHoerer mini_ = nullptr;
+  void* miniWer_ = nullptr;
   uint32_t ms_ = 0;
   char da_[80] = "";
 };

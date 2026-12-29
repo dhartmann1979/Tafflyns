@@ -3,6 +3,7 @@
 #include "musikdienst.h"
 #include "moduldienst.h"
 #include "bruecke.h"
+#include "einstellung.h"
 #include "einzug.h"
 #include "funkradio.h"
 #include "datenbank.h"
@@ -110,7 +111,7 @@ private:
 
 CModulDienst::CModulDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_Netz (pNetz), m_Heim (pNetz), m_HttpNetz (m_Netz), m_HttpHeim (m_Heim), m_pNetzPuffer (new char[PUFFER]), m_pHeimPuffer (new char[PUFFER]),
-	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nFlug (0), m_nFlugGesehen (0), m_nUmgebung (0), m_nOrtSeit (0), m_nZeitungSeit (0), m_bFeeds (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
+	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nFlug (0), m_nFlugGesehen (0), m_nUmgebung (0), m_nOrtSeit (0), m_nZeitungSeit (0), m_nGleichSeit (), m_nWandel (0), m_bFeeds (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
 	m_Taste (Keine), m_nLaut (-1), m_nTaste (0), m_nGesehen (0)
 {
 	SetName ("module");
@@ -138,8 +139,11 @@ void CModulDienst::Laden (void)
 	Wetter::Ort &o = m_Wetter.ort;
 	if (Felder (t, f, 4) == 4 && strlen (f[0]) < sizeof o.name && strlen (f[1]) < sizeof o.land && strlen (f[2]) < sizeof o.breite && strlen (f[3]) < sizeof o.laenge && Wetter::gradzahl (f[2], 90) && Wetter::gradzahl (f[3], 180))
 		strcpy (o.name, f[0]), strcpy (o.land, f[1]), strcpy (o.breite, f[2]), strcpy (o.laenge, f[3]);
-	t[DateiLesen (ORDNER "/abgleich.txt", t, 40)] = 0;
-	if (Felder (t, f, 2) == 2) m_nOrtSeit = strtoul (f[0], 0, 10), m_nZeitungSeit = strtoul (f[1], 0, 10);
+	t[DateiLesen (ORDNER "/abgleich.txt", t, 100)] = 0;
+	char *s[2 + Gleiche];		// bis 0.5.59 nur die ersten beiden
+	const unsigned nDa = Felder (t, s, 2 + Gleiche);
+	if (nDa >= 2) m_nOrtSeit = strtoul (s[0], 0, 10), m_nZeitungSeit = strtoul (s[1], 0, 10);
+	for (unsigned i = 2; i < nDa; i++) m_nGleichSeit[i - 2] = strtoul (s[i], 0, 10);
 	t[DateiLesen (ORDNER "/sender.txt", t, MAX - 1)] = 0;
 	for (char *z = t, *pNaechste; *z && m_Radio.n < Radio::kSender; z = pNaechste)
 	{
@@ -171,11 +175,58 @@ boolean CModulDienst::ZeitungSichern (void)
 void CModulDienst::Geaendert (unsigned *pSeit, const char *pForm, TFeld *pFeld)
 {
 	char t[16];
-	const unsigned nUhr = plattform::uhrzeit (), nDort = pFeld (pForm, "seit", t, sizeof t) ? strtoul (t, 0, 10) : 0;
+	Gemerkt (pSeit, pFeld (pForm, "seit", t, sizeof t) ? strtoul (t, 0, 10) : 0);
+}
+void CModulDienst::Gemerkt (unsigned *pSeit, unsigned nDort)
+{
+	const unsigned nUhr = plattform::uhrzeit ();
 	*pSeit = nDort && (!nUhr || nDort <= nUhr) ? nDort : nUhr ? nUhr : 1;	// eine Uhr, die vorgeht, soll nicht für immer gewinnen
 	CString T;
 	T.Format ("%u\t%u", m_nOrtSeit, m_nZeitungSeit);
+	for (unsigned n : m_nGleichSeit) { CString Z; Z.Format ("\t%u", n); T.Append (Z); }
+	m_nWandel++;
 	DateiSchreiben (ORDNER "/abgleich.txt", (const char *) T, T.GetLength ());
+}
+static const struct { const char *pName; modul::TModul m; } GLEICH[] = {{"zeitung", modul::Zeitung}, {"nachschlagen", modul::Nachschlagen}, {"flug", modul::Flug}, {"updates", modul::Zahl}, {"sender", modul::Zahl}};
+const char *CModulDienst::GleichName (unsigned i) { return GLEICH[i].pName; }
+boolean CModulDienst::GleichAn (unsigned i) const { return i == GUpdates ? einstellung::Auto () : modul::Gewaehlt (GLEICH[i].m); }
+void CModulDienst::GleichJson (CString *pZiel) const
+{
+	for (unsigned i = 0; i < GSender; i++) pZiel->Append (i ? ",\"" : ",\"gleich\":{\""), pZiel->Append (GLEICH[i].pName), pZiel->Append (GleichAn (i) ? "\":true" : "\":false");
+	pZiel->Append ("}");
+}
+void CModulDienst::Geschaltet (const char *pName) { for (unsigned i = 0; i < GSender; i++) if (!strcmp (GLEICH[i].pName, pName)) Gemerkt (&m_nGleichSeit[i], 0); }
+const char *CModulDienst::GleichSetzen (unsigned i, boolean bAn, unsigned nSeit)
+{
+	const char *p = i == GUpdates ? einstellung::SetzeAuto (bAn) : Schalten (GLEICH[i].pName, bAn);
+	if (!*p) Gemerkt (&m_nGleichSeit[i], nSeit);
+	return p;
+}
+// Die Mini merkt sich weniger Sender als TafflynOS. Was dort nie ankam, bleibt hier hinter den gemeinsamen stehen
+const char *CModulDienst::SenderVonMini (const ::Json &rListe, unsigned nPlatz, unsigned nSeit)
+{
+	Radio::Sender *const pNeu = new Radio::Sender[Radio::kSender];
+	int n = 0;
+	const auto Dazu = [&] (const Radio::Sender &s)
+	{
+		for (int i = 0; i < n; i++) if (!strcmp (pNeu[i].url, s.url)) return;
+		if (n < Radio::kSender) pNeu[n++] = s;
+	};
+	if (!nSeit) for (int i = 0; i < m_Radio.n; i++) Dazu (m_Radio.sender[i]);
+	for (int k = 0; rListe[k]; k++)
+	{
+		Radio::Sender s;
+		if (!rListe[k]["name"].text (s.name, sizeof s.name) || !rListe[k]["url"].text (s.url, sizeof s.url) || !Radio::taugt (s.name, s.url)) continue;
+		for (int i = 0; i < m_Radio.n; i++) if (!strcmp (m_Radio.sender[i].url, s.url)) s = m_Radio.sender[i];	// samt Logo und Webcam
+		Dazu (s);
+	}
+	for (unsigned i = nPlatz; nSeit && i < (unsigned) m_Radio.n; i++) Dazu (m_Radio.sender[i]);
+	for (int i = 0; i < n; i++) m_Radio.sender[i] = pNeu[i];
+	m_Radio.n = n;
+	delete [] pNeu;
+	if (!SenderSichern ()) return "Die SD-Karte nimmt nichts an.";
+	Gemerkt (&m_nGleichSeit[GSender], nSeit ? nSeit : 1);
+	return "";
 }
 void CModulDienst::AbgleichJson (CString *pZiel, boolean bOrt) const
 {
@@ -525,6 +576,16 @@ void CModulDienst::Radiolauf (void)
 // ---------------------------------------------------------------- von der Seite
 static int Zahl (const char *p, int nMax) { int v = 0; if (!*p) return -1; for (; *p; p++) if (*p < '0' || *p > '9' || (v = v * 10 + *p - '0') > nMax) return -1; return v; }
 
+const char *CModulDienst::Schalten (const char *pName, boolean bAn)
+{
+	const char *pFehler = modul::Setzen (pName, bAn);
+	if (*pFehler) return pFehler;
+	CMeshDienst::Nachstarten ();
+	CMusikDienst::Nachstarten ();
+	CKinoDienst::Nachstarten ();
+	if (bAn && !strcmp (pName, "wetter")) m_bWetterNeu = TRUE;
+	return "";
+}
 const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
 {
 	static const char Voll[] = "Die SD-Karte nimmt nichts an.", Nicht[] = "Das geht gerade nicht.", Aus[] = "Schalte das Modul zuerst ein.";
@@ -532,13 +593,9 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 	if (!strcmp (pWas, "schalten"))
 	{
 		if (!pFeld (pForm, "modul", a, sizeof a) || !pFeld (pForm, "an", z, sizeof z) || (strcmp (z, "0") && strcmp (z, "1"))) return Nicht;
-		const char *pFehler = modul::Setzen (a, *z == '1');
-		if (*pFehler) return pFehler;
-		CMeshDienst::Nachstarten ();
-		CMusikDienst::Nachstarten ();
-		CKinoDienst::Nachstarten ();
-		if (*z == '1' && !strcmp (a, "wetter")) m_bWetterNeu = TRUE;
-		return "";
+		const char *pFehler = Schalten (a, *z == '1');
+		if (!*pFehler) Geschaltet (a);
+		return pFehler;
 	}
 	if (!strcmp (pWas, "ordnen")) return pFeld (pForm, "reihe", a, sizeof a) ? modul::Ordnen (a) : Nicht;
 	if (!strcmp (pWas, "karten")) return pFeld (pForm, "schmal", z, sizeof z) && pFeld (pForm, "reihe", a, sizeof a) ? modul::Karten (*z == '1', a) : Nicht;
@@ -648,7 +705,8 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		if (!pFeld (pForm, "logo", s.logo, sizeof s.logo) || !senderbild::taugt (s.logo)) s.logo[0] = 0;
 		if (!pFeld (pForm, "seite", s.seite, sizeof s.seite) || !senderbild::taugt (s.seite)) s.seite[0] = 0;
 		m_Radio.sender[m_Radio.n++] = s;
-		return SenderSichern () ? "" : (m_Radio.n--, Voll);
+		if (!SenderSichern ()) return m_Radio.n--, Voll;
+		return Gemerkt (&m_nGleichSeit[GSender], 0), "";
 	}
 	if (!strcmp (pWas, "sender-bild"))	// Webcam von Hand, leer = wieder selbst suchen
 	{
@@ -670,7 +728,8 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		while (i < m_Radio.n && strcmp (m_Radio.sender[i].url, a)) i++;
 		if (i == m_Radio.n) return "";
 		for (m_Radio.n--; i < m_Radio.n; i++) m_Radio.sender[i] = m_Radio.sender[i + 1];
-		return SenderSichern () ? "" : Voll;
+		if (!SenderSichern ()) return Voll;
+		return Gemerkt (&m_nGleichSeit[GSender], 0), "";
 	}
 	const TTaste T = !strcmp (pWas, "spiele") ? Spiele : !strcmp (pWas, "pause") ? Pause : !strcmp (pWas, "weiter") ? Weiter : Keine;
 	const boolean bLaut = !strcmp (pWas, "laut");

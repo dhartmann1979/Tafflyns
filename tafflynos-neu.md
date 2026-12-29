@@ -1,11 +1,10 @@
-0.5.59
-**Neue Seite „Tafflyns“**
+0.5.60
+**TafflynOS Mini übernimmt deine Einstellungen**
 
-- **Tagebuch und Lernkurve:** Legt sich ein Tafflyn schlafen, holt deine Basis das Blatt des Tages und bewahrt es bis zu 90 Tage auf. Du kannst auch lesen, wenn es schläft oder unterwegs ist.
-- **Üben und Spielen:** Kunststücke rufen, Wörter lernen und Partien spielen, jetzt direkt von der Basis aus.
-- **Nachgeschlagen:** Deine Basis sucht Rezepte, Musik, Hobbys und Wissen aus Wikipedia und Wikibooks heraus und liest sie deinen Tafflyns vor. Ab Werk ist das aus. Einschalten kannst du es auf der Seite oder unter System, Module.
-- Den Stammbaum findest du jetzt auch dort.
+- **Einmal einstellen, auf beiden Basen gültig:** Radiosender, Zeitung, Nachschlagen, Flugzeuge und „Von selbst aktualisieren“. Beim ersten Mal führt TafflynOS, danach gilt die letzte Änderung, egal auf welcher Basis.
+- **Auch über das Funkland:** Steht die Mini in einem anderen Heimnetz, reicht derselbe MQTT-Server. TafflynOS zeigt sie unter System, Abgleich. Dort drückst du auf „Verbinden“ und bestätigst auf der Mini die vierstellige Zahl.
+- **Verschlüsselt:** Der Server und Freunde an derselben Brücke können die Einstellungen weder lesen noch ändern. Standort und Sicherungen gleichen sich nur im Heimnetz ab.
 
-Das Tagebuch braucht die neue Firmware der Funkbrücke, die sich von selbst aktualisiert.
+Dafür braucht die Mini Tafflyns 1.26.0.
 
-Geprüft im Emulator mit einer nachgebauten Funkbrücke, noch nicht auf einem echten Raspberry Pi. Banana Pi und Orange Pi sind dafür noch gar nicht geprüft.
+Geprüft im Emulator mit der echten Firmware beider Basen, noch nicht auf echten Geräten.

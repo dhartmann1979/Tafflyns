@@ -14,6 +14,7 @@
 #include <circle/timer.h>
 #include <circle/util.h>
 #include <fatfs/ff.h>
+#include <tafflyn/minitunnel.hpp>
 
 #define ORDNER "SD:/mesh"
 #define MODEM ORDNER "/modem.txt"
@@ -87,7 +88,7 @@ bool CModemLeitung::schreibe (const uint8_t *p, int n) { return m_pSocket && m_p
 
 // ---------------------------------------------------------------- Aufgabe
 CMeshDienst::CMeshDienst (CNetSubSystem *pNetz)
-:	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_pSuche (0), m_nFunde (0), m_pObserver (), m_ModulLeitung (pNetz), m_pModul (0),
+:	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_pSuche (0), m_nFunde (0), m_pObserver (), m_ModulLeitung (pNetz), m_pModul (0), m_pFrage (0), m_nLauf (0),
 	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bZeigen (FALSE), m_pAprs (0), m_bLaeuft (FALSE), m_bNeu (FALSE), m_nGleich (0), m_Neu (NeuNichts), m_nNeuProzent (0), m_nNeuVersuch (0), m_pNeuFehler (""), m_Passwort (), m_NeuIP ()
 {
 	SetName ("mesh");
@@ -435,6 +436,39 @@ void CMeshDienst::Suchen (void)
 }
 void CMeshDienst::Erwarten (void) { if (!m_IP[0]) m_nGleich = CTimer::Get ()->GetUptime () + 300; }
 
+// ---------------------------------------------------------------- TafflynOS Mini über den MQTT-Server
+boolean CMeshDienst::MiniFund (int i, char *pKennung, char *pName, boolean *pTaugt) const
+{
+	if (!m_pModul || i >= m_pModul->funde ()) return FALSE;
+	strcpy (pKennung, m_pModul->fund (i).kennung), strcpy (pName, m_pModul->fund (i).name);
+	*pTaugt = m_pModul->istMini (i);
+	return TRUE;
+}
+void CMeshDienst::MiniTakt (void)
+{
+	if (!m_pFrage || m_pFrage->bUnterwegs || !m_pModul->da ()) return;
+	ZufallsBytes ((u8 *) &m_nLauf, sizeof m_nLauf);
+	tafflyn::minitunnel::Paket P;
+	P.lauf = m_nLauf, P.zeit = plattform::uhrzeit ();
+	m_pFrage->bUnterwegs = TRUE;
+	static u8 b[tafflyn::minitunnel::kPaket];
+	for (; m_pFrage && P.nr * tafflyn::minitunnel::kStueck < m_pFrage->nHin; P.nr++)	// beim Senden kommen andere Aufgaben dran
+	{
+		const unsigned n = tafflyn::minitunnel::packe (m_pModul->geheim (), m_pFrage->Mini, P, m_pFrage->pHin, m_pFrage->nHin, b);
+		if (!m_pModul->zurMini (m_pFrage->Mini, b, n)) return;
+	}
+}
+void CMeshDienst::MiniAntwort (void *pIch, const char *pMini, const uint8_t *p, size_t n)
+{
+	CMeshDienst &D = *(CMeshDienst *) pIch;
+	TMiniFrage *const F = D.m_pFrage;
+	static tafflyn::minitunnel::Sammler S (0, 0);
+	tafflyn::minitunnel::Paket P;
+	if (!F || !F->bUnterwegs || F->nStatus || strcmp (F->Mini, pMini) || !tafflyn::minitunnel::lies (D.m_pModul->geheim (), pMini, 'r', p, n, plattform::uhrzeit (), P) || P.lauf != D.m_nLauf) return;
+	if (!P.nr) S = tafflyn::minitunnel::Sammler (F->pHer, F->nMax);
+	if (S.nimm (P)) F->nHer = S.n (), F->nStatus = P.status;
+}
+
 void CMeshDienst::Run (void)
 {
 	Laden ();
@@ -468,6 +502,7 @@ void CMeshDienst::Run (void)
 			if (m_pModul) m_pModul->ende ();
 			delete m_pModul;
 			m_pModul = m_bLuecke && m_Modul.ziel.host[0] ? new MqttModul (m_ModulLeitung, m_Modul) : 0;
+			if (m_pModul) m_pModul->hoerer (MiniAntwort, this);
 			tafflynmesh::zweites (m_pModul);
 		}
 		if (!modul::An (modul::Mesh))	// ruht. Das Modem ist dann für andere frei
@@ -478,7 +513,7 @@ void CMeshDienst::Run (void)
 			CScheduler::Get ()->MsSleep (200);
 			continue;
 		}
-		if (m_pModul) m_pModul->takt (millis ());
+		if (m_pModul) m_pModul->takt (millis ()), MiniTakt ();
 		const unsigned t = CTimer::Get ()->GetUptime ();
 		u8 IP[4];
 		if (m_IP[0] && !m_Leitung.verbunden () && t >= nWieder && IPLesen (m_IP, IP))

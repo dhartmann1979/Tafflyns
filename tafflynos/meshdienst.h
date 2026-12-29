@@ -70,6 +70,11 @@ public:
 
 	boolean Laeuft (void) const { return m_bLaeuft; }
 	boolean Modem (const char *pIP, unsigned nPort, const char *pToken);	// merken und verbinden. Leere IP: vergessen
+	// Eine Frage an ein TafflynOS Mini an derselben MQTT-Brücke. Gehört dem Fragenden, 0 = nicht mehr warten
+	struct TMiniFrage { char Mini[9]; const u8 *pHin; unsigned nHin; u8 *pHer; unsigned nMax, nHer; unsigned nStatus; boolean bUnterwegs; };	// nStatus: 0, bis die Antwort da ist
+	void MiniFragen (TMiniFrage *p) { m_pFrage = p; }
+	boolean MiniWeg (void) const { return m_pModul && m_pModul->da (); }		// der Server ist da
+	boolean MiniFund (int i, char *pKennung, char *pName, boolean *pTaugt) const;	// FALSE = so viele gibt es nicht
 	const MqttZiel &ModulZiel (void) const { return m_Modul.ziel; }
 	boolean ModulSetzen (const MqttModul::Wahl &rWahl);		// MQTT-Modul. Leerer Host: aus
 	static const unsigned Observers = 4;
@@ -105,6 +110,10 @@ private:
 	MqttModul::Wahl m_Modul;
 	CModemLeitung m_ModulLeitung;
 	MqttModul *m_pModul;
+	TMiniFrage *m_pFrage;
+	u32 m_nLauf;
+	void MiniTakt (void);
+	static void MiniAntwort (void *pIch, const char *pMini, const uint8_t *p, size_t n);
 	boolean m_bModulNeu, m_bLuecke;
 	char m_IP[16], m_Token[33];
 	unsigned m_nPort;

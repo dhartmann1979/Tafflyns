@@ -11,13 +11,15 @@
 #include <circle/timer.h>
 #include <circle/util.h>
 #include <tafflyn/crypto.hpp>
+#include <tafflyn/minitunnel.hpp>
 #include <tafflyn/x25519.hpp>
 
 #define DATEI "SD:/module/mini.bin"
+#define NETZE "SD:/module/mini-netz.bin"
 static const char Von[] = "mini";
 static const char Fremd[] = "Dort antwortet kein TafflynOS Mini, das sich abgleichen kann. Es braucht Tafflyns 1.19.0 oder neuer.";
-static const char Weg[] = "Sie antwortet nicht.";
-enum { AlleS = 900, NochmalS = 120, WarteS = 120 };
+static const char Weg[] = "Sie antwortet nicht.", OhneServer[] = "Hier fehlt gerade die Verbindung zum MQTT-Server im Funkland.";
+enum { AlleS = 900, NochmalS = 120, WarteS = 120, FernS = 15 };
 CMiniBasis *CMiniBasis::s_pIch;
 
 static unsigned Laufzeit (void) { return CTimer::Get ()->GetUptime (); }
@@ -33,6 +35,7 @@ static boolean AusHex (const char *p, u8 *z, unsigned n)
 	}
 	return !p[2 * n];
 }
+static void AusHex8 (const char *p, u8 z[4]) { if (!AusHex (p, z, 4)) memset (z, 0, 4); }
 static void Hmac (const u8 Schluessel[32], const char *pWas, const u8 a[32], const u8 b[32], u8 z[32])
 {
 	u8 t[80];
@@ -42,8 +45,8 @@ static void Hmac (const u8 Schluessel[32], const char *pWas, const u8 a[32], con
 }
 
 CMiniBasis::CMiniBasis (CNetSubSystem *pNetz)
-:	CTask (0x10000), m_pNetz (pNetz), m_Leitung (pNetz), m_Http (m_Leitung), m_pAntwort (new char[Puffer]), m_pText (new char[Puffer]), m_pBau (new char[2 * 2048]),
-	m_Mini (), m_Lage (), m_nMini (0), m_Fund (), m_nFunde (0), m_bSucht (FALSE), m_ZielIP (), m_Zahl (), m_Fehler (), m_Neu (), m_nNeuSeit (0), m_nWeg (0)
+:	CTask (0x10000), m_pNetz (pNetz), m_Leitung (pNetz), m_Http (m_Leitung), m_pAntwort (new char[Puffer]), m_pText (new char[Puffer]), m_pBau (new char[2 * 2048]), m_pHin (new u8[2 * 2048 + tafflyn::minitunnel::kKopf]),
+	m_Mini (), m_Lage (), m_Netz (), m_NeuNetz (), m_nMini (0), m_Fund (), m_nFunde (0), m_bSucht (FALSE), m_ZielIP (), m_Zahl (), m_Fehler (), m_Neu (), m_nNeuSeit (0), m_nWeg (0)
 {
 	SetName ("mini");
 	Laden ();
@@ -53,9 +56,16 @@ void CMiniBasis::Laden (void)
 	const unsigned n = DateiLesen (DATEI, (u8 *) m_Mini, sizeof m_Mini);
 	m_nMini = n % sizeof (TMini) ? 0 : n / sizeof (TMini);
 	for (unsigned i = 0; i < m_nMini; i++) m_Mini[i].k[8] = m_Mini[i].Name[32] = m_Mini[i].IP[15] = 0;
+	TNetz N[Plaetze];
+	const unsigned nN = DateiLesen (NETZE, (u8 *) N, sizeof N) / sizeof (TNetz);
+	for (unsigned i = 0; i < nN; i++)
+		for (unsigned k = 0; k < m_nMini; k++) if (N[i].Netz[8] = 0; !strncmp (N[i].k, m_Mini[k].k, 9)) strcpy (m_Netz[k], N[i].Netz);
 }
 boolean CMiniBasis::Sichern (void)
 {
+	TNetz N[Plaetze] = {};
+	for (unsigned i = 0; i < m_nMini; i++) strcpy (N[i].k, m_Mini[i].k), strcpy (N[i].Netz, m_Netz[i]);
+	DateiSchreiben (NETZE, N, m_nMini * sizeof (TNetz));
 	return m_nMini ? DateiSchreiben (DATEI, m_Mini, m_nMini * sizeof (TMini)) : DateiWeg (DATEI);
 }
 
@@ -72,9 +82,16 @@ const char *CMiniBasis::Befehl (const char *pWas, const char *pForm, TFeld *pFel
 		return "";
 	}
 	if (strcmp (pWas, "koppeln")) return "Das kann diese Basis nicht.";
-	CIPAddress IP;
 	u32 nIP = 0;
 	if (!pFeld (pForm, "ip", t, sizeof t)) return "Die Adresse fehlt.";
+	u8 Netz[4];
+	if (AusHex (t, Netz, 4))		// eine Mini aus dem Funkland
+	{
+		if (m_nMini >= Plaetze) return "Mehr als vier gehen nicht. Entferne zuerst eine.";
+		m_Zahl[0] = m_Fehler[0] = 0;
+		strcpy (m_ZielIP, t);
+		return "";
+	}
 	const char *p = t;
 	for (unsigned i = 0; i < 4; i++)
 	{
@@ -102,7 +119,7 @@ void CMiniBasis::Angaben (CString *pZiel) const
 	pZiel->Append (",\"liste\":[");
 	for (unsigned i = 0; i < m_nMini; i++)
 	{
-		T.Format ("%s{\"k\":\"%s\",\"ip\":\"%s\",\"um\":%u,\"name\":", i ? "," : "", m_Mini[i].k, m_Mini[i].IP, m_Lage[i].nUm);
+		T.Format ("%s{\"k\":\"%s\",\"ip\":\"%s\",\"fern\":%s,\"um\":%u,\"name\":", i ? "," : "", m_Mini[i].k, m_Mini[i].IP, m_Lage[i].bZuletztFern ? "true" : "false", m_Lage[i].nUm);
 		pZiel->Append (T);
 		JsonText (pZiel, m_Mini[i].Name);
 		pZiel->Append (",\"fehler\":");
@@ -118,6 +135,21 @@ void CMiniBasis::Angaben (CString *pZiel) const
 		T.Format ("%s{\"ip\":\"%s\",\"name\":", n++ ? "," : "", m_Fund[i].IP);
 		pZiel->Append (T);
 		JsonText (pZiel, m_Fund[i].Name);
+		pZiel->Append ("}");
+	}
+	// Wer an derselben MQTT-Brücke steht. Ältere Minis stehen dabei, damit klar ist, was ihnen fehlt
+	pZiel->Append ("],\"funk\":[");
+	char k[9], Name[33];
+	boolean bTaugt;
+	const CMeshDienst *const pM = CMeshDienst::Get ();
+	for (int i = 0, n = 0; pM && pM->MiniFund (i, k, Name, &bTaugt); i++)
+	{
+		boolean bDa = !bTaugt;
+		for (unsigned m = 0; m < m_nMini; m++) if (!strcmp (m_Netz[m], k)) bDa = TRUE;
+		if (bDa) continue;
+		T.Format ("%s{\"netz\":\"%s\",\"name\":", n++ ? "," : "", k);
+		pZiel->Append (T);
+		JsonText (pZiel, Name);
 		pZiel->Append ("}");
 	}
 	pZiel->Append ("]}");
@@ -156,8 +188,37 @@ void CMiniBasis::Suche (void)
 		}
 	}
 }
-int CMiniBasis::Post (const char *pIP, const char *pText)
+// Dieselbe Frage über den MQTT-Server. Ohne pMini offen, so läuft nur das Koppeln
+int CMiniBasis::PostFern (const char *pNetz, const char *pText, const TMini *pMini)
 {
+	using namespace tafflyn::minitunnel;
+	m_pAntwort[0] = 0;
+	const unsigned n = strlen (pText);
+	if (!CMeshDienst::Get () || !CMeshDienst::Get ()->MiniWeg () || n > 2 * 2048) return 0;
+	memset (m_pHin, 0, 4);
+	if (pMini) AusHex8 (pMini->k, m_pHin);
+	ZufallsBytes (m_pHin + 4, 8);
+	memcpy (m_pHin + kKopf, pText, n);
+	if (pMini) strom (pMini->Schluessel, 'h', m_pHin + 4, m_pHin + kKopf, n);
+	CMeshDienst::TMiniFrage F = {};
+	strcpy (F.Mini, pNetz);
+	F.pHin = m_pHin, F.nHin = kKopf + n, F.pHer = (u8 *) m_pAntwort, F.nMax = Puffer - 1;
+	CMeshDienst::Get ()->MiniFragen (&F);
+	for (const unsigned nAb = Laufzeit (); !F.nStatus && Laufzeit () - nAb < FernS;) CScheduler::Get ()->MsSleep (20);
+	if (CMeshDienst::Get ()) CMeshDienst::Get ()->MiniFragen (0);
+	if (!F.nStatus) return m_pAntwort[0] = 0;
+	u8 Null[4] = {};
+	const boolean bOffen = F.nHer < kKopf || !memcmp (m_pAntwort, Null, 4);
+	const unsigned nText = F.nHer < kKopf ? 0 : F.nHer - kKopf;
+	if (!bOffen && pMini) strom (pMini->Schluessel, 'r', (u8 *) m_pAntwort + 4, (u8 *) m_pAntwort + kKopf, nText);
+	memmove (m_pAntwort, m_pAntwort + kKopf, nText);
+	m_pAntwort[nText] = 0;
+	return F.nStatus;
+}
+int CMiniBasis::Post (const char *pWo, const char *pText, const TMini *pMini)
+{
+	if (!strchr (pWo, '.')) return *pWo ? PostFern (pWo, pText, pMini) : 0;
+	const char *const pIP = pWo;
 	CString Url;
 #ifdef TAFFLYN_EMULATOR		// dort steht sie auf dem PC
 	Url.Format ("http://%s:%u/api/uhr", pIP, strcmp (pIP, "10.0.2.2") ? 80 : 8088);
@@ -198,7 +259,8 @@ void CMiniBasis::Koppeln (void)
 	if (nStatus != 200) return Aus (nStatus ? Satz () : Weg);
 	memset (&m_Neu, 0, sizeof m_Neu);
 	if (!Json (m_pAntwort)["rechner"].text (m_Neu.Name, sizeof m_Neu.Name)) strcpy (m_Neu.Name, "TafflynOS Mini");
-	strcpy (m_Neu.IP, IP);
+	const boolean bFern = !strchr (IP, '.');
+	strcpy (m_Neu.IP, bFern ? "" : IP), strcpy (m_NeuNetz, bFern ? IP : "");
 	Hmac (g, "kennung", PubB, Pub, z), Hex (z, 4, m_Neu.k);
 	Hmac (g, "tafflyn-uhr", PubB, Pub, m_Neu.Schluessel);
 	Hmac (g, "zahl", PubB, Pub, z);
@@ -211,7 +273,7 @@ void CMiniBasis::Warten (void)
 {
 	CString T;
 	T.Format ("{\"k\":\"%s\",\"f\":\"\",\"z\":0,\"d\":\"\",\"m\":\"\"}", m_Neu.k);
-	const int nStatus = Post (m_Neu.IP, T);
+	const int nStatus = Post (m_NeuNetz[0] ? m_NeuNetz : m_Neu.IP, T);
 	if (!m_Zahl[0]) return;		// inzwischen abgebrochen
 	if (nStatus == 401 || Laufzeit () - m_nNeuSeit > WarteS)
 	{
@@ -223,6 +285,7 @@ void CMiniBasis::Warten (void)
 	m_Zahl[0] = 0;
 	if (m_nMini >= Plaetze) return;
 	memset (&m_Lage[m_nMini], 0, sizeof m_Lage[0]);
+	strcpy (m_Netz[m_nMini], m_NeuNetz);
 	m_Mini[m_nMini++] = m_Neu;
 	if (!Sichern ()) strcpy (m_Fehler, "Die SD-Karte nimmt nichts an.");
 }
@@ -246,8 +309,8 @@ const char *CMiniBasis::Frage (int i, const char *pWas)
 		if (!n) return "Das ist zu lang.";
 		T.Format (",\"k\":\"%s\",\"f\":\"%s\",\"z\":%u,\"m\":\"%s\"}", M.k, L.Frage, L.z, H);
 		strcpy (m_pBau + n, T);
-		const int nStatus = Post (M.IP, m_pBau);
-		if (!nStatus) return Weg;
+		const int nStatus = Post (L.bFern ? m_Netz[i] : M.IP, m_pBau, &M);
+		if (!nStatus) return L.bFern && !(CMeshDienst::Get () && CMeshDienst::Get ()->MiniWeg ()) ? OhneServer : Weg;
 		const Json A (m_pAntwort);
 		if (nStatus == 401) return "Sie kennt dieses TafflynOS nicht mehr. Entferne sie hier und verbinde sie neu.";
 		if (nStatus != 200) return "Sie hat gerade keine Zeit.";
@@ -382,18 +445,79 @@ const char *CMiniBasis::Uebernimm (const char *pStand, CString *pHin)
 	}
 	return "";
 }
+// Schalter und Radiosender. Hat noch nie jemand etwas geändert, führt TafflynOS: Was hier an ist, geht dort an. Ausgeschaltet wird so nichts
+const char *CMiniBasis::Gleiches (CString *pHin)
+{
+	CModulDienst *pD = CModulDienst::Get ();
+	const Json S (m_pText), A = S["schalter"], R = S["sender"];
+	if (!pD) return "";
+	CString T;
+	char t[16];
+	const auto Zeit = [&t] (const Json &j) { return j["seit"].roh (t, sizeof t) ? (unsigned) strtoul (t, 0, 10) : 0; };
+	for (unsigned i = 0; i < CModulDienst::GSender; i++)
+	{
+		const Json x = A[CModulDienst::GleichName (i)];
+		if (!x) continue;		// ältere Minis und kleine Boards haben nicht alles
+		const boolean bDort = x["an"].art () == 't', bHier = pD->GleichAn (i);
+		const unsigned nDort = Zeit (x), nHier = pD->GleichSeit (i);
+		if (bDort == bHier) continue;
+		if (nDort > nHier) { if (const char *p = pD->GleichSetzen (i, bDort, nDort); *p) return p; continue; }
+		if (!nHier && !bHier) continue;
+		pHin[i].Format ("{\"t\":\"schalter\",\"k\":\"%s\",\"an\":%s,\"seit\":%u}", CModulDienst::GleichName (i), bHier ? "true" : "false", nHier ? nHier : 1);
+	}
+	if (!R) return "";
+	const unsigned nDort = Zeit (R), nPlatz = R["platz"].zahl (8);
+	const Json L = R["liste"];
+	if (nDort > pD->GleichSeit (CModulDienst::GSender) || (!pD->GleichSeit (CModulDienst::GSender) && L[0]))
+		if (const char *p = pD->SenderVonMini (L, nPlatz, nDort); *p) return p;
+	const Radio &Ra = pD->DasRadio ();
+	CString &H = pHin[CModulDienst::GSender];
+	H = "{\"t\":\"sender\",\"liste\":[";
+	static char Url[256];
+	unsigned n = 0;
+	boolean bGleich = TRUE;
+	for (int i = 0; i < Ra.n && n < nPlatz; i++)
+	{
+		if (strlen (Ra.sender[i].url) > 240) continue;	// so lange Adressen merkt sie sich nicht
+		if (!L[(int) n]["url"].text (Url, sizeof Url) || strcmp (Url, Ra.sender[i].url)) bGleich = FALSE;
+		H.Append (n++ ? ",{\"name\":" : "{\"name\":");
+		JsonText (&H, Ra.sender[i].name);
+		H.Append (",\"url\":");
+		JsonText (&H, Ra.sender[i].url);
+		H.Append ("}");
+	}
+	if (L[(int) n]) bGleich = FALSE;
+	const unsigned nSeit = pD->GleichSeit (CModulDienst::GSender);
+	T.Format ("],\"seit\":%u}", nSeit ? nSeit : 1);
+	H.Append (T);
+	if (bGleich) H = "";
+	return "";
+}
+void CMiniBasis::NetzMerken (int i, const char *pNetz)
+{
+	u8 x[4];
+	if (!AusHex (pNetz, x, 4) || !strcmp (m_Netz[i], pNetz)) return;
+	strcpy (m_Netz[i], pNetz);
+	Sichern ();
+}
 const char *CMiniBasis::Einstellungen (int i)
 {
-	CString Hin[2];		// erst alles ausrechnen, jede Frage überschreibt m_pText
+	CString Hin[2 + CModulDienst::Gleiche];		// erst alles ausrechnen, jede Frage überschreibt m_pText
 	if (const char *p = Uebernimm (m_pText, Hin); *p) return p;
+	if (const char *p = Gleiches (Hin + 2); *p) return p;
 	for (const CString &H : Hin) if (H.GetLength ()) if (const char *p = Frage (i, H); *p) return p;
 	return "";
 }
 const char *CMiniBasis::Abgleich (int i)
 {
-	const char *pFehler = Frage (i, "{\"t\":\"stand\"}");
-	if (pFehler == Weg) Finde (i), pFehler = Frage (i, "{\"t\":\"stand\"}");
+	static const char Stand[] = "{\"t\":\"stand\"}";
+	m_Lage[i].bFern = FALSE;
+	const char *pFehler = m_Mini[i].IP[0] ? Frage (i, Stand) : Weg;
+	if (pFehler == Weg) Finde (i), pFehler = m_Mini[i].IP[0] ? Frage (i, Stand) : Weg;
+	if (pFehler == Weg && m_Netz[i][0]) m_Lage[i].bFern = TRUE, pFehler = Frage (i, Stand);	// nicht im Heimnetz, dann über das Funkland
 	if (*pFehler) return pFehler;
+	char Netz[9];
+	if (Json (m_pText)["netz"].text (Netz, sizeof Netz)) NetzMerken (i, Netz);
 	struct { char k[9]; u32 nNr, nZeit; unsigned nBytes; } H[40];
 	unsigned n = 0;
 	for (const Json L = Json (m_pText)["lager"]; n < 40;)
@@ -415,15 +539,21 @@ const char *CMiniBasis::Abgleich (int i)
 
 void CMiniBasis::Run (void)
 {
+	unsigned nWandel = 0;
 	while (1)
 	{
 		CScheduler::Get ()->MsSleep (1000);
 		if (g_Zustand.bEinrichten) continue;
+		if (CModulDienst::Get () && CModulDienst::Get ()->Wandel () != nWandel)	// hier hat jemand etwas geändert: gleich weitersagen
+		{
+			nWandel = CModulDienst::Get ()->Wandel ();
+			for (unsigned i = 0; i < m_nMini; i++) if (!m_Lage[i].Fehler[0]) m_Lage[i].nWieder = 0;
+		}
 		for (unsigned i = m_nMini; m_nWeg && i--;)
 		{
 			if (!(m_nWeg >> i & 1)) continue;
 			m_nMini--;
-			for (unsigned k = i; k < m_nMini; k++) m_Mini[k] = m_Mini[k + 1], m_Lage[k] = m_Lage[k + 1];
+			for (unsigned k = i; k < m_nMini; k++) m_Mini[k] = m_Mini[k + 1], m_Lage[k] = m_Lage[k + 1], strcpy (m_Netz[k], m_Netz[k + 1]);
 			Sichern ();
 		}
 		m_nWeg = 0;
@@ -435,7 +565,7 @@ void CMiniBasis::Run (void)
 			if (Laufzeit () < m_Lage[i].nWieder || !plattform::uhrzeit ()) continue;
 			const char *p = Abgleich (i);
 			openhopsuche::kopiere (m_Lage[i].Fehler, sizeof m_Lage[i].Fehler, p);
-			if (!*p) m_Lage[i].nUm = plattform::uhrzeit ();
+			if (!*p) m_Lage[i].bZuletztFern = m_Lage[i].bFern, m_Lage[i].nUm = plattform::uhrzeit ();
 			else CLogger::Get ()->Write (Von, LogWarning, "%s: %s", m_Mini[i].Name, p);
 			m_Lage[i].nWieder = Laufzeit () + (*p ? NochmalS : AlleS);
 		}

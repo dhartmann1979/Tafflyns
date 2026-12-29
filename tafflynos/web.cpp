@@ -247,7 +247,12 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		const char *a = pPfad + 8;
 		static char w[2][64];
 		if (!strcmp (a, "erweitern")) return CSpeicher::Get () ? CSpeicher::Get ()->Erweitern () : Nicht;
-		if (!strcmp (a, "auto")) return Feld (pForm, "an", w[0], sizeof w[0]) ? einstellung::SetzeAuto (*w[0] == '1') : Nicht;
+		if (!strcmp (a, "auto"))
+		{
+			const char *f = Feld (pForm, "an", w[0], sizeof w[0]) ? einstellung::SetzeAuto (*w[0] == '1') : Nicht;
+			if (!*f && CModulDienst::Get ()) CModulDienst::Get ()->Geschaltet ("updates");
+			return f;
+		}
 		if (!strcmp (a, "welt")) return Feld (pForm, "gemalt", w[0], sizeof w[0]) ? einstellung::SetzeWelt (*w[0] == '1') : Nicht;
 		if (!strcmp (a, "takt"))
 		{
@@ -725,7 +730,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	{
 		CString A ("{\"tafflyns\":");
 		lager::Json (&A);
-		if (CModulDienst::Get ()) A.Append (",\"einstellungen\":"), CModulDienst::Get ()->AbgleichJson (&A);
+		if (CModulDienst::Get ()) A.Append (",\"einstellungen\":"), CModulDienst::Get ()->AbgleichJson (&A), CModulDienst::Get ()->GleichJson (&A);
 		if (CMiniBasis::Get ()) A.Append (",\"mini\":"), CMiniBasis::Get ()->Angaben (&A);
 		if (CFernabgleich::Get ()) A.Append (",\"basen\":"), CFernabgleich::Get ()->Angaben (&A);
 		A.Append ("}");

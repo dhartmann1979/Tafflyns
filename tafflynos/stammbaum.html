@@ -11,7 +11,7 @@ main{padding:0 10px 10px}
 canvas{display:block;width:100%;aspect-ratio:1}
 .glas{position:relative;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle at 50% 35%,var(--glas2),var(--glas));overflow:hidden}.glas canvas{transform:scale(1.42) translateY(-4%)}.glas.ei canvas{transform:scale(1.05)}.glas.taf canvas{transform:scale(1.14) translateY(-3%)}.glas b{position:absolute;inset:0;display:grid;place-items:center;color:#cdc3f2;font-size:34px;margin:0!important}
 #leute{display:flex;gap:8px;overflow-x:auto;padding:10px;margin-bottom:10px;scrollbar-width:thin}.wer{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:92px;text-align:center;font-size:15px;font-weight:650;padding:6px 4px;border-radius:16px}.wer .glas{width:64px;margin:0 auto 4px}.wer span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wer[aria-pressed=true]{background:color-mix(in srgb,var(--a) 16%,transparent)}.wer.weg .glas{opacity:.6}
-#baum{position:relative;border-radius:24px;padding:22px 20px 24px;display:grid;gap:44px}#baum svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#baum{position:relative;border-radius:24px;padding:22px 20px 24px;display:grid;gap:44px}#baum>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .reihe{display:flex;justify-content:space-around;position:relative;flex-wrap:wrap;gap:18px 6px}
 .bk{all:unset;box-sizing:border-box;cursor:pointer;width:150px;text-align:center;display:grid;gap:2px;justify-items:center;align-content:start}.bk .glas{width:128px;border:4px solid var(--weg);transition:transform .15s}.bk:hover .glas{transform:scale(1.04)}.bk.linie .glas{border-color:var(--a)}.bk.ich .glas{box-shadow:0 0 0 5px color-mix(in srgb,var(--a) 35%,transparent)}.bk.leer{cursor:default}
 .bk>b{font-size:18px;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.bk>span{color:var(--l);font-size:15px;line-height:1.25}
@@ -26,7 +26,7 @@ canvas{display:block;width:100%;aspect-ratio:1}
 @media(max-width:900px){.zwei{grid-template-columns:minmax(0,1fr)}.kopf{padding-top:12px}.kopf h1{flex-basis:100%}.wahl{width:100%}.wahl button{flex:1}#baum{padding:16px 6px 18px;gap:32px}.bk{width:23%}.bk .glas{width:min(78px,100%);border-width:3px}.bk>b{font-size:15px}.bk>span{display:none}#arten{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.bk .glas{transition:none}}
 #tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}#tabs a{all:unset;box-sizing:border-box;flex:none;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;color:var(--l);cursor:pointer;display:grid;place-items:center;white-space:nowrap}#tabs a[aria-current]{background:var(--a);color:var(--auf)}#tabs a:focus-visible{outline:3px solid var(--a);outline-offset:-3px}.zweite{padding:0 0 10px}.zweite .fort{margin-left:8px;flex:0 1 240px}.zweite .wahl{order:-1}@media(max-width:900px){#tabs a{padding:0 15px}}
-</style>
+.gz{width:.82em;height:.82em;margin-right:.28em;vertical-align:-.04em;fill:none;stroke:#ff8fc0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.gz.g2{stroke:#72bdff}@media(prefers-color-scheme:light){.gz{stroke:#c9307c}.gz.g2{stroke:#1c6fc0}}</style>
 <main><div class="kopf"><h1>Tafflyns</h1><nav class="wahl" id="tabs" aria-label="Seiten"><a href="/tafflyns#tagebuch">Tagebuch</a><a href="/tafflyns#lernkurve">Lernkurve</a><a href="/tafflyns#ueben">Üben</a><a href="/tafflyns#spielen">Spielen</a><a href="/tafflyns#nachgeschlagen">Nachgeschlagen</a><a href="/stammbaum" aria-current="page">Stammbaum</a></nav></div>
 <div class="kopf zweite"><div class="fort" id="fort" role="img" hidden><i></i></div><div class="wahl"><button id="t0">Familie</button><button id="t1">Glossar</button></div></div>
 <section id="leer" class="karte" hidden><h2></h2><p></p></section>
@@ -59,10 +59,13 @@ for(const r of l){const p=P.get(r.art);for(const e of r.eltern||[])gene(person(e
 for(const r of l){for(const k of r.kinder||[]){const q=person(k.art,k.name),z=person(k.partner?.art,k.partner?.name);if(!q)continue;gene(q,k.gen,k.name?1:0);eltern(q,r.art,z?.art)}}
 for(const p of P.values()){p.w=p.gen?J(X.stamm_wesen(hinein(p.gen),p.form||0)):null}
 // Wer gerade hier wohnt oder zu Besuch ist: mit seinem heutigen Aussehen. Ohne Erzählung steht es für sich allein
-for(const b of bewohner){let p=[...P.values()].find(x=>x.selbst&&x.id==b.id&&x.name==b.name);if(!p){p={art:'b'+b.id,name:b.name,eltern:null,kinder:new Set,stumm:1,id:b.id};P.set(p.art,p)}p.da=b.da;p.hier=1;p.besuch=b.besuch;if(b.bild)p.w=J(X.stamm_aussehen(hinein(b.bild),b.form))||p.w}}
+for(const b of bewohner){let p=[...P.values()].find(x=>x.selbst&&x.id==b.id&&x.name==b.name);if(!p){p={art:'b'+b.id,name:b.name,eltern:null,kinder:new Set,stumm:1,id:b.id};P.set(p.art,p)}p.da=b.da;p.hier=1;p.besuch=b.besuch;p.g=parseInt((b.bild||'').slice(24,26),16)>>3&3;if(b.bild)p.w=J(X.stamm_aussehen(hinein(b.bild),b.form))||p.w}}
+const gzeichen=g=>g==1||g==2?`<svg class="gz g${g}" viewBox="0 0 24 24" role="img" aria-label="${g==1?'weiblich':'männlich'}"><path d="${g==1?'M12 13.500a5.500 5.500 0 1 0 0-11a5.500 5.500 0 0 0 0 11zM12 13.500V22M8 18h8':'M9.500 20.500a6 6 0 1 0 0-12a6 6 0 0 0 0 12zM13.800 10.200L20.500 3.500M15 3.500h5.500V9'}"/></svg>`:'';
+// Dieselbe Rechnung wie geschlechtVon in evolution.hpp
+const zeichne=(n,p)=>{if(p&&p.name&&p.w?.art!='Ei'){const a=+p.art||0;n.insertAdjacentHTML('afterbegin',gzeichen(a?((a^a>>>7^a>>>16)&1)+1:p.g))}return n};
 const nenn=p=>p?.name||(p?.w?.art=='Ei'?'Ein Ei':'Unbekannt'),vorf=(a,t=0)=>{const p=P.get(a);return!p||t>8?[]:[a,...(p.eltern||[]).flatMap(e=>vorf(e,t+1))]};
 const kn=new Map;
-function knopf(a,ich,linie){const p=P.get(a),n=el('button','bk'+(a==ich?' ich':'')+(linie.has(a)?' linie':'')+(p?'':' leer'),bildVon(p),el('b','',p?nenn(p):'Unbekannt'),el('span','',p?.w&&p.w.art!='Ei'?p.w.art:''));if(p)n.onclick=()=>zeig(a,1);else n.disabled=true;return n}
+function knopf(a,ich,linie){const p=P.get(a),n=el('button','bk'+(a==ich?' ich':'')+(linie.has(a)?' linie':'')+(p?'':' leer'),bildVon(p),zeichne(el('b','',p?nenn(p):'Unbekannt'),p),el('span','',p?.w&&p.w.art!='Ei'?p.w.art:''));if(p)n.onclick=()=>zeig(a,1);else n.disabled=true;return n}
 function reihe(l,ich,linie){const z=el('div','reihe');for(const a of l){const n=knopf(a,ich,linie);if(a)kn.set(a,n);z.append(n)}return z}
 let wege=[];
 function zeig(a,merke){if(!P.has(a))return;wahl=a;const p=P.get(a),linie=new Set(vorf(a)),B=$('baum');kn.clear();wege=[];if(merke)history.replaceState(null,'','#'+a);
@@ -71,7 +74,7 @@ const gesch=p.eltern?[...P.values()].filter(q=>q!=p&&q.eltern&&q.eltern.every(x=
 B.replaceChildren(document.createElementNS('http://www.w3.org/2000/svg','svg'),...[G,E,mitte,K].filter(l=>l.length).map(l=>reihe(l,a,linie)));B.firstChild.setAttribute('aria-hidden','true');
 for(const k of[...E,...mitte]){const q=P.get(k);if(q.eltern)wege.push([k,q.eltern.filter(x=>kn.has(x))])}for(const k of K)wege.push([k,P.get(k).eltern.filter(x=>x==a)]);
 for(const n of $('leute').children)n.setAttribute('aria-pressed',n.a==a);
-const w=$('wer'),g=bildVon(p);g.classList.add('gross');const wo=p.besuch?'zu Besuch':p.hier?(p.da?'gerade da':'gerade unterwegs'):'';w.replaceChildren(g,el('h2','',nenn(p)),el('p','',[p.w?.art,wo].filter(Boolean).join(', ')));
+const w=$('wer'),g=bildVon(p);g.classList.add('gross');const wo=p.besuch?'zu Besuch':p.hier?(p.da?'gerade da':'gerade unterwegs'):'';w.replaceChildren(g,zeichne(el('h2','',nenn(p)),p),el('p','',[p.w?.art,wo].filter(Boolean).join(', ')));
 const merk=t=>w.append(el('p','merk',t));
 if(p.stumm)merk('Es hat noch nicht von seiner Familie erzählt. Das kommt von selbst, sobald es die neueste Firmware hat.');
 else if(p.eltern&&p.w){const l=el('div','anl'),rest=[p.w.a,p.w.b],h=e=>P.get(e)?.w;if(rest[0]||rest[1]){for(const e of p.eltern){let i=rest.findIndex(x=>h(e)&&(h(e).a==x||h(e).b==x));if(i<0)i=0;const x=rest.splice(i,1)[0]??0;l.append(el('div','',bildVon(P.get(e)),el('b','',artName(x)),el('span','','von '+(P.has(e)?nenn(P.get(e)):'einem Unbekannten'))))}w.append(l)}
@@ -82,7 +85,7 @@ $('titel').textContent='Familie von '+nenn(p);requestAnimationFrame(linien)}
 function linien(){const s=$('baum').querySelector('svg');if(!s||$('familie').hidden)return;const R=$('baum').getBoundingClientRect(),v=new Set(vorf(wahl)),m=k=>{const n=kn.get(k),g=n.querySelector('.glas').getBoundingClientRect(),q=n.getBoundingClientRect();return{x:g.x+g.width/2-R.x,o:g.y-R.y,m:g.y+g.height/2-R.y,u:q.bottom-R.y,h:g.width/2}};const z=[];
 for(const[k,e]of wege){if(!e.length)continue;const K=m(k),A=m(e[0]),B=e[1]?m(e[1]):A,l=A.x<B.x?A:B,r=l==A?B:A,x=(A.x+B.x)/2,an=v.has(k),y=(Math.max(A.u,B.u)+K.o)/2+4,q=Math.sign(K.x-x);let d=l!=r?`M${l.x+l.h} ${l.m}H${r.x-r.h}M${x} ${l.m}`:`M${x} ${A.u+2}`;d+=Math.abs(K.x-x)<30?`V${y}L${K.x} ${y}V${K.o}`:`V${y-14}Q${x} ${y} ${x+q*14} ${y}H${K.x-q*14}Q${K.x} ${y} ${K.x} ${y+14}V${K.o}`;z.push([an,d])}
 z.sort((a,b)=>a[0]-b[0]);s.replaceChildren(...z.map(([an,d])=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');for(const[k,w]of Object.entries({d,fill:'none','stroke-linecap':'round','stroke-width':an?6:4,style:`stroke:var(--${an?'a':'weg'})`}))p.setAttribute(k,w);return p}))}
-function leute(){const l=[...P.values()].filter(p=>p.selbst||p.hier).sort((a,b)=>!!b.hier-!!a.hier||!!b.da-!!a.da||a.name.localeCompare(b.name,'de'));$('leute').replaceChildren(...l.map(p=>{const n=el('button','wer'+(p.hier?'':' weg'),bildVon(p),el('span','',nenn(p)));n.a=p.art;n.onclick=()=>zeig(p.art,1);return n}));return l}
+function leute(){const l=[...P.values()].filter(p=>p.selbst||p.hier).sort((a,b)=>!!b.hier-!!a.hier||!!b.da-!!a.da||a.name.localeCompare(b.name,'de'));$('leute').replaceChildren(...l.map(p=>{const n=el('button','wer'+(p.hier?'':' weg'),bildVon(p),zeichne(el('span','',nenn(p)),p));n.a=p.art;n.onclick=()=>zeig(p.art,1);return n}));return l}
 
 // ---- Glossar
 function glossar(){const n=X.stamm_arten(),l=[-1,...Array(n).keys()].sort((a,b)=>(b<0)-(a<0)||entdeckt.has(b)-entdeckt.has(a)||a-b);

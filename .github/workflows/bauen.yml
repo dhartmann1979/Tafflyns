@@ -144,7 +144,8 @@ jobs:
       - name: Werkzeuge laden
         run: |
           python3 -m venv "$RUNNER_TEMP/werkzeug"
-          "$RUNNER_TEMP/werkzeug/bin/pip" -q install cryptography websocket-client
+          "$RUNNER_TEMP/werkzeug/bin/pip" -q install cryptography paho-mqtt websocket-client
+          { sudo apt-get update -qq && sudo apt-get install -y -qq mosquitto; } > /dev/null
           for i in 1 2 3 4 5; do docker pull -q espressif/idf:v5.5.1 && exit 0; sleep $((i * 20)); done
           exit 1
       # Die nachgebauten Dienste brauchen Port 123, darum mit sudo

@@ -67,7 +67,9 @@ jobs:
         run: |
           pip install -q platformio==6.1.18
           read -ra b <<< "$BOARDS"
-          python3 quelle/pi/modem/bauen.py "${b[@]}"
+          # Die Protokolle sind öffentlich, der Quellcode ist es nicht: nur Meldungen, keine Zeilen daraus
+          set -o pipefail
+          python3 quelle/pi/modem/bauen.py "${b[@]}" 2>&1 | grep -E 'gebaut|: (fatal )?error:|undefined reference|overflow|will not fit'
       - name: Größen
         if: always()
         run: ls -l quelle/build-modem/paket || true

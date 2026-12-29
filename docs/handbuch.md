@@ -251,6 +251,10 @@ Die Firmware zeichnet die Wesen weich und plastisch, damit sie auf dem schwarzen
 - **Große, glänzende Augen** mit farbiger Iris oder als dunkle Knopfaugen (das entscheiden die Gene), zwei Lichtpunkte, Wimpernbogen. Babys haben die größten Augen.
 - **Mimik:** Freude zeigt lachende Augen und offenen Mund mit Zunge, Traurigkeit hochgezogene Brauen und eine Träne, Müdigkeit schwere Lider. Dazu rosa Wangen.
 - **Lebendig im Ruhezustand:** atmen, blinzeln, Fühler und Ohren wippen, der Schweif wedelt, Leuchtpunkte pulsieren. Beim Hüpfen und Tanzen winkt es mit den Ärmchen, der Schatten wird kleiner, wenn es abhebt.
+- **Blinzeln und Licht:** Das Lid geht weich zu und wieder auf, auf allen Geräten, in der App und auf der Basis gleich. Machst du unter **Pflegen** das **Licht aus**, wird das Bild dunkel, auch auf dem Display der Basis. **Licht an** macht es wieder normal hell.
+
+  ![Oben blinzelt ein Tafflyn, darunter drei Displays mit Licht an und Licht aus](bilder/geraete/blinzeln-und-licht.png)
+
 - **Farben:** Die Gene wählen weiter frei den Farbton, aber Sättigung und Helligkeit bleiben in einem freundlichen Bereich, damit kein Wesen schmutzig oder matschig wirkt.
 
 Es gibt 10 Muster, 12 Anhänge und viele stufenlose Gene.

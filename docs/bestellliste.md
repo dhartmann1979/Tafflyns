@@ -213,6 +213,8 @@ So geht es weiter: [Handbuch, Kapitel 22](handbuch.md#22-tafflynos-die-basis-auf
 
 <img src="bilder/geraete/poststelle.png" width="88" align="right" alt="">
 
+> **Nur noch für vorhandene Geräte:** Die Mini-Basis nimmt seit Tafflyns 1.24.0 keine Poststelle mehr an. Für Briefe trägst du dort einen [MQTT-Server](handbuch.md#tafflynmesh-über-mqtt) ein. Das Heltec läuft im selben Gehäuse als [TafflynMesh-Modem](handbuch.md#funkland-auf-dem-raspberry-pi) an TafflynOS.
+
 Modul für die Basis mit E-Ink-Display und LoRa, für Post zwischen befreundeten Tafflyns über größere Entfernung. Stecken und klipsen, kein Löten. **Das Gehäuse wurde noch nie gedruckt, und über echtes LoRa ging noch kein Brief.**
 
 > Preise vom 24.12.2026, bitte beim Bestellen prüfen.
@@ -254,7 +256,7 @@ Kleiner Briefkasten, der leuchtet, wenn ein Tafflyn oder ein Freund geschrieben 
 
 > Preise vom 24.12.2026, bitte beim Bestellen prüfen.
 
-**Ausführung 1: Leuchtbrief.** Für alle, die schon eine Poststelle oder openHop haben.
+**Ausführung 1: Leuchtbrief.** Leuchtet, wenn an der Basis ein Brief ungelesen ist.
 
 | # | Teil | Wo bestellen | Preis (ca.) | Worauf achten |
 |---|---|---|---|---|

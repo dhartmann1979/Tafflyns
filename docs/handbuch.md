@@ -318,18 +318,27 @@ Tafflyns aus der Ei-Auswahl beim ersten Start haben keine Eltern. Eier aus der Z
 | Gerät | Dorthin kommst du über |
 |---|---|
 | Rundes Gerät | Pflegen → **Einstellen** |
-| T-Embed | Menü → **Einstellungen** |
+| T-Embed, T-Deck | Menü → **Einstellungen** |
 | Basis | Webinterface → **System → Einstellungen der Basis** ([Kapitel 18](#18-webinterface-der-basis)), am bekannten Tafflyn unter Basis → Einstellungen oder per USB in der Tafflyns-App unter **HomeStation** |
 | Tafflyn aus der Ferne | Webinterface → Tafflyn oben auswählen → **Einstellungen** |
 | Handy | Tafflyns-App → **Einstellungen → Ton und Mikrofon** |
 
+**Auf rundem Gerät, T-Deck und T-Embed** sind die Einstellungen ab Version 1.24.0 in vier Gruppen geordnet: **Anzeige**, **Ton**, **Uhr** und **Gerät**.
+
+- **Rundes Gerät und T-Deck:** Tipp auf eines der vier großen Felder. Dahinter stellst du mit **−** und **+** und mit Schaltern direkt um. Am T-Deck kannst du den Balken auch ziehen, am runden Gerät öffnet ein Tipp auf die Zahl den großen Ring. Zurück geht es mit einem Tipp auf die Überschrift oder mit Wischen nach rechts.
+- **T-Embed:** Alles steht auf einer kleinen Seite, und das Rad läuft durch alle Gruppen. OK schaltet einen Schalter sofort um. Bei einem Wert drückst du OK, drehst und drückst noch einmal.
+
+![Einstellungen am runden Gerät](bilder/geraete/einstellungen-rundes-geraet.png)
+![Einstellungen am T-Deck](bilder/geraete/einstellungen-t-deck.png)
+![Einstellungen am T-Embed](bilder/geraete/einstellungen-t-embed.png)
+
 - **Jede Änderung wirkt sofort** und ist kurz nach dem Loslassen gespeichert. Du musst nichts bestätigen, und sie bleibt auch nach dem Ausschalten.
 - **Lautstärke:** Danach sagt dein Tafflyn „Hallo“, damit du hörst, wie laut das ist. Die Display-Basis spielt einen Klang.
 - **Mikrofontest:** Sprich drei Sekunden. Dein Tafflyn zeigt, wie laut es dich hört, spielt es dir vor und sagt, ob das reicht. Die Aufnahme wird danach sofort gelöscht. Der Test geht auch, wenn **Zuhören** aus ist.
-- **LED-Helligkeit:** für das Statuslicht. 0 % heißt aus. Beim Verstellen leuchtet es kurz zur Probe.
+- **LED-Licht** (an der Basis **LED-Helligkeit**): für das Statuslicht. 0 % heißt aus. Beim Verstellen leuchtet es kurz zur Probe.
 - Du siehst nur, was dein Gerät wirklich hat. Dem runden Gerät fehlt zum Beispiel die LED.
 
-> Am PC geprüft. Auf echten Geräten sind Mikrofontest und LED-Helligkeit noch nicht ausprobiert.
+> Am PC geprüft. Auf echten Geräten sind Mikrofontest, LED-Licht und die neuen Gruppen noch nicht ausprobiert.
 
 <br clear="right">
 
@@ -673,7 +682,7 @@ Neue Firmware gibt es für das runde Gerät, T-Embed, T-Deck, das ESP32-S3-Board
 
 | Nicht mehr dabei | Letzte Fassung | Stattdessen |
 |---|---|---|
-| ESP32-Entwicklerboard (WROOM-32) und MINI D1 ESP32 als Basis | Tafflyns 1.19.0 | [ESP32-S3 N16R8](#eine-firmware-zwei-aufgaben-tafflynos-mini-oder-funkbrücke) |
+| ESP32-Entwicklerboard (WROOM-32) und MINI D1 ESP32 als Basis | Tafflyns 1.24.0, holt es sich von selbst | [ESP32-S3 N16R8](#eine-firmware-zwei-aufgaben-tafflynos-mini-oder-funkbrücke) |
 | MINI D1 ESP32 und ESP32-Entwicklerboard als Funkbrücke | TafflynOS 0.5.53 | ESP32-S3 N16R8 oder [rundes Display](#funkbrücke-mit-rundem-display) |
 | Display-Basis mit 3,5 Zoll, Speicherbasis | Tafflyns 1.19.0 | [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) |
 | Poststelle mit Heltec V3, V4, T190, E290 | Tafflyns 1.19.0 | dasselbe Heltec als TafflynMesh-Modem an TafflynOS |
@@ -1111,7 +1120,7 @@ Du brauchst kein Waveshare-Board und kein Gehäuse, um anzufangen. Diese Boards 
 | Mainmodul mit Mikrofon und Lautsprecher * | ESP32-S3-Entwicklerboard N16R8 oder N8R8, INMP441, MAX98357A | mit der Stimme, sonst wie oben | Versuch, am Gerät noch ungeprüft |
 | Basis | ESP32-S3-Entwicklerboard N16R8 mit WS2812, auf Wunsch mit [Display, Ton und Mikrofon](#display-ton-und-sprache-an-der-basis) | BOOT-Taste, Status-LED | Board läuft auf echter Hardware, Display, Ton und Mikrofon ungeprüft |
 | [Display-Basis](#display-basis) * | Waveshare ESP32-S3-Touch-LCD-3.5 | Touch, zwei Tasten | gebaut, noch nicht eingeschaltet |
-| [Poststelle (Modul)](#poststelle) * | Heltec Vision Master E290, WiFi LoRa 32 V3, V4, Vision Master T190 | Tasten USER und BOOT | als Modul noch nicht am Gerät geprüft |
+| Poststelle (Modul) * | Heltec Vision Master E290, WiFi LoRa 32 V3, V4, Vision Master T190 | Tasten USER und BOOT | als Modul noch nicht am Gerät geprüft |
 | [Postkasten, Postamt (Modul)](#postkasten-und-postamt) * | M5Stack AtomS3 Lite | eine Taste | gebaut, noch nicht eingeschaltet |
 | [Speicherbasis (Modul)](#speicherbasis) * | Waveshare ESP32-S3-ETH mit microSD | Status-LED | gebaut, noch nicht eingeschaltet |
 
@@ -1168,7 +1177,9 @@ Keine Verbindung unter Linux? Dein Benutzer muss in der Gruppe `dialout` (Debian
 
 Ist der Bildschirm aus, weckt die erste Eingabe ihn nur auf.
 
-Die Bildknöpfe im Menü laufen ab Version 1.13.0 endlos im Kreis: Nach dem letzten Symbol kommt wieder das erste. Das gewählte steht immer in der Mitte, und die Reihe folgt dem Drehrad. Drehst du nach rechts, läuft sie nach rechts. Listen haben weiterhin Anfang und Ende.
+Die Bildknöpfe im Menü laufen ab Version 1.13.0 endlos im Kreis: Nach dem letzten Symbol kommt wieder das erste. Das gewählte steht immer in der Mitte. Listen haben weiterhin Anfang und Ende.
+
+Seit Version 1.24.0 ist die Drehrichtung überall umgekehrt, im Menü, in Listen und bei Werten. Läuft das Rad für dich falsch herum, schalte unter **Einstellungen → Gerät** den Punkt **Rad andersherum** ein.
 
 Der Ring leuchtet gedämpft, wenn es etwas zu sagen gibt: rötlich = krank, orange = Hunger, lila = Artgenosse in der Nähe.
 
@@ -1178,9 +1189,9 @@ Er zeigt auch den Akku. Jede der acht LEDs steht für ein Achtel, die letzte leu
 |---|---|
 | füllt sich in Grün, hält kurz, beginnt von vorn | lädt, gefüllt bis zum Ladestand |
 | ganzer Ring grün | voll und noch am Strom |
-| so viele LEDs wie Ladestand, solange im Menü **Ein/Aus** („Akku 82 %“) oder unter **Einstellungen > Gerät** die Zeile **Akku** gewählt ist | grün ab 30 %, orange ab 15 %, darunter rot |
+| so viele LEDs wie Ladestand, solange im Menü **Ein/Aus** („Akku 82 %“) oder unter **Einstellungen → Gerät → Über das Gerät** die Zeile **Akku** gewählt ist | grün ab 30 %, orange ab 15 %, darunter rot |
 
-Hat dein Tafflyn beim Laden Hunger oder ist es krank, blinkt das in den Pausen zwischen den Runden. Schläft es, leuchtet die Ladeanzeige nur ein Drittel so hell. Wie hell der Ring insgesamt ist, stellst du mit **LED-Helligkeit** ein, 0 % schaltet ihn aus.
+Hat dein Tafflyn beim Laden Hunger oder ist es krank, blinkt das in den Pausen zwischen den Runden. Schläft es, leuchtet die Ladeanzeige nur ein Drittel so hell. Wie hell der Ring insgesamt ist, stellst du mit **LED-Licht** ein, 0 % schaltet ihn aus.
 
 Beim ersten Mal suchst du mit dem Drehrad ein Ei aus und bestätigst mit OK. Das Gerät hat keine Uhr mit Batterie: Stelle die Uhrzeit unter **Einstellungen**, oder überlass das der Basis.
 
@@ -1214,6 +1225,8 @@ Gilt für T-Deck und T-Deck Plus, beide bekommen dieselbe Firmware.
 
 Zu Hause und im Menü springen Buchstaben direkt zu einer Seite: **M** Menü, **F** Füttern, **S** Spielen, **P** Pflegen, **E** Erziehen, **W** Wörter, **G** Gedächtnis, **K** Karte, **O** Einstellungen (Optionen), **T** Tafflyn wechseln, **Q** Ein/Aus.
 
+Die Bildknöpfe im Menü laufen ab Version 1.24.0 endlos im Kreis, wie am T-Embed. Du kannst die Reihe mit der Rollkugel oder dem Finger weiterschieben, nach dem letzten Symbol kommt wieder das erste.
+
 Namen tippst du einfach. Umlaute gehen mit **Sym**: Sym und A ist Ä, Sym und O ist Ö, Sym und U ist Ü, Sym und S ist ß. Mit der Eingabetaste bist du fertig.
 
 ![Namen tippen am T-Deck](bilder/t-deck/name.png)
@@ -1232,7 +1245,7 @@ Auf einem T-Deck können bis zu vier Tafflyns wohnen, zum Beispiel um verschiede
 
 Mehrere T-Decks bekommen alle dieselbe Datei. Jedes würfelt eigene Eier und eine eigene Kennung, und sie erkennen sich per Funk.
 
-**Sehen die Farben aus wie auf einem Negativ?** Manche Displays sind anders gebaut. Schalte in den Einstellungen **Farben umkehren** ein.
+**Sehen die Farben aus wie auf einem Negativ?** Manche Displays sind anders gebaut. Schalte unter **Einstellungen → Anzeige** den Punkt **Farben umkehren** ein.
 
 > Laut Hersteller ist der Druck auf die Rollkugel nicht verlässlich, solange das Mikrofon läuft. Nimm dann die Eingabetaste.
 
@@ -1299,8 +1312,10 @@ Die Basis bringt ihre eigene Oberfläche mit: **TafflynOS Mini**. Du öffnest si
 
 ![Startseite der Basis](bilder/webinterface/start.png)
 
+Ab 1.24.0 sind Farben, Zeichen, Knöpfe und das Menü am Handy dieselben wie in TafflynOS.
+
 - **Die Bühne** zeigt alle deine Tafflyns unter dem Himmel, der gerade draußen ist, dazu Uhrzeit, Wetter und wann die Sonne auf- und untergeht.
-- **Darunter hat jedes Tafflyn seine Karte:** groß sein Display mit dem, was es gerade tut, dazu sein letzter Gedanke oder was ihm fehlt, sein Akku und wie nah es ist. Der grüne Punkt heißt: Es ist in Reichweite. Tipp auf das Display, um es zu pflegen. Das geht, sobald [Basis und Tafflyn sich kennen](#tafflyn-und-basis-bekannt-machen).
+- **Darunter hat jedes Tafflyn seine Karte:** groß sein Display mit dem, was es gerade tut, dazu sein letzter Gedanke oder was ihm fehlt, sein Akku und wie nah es ist. Der grüne Punkt heißt: Es ist in Reichweite. Tipp auf das Display, dann öffnet sich die [Fernbedienung](#fernbedienung-am-runden-display). Das geht, sobald [Basis und Tafflyn sich kennen](#tafflyn-und-basis-bekannt-machen).
 - **Himmel, Zeitung und Flugzeuge** stehen in Kürze ganz unten auf der Seite.
 - **Die schmale Leiste am unteren Rand** gibt es auf jeder Seite. Links stehen vier Werte der Basis in kleinen Displays: Prozessor, Temperatur, freier Speicher und Funkpakete. Ihre Kurven laufen live mit und zeigen die letzte Minute, rund drei Sekunden versetzt. Steht dort **–**, antwortet die Basis gerade nicht. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
@@ -1392,7 +1407,6 @@ Das Menü steht oben, auf dem Handy unten. Hat ein Bereich mehrere Seiten, stehe
 | **Zeitung** | [Warnungen und Schlagzeilen](#die-zeitung) aus deiner Gegend |
 | **Post** | [Briefe an Freunde](#briefe-in-die-ferne) in anderen Wohnungen, dazu das Archiv |
 | **Radio** | [echte Radiosender](#radio-aus-dem-internet) suchen und auf den Tafflyns abspielen |
-| **Landkarte** | [deine Umgebung](#landkarte-deine-umgebung-bis-ins-wohnzimmer), nur bei Basen mit LoRa |
 | **System** | für das gewählte Tafflyn **Einstellungen**, **Update und Wartung** und **Protokoll**, für die Basis **Einstellungen der Basis**, **Module**, **Systemmonitor** mit Kurven, [**Fernwartung**](#ein-tafflyn-aus-der-ferne-steuern-pflegen-und-warten), **Webinterface** (hell oder dunkel, Passwort, abmelden) |
 
 ![Systemmonitor mit Kurven](bilder/webinterface/monitor.png)
@@ -1442,7 +1456,7 @@ Eine Basis mit dem **ESP32-S3 N16R8** kann mehr als funken: Schließ ein kleines
 
 Dieselbe Stadt wie in TafflynOS, mit deinen Tafflyns, dem Wetter und der Zeitung deiner Basis. Ziehen dreht, zwei Finger oder Mausrad zoomen, antippen öffnet. Der Kompass unten links zeigt die Himmelsrichtung. Junge Tafflyns wachsen in ihrer Kapsel auf, erwachsene haben eine Wohnung und einen Beruf.
 
-- Es gibt sie auf Basen mit mindestens 8 MB Speicher (ESP32-S3). Auf ESP32-Boards mit 4 MB fehlt der Menüpunkt.
+- **Sie kommt aus dem Internet:** Ab 1.24.0 holt dein Browser die Welt von GitHub, rund 540 KB, und merkt sie sich. GitHub erfährt dabei deine Internetadresse. Die Daten deiner Tafflyns bleiben im Heimnetz. Der Browser prüft die Datei vor dem Start: Passt sie nicht genau zu deiner Firmware, öffnet er sie nicht.
 - **Landschaft wie zu Hause:** Dein Browser fragt einmal, ob er Berge, Gewässer und Wälder deiner Gegend holen darf. Er merkt sie sich nur auf diesem Gerät.
 - Kino, Satelliten und der Umzug in die Welt gibt es nur mit TafflynOS auf dem Raspberry Pi.
 
@@ -1497,7 +1511,7 @@ Unter **System → Einstellungen der Basis**, **Uhrzeit, Standort und Wetter**:
 
 <img src="bilder/webinterface/wetter-einstellungen.png" width="307" alt="Uhrzeit, Standort und Wetter in den Einstellungen der Basis">
 
-**Wer erfährt was?** Die Dienste für Uhrzeit, Standort (freeipapi) und Wetter (Bright Sky) sehen die Internetadresse deines Anschlusses, wie jede Webseite, die du öffnest. Der Wetterdienst bekommt dazu den Standort, auf etwa einen Kilometer gerundet. Der [Kartendienst](#landkarte-deine-umgebung-bis-ins-wohnzimmer) erfährt nur bei einer Basis mit LoRa die Gegend, mit eingetragenem Haus auf rund 1,6 km genau. Wikipedia und Wikibooks sehen, welche Seite gefragt ist und dass eine Tafflyns-Basis fragt. Macht deine Basis eine [Zeitung](#die-zeitung), erfährt der Warndienst des Bundes euren Landkreis, und die eingetragene Zeitung sieht die Internetadresse. Namen, Daten deiner Tafflyns oder Passwörter verlassen dein Haus nicht.
+**Wer erfährt was?** Die Dienste für Uhrzeit, Standort (freeipapi) und Wetter (Bright Sky) sehen die Internetadresse deines Anschlusses, wie jede Webseite, die du öffnest. Der Wetterdienst bekommt dazu den Standort, auf etwa einen Kilometer gerundet. Wikipedia und Wikibooks sehen, welche Seite gefragt ist und dass eine Tafflyns-Basis fragt. Macht deine Basis eine [Zeitung](#die-zeitung), erfährt der Warndienst des Bundes euren Landkreis, und die eingetragene Zeitung sieht die Internetadresse. Namen, Daten deiner Tafflyns oder Passwörter verlassen dein Haus nicht.
 
 **Gut zu wissen:** Die Daten stammen vom Deutschen Wetterdienst. Am genauesten sind sie in Deutschland, anderswo gibt es sie für viele größere Orte. Die Uhr läuft immer nach mitteleuropäischer Zeit.
 
@@ -1580,6 +1594,24 @@ In der Tafflyns-App gibt es dieselbe Seite für die Tafflyns, die am PC wohnen. 
 Unter **System → Fernwartung**, stehen alle bekannten Tafflyns untereinander: Akku, Empfang, wann die Basis sie zuletzt gehört hat und ob eine neue Firmware bereitliegt. Von dort startest du **Update** (auch für alle zusammen), rufst eins mit **Melde dich** oder gehst zu **Steuern** und **Wartung**.
 
 ![Fernwartung aller Tafflyns](bilder/webinterface/fernwartung.png)
+
+#### Fernbedienung am runden Display
+
+Tipp auf der Seite **Basis** auf das Display eines Tafflyns. Es öffnet sich groß, daneben oder am Handy darunter stehen seine Werte: Gesundheit, Hunger, Energie, Laune, Akku, Empfang und was es gerade denkt.
+
+![Fernbedienung am runden Display](bilder/webinterface/fernbedienung.png)
+
+Du bedienst es wie das Gerät in der Hand:
+
+| Geste | Was passiert |
+|---|---|
+| **tippen** | streicheln |
+| **lange drücken** oder vom Rand wischen | Menü öffnen: füttern, spielen, erziehen, pflegen, lernen und mehr |
+| **nach rechts wischen** | zurück |
+
+Jeder Auftrag geht per Funk an das echte Gerät. Schläft es gerade oder ist es weg, sagt dir die Seite das.
+
+#### Die Seiten eines Tafflyns
 
 Für ein einzelnes Tafflyn wähle es oben aus oder tipp es auf der Seite **Basis** an. Es muss mit der Basis bekannt, eingeschaltet und in Funkreichweite sein. Das geht nur in deinem Heimnetz, von unterwegs nicht.
 
@@ -1714,18 +1746,33 @@ Jedes Modul bringt seine Beschreibung mit. Messwerte, Schalter, Knöpfe und Kart
 
 <img src="bilder/webinterface/start-handy.png" width="260" alt="Startseite am Handy"> <img src="bilder/webinterface/modul-handy.png" width="260" alt="Modul am Handy">
 
-### Post über openHop (Vorschau)
+### TafflynMesh über MQTT
 
-Betreibst du einen [openHop Repeater](https://github.com/openhop-dev/openhop_repeater) mit LoRa, bringt ein Plugin die Briefe deiner Tafflyns zu Freunden außerhalb deines WLANs. Die Basis braucht dafür 1.1 (Test 4) oder neuer. Mit einer Poststelle (Modul) brauchst du openHop nicht.
+Die Mini-Basis hat kein eigenes LoRa. Über einen **MQTT-Server** nimmt sie trotzdem am TafflynMesh teil: Sie schickt und empfängt Briefe, und die Tafflyns lernen andere MeshCore-Nutzer kennen. Du brauchst dafür kein zweites Gerät.
 
-1. In openHop einen **eigenen Companion** nur für die Post anlegen. Einen Companion, den du mit einer App benutzt, würde das Plugin leeren.
-2. Die `.whl`-Datei von [Tafflyn-Post für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#readme) laden, unter **System → Plugins → Install wheel** einspielen und das Plugin einschalten.
-3. Auf der Seite des Plugins **Basis im Netzwerk suchen** und dann **Koppeln** tippen. Es zeigt eine sechsstellige Zahl. Im Webinterface der Basis unter **Post** steht dieselbe: vergleichen und bestätigen. Zeigt die Basis keine Zahl, ist ihre Firmware noch zu alt dafür. Dann nimmst du stattdessen den Kopplungscode, den sie dort unter **openHop koppeln** zeigt.
-4. Freundescodes `TF1-…` austauschen, auf der Seite **Post** eintragen und die sechsstellige Zahl vergleichen. Das Plugin übernimmt die Freunde von selbst.
+![TafflynMesh auf TafflynOS Mini](bilder/webinterface/tafflynmesh.png)
 
-Am PC mit zwei Basen im Emulator und dem echten openHop geprüft, über echtes LoRa noch nicht.
+**Das brauchst du:** einen MQTT-Server, den beide Seiten erreichen, und auf der anderen Seite TafflynOS mit eingeschaltetem **MQTT-Modul** oder eine zweite Mini-Basis. Hat das TafflynOS dort ein LoRa-Modem, reichen die Briefe über den Funk noch weiter.
 
-Der Brief reist versiegelt. openHop sieht nur, an welchen Knoten er geht, wie groß er ist und wann.
+1. Öffne **System → Module → TafflynMesh**.
+2. Trag **Name der Brücke** und **Geheimwort** ein. Beides muss auf allen Seiten gleich sein. In TafflynOS stehen sie im Funkland unter **Modem → MQTT-Modul**.
+3. Trag den **MQTT-Server** ein. Port, Benutzer, Passwort und Verschlüsselung (TLS) stehen darunter zum Aufklappen.
+4. Drück auf **Verbinden**. Steht oben **Verbunden**, ist alles fertig.
+
+| Steht dort | Dann |
+|---|---|
+| **Server nicht gefunden** oder **Server antwortet nicht** | Adresse, Port und Verschlüsselung prüfen. Die Basis versucht es von selbst weiter |
+| **Benutzer oder Passwort falsch** | Anmeldung am MQTT-Server prüfen |
+| **Wartet auf die Uhrzeit** | kurz warten, die Basis holt sie aus dem Internet |
+| **Zertifikat des Servers ungültig** | Der Server braucht für TLS ein öffentlich gültiges Zertifikat, zum Beispiel von Let's Encrypt |
+
+**Abschalten** trennt die Verbindung und vergisst Server, Passwort und Geheimwort. Gespeicherte Passwörter zeigt die Seite nie wieder an.
+
+**Wer liest mit?** Jede Nachricht trägt eine Prüfsumme aus dem Geheimwort, ohne die niemand etwas einschleusen kann. Briefe sind zusätzlich von Basis zu Basis versiegelt. Der Server sieht nur Größe, Zeitpunkt und Funkknoten.
+
+> **Hast du bisher eine Poststelle oder openHop benutzt?** Beides gibt es auf der Mini-Basis ab 1.24.0 nicht mehr. Tausche nach der Umstellung die [Freundeskarten](#briefe-in-die-ferne) einmal neu, denn die Basis hat jetzt eine eigene Funkadresse.
+
+> Im Emulator mit einem echten MQTT-Server (Mosquitto) geprüft, zwischen zwei echten Basen noch nicht.
 
 ### Brieffreunde und andere MeshCore-Nutzer
 
@@ -1743,56 +1790,7 @@ Die Tafflyns verraten nichts über dich, dein Zuhause und wer da ist, und keine 
 
 ![Wörter von Funkfreunden](bilder/post/web-brieffreunde-woerter.png)
 
-Stört jemand, tippe auf **Sperren**. Nachrichten hebt die Basis nur bis zum nächsten Neustart auf. Beides braucht eine Poststelle (Heltec) oder die Basis mit LoRa, mit openHop gibt es bisher nur die Brieffreunde. Am PC geprüft, über echten Funk noch nicht.
-
-### Landkarte: deine Umgebung bis ins Wohnzimmer
-
-Die Landkarte gibt es nur auf einer Basis mit eingebautem LoRa. Zurzeit gibt es dafür kein Board, das Heltec E290 ist seit Dezember 2026 nur noch Poststelle (Modul).
-
-Hat deine Basis LoRa eingebaut, zeichnet sie unter **Landkarte** ihren Lebensraum. Oben wechselst du zwischen drei Karten. Dieselben drei erscheinen in klein auf ihrem Bildschirm.
-
-**Umgebung: wen deine Basis hört**
-
-<img src="bilder/post/web-karte-handy.png" width="307" alt="Umgebung mit Funkgeräten auf dem Handy">
-
-In der Mitte steht deine Basis, ringsum die MeshCore-Funkgeräte, die sie hört. Gefüllte Zeichen hört sie direkt, hohle über andere. Dreiecke sind Verstärker. Lass sie einen Tag laufen: Funkgeräte stellen sich nur ein paar Mal am Tag vor, und nicht alle verraten ihren Standort. Tippe auf einen Namen in der Liste, um ihn auf der Karte zu finden.
-
-**Nachbarschaft: die Häuser rundum**
-
-<img src="bilder/post/web-karte-nachbarschaft.png" width="720" alt="Skizze der Nachbarschaft mit Häusern, Hausnummern und hervorgehobenem Zuhause">
-
-1. Öffne **Nachbarschaft** und suche deine Adresse, oder gib Koordinaten ein.
-2. Tippe auf den passenden Treffer.
-3. Nach meist weniger als einer Minute steht die Skizze da, dein Haus ist farbig.
-
-Fehlt ein Haus oder eine Nummer, fehlt es bei OpenStreetMap. Dort kannst du es selbst ergänzen und danach **Karte neu laden** drücken. Mit **Lage vergessen** löscht die Basis alles wieder.
-
-**Wohnung: dein Grundriss**
-
-<img src="bilder/post/web-karte-wohnung.png" width="720" alt="Grundriss einer erfundenen Wohnung mit Messwert in der Küche und einem Tafflyn im Wohnzimmer">
-
-1. Schreibe deinen Grundriss in eine Textdatei mit der Endung `.json`. Alle Maße sind in Metern, die erste Zahl geht nach rechts, die zweite nach unten. So sehen zwei Räume aus:
-
-   ```json
-   {
-     "v": 1, "name": "Unsere Wohnung",
-     "umriss": [[-0.3, -0.3], [9.8, -0.3], [9.8, 4.3], [-0.3, 4.3]],
-     "raeume": [
-       {"name": "Wohnzimmer", "ecken": [[0, 0], [5.2, 0], [5.2, 4], [0, 4]]},
-       {"name": "Küche", "ecken": [[5.35, 0], [9.5, 0], [9.5, 4], [5.35, 4]]}
-     ],
-     "tueren": [{"von": [5.275, 1], "bis": [5.275, 1.9]}],
-     "fenster": [{"von": [1, -0.15], "bis": [3, -0.15]}]
-   }
-   ```
-
-   Wer mag, ergänzt `"draussen"` für den Balkon (wie `raeume`), `"moebel"` mit `name`, `x`, `y`, `b` (breit) und `h` (tief) und `"norden"` in Grad.
-2. Drücke **Grundriss laden** und wähle die Datei.
-3. Gib den Räumen deiner Basen dieselben Namen wie im Grundriss. Dann zeigt jeder Raum seine Messwerte und die Tafflyns, die dort sind.
-
-**Was bleibt bei dir?** Genaue Lage und Grundriss liegen nur auf dieser Basis und gehen nie über Funk. Der Kartendienst OpenFreeMap erfährt die Gegend, aber nicht dein Haus. Suchst du eine Adresse, fragt dein Browser den Adressdienst.
-
-> Am PC geprüft, die Bilder zeigen erfundene Funkgeräte, eine erfundene Wohnung und ein beliebiges Haus. Auf einem echten Gerät ist die Landkarte noch nicht gelaufen.
+Stört jemand, tippe auf **Sperren**. Nachrichten hebt die Basis nur bis zum nächsten Neustart auf. Beides braucht [TafflynMesh](#tafflynmesh-über-mqtt). Am PC geprüft, über echten Funk noch nicht.
 
 ### Mehrere Basen und die Skizze deiner Wohnung
 
@@ -1829,7 +1827,7 @@ Zwei Basen mit demselben Raumnamen stehen im selben Raum.
 
 **Wer ist wo?** Ein Tafflyn steht in der Skizze bei der Basis, die es am besten empfängt. Hören es zwei fast gleich gut, ist sein Rand gestrichelt und auf der Seite **Basis** steht zum Beispiel „Küche oder Flur“. Das ist nur ungefähr: Wände, Möbel und deine Hand schwächen den Funk. Öffnen und warten kannst du ein Tafflyn nur über eine Basis, die es selbst hört und mit der es bekannt ist.
 
-**WLAN:** Verknüpfte Basen geben sich die WLAN-Daten weiter. Eine ohne WLAN kommt so von selbst hinein, und [ein neues Passwort](#neuer-router-oder-neues-wlan-passwort) gibst du nur einmal ein. Lässt du eine Basis ihr WLAN vergessen, bleibt es dabei, bis du ihr wieder eins gibst. Über LoRa, MeshCore oder openHop gehen WLAN-Daten nie.
+**WLAN:** Verknüpfte Basen geben sich die WLAN-Daten weiter. Eine ohne WLAN kommt so von selbst hinein, und [ein neues Passwort](#neuer-router-oder-neues-wlan-passwort) gibst du nur einmal ein. Lässt du eine Basis ihr WLAN vergessen, bleibt es dabei, bis du ihr wieder eins gibst. Über LoRa, MeshCore oder MQTT gehen WLAN-Daten nie.
 
 **Trennen** gilt für alle verknüpften Basen. Das WLAN kennt eine getrennte Basis weiterhin; willst du sie weggeben, setze sie auf Werkseinstellungen zurück. Eine Basis kann sich nicht selbst austragen, trenne sie von einer anderen aus.
 
@@ -2156,7 +2154,7 @@ Mit diesen Geräten reicht die Welt deiner Tafflyns über die Wohnung hinaus. Al
 
 ### Briefe in die Ferne
 
-Über deine Basis schreiben deine Tafflyns auch Freunden in einer anderen Wohnung. Den Weg dorthin bringt eine [Poststelle](#poststelle) oder [openHop](#post-über-openhop-vorschau), jeder Haushalt braucht eins von beiden.
+Über deine Basis schreiben deine Tafflyns auch Freunden in einer anderen Wohnung. Den Weg dorthin bringt [TafflynMesh über MQTT](#tafflynmesh-über-mqtt), mit TafflynOS auch ein LoRa-Modem am [Funkland](#funkland-auf-dem-raspberry-pi).
 
 ![Die Seite Post](bilder/post/web-post.png)
 
@@ -2179,16 +2177,6 @@ Mit diesen Geräten reicht die Welt deiner Tafflyns über die Wohnung hinaus. Al
 - **Von selbst** schreibt ein Tafflyn etwa einmal am Tag an ferne Freunde.
 - **Niemand liest mit:** Der Brief ist von Basis zu Basis versiegelt. Wer dazwischen funkt, sieht nur Größe, Zeitpunkt und die Funkknoten.
 - **Freund entfernen** löscht auch den gemeinsamen Schlüssel.
-
-### Poststelle
-
-Ein kleines Gerät mit LoRa, das versiegelte Briefe sendet und empfängt. Sie ist ein **Modul** und braucht eine Basis. Ist deine Basis gerade aus, bewahrt sie angekommene Post auf und liefert sie nach.
-
-1. **Antenne anstecken, bevor sie Strom bekommt.** Senden ohne Antenne kann den Funkchip beschädigen.
-2. An der Basis **Module suchen** drücken. Findet sie sich nicht, an der Poststelle **USER** 1 bis 10 Sekunden halten.
-3. Freunde eintragen, siehe oben. Die Poststelle übernimmt sie von selbst.
-
-War dein E290 bisher selbst eine Basis: Briefe, Sicherungen und WLAN bleiben beim Umstieg auf dem Gerät, wenn du **Aktualisieren, Spielstand behalten** wählst. Lade deine Sicherungen trotzdem vorher im Webinterface als Datei herunter. Danach koppelst du es an deine Hauptbasis und tauschst die Freundeskarten neu.
 
 ### Postkasten und Postamt
 
@@ -2935,7 +2923,7 @@ Ab TafflynOS 0.5.26 gibt es die Seite **Post**: Du schreibst den Eltern anderer 
 
 ![Briefe mit einer befreundeten Familie](bilder/post/tafflynos-briefe.png)
 
-**Das brauchst du für Briefe:** ein LoRa-Modem und das Modul **TafflynMesh**, siehe [Funkland](#funkland-auf-dem-raspberry-pi). Die anderen Eltern brauchen auch eine Basis mit LoRa, und zwischen euch muss MeshCore-Empfang sein. Eine Basis mit ESP32 und [Poststelle](#poststelle) geht dort ebenso.
+**Das brauchst du für Briefe:** ein LoRa-Modem und das Modul **TafflynMesh**, siehe [Funkland](#funkland-auf-dem-raspberry-pi). Die anderen Eltern brauchen auch eine Basis mit LoRa, und zwischen euch muss MeshCore-Empfang sein. Eine Mini-Basis geht ebenso, wenn beide über denselben MQTT-Server [verbunden](#tafflynmesh-über-mqtt) sind.
 
 **Eltern hinzufügen**
 

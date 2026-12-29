@@ -516,6 +516,8 @@ Ein **Modul** für die Basis, das Briefe der Tafflyns über LoRa zu Freunden bri
 
 ![Ansicht](bilder/poststelle/ansicht.png)
 
+> **Nur noch für vorhandene Geräte:** Die Mini-Basis nimmt seit Tafflyns 1.24.0 keine Poststelle mehr an. Für Briefe trägst du dort einen [MQTT-Server](handbuch.md#tafflynmesh-über-mqtt) ein. Das Heltec läuft im selben Gehäuse als [TafflynMesh-Modem](handbuch.md#funkland-auf-dem-raspberry-pi) an TafflynOS.
+
 > **Das Gehäuse wurde noch nie gedruckt.** Ein E290 lief schon mit einer früheren Firmware, die Fassung als Modul noch nicht. Über echtes LoRa ging noch kein Brief. Teile: [Bestellliste](bestellliste.md#poststelle-heltec-e290).
 
 **Für den Akku gelten die [Hinweise oben](#sicherheit-beim-akku)**, mit einer Besonderheit: Diese Platine lädt den Akku auch ohne unsere Firmware, sobald USB-C steckt. Sie misst seine Temperatur nicht. Das erste Laden deshalb beaufsichtigen. Lass den Aufbau vor dem Dauerbetrieb von jemandem prüfen, der sich mit LiPo-Akkus auskennt.

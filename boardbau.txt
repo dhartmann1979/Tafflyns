@@ -1,1 +1,1 @@
-44610522d6570a8c87b727f78890c6bf4539119c t-embed-cc1101 t-deck waveshare-amoled-175 esp32-devkit
+b6fd36cf97577d7b8ad8762282f00bed01c17d4c esp32-s3-ohne-display

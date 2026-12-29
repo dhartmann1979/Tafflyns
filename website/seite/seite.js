@@ -17,6 +17,9 @@ const stellen = (s) => s.replace(/\B(?=(\d{3})+$)/g, ' ');
 $('n80').textContent = stellen('1' + '0'.repeat(80));
 $('n111').textContent = stellen('16' + '0'.repeat(110));
 
+// ---- Der Flyer bewegt sich nur, solange er zu sehen ist, und nie bei „Bewegung reduzieren“
+new IntersectionObserver(([e]) => { if (e.isIntersecting && !ruhig.matches) e.target.play().catch(() => {}); else e.target.pause(); }).observe($('flyerfilm'));
+
 // ---- Zeichner
 const hinein = (b) => { new Uint8Array(X.memory.buffer).set(b.subarray(0, 64), X.bild_eingabe()); return Math.min(64, b.length); };
 const lies = (p) => { if (!p) return null; const b = new Uint8Array(X.memory.buffer); let e = p; while (b[e]) e++; return new TextDecoder().decode(b.subarray(p, e)); };

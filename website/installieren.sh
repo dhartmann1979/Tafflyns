@@ -221,7 +221,7 @@ laden_ws() {
   elif [ -s /run/nginx.pid ]; then nginx -s reload; else nginx; fi
 }
 
-CSP="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'"
+CSP="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'"
 RECHTE="camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 # Nur Verfahren mit Vorwärtsgeheimnis und AEAD, wie „Intermediate“ von Mozilla. TLS 1.3 bringt seine eigenen mit
 CHIFFREN=ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305

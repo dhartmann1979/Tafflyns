@@ -97,6 +97,8 @@ jobs:
         run: |
           python3 -I .github/skripte/boards.py teile release
           find teile/app-* teile/handy -type f -exec cp {} release/ \;
+          # Die Funkmodems gehören in jedes Release
+          cp teile/modem/tafflynmesh-modem-*.bin release/
           ls release/Tafflyns.apk release/Tafflyn-Uhr-v"$VERSION".rpk >/dev/null
           # Unter diesem Namen sucht die Companion-App das Update-Abbild des Hauptgeräts
           cp "release/tafflyns-mainmodul-waveshare-amoled-175-v$VERSION-update.bin" "release/tafflyns-ota-v$VERSION.bin"

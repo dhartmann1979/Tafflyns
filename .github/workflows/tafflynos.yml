@@ -84,7 +84,7 @@ jobs:
       - name: Funkmodems bauen
         run: |
           pip install -q platformio==6.1.18
-          $LEISE "Funkmodems bauen" python3 quelle/pi/modem/bauen.py heltec_e290 heltec_t190 heltec_v3 heltec_v4 heltec_v2 heltec_ct62
+          $LEISE "Funkmodems bauen" python3 quelle/pi/modem/bauen.py --release
       - name: Zusammenlegen, prüfen und unterschreiben
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}

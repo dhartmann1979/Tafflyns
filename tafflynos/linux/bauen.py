@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
-"""TafflynOS für Banana Pi M2 Zero und Orange Pi Zero 2. Auf dem Banana Pi (Allwinner H3) läuft es allein wie auf dem Raspberry Pi, mit den
-Treibern aus ../h3. Auf dem Orange Pi (H616) läuft es als einziges Programm auf einem kleinen Linux-Kern. Ein Abbild je Rechner:
+"""TafflynOS für Banana Pi M2 Zero und Orange Pi Zero 2. Auf beiden (Allwinner H3 und H616) läuft es allein wie auf dem Raspberry Pi, mit den
+Treibern aus ../h3. Zum Ausweichen gibt es bananapi-linux und orangepi-linux, dort ist es das einzige Programm auf einem kleinen Linux-Kern. Ein Abbild je Rechner:
   python3 pi/linux/bauen.py [bananapi-m2-zero] [orangepi-zero2]   -> build-pi/TafflynOS-<Name>-v<Version>.img.xz und <rechner>.img fürs Update
   python3 pi/linux/bauen.py --ohne-wesen ...                       ohne die Figuren, zum Veröffentlichen
 Der Unterbau (Kern, U-Boot, wpa_supplicant) ändert sich selten und bleibt in build-pi/linux/fertig liegen. Braucht dazu: g++-arm-linux-gnueabihf,
@@ -24,11 +24,12 @@ QUELLEN = {  # fester Stand, steht auch in Lizenzen.txt
 }
 FUNK = "https://raw.githubusercontent.com/endlessm/linux-firmware/15fadb6da305801f74233d07602d174e58c4a611/brcm/"
 RECHNER = {
-    "bananapi-m2-zero": dict(name="BananaPi-M2-Zero", arch="arm", vor="arm-linux-gnueabihf", uboot="bananapi_m2_zero", ab=0x42000000, wlan=False, nativ=True),
+    "bananapi-m2-zero": dict(name="BananaPi-M2-Zero", arch="arm", vor="arm-linux-gnueabihf", uboot="bananapi_m2_zero", ab=0x42000000, wlan=False, nativ="H3"),
     "bananapi-linux": dict(name="BananaPi-M2-Zero-Linux", als="bananapi-m2-zero", arch="arm", vor="arm-linux-gnueabihf", kern="zImage", dtb="allwinner/sun8i-h2-plus-bananapi-m2-zero", uboot="bananapi_m2_zero", ab=0x42000000, wlan=True),
-    "orangepi-zero2": dict(name="OrangePi-Zero-2", arch="arm64", vor="aarch64-linux-gnu", kern="Image", dtb="allwinner/sun50i-h616-orangepi-zero2", uboot="orangepi_zero2", ab=0x40200000, wlan=False),
+    "orangepi-zero2": dict(name="OrangePi-Zero-2", arch="arm64", vor="aarch64-linux-gnu", kern="Image", dtb="allwinner/sun50i-h616-orangepi-zero2", uboot="orangepi_zero2", ab=0x42000000, wlan=False, nativ="H616"),
+    "orangepi-linux": dict(name="OrangePi-Zero-2-Linux", als="orangepi-zero2", arch="arm64", vor="aarch64-linux-gnu", kern="Image", dtb="allwinner/sun50i-h616-orangepi-zero2", uboot="orangepi_zero2", ab=0x40200000, wlan=False),
     # nur zum Ausprobieren in QEMU (-M orangepi-pc), kommt nie ins Release. Beide melden sich als Banana Pi
-    "nativ-h3": dict(name="Nativ-H3", arch="arm", vor="arm-linux-gnueabihf", uboot="orangepi_pc", ab=0x42000000, wlan=False, nativ=True, als="bananapi-m2-zero"),
+    "nativ-h3": dict(name="Nativ-H3", arch="arm", vor="arm-linux-gnueabihf", uboot="orangepi_pc", ab=0x42000000, wlan=False, nativ="H3", als="bananapi-m2-zero"),
     "probe-h3": dict(name="Probe-H3", arch="arm", vor="arm-linux-gnueabihf", kern="zImage", dtb="allwinner/sun8i-h3-orangepi-pc", uboot="orangepi_pc", ab=0x42000000, wlan=True, als="bananapi-m2-zero", dazu="CONFIG_MAC80211=y\nCONFIG_MAC80211_HWSIM=y\nCONFIG_CRYPTO_CCM=y\nCONFIG_CRYPTO_GCM=y\nCONFIG_CRYPTO_CMAC=y\n"),
 }
 
@@ -86,7 +87,8 @@ def kern(r):
 
 
 def uboot(r):
-    z, da = fertig(f"uboot-{r['uboot']}", HIER / "uboot.config", QUELLEN["uboot"][1], QUELLEN["tfa"][1], "karte steckt")
+    einst = [HIER / "uboot.config"] + ([HIER / "uboot-arm64.config"] if r["arch"] == "arm64" else [])
+    z, da = fertig(f"uboot-{r['uboot']}", *einst, QUELLEN["uboot"][1], QUELLEN["tfa"][1], "karte steckt")
     if da:
         return z
     q, bau = quelle("uboot"), BAU / "bau" / f"uboot-{r['uboot']}"
@@ -101,7 +103,7 @@ def uboot(r):
         # Ob eine Karte steckt, meldet diese Platine je nach Baujahr genau umgekehrt. Er startet aber von ihr, also steckt sie
         (q / "arch/arm/dts/sun8i-h2-plus-bananapi-m2-zero-u-boot.dtsi").write_text('#include "sunxi-u-boot.dtsi"\n&mmc0 { /delete-property/ cd-gpios; broken-cd; };\n')
     los(*make, f"{r['uboot']}_defconfig", cwd=q)
-    los(q / "scripts/kconfig/merge_config.sh", "-m", "-O", bau, bau / ".config", HIER / "uboot.config", cwd=q)
+    los(q / "scripts/kconfig/merge_config.sh", "-m", "-O", bau, bau / ".config", *einst, cwd=q)
     los(*make, "olddefconfig", cwd=q)
     los(*make, cwd=q, env=umwelt)
     z.mkdir(parents=True, exist_ok=True)
@@ -133,16 +135,16 @@ def wpa(r):
 
 def programm(r):
     """TafflynOS selbst, in einem eigenen Ordner: Die Teile für den Raspberry Pi heißen genauso"""
-    nativ = "nativ" in r
-    if nativ:
+    nativ = r.get("nativ")
+    if nativ == "H3":
         funkbibliothek()
-    bau = BAU / "bau" / f"tafflynos-{'nativ' if nativ else r['arch']}"
+    bau = BAU / "bau" / f"tafflynos-{nativ or r['arch']}"
     (bau / "pi").mkdir(parents=True, exist_ok=True)
     los("rsync", "-a", "--delete", "--exclude=o", "--exclude=*.o", "--exclude=*.d", f"{PI}/", f"{bau}/pi/")
     for n, wo in (("build-pi", pi.BAU), ("firmware", PI.parent / "firmware")):
         if wo.exists() and not (bau / n).exists():
             (bau / n).symlink_to(wo)
-    los("make", "-s", f"-j{KERNE}", f"LINUX={r['arch']}", *(["H3=1", "CIRCLEH3=../build-pi/circle-h3"] if nativ else []), "tafflynos", cwd=bau / "pi")
+    los("make", "-s", f"-j{KERNE}", f"LINUX={r['arch']}", *(["H3=1", "CIRCLEH3=../build-pi/circle-h3"] if nativ else []), *(["H616=1"] if nativ == "H616" else []), "tafflynos", cwd=bau / "pi")
     return bau / "pi/tafflynos"
 
 
@@ -246,8 +248,8 @@ def start_nativ(id_, r, z):
     (z / "start.its").write_text(f"""/dts-v1/;
 / {{ description = "TafflynOS"; #address-cells = <1>;
 images {{
- tafflynos {{ data = /incbin/("tafflynos.lzma"); type = "kernel"; arch = "arm"; os = "linux"; compression = "lzma"; load = <{r['ab']:#x}>; entry = <{r['ab']:#x}>; hash-1 {{ algo = "sha256"; }}; }};
- platine {{ data = /incbin/("platine.dtb"); type = "flat_dt"; arch = "arm"; compression = "none"; hash-1 {{ algo = "sha256"; }}; }};
+ tafflynos {{ data = /incbin/("tafflynos.lzma"); type = "kernel"; arch = "{r['arch']}"; os = "linux"; compression = "lzma"; load = <{r['ab']:#x}>; entry = <{r['ab']:#x}>; hash-1 {{ algo = "sha256"; }}; }};
+ platine {{ data = /incbin/("platine.dtb"); type = "flat_dt"; arch = "{r['arch']}"; compression = "none"; hash-1 {{ algo = "sha256"; }}; }};
 }};
 configurations {{ default = "a"; a {{ kernel = "tafflynos"; fdt = "platine"; }}; }};
 }};
@@ -266,7 +268,7 @@ def packe(von, nach):
 
 def lizenzen(r):
     t = (PI / "karte/Lizenzen.txt").read_text(encoding="utf-8")
-    quellen = [q for n, q in QUELLEN.items() if "nativ" not in r or n == "uboot"]
+    quellen = [q for n, q in QUELLEN.items() if "nativ" not in r or n == "uboot" or n == "tfa" and r["arch"] == "arm64"]
     t += "\n\nUnterbau für Banana Pi und Orange Pi. Alles unverändert, die Einstellungen (*.config, boot.cmd, bauen.py) liegen im Quelltext von TafflynOS unter linux/.\n"
     return t + "".join(f"- {was}: https://github.com/{repo}/tree/{stand}\n" for repo, stand, was in quellen) + ("" if "nativ" in r else "- wireless-regdb, ISC\n")
 
@@ -285,12 +287,13 @@ def main(wahl):
     (karte / "boot.cmd").write_text((HIER / "boot.cmd").read_text(encoding="utf-8").replace("@BOARD@", datei), encoding="utf-8")
     los("mkimage", "-A", r["arch"], "-O", "linux", "-T", "script", "-C", "none", "-d", karte / "boot.cmd", karte / "boot.scr")
     (karte / "Lizenzen.txt").write_text(lizenzen(r), encoding="utf-8")
-    if "nativ" in r:
+    funk = r["wlan"] or r.get("nativ") == "H3"
+    if r.get("nativ") == "H3":
         for n, daten in funkdateien().items():
             if "/brcm/" in n:
                 (karte / "firmware").mkdir(exist_ok=True)
                 (karte / "firmware" / n.rsplit("/", 1)[1]).write_bytes(daten)
-    if r["wlan"] or "nativ" in r:
+    if funk:
         for n in ("LICENCE.broadcom_bcm43xx", "LICENCE.cypress"):
             pi.hole(FUNK.replace("/brcm/", "/LICENSES/") + n, pi.BAU / "laden/firmware-linux" / n)
             shutil.copy(pi.BAU / "laden/firmware-linux" / n, karte / f"{n}.txt")

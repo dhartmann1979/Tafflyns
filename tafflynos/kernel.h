@@ -21,7 +21,7 @@
 #include <wlan/hostap/wpa_supplicant/wpasupplicant.h>
 #endif
 
-#define TAFFLYN_VERSION "0.5.63"
+#define TAFFLYN_VERSION "0.5.64"
 #define SD "SD:"
 #include "zustand.h"
 

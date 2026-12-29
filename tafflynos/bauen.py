@@ -12,6 +12,7 @@ MODELLE = {"1": "kernel.img", "3": "kernel8.img", "4": "kernel8-rpi4.img", "5": 
 CIRCLE = {m: BAU / f"circle{'' if m == '3' else f'-rpi{m}'}" for m in MODELLE}
 CIRCLE_STAND = "20bc3101116de089a9a6deb6d5d909725cbf26be"
 START = "https://raw.githubusercontent.com/raspberrypi/firmware/0641c5bf25d185d5bf25d8dcafd1da6dc8fdbf68/boot/"
+BLAU = "https://raw.githubusercontent.com/RPi-Distro/bluez-firmware/924fde7d1f0613d796e4512ac44ac33e4b91c4e3/"
 FUNK = "https://raw.githubusercontent.com/RPi-Distro/firmware-nonfree/c9d3ae6584ab79d19a4f94ccf701e888f9f87a53/debian/config/brcm80211/"
 MB = 1024 * 1024
 VORSATZ = {m: os.environ.get("PREFIX", "arm-none-eabi-") if m == "1" else os.environ.get("PREFIX64", "aarch64-linux-gnu-") for m in MODELLE}
@@ -109,6 +110,10 @@ def funk_lizenz(ziel):
     return "brcmfmac43430*, brcmfmac43455*: Cypress. brcmfmac43436*, brcmfmac43456*: Synaptics\n\n" + "\n".join(texte)
 
 
+def blau_lizenz(ziel):
+    return "BCM43430*.hcd, BCM4345*.hcd: Cypress\n\n" + re.search(r"^License: CYPRESS[^\n]*\n((?:[ \t].*\n)+)", ziel.read_text(), re.M)[0]
+
+
 def config_pruefen():
     """Beim Update tauscht TafflynOS darin kernel….img gegen kernel….neu, in einem einzigen Block der SD-Karte (aktualisieren.cpp)"""
     t = (HIER / "karte" / "config.txt").read_text()
@@ -157,8 +162,14 @@ def main():
             shutil.copy(f, karte / "firmware")
             if c == "43455":  # derselbe Inhalt, am Pi 5 fragt Circle nach diesem Namen
                 shutil.copy(f, karte / "firmware" / f"brcmfmac{c}-sdio.raspberrypi,5-model-b.{e}")
+    # Bluetooth im selben Chip (bluetoothchip.cpp). Ältere Karten holen sich das selbst (aktualisieren.cpp)
+    for c in ("BCM43430A1", "BCM43430B0", "BCM4345C0", "BCM4345C5"):
+        f = lade / "firmware" / f"{c}.hcd"
+        hole(BLAU + "debian/firmware/broadcom/" + f.name, f)
+        shutil.copy(f, karte / "firmware")
+    hole(BLAU + "debian/copyright", lade / "copyright-bluetooth")
     hole(FUNK.split("debian/")[0] + "debian/copyright", lade / "copyright")
-    (karte / "firmware" / "LIZENZ.txt").write_text(funk_lizenz(lade / "copyright"))
+    (karte / "firmware" / "LIZENZ.txt").write_text(funk_lizenz(lade / "copyright") + "\n" + blau_lizenz(lade / "copyright-bluetooth"))
     for f in MODELLE.values():
         shutil.copy(BAU / f, karte)
     shutil.copy(HIER / "karte" / "config.txt", karte)

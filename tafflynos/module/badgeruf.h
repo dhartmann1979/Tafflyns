@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
-// Spricht über die Funkbrücke mit runden Badges (tafflyn/badge_draht.hpp): suchen, Firmware aufspielen, das Tafflyn darauf lesen und pflegen.
+// Spricht mit runden Badges (tafflyn/badge_draht.hpp): suchen, Firmware aufspielen, das Tafflyn darauf lesen und pflegen.
 // Alles hier wartet, darum nur aus der Aufgabe in badgedienst.cpp rufen. Kennt weder Netz noch SD-Karte, prüfen mit pruefen_badge.sh
 #pragma once
 #include "badgeupdate.h"
@@ -8,8 +8,8 @@
 struct Badgeumwelt {
   uint32_t (*ms)();
   void (*schlaf)(unsigned ms);
-  void (*sende)(const uint8_t* d, unsigned n);              // Inhalt::Badge an die Brücke
-  bool (*brueckeDa)();
+  void (*sende)(const uint8_t* d, unsigned n);              // an den Funk: badgefunk.cpp, in TafflynOS Mini badge.cpp
+  bool (*funkDa)();                                         // kann dieser Rechner Bluetooth?
   void (*zufall)(uint8_t* z, unsigned n);
 };
 
@@ -28,11 +28,12 @@ class Badgeruf : Badgedraht {
     unsigned sn;
   };
 
-  explicit Badgeruf(const Badgeumwelt& u) : u_(u) {}
-  void empfangen(const uint8_t* d, unsigned n);             // von der Brücke, darf jederzeit kommen
+  explicit Badgeruf(const Badgeumwelt& u, uint8_t lauf = 0) : u_(u) { w_.lauf = lauf; }
+  uint8_t lauf() const { return w_.lauf; }                  // damit der nächste Badgeruf weiterzählt: Dieselbe Nummer hält der Funk für denselben Wunsch
+  void empfangen(const uint8_t* d, unsigned n);             // vom Funk, darf jederzeit kommen
 
   // Jeder Text ist ein Fehler für den Menschen, leer = hat geklappt
-  const char* suche(unsigned sekunden);
+  const char* suche(unsigned sekunden, const uint8_t* bis = nullptr);  // bis: nicht länger, wenn dieses Badge da ist
   unsigned funde(const Fund*& f) const { return f = f_, nf_; }
   const char* spiele(const Fund& f, const uint8_t* datei, unsigned n);
   uint8_t schritt() const { return schritt_; }              // 0 = verbindet, 1 = Lader, 2 = Firmware

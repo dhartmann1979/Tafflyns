@@ -1,6 +1,6 @@
 # TafflynOS
 
-Firmware für den **Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5** und den **Banana Pi M2 Zero**, ohne Linux darunter. Auf dem **Orange Pi Zero 2** läuft sie auf einem kleinen Linux-Kern. Sie startet in Sekunden und wird die Basis der [Tafflyns](https://github.com/dhartmann1979/Tafflyns).
+Firmware für den **Raspberry Pi Zero W, Zero 2 W, 3, 4 und 5**, den **Banana Pi M2 Zero** und den **Orange Pi Zero 2** (mit Netzwerkkabel), ohne Linux darunter. Sie startet in Sekunden und wird die Basis der [Tafflyns](https://github.com/dhartmann1979/Tafflyns).
 
 > **Vorschau.** Im Emulator geprüft, auf echten Geräten erst in Teilen.
 

@@ -42,6 +42,7 @@ private:
 	boolean SummenVomVorrat (const char *pFassung);	// dasselbe wie Summen, von der SD-Karte
 	boolean Summen (const char *pOrt, const char *pListe = "");		// SHA256SUMS.txt nach m_p, geprüft. FALSE: nicht da oder unecht
 	boolean VorratHolen (void);			// Firmware und Welt zu dieser Fassung auf die SD-Karte
+	boolean NachtraegeHolen (void);			// für den Bluetooth-Teil des Funkchips, siehe bluetoothchip.h
 	boolean TafflynsHolen (void);			// dasselbe für die Tafflyn-Geräte und TafflynOS Mini, die ein eigenes Release haben
 	static void TafflynsRaeumen (unsigned nBleibt);
 	boolean VonFrueher (const char *pName, const char *pOrdner, const u8 *pSoll);

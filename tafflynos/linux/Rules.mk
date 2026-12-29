@@ -7,14 +7,17 @@ else
 PREFIX ?= arm-linux-gnueabihf-
 ARCH = -DAARCH=32 -mcpu=cortex-a7 -marm -mfpu=neon-vfpv4 -mfloat-abi=hard
 endif
+# LXFUNK: WLAN läuft über lx_wlan_* in system.h statt über den Treiber aus Circle
 ifdef H3
 include h3/Rules.mk
+else
+LXFUNK = 1
 endif
 CC = $(PREFIX)gcc
 CPP = $(PREFIX)g++
 AR = $(PREFIX)ar
-INCLUDE += -I linux/ersatz $(if $(H3),,-I linux/funk) -I $(CIRCLE)/include -I $(CIRCLE)/addon
-DEFINE += -DTAFFLYN_LINUX -D__circle__=510101 -DRASPPI=3 -DSTDLIB_SUPPORT=1 -U__unix__ -U__linux__
+INCLUDE += -I linux/ersatz $(if $(LXFUNK),-I linux/funk) -I $(CIRCLE)/include -I $(CIRCLE)/addon
+DEFINE += -DTAFFLYN_LINUX $(if $(LXFUNK),-DTAFFLYN_LXFUNK) -D__circle__=510101 -DRASPPI=3 -DSTDLIB_SUPPORT=1 -U__unix__ -U__linux__
 CFLAGS += $(ARCH) -MMD -Wall -fsigned-char -g -ffunction-sections -fdata-sections -fno-stack-protector -U_FORTIFY_SOURCE $(DEFINE) $(INCLUDE) $(EXTRAINCLUDE) -O2
 CPPFLAGS += $(CFLAGS) -std=c++17 -fno-exceptions -fno-rtti -nostdinc++ -fno-threadsafe-statics
 CFLAGS += -ffreestanding

@@ -291,7 +291,6 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		G.nID = nID, G.nVersion = zahl (p + 4), G.nNeu = zahl (p + 8), G.nLage = p[12], G.nProzent = p[13], G.nGesehen = CTimer::Get ()->GetUptime ();
 		memcpy (G.Board, p + 14, n - 14), G.Board[n - 14] = 0;
 	}
-	else if (i == d::Inhalt::Badge) badgedienst::Empfangen (p, n);
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
@@ -717,12 +716,6 @@ boolean CBruecke::Funk (const u8 *p, unsigned n)
 	const unsigned l = m_Sitzung.sende (z, m_ID, d::Inhalt::FunkRaus, p, n);
 	Senden (z, l, m_IP);
 	return l > 0;
-}
-
-void CBruecke::Badge (const u8 *p, unsigned n)
-{
-	u8 z[d::kPaketMax];
-	if (m_Sitzung.offen ()) Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Badge, p, n), m_IP);
 }
 
 void CBruecke::Rueckweg (const d::Rueckweg *r)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
-// Bluetooth-Leitung zum runden Badge über die Funkbrücke, Inhalt::Badge in draht.hpp (docs/67-tafflyns-badge.md). TafflynOS führt das Gespräch
-// mit dem Badge, die Brücke reicht nur Bytes durch. Ohne Standardbibliothek und ohne Systemaufrufe, darum am PC prüfbar.
+// Zwischen Gespräch (pi/module/badgeruf.cpp) und Funk zum runden Badge (docs/67-tafflyns-badge.md): in TafflynOS module/badgefunk.cpp, in
+// TafflynOS Mini firmware/funkbruecke/main/badge.cpp, bis 0.5.63 über die Funkbrücke. Der Funk reicht nur Bytes durch. Ohne Standardbibliothek und ohne Systemaufrufe, darum am PC prüfbar.
 //
 //   Wunsch (Basis -> Brücke, jede Sekunde): was die Brücke tun soll. Bleibt er aus, schaltet sie Bluetooth wieder ab
 //   Lage (Brücke -> Basis, jede Sekunde und bei jeder Änderung), Fund (Brücke -> Basis, ein Badge in der Nähe)

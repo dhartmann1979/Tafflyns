@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Runde Badges (docs/67-tafflyns-badge.md): Ihre Tafflyns stehen auf der Startseite wie alle anderen, Suchen und Aufspielen unter Einstellungen (badge.js).
-// Circle kann auf dem Pi kein Bluetooth, darum funkt die Funkbrücke, und das Gespräch führt module/badgeruf.cpp.
+// Es funkt der eingebaute Funkchip (bluetoothchip.cpp, module/badgefunk.cpp), das Gespräch führt module/badgeruf.cpp.
 // Bluetooth läuft nur kurz: jede Minute vier Sekunden bei offener Startseite, sonst jede Viertelstunde, dazu solange jemand etwas tut
 #pragma once
 #include <circle/string.h>
@@ -10,7 +10,6 @@ namespace badgedienst
 {
 typedef boolean TFeld (const char *pForm, const char *pName, char *pZiel, unsigned nMax);
 void Starten (void);
-void Empfangen (const u8 *p, unsigned n);	// Inhalt::Badge von der Funkbrücke
 boolean SpieltAuf (void);			// jetzt nichts neu starten
 void Json (CString *pZiel);			// /badge-stand, hält die Verbindung am Leben
 const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// suchen, verbinden, aufspielen, einstellen, neustart, aus, trennen, schluessel, name, vergessen. Rückgabe: Fehler oder ""

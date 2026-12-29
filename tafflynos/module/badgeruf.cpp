@@ -7,12 +7,12 @@
 using namespace tafflyn::badge;
 using Lauf = tafflyn::badge::Stand;
 
-static const char kOhneBruecke[] = "Die Funkbrücke ist nicht verbunden.";
-static const char kAlteBruecke[] = "Die Funkbrücke antwortet nicht auf Bluetooth. Sie braucht die neue Firmware, die holt sie sich von selbst.";
+static const char kFunk[] = "Bluetooth startet auf der Basis nicht. Starte sie einmal neu.";
+static const char kOhneFunk[] = "Diese Basis hat kein eigenes Bluetooth.";
 static const char kAbgerissen[] = "Die Verbindung zum Badge ist abgerissen. Ist sein Bildschirm noch an?";
 static const char kStumm[] = "Das Badge antwortet nicht. Tippe es an, damit sein Bildschirm angeht.";
 
-// ---------------------------------------------------------------- Leitung zur Brücke
+// ---------------------------------------------------------------- Leitung zum Funk
 
 void Badgeruf::empfangen(const uint8_t* d, unsigned n) {
   if (!n) return;
@@ -74,7 +74,7 @@ bool Badgeruf::sende(const uint8_t* d, unsigned n) {
     }
     if (!verbunden()) return false;
     const unsigned k = n - i < je ? n - i : je;
-    size_t l;
+    size_t l = 0;
     const uint8_t* p = raus_.lege(d + i, k, u_.ms(), l);
     u_.sende(p, unsigned(l));
     i += k;
@@ -107,15 +107,19 @@ void Badgeruf::bisGetrennt(unsigned ms) {
 
 // ---------------------------------------------------------------- Suchen und Verbinden
 
-const char* Badgeruf::suche(unsigned sekunden) {
-  if (!u_.brueckeDa()) return kOhneBruecke;
+const char* Badgeruf::suche(unsigned sekunden, const uint8_t* bis) {
+  if (!u_.funkDa()) return kOhneFunk;
   nf_ = 0;
   wunsch(Was::Suchen, nullptr, Dienst::Update);
-  for (const uint32_t ab = u_.ms(); u_.ms() - ab < sekunden * 1000; u_.schlaf(50)) {
+  uint32_t um = 0, sucht = 0;                               // Der Funkchip braucht beim ersten Mal selbst ein paar Sekunden
+  for (const uint32_t ab = u_.ms(); um < sucht + sekunden * 1000 && um < 25000; u_.schlaf(50), um = u_.ms() - ab) {
     takt();
-    const uint32_t um = u_.ms() - ab;
-    if (l_.lauf == w_.lauf && l_.stand == Lauf::Gescheitert) return ruhe(), "Bluetooth startet auf der Funkbrücke nicht. Starte sie einmal neu.";
-    if (um > 6000 && l_.lauf != w_.lauf) return ruhe(), u_.brueckeDa() ? kAlteBruecke : kOhneBruecke;
+    if (l_.lauf != w_.lauf || l_.stand == Lauf::Aus) sucht = um;
+    if (l_.lauf == w_.lauf && l_.stand == Lauf::Gescheitert) return ruhe(), kFunk;
+    if (um > 6000 && l_.lauf != w_.lauf) return ruhe(), kFunk;
+    unsigned i = 0;
+    while (bis && i < nf_ && memcmp(f_[i].adresse, bis, 6)) ++i;
+    if (bis && i < nf_) break;
   }
   // Das stärkste zuerst
   for (unsigned i = 1; i < nf_; ++i)
@@ -123,24 +127,24 @@ const char* Badgeruf::suche(unsigned sekunden) {
   return "";
 }
 const char* Badgeruf::oeffne(const Fund& f, Dienst d) {
-  if (!u_.brueckeDa()) return kOhneBruecke;
+  if (!u_.funkDa()) return kOhneFunk;
   wunsch(Was::Verbinden, &f, d);
   for (const uint32_t ab = u_.ms(); u_.ms() - ab < 90000; u_.schlaf(20)) {
     takt();
     if (l_.lauf != w_.lauf) {
-      if (u_.ms() - ab > 8000) return u_.brueckeDa() ? kAlteBruecke : kOhneBruecke;
+      if (u_.ms() - ab > 8000) return kFunk;
       continue;
     }
     if (l_.stand == Lauf::Verbunden) return "";
     if (l_.stand == Lauf::Getrennt) return kAbgerissen;
     if (l_.stand == Lauf::Gescheitert)
       switch (l_.grund) {
-        case Grund::Funk: return "Bluetooth startet auf der Funkbrücke nicht. Starte sie einmal neu.";
+        case Grund::Funk: return kFunk;
         case Grund::FalscherDienst: return "Dieses Gerät ist kein passendes Badge.";
-        case Grund::Kopplung: return "Das Badge lässt die Funkbrücke nicht heran. Schalte es aus und wieder ein.";
-        default: return "Die Verbindung zum Badge kam nicht zustande. Tippe es an, damit sein Bildschirm angeht, und leg es näher an die Funkbrücke.";
+        case Grund::Kopplung: return "Das Badge lässt die Basis nicht heran. Schalte es aus und wieder ein.";
+        default: return "Die Verbindung zum Badge kam nicht zustande. Tippe es an, damit sein Bildschirm angeht, und leg es näher an die Basis.";
       }
-    if (u_.ms() - lageMs_ > 10000) return kOhneBruecke;
+    if (u_.ms() - lageMs_ > 10000) return kFunk;
   }
   return "Die Verbindung zum Badge kam nicht zustande.";
 }
@@ -190,7 +194,7 @@ const char* Badgeruf::spiele(const Fund& ziel, const uint8_t* datei, unsigned n)
     if (e == Badgeupdate::Abgelehnt) return text_;
   }
   const size_t k = strlen(text_);
-  snprintf(text_ + k, sizeof text_ - k, " Es wartet jetzt auf den Rest der Firmware. Leg es dicht an die Funkbrücke, such es neu und spiel noch einmal auf.");
+  snprintf(text_ + k, sizeof text_ - k, " Es wartet jetzt auf den Rest der Firmware. Leg es dicht an die Basis, such es neu und spiel noch einmal auf.");
   return text_;
 }
 

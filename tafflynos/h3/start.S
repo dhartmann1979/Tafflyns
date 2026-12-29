@@ -9,6 +9,9 @@
 	.arm
 	.section .init, "ax"
 	.globl	_start
+#ifdef H616
+	.incbin	"h3/o/start64.bin"
+#endif
 _start:
 	cpsid	aif
 	mov	r8, r2

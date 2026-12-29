@@ -57,7 +57,6 @@ public:
 	u32 MoechteAusziehen (void) const;	// am Gerät wurde Ja gesagt. 0 = niemand
 	void Ausgezogen (u32 nTafflyn, u8 nAbStufe);	// auf dem Gerät lebt es nicht mehr. Ein neues Ei dort darf bleiben
 	boolean Funk (const u8 *p, unsigned n);		// ein Paket über die Brücke in den Funk
-	void Badge (const u8 *p, unsigned n);		// Bluetooth zum runden Badge (badgedienst.cpp)
 	void Rueckweg (const tafflyn::draht::Rueckweg *r);	// wer aus Tafflyns Welt auf ein leeres Gerät möchte, 0 = niemand
 	void Koffer (u32 nKennung, u32 nStelle, u32 nFassung, const u8 *p, unsigned n);
 	const char *Aufnehmen (u32 nID);		// ein neues Gerät ohne WLAN, die Brücke gibt ihm ihres

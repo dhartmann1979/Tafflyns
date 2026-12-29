@@ -106,7 +106,7 @@ void Suchen (CBcm4343Device *pFunk)
 	s_n = 0;
 #ifdef TAFFLYN_EMULATOR
 	Dazu ("Nachbar 5", 9, -71, WPA2); Dazu ("FRITZ!Box 7590 <Büro>", 22, -48, WPA2); Dazu ("Gast", 4, -80, Offen); Dazu ("Neuer Router", 12, -60, NurWPA3); Dazu ("Weit weg", 8, -89, WPA2);
-#elif defined TAFFLYN_LINUX && !defined TAFFLYN_NATIV
+#elif defined TAFFLYN_LXFUNK
 	lx_wlan_suchen ([] (const char *p, unsigned n, int nStark, int nArt, void *) { if (Lesbar ((const u8 *) p, n)) Dazu (p, n, nStark, (TArt) nArt); }, 0, [] (unsigned n) { CScheduler::Get ()->MsSleep (n); });
 #else
 	static u8 s_Puffer[FRAME_BUFFER_SIZE];

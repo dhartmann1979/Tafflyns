@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
-// Register des Allwinner H3 und die Treiber untereinander
+// Register des Allwinner H3 (Banana Pi M2 Zero) und H616 (Orange Pi Zero 2, mit -DH616) und die Treiber untereinander
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -7,13 +7,31 @@
 extern "C" {
 #endif
 #define R32(a) (*(volatile uint32_t *) (uintptr_t) (a))
+#ifdef H616
+#define CCU 0x03001000u		// Takte und Rücksetzleitungen
+#define PIO 0x0300b000u		// Anschlüsse PA bis PI
+#define ZEITGEBER 0x03009000u
+#define GICD 0x03021000u
+#define GICC 0x03022000u
+#define SYSCON 0x03000000u
+#define SID 0x03006200u
+#define UART 0x05000000u
+#define SDMMC 0x04020000u
+#define EMAC 0x05020000u
+enum { IrqTakt = 27, IrqUhr = 30, IrqNetz = 46, IrqFunk = 68 };	// IrqTakt: die zweite Uhr des Prozessors
+#else
 #define CCU 0x01c20000u		// Takte und Rücksetzleitungen
 #define PIO 0x01c20800u		// Anschlüsse PA bis PG
 #define R_PIO 0x01f02c00u	// Anschluss PL
 #define ZEITGEBER 0x01c20c00u
 #define GICD 0x01c81000u
 #define GICC 0x01c82000u
+#define SID 0x01c14200u
+#define UART 0x01c28000u
+#define SDMMC 0x01c0f000u
+#define EMAC 0x01c30000u
 enum { IrqUhr = 30, IrqZeitgeber = 50, IrqFunk = 93, IrqNetz = 114 };
+#endif
 static inline void riegel (void) { __asm volatile ("dsb" ::: "memory"); }
 static inline void setze (uint32_t a, uint32_t weg, uint32_t dazu) { R32 (a) = (R32 (a) & ~weg) | dazu; }
 
@@ -40,6 +58,10 @@ int netz_beginne (unsigned char mac[6]);
 int netz_verbunden (void);
 int netz_senden (const void *p, unsigned n);
 int netz_lesen (void *p, unsigned n);
+
+void h3_waerme (void);						// der Fühler im Chip, je Chip anders
+void h3_takt_beginne (void);
+void h3_aus (void);						// Strom weg, kehrt nur zurück, wenn es nicht geht
 
 extern volatile int h3_funk_wach;				// Funkchip hat sich gemeldet
 #ifdef __cplusplus

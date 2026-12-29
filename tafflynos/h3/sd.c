@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
-// Die SD-Anschlüsse des Allwinner H3. Einer liest die Speicherkarte, am anderen hängt der Funkchip
+// Die SD-Anschlüsse des Allwinner H3 und H616. Einer liest die Speicherkarte, am anderen hängt der Funkchip
 #include "h3.h"
 #include "../linux/system.h"
 #include <string.h>
 
-enum { GCTRL = 0x00, CLKCR = 0x04, TMOUT = 0x08, WIDTH = 0x0C, BLKSZ = 0x10, BYTES = 0x14, CMD = 0x18, ARG = 0x1C, RESP = 0x20, IMASK = 0x30, RINT = 0x38, STATUS = 0x3C, FIFO = 0x200 };
+enum { GCTRL = 0x00, CLKCR = 0x04, TMOUT = 0x08, WIDTH = 0x0C, BLKSZ = 0x10, BYTES = 0x14, CMD = 0x18, ARG = 0x1C, RESP = 0x20, IMASK = 0x30, RINT = 0x38, STATUS = 0x3C, NEUART = 0x5C, ABTAST = 0x144, FIFO = 0x200 };
 enum { FERTIG = 1 << 2, DATENENDE = 1 << 3, STOPPENDE = 1 << 14, FUNK = 1 << 16, FEHLER = 0xBFC2 };
-static uint32_t basis (int n) { return 0x01c0f000u + n * 0x1000u; }
+static uint32_t basis (int n) { return SDMMC + n * 0x1000u; }
+#ifdef H616
+#define MODUL(n) (CCU + 0x830 + 4 * (n))
+#else
+#define MODUL(n) (CCU + 0x88 + 4 * (n))
+#endif
 #define REG(o) R32 (basis (n) + (o))
 static int bis (volatile uint32_t *p, uint32_t maske, uint32_t soll, unsigned us)
 {
@@ -23,12 +28,18 @@ static int neutakt (int n)
 }
 void sd_beginne (int n)
 {
+#ifdef H616
+	setze (CCU + 0x84C, 1u << (16 + n), 1u << n);
+	h3_warte (20);
+	setze (CCU + 0x84C, 0, 1u << (16 + n));
+#else
 	setze (CCU + 0x60, 0, 1u << (8 + n));
 	setze (CCU + 0x2C0, 1u << (8 + n), 0);
 	h3_warte (20);
 	setze (CCU + 0x2C0, 0, 1u << (8 + n));
+#endif
 	for (int i = 0; i < 6; i++) h3_stift (PIO, n ? 6 : 5, i, 2, 1);	// PG oder PF
-	R32 (CCU + 0x88 + 4 * n) = 1u << 31;				// 24 MHz
+	R32 (MODUL (n)) = 1u << 31;					// 24 MHz
 	REG (GCTRL) = 7;
 	bis (&REG (GCTRL), 7, 0, 100000);
 	REG (TMOUT) = 0xFFFFFF40;
@@ -39,14 +50,29 @@ void sd_beginne (int n)
 }
 int sd_takt (int n, unsigned hz)
 {
+#ifdef H616
+	// Der H616 stimmt sich selbst ab, dafür nur die neue Art zu zählen einschalten. Beim Umstellen sieht er auf Leitung 0 nicht hin (Bit 31)
+	REG (CLKCR) = (REG (CLKCR) & ~(1u << 16)) | 1u << 31;
+	if (!neutakt (n)) return 0;
+	unsigned quelle = hz <= 400000 ? 12000000 : 600000000, teiler = (quelle + hz - 1) / hz, halb = 0;	// hinter jeder Quelle steckt noch ein fester Teiler durch 2
+	while (teiler > 16) teiler = (teiler + 1) / 2, halb++;
+	R32 (MODUL (n)) = 1u << 31 | (quelle > 24000000 ? 1u << 24 : 0) | halb << 8 | (teiler - 1);
+	REG (NEUART) |= 1u << 31;
+	REG (ABTAST) = 1 << 7;
+	REG (CLKCR) = (REG (CLKCR) & ~0xFFu) | 1u << 16 | 1u << 31;
+	const int gut = neutakt (n);
+	REG (CLKCR) &= ~(1u << 31);
+	return gut;
+#else
 	REG (CLKCR) &= ~(1u << 16);
 	if (!neutakt (n)) return 0;
 	unsigned quelle = hz <= 24000000 ? 24000000 : 600000000, teiler = (quelle + hz - 1) / hz, halb = 0;
 	while (teiler > 16) teiler = (teiler + 1) / 2, halb++;
 	const unsigned aus = hz <= 25000000 ? 0 : 3, ein = hz <= 400000 ? 0 : hz <= 25000000 ? 5 : 4;	// Verzögerungen der Leitungen, Werte aus dem Handbuch von Allwinner
-	R32 (CCU + 0x88 + 4 * n) = 1u << 31 | (quelle > 24000000 ? 1u << 24 : 0) | ein << 20 | halb << 16 | aus << 8 | (teiler - 1);
+	R32 (MODUL (n)) = 1u << 31 | (quelle > 24000000 ? 1u << 24 : 0) | ein << 20 | halb << 16 | aus << 8 | (teiler - 1);
 	REG (CLKCR) = (REG (CLKCR) & ~0xFFu) | 1u << 16;
 	return neutakt (n);
+#endif
 }
 void sd_breite (int n, int vier) { REG (WIDTH) = vier ? 1 : 0; }
 

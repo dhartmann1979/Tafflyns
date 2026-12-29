@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "aktualisieren.h"
 #include "badgedienst.h"
+#include "bluetoothchip.h"
 #include "bruecke.h"
 #include "datenbank.h"
 #include "einstellung.h"
@@ -34,7 +35,7 @@
 #endif
 
 #ifdef TAFFLYN_LINUX		// pi/linux: der ganze Unterbau in einer Datei, das Startprogramm (boot.cmd) liest dieselben beiden Textdateien
-#if AARCH == 64
+#if AARCH == 64 || defined TAFFLYN_H616
 #define KERNEL "orangepi-zero2"
 #else
 #define KERNEL "bananapi-m2-zero"
@@ -203,7 +204,8 @@ void CAktualisierung::Run (void)
 	unsigned nFehl = 0, nLetzt = 0, nStunde = 0;
 	u8 z;
 	ZufallsBytes (&z, 1);
-	unsigned nVorrat = 0, nTafflyns = 0;
+	unsigned nVorrat = 0, nTafflyns = 0, nNachtrag = 0;
+	boolean bNachtrag = FALSE;
 	const unsigned nVersatz = z % 60;	// damit nicht alle im selben Moment fragen
 	while (1)
 	{
@@ -213,6 +215,12 @@ void CAktualisierung::Run (void)
 		if (m_bZurueck) { Zurueckgehen (); continue; }
 		if (m_bRaeumen) m_bRaeumen = FALSE, Aufraeumen (FALSE);
 		if (!nUhr) continue;			// ohne Uhrzeit lässt sich kein Zertifikat prüfen
+		if (!bNachtrag && nUp >= nNachtrag && nUp >= 20)
+		{
+			nNachtrag = nUp + 300;
+			bNachtrag = MitPuffer (&CAktualisierung::NachtraegeHolen);
+			continue;
+		}
 		if (m_Vorrat != Da && nUp >= nVorrat && nUp >= UPDATE_NACH_START / 2 && (einstellung::Auto () || s_Stand.v == Version (TAFFLYN_VERSION)))
 		{
 			nVorrat = nUp + 900;
@@ -457,6 +465,26 @@ static boolean BadgeDa (const char *pOrdner)
 	while (!bDa && f_readdir (&D, &I) == FR_OK && I.fname[0]) bDa = !strncmp (I.fname, "Tafflyns-Badge-BG02-v", 21);
 	f_closedir (&D);
 	return bDa;
+}
+// Beim Hersteller des Rechners, fester Stand und feste Prüfsumme. Rund 200 KB, einmal je SD-Karte
+#define NACHTRAG "https://raw.githubusercontent.com/RPi-Distro/bluez-firmware/924fde7d1f0613d796e4512ac44ac33e4b91c4e3/debian/firmware/broadcom/"
+boolean CAktualisierung::NachtraegeHolen (void)
+{
+	unsigned n;
+	for (const bluetoothchip::TDatei *D = bluetoothchip::Dateien (&n); n--; D++)
+	{
+		CString Pfad (SD "/firmware/"), Neu (SD "/firmware/nachtrag.neu"), Url (NACHTRAG);
+		Pfad.Append (D->pName), Pfad.Append (".hcd"), Url.Append (D->pName), Url.Append (".hcd");
+		FILINFO I;
+		if (f_stat (Pfad, &I) == FR_OK) continue;
+		f_mkdir (SD "/firmware");
+		u8 Soll[32], s[32];
+		if (Holen (Url, 60000) != 200 || !AusHex (D->pSumme, Soll, 32)) return FALSE;
+		Summe (m_p, m_n, s);
+		if (memcmp (s, Soll, 32) || !DateiSchreiben (Neu, m_p, m_n) || f_rename (Neu, Pfad) != FR_OK) return FALSE;
+		CLogger::Get ()->Write (Von, LogNotice, "Nachtrag %s fuer Bluetooth liegt bereit", D->pName);
+	}
+	return TRUE;
 }
 // Das neueste Release der Geräte. TRUE: Es liegt ganz auf der Karte, oder dort ist kein Platz dafür
 boolean CAktualisierung::TafflynsHolen (void)

@@ -163,7 +163,7 @@ boolean CLinuxNetz::SendFrame (const void *p, unsigned n) { return lx_netz_sende
 boolean CLinuxNetz::ReceiveFrame (void *p, unsigned *pLaenge) { return (*pLaenge = lx_netz_lesen (m_nNr, p, FRAME_BUFFER_SIZE)) > 0; }
 boolean CLinuxNetz::IsLinkUp (void) { return m_nNr >= 0 && lx_netz_verbunden (m_nNr); }
 
-#ifndef TAFFLYN_NATIV	// dort treibt Circle den Funkchip selbst
+#ifdef TAFFLYN_LXFUNK	// sonst treibt Circle den Funkchip selbst
 boolean CBcm4343Device::Initialize (void) { return CLinuxNetz::Initialize (); }
 boolean CBcm4343Device::Control (const char *pFormat, ...)
 {
@@ -270,7 +270,7 @@ void TafflynRuhe (unsigned nHoechstens)				// Mikrosekunden
 	}
 	while (s_nWecker && !s_Wecker[s_nWecker - 1].p) s_nWecker--;
 	if (nHoechstens) lx_warten (nHoechstens);
-#ifdef TAFFLYN_NATIV
+#ifndef TAFFLYN_LXFUNK
 	h3_geweckt ();
 #endif
 }

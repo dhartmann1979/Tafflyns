@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "badgedienst.h"
 #include "aktualisieren.h"
+#include "bluetoothchip.h"
 #include "bruecke.h"
 #include "module/badgedatei.h"
+#include "module/badgefunk.h"
 #include "module/badgeruf.h"
 #include "module/wetter.h"
 #include "zustand.h"
@@ -39,6 +41,24 @@ struct TBuch { u32 nMagisch, nZahl; TBekannt B[KENNEN]; };
 struct TFern { unsigned nNr, nSeit; u32 nID; u8 nArt, nLage; boolean bFertig; const char *pText; };	// Lagen wie CBruecke::FernFertig
 
 static uint32_t Ms (void) { return CTimer::GetClockTicks64 () / 1000; }
+
+static Badgefunk *s_pFunk;		// 0 = kein Bluetooth in diesem Rechner
+static void VomFunk (const uint8_t *p, unsigned n);
+// Bedient den Funkchip. Eigene Aufgabe, denn der Badgeruf wartet in seiner auf Antworten
+class CBadgefunk : public CTask
+{
+public:
+	CBadgefunk (void) : CTask (0x8000) { SetName ("bluetooth"); }
+	void Run (void) override
+	{
+		for (unsigned i = 0; ; i++)
+		{
+			s_pFunk->lauf ();
+			if (i % 200 == 0 && bluetoothchip::NachtragNeu ()) s_pFunk->neustart ();
+			CScheduler::Get ()->MsSleep (s_pFunk->ruht () ? 50 : 5);
+		}
+	}
+};
 
 class CBadge : public CTask
 {
@@ -79,8 +99,8 @@ private:
 	void Fernauftrag (TFern &F);
 	static Badgeumwelt Umwelt (void)
 	{
-		return {Ms, [] (unsigned n) { CScheduler::Get ()->MsSleep (n); }, [] (const uint8_t *p, unsigned n) { if (CBruecke::Get ()) CBruecke::Get ()->Badge (p, n); },
-			[] () -> bool { return CBruecke::Get () && CBruecke::Get ()->Offen (); }, [] (uint8_t *p, unsigned n) { ZufallsBytes (p, n); }};
+		return {Ms, [] (unsigned n) { CScheduler::Get ()->MsSleep (n); }, [] (const uint8_t *p, unsigned n) { if (s_pFunk) s_pFunk->empfangen (p, n); },
+			[] () -> bool { return s_pFunk != 0; }, [] (uint8_t *p, unsigned n) { ZufallsBytes (p, n); }};
 	}
 };
 static CBadge *s_p;
@@ -174,7 +194,7 @@ void CBadge::Merken (void)
 	memcpy (B->Stand, S.s, B->nStand);
 	m_bBuchNeu = TRUE;
 }
-// Von selbst nach den bekannten Badges sehen. Solange die Brücke Bluetooth macht, hört sie die Tafflyns schlechter, darum kurz und selten
+// Von selbst nach den bekannten Badges sehen. WLAN und Bluetooth teilen sich eine Antenne, darum kurz und selten
 void CBadge::Schauen (void)
 {
 	m_nGeschaut = CTimer::Get ()->GetUptime ();
@@ -194,7 +214,7 @@ void CBadge::Fernauftrag (TFern &F)
 {
 	static const char *const Text[] = {"", "lässt es sich schmecken", "mag das Obst", "knabbert zufrieden", "ist wieder sauber", "hatte Spaß", "genießt das", "hat die Medizin genommen", "macht die Augen zu", "ist wach"};
 	const TBekannt *B = Kennt (F.nID);
-	F.nLage = 2, F.pText = "Das Badge ruht. Tippe es an oder steck es ans Ladekabel, dicht bei der Funkbrücke.";
+	F.nLage = 2, F.pText = "Das Badge ruht. Tippe es an oder steck es ans Ladekabel, dicht bei der Basis.";
 	if (B && m_Lage == Verbunden && !memcmp (m_Adresse, B->Adresse, 6) && m_Ruf.verbunden ())
 	{
 		bool bGing = false;
@@ -229,7 +249,7 @@ void CBadge::Run (void)
 			{
 				const TBekannt *B = Kennt (m_nEilig);
 				const boolean bDa = B && m_Lage == Verbunden && !memcmp (m_Adresse, B->Adresse, 6);
-				if (B && !bDa && CBruecke::Get () && CBruecke::Get ()->Offen ())
+				if (B && !bDa && s_pFunk)
 				{
 					if (m_Lage == Verbunden) m_Ruf.ruhe (), m_Lage = Ruhe;
 					const u32 nID = m_nEilig;
@@ -249,7 +269,7 @@ void CBadge::Run (void)
 			if (m_Lage != Verbunden)
 			{
 				const boolean bOffen = m_nSeite && t - m_nSeite < OFFEN;
-				if (m_Buch.nZahl && t > 60 && (!m_nGefragt || t - m_nGefragt > OFFEN) && t - m_nGeschaut > (bOffen ? SCHAU : SCHAU_ALLEIN) && CBruecke::Get () && CBruecke::Get ()->FunkFrei ()) Schauen ();
+				if (m_Buch.nZahl && t > 60 && (!m_nGefragt || t - m_nGefragt > OFFEN) && t - m_nGeschaut > (bOffen ? SCHAU : SCHAU_ALLEIN) && s_pFunk) Schauen ();
 				continue;
 			}
 			if (t - m_nGefragt > OFFEN && t > m_nHalten) { m_Ruf.ruhe (), m_Lage = Ruhe; continue; }
@@ -270,7 +290,7 @@ void CBadge::Run (void)
 			break;
 		case Verbinden: {
 			if (!f && Kennt (m_Adresse)) m_Lage = Verbindet, m_Ruf.suche (8), f = Gemeint ();	// aus der Liste „Deine Badges“
-			if (!f) { Sag ("Das Badge ruht oder ist zu weit weg. Tippe es an oder steck es ans Ladekabel, dicht bei der Funkbrücke."); m_Ruf.ruhe (), m_Lage = Ruhe; break; }
+			if (!f) { Sag ("Das Badge ruht oder ist zu weit weg. Tippe es an oder steck es ans Ladekabel, dicht bei der Basis."); m_Ruf.ruhe (), m_Lage = Ruhe; break; }
 			Sag (Oeffnen (f));
 			m_nGesichert = 0;
 			break; }
@@ -311,10 +331,14 @@ void CBadge::Run (void)
 	}
 }
 
-// ---------------------------------------------------------------- für web.cpp und bruecke.cpp
+// ---------------------------------------------------------------- für web.cpp und bruecke.cpp (Startseite)
 
-void Starten (void) { s_p = new CBadge; }
-void Empfangen (const u8 *p, unsigned n) { if (s_p) s_p->m_Ruf.empfangen (p, n); }
+static void VomFunk (const uint8_t *p, unsigned n) { if (s_p) s_p->m_Ruf.empfangen (p, n); }
+void Starten (void)
+{
+	if (bluetoothchip::Da ()) s_pFunk = new Badgefunk (bluetoothchip::Umwelt (), VomFunk), new CBadgefunk;
+	s_p = new CBadge;
+}
 boolean SpieltAuf (void) { return s_p && (s_p->m_Lage == SpieltEsAuf || s_p->m_Auftrag == Aufspielen); }
 
 static unsigned Her (const TBekannt &B)
@@ -338,7 +362,7 @@ void Json (CString *pZiel)
 		const TLage L = !bNeu || B.m_Lage != Ruhe ? B.m_Lage : B.m_Auftrag == Suchen ? Sucht : B.m_Auftrag == Verbinden ? Verbindet : SpieltEsAuf;
 		CString T;
 		T.Format ("\"lage\":%u,\"schritt\":%u,\"prozent\":%u,\"tut\":%s,\"bruecke\":%s,\"schluessel\":%s,\"firmware\":\"%s\",\"an\":\"", (unsigned) L, B.m_Ruf.schritt (), B.m_Ruf.prozent (),
-			B.m_Auftrag ? "true" : "false", CBruecke::Get () && CBruecke::Get ()->Offen () ? "true" : "false", B.m_bSchluessel ? "true" : "false", (const char *) B.m_Fassung);
+			B.m_Auftrag ? "true" : "false", s_pFunk ? "true" : "false", B.m_bSchluessel ? "true" : "false", (const char *) B.m_Fassung);
 		pZiel->Append (T);
 		Hex (pZiel, B.m_Adresse, 6);
 		pZiel->Append ("\",\"fehler\":"), JsonText (pZiel, B.m_Fehler);

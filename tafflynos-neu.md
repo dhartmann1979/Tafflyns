@@ -1,8 +1,8 @@
-0.5.50
+0.5.51
 **Neu**
 
-- **Mehrere TafflynOS halten sich gleich,** zum Beispiel zu Hause und im Ferienhaus. Beide Basen haben dann die Stände aller Tafflyns und dieselben Zeitungen. Jedes Tafflyn lebt weiterhin nur an einem Ort.
-- **Verbinden mit einem Code:** unter System → Abgleich → Andere Basen. Ab Werk ist das aus.
-- **Im Heimnetz** finden sich die Basen von selbst. **Auf Entfernung** geht es über einen MQTT-Server, den aus dem Funkland oder einen eigenen. Der Server sieht nur Verschlüsseltes, und den Standort geben die Basen nur im Heimnetz weiter.
+- **Module aufgeräumt.** Deine eingeschalteten Module stehen jetzt oben, alle weiteren darunter in drei kurzen Listen: ohne Zusatzgeräte, mit Geräten zu Hause und mit Funk.
+- **Selbst anordnen:** auf „Anordnen“ tippen und ziehen, mit Maus, Finger oder Pfeiltasten. „Zurücksetzen“ stellt die Vorgabe wieder her.
+- **Karten unter „Ansehen“** für Wetter, Feste, Flugzeuge, Zeitung und Radio lassen sich genauso verschieben oder automatisch sortieren, damit wenig Platz leer bleibt. Computer und Handy merken sich je eine eigene Ordnung.
 
-Im Emulator mit zwei Basen geprüft, an einem echten Raspberry Pi noch nicht.
+Im Browser geprüft, an einem echten Raspberry Pi noch nicht.

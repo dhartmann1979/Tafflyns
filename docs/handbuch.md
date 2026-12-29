@@ -2,7 +2,7 @@
 
 ![Tafflyns: kleine Wesen mit eigenem Kopf](bilder/marke/tafflyns.png)
 
-> Stand: **Tafflyns 1.17.1** und **TafflynOS 0.5.39** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
+> Stand: **Tafflyns 1.17.1** und **TafflynOS 0.5.46** · Die runden Bilder sind **echte Screenshots der Firmware**, aufgenommen am PC (derselbe Code wie auf dem Gerät, 30 Tage im Zeitraffer). Auf echter Hardware laufen bisher T-Embed, T-Deck Plus, die einfache Basis und TafflynOS auf einem Raspberry Pi 4 mit Funkbrücke. Alles andere ist am PC geprüft, was das heißt, steht jeweils dabei. Ausprobieren kannst du alles schon jetzt mit der [Tafflyns-App](#14-tafflyns-app-ausprobieren-ohne-hardware).
 
 **Schnell zum Ziel**
 
@@ -46,7 +46,7 @@ Dein Tafflyn ist ein kleines Wesen, das in deiner Hand lebt. Es schlüpft aus ei
 
 <img src="bilder/firmware/name_1.png" width="200"> <img src="bilder/firmware/name_2.png" width="200"> <img src="bilder/firmware/name_3.png" width="200">
 
-*So sehen gewürfelte Eier in der Firmware aus (16 zufällige Eier, echte Screenshots):*
+*So sehen gewürfelte Eier aus (zufällig gewürfelt, von der App gezeichnet):*
 
 <img src="bilder/firmware/eier.png" width="100%">
 
@@ -205,7 +205,9 @@ Seit Version 1.5.0 steckt in vielen Eiern noch jemand anderes: Feuer-, Eis-, Was
 
 Ab Version 1.10.0 siehst du dein Tafflyn in der App als echten Körper mit Fell, Schuppen, Federn und Kleidung, am PC und auf dem Handy. Es ist dasselbe Tafflyn mit denselben Genen, Farben und Mustern. Ist dein Rechner oder Handy zu langsam, wird das Bild von selbst etwas weicher, damit es flüssig bleibt.
 
-Ab Version 1.11.0 gilt das auch für das runde Gerät, das T-Deck und das T-Embed. Nach dem Einschalten siehst du dort erst kurz die gezeichnete Fassung, bis der Körper fertig gerechnet ist. Eier bleiben gezeichnet, ebenso die Tafflyns auf allen anderen Boards. Stürzt das Gerät zweimal ab, zeigt es von selbst wieder die gezeichnete Fassung, bis du es ganz ausschaltest.
+Ab Version 1.11.0 gilt das auch für das runde Gerät, das T-Deck und das T-Embed. Nach dem Einschalten siehst du dort erst kurz die gezeichnete Fassung, bis der Körper fertig gerechnet ist. Auf allen anderen Boards bleiben die Tafflyns gezeichnet. Stürzt das Gerät zweimal ab, zeigt es von selbst wieder die gezeichnete Fassung, bis du es ganz ausschaltest.
+
+Ab Version 1.18.0 sind auch die **Eier** räumlich, überall dort, wo die Tafflyns es sind. Die Schale zeigt, was darin steckt: Schuppen, Fell, Kristall oder Glut. Das Ei wendet sich langsam hin und her, so siehst du mehr vom Muster. Kurz vor dem Schlupf bekommt es Risse, erst einen, dann mehr, und zuletzt leuchtet es golden heraus.
 
 Ab Version 1.16.0 sind auf diesen drei Geräten auch die kleinen Ansichten räumlich und bewegt: Freunde-Radar, Freundesliste, Sammelkarten, Karte, Tagebuch und Menü. Alle Wesen haben weichere Kanten. Fasst du das Gerät eine halbe Minute nicht an, stehen die Kleinen auf ruhigen Seiten fast still, das spart Akku. Sind sehr viele Freunde da, bleiben einige gezeichnet, je nach freiem Speicher.
 
@@ -435,14 +437,14 @@ Beim ersten Start fragt die App, womit du anfangen möchtest. Wechseln kannst du
 - **App-Modus:** Dein Tafflyn lebt in der App oder auf einem Gerät am USB-Kabel.
 - **Basis-Modus:** Die App zeigt deine Basis, einen Raspberry Pi mit TafflynOS, mit allen Seiten und Funktionen: Übersicht, Tafflyns Welt, Funkland, Musik und System. [Mehr dazu](#der-basis-modus). Für die bisherige Basis mit ESP32 gibt es weiter **Andere Basen** und **HomeStation** in den **Einstellungen**.
 
-Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Pflege** (Zustand, Charakter) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Familie, Entdeckungen, Lebensraum). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst. Am Handy blätterst du auch mit einem Wisch zur Seite durch die Reiter.
+Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Pflege** (Zustand, Charakter) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Familie, Entdeckungen, Lebensraum) · **Draußen** (Tafflyns Welt, Himmel, Zeitung, Radio). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst. Am Handy blätterst du auch mit einem Wisch zur Seite durch die Reiter.
 
 **Alles Übrige steht unter Einstellungen in einer Liste.** Oben suchst du, zum Beispiel nach „Hunger“ oder „Kanal“. Unter jedem Punkt steht klein, was gerade gilt, und ein farbiger Punkt zeigt, wo etwas auf dich wartet, zum Beispiel ein Update.
 
 | Gruppe | Was dort ist |
 |---|---|
 | **Name deines Tafflyns** | Schlaf und Tempo. Am PC auch Ton und Mikrofon, Bildschirm, Funk, Entwicklungstempo zum Ausprobieren, Übertragen und Zurücksetzen. Bei mehreren Tafflyns wählst du daneben, um wessen Einstellungen es geht |
-| **App** | Aussehen, mit oder ohne Basis, Updates, Über die App. Am PC auch Im Hintergrund, Bildschirmschoner, Bewegter Hintergrund und Berechtigungen, am Handy Ton und Mikrofon sowie Bescheid sagen und Besuch |
+| **App** | Aussehen, mit oder ohne Basis, Ort und Internet, Updates, Über die App. Am PC auch Im Hintergrund, Bildschirmschoner, Bewegter Hintergrund und Berechtigungen, am Handy Ton und Mikrofon sowie Bescheid sagen und Besuch |
 | **Geräte und Technik** | Umziehen, Andere Basen, Protokoll. Am PC auch Flashen und HomeStation, am Handy die Uhr |
 
 | | |
@@ -457,6 +459,36 @@ Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du
 | ![Zeitraffer](bilder/app/zeit.png) **Zeit:** Zeitraffer und Vorspulen öffnen sich mit einem Klick auf die Uhr. | ![Familie](bilder/familie/dunkel.png) **Familie:** der Stammbaum mit Eltern, Geschwistern und Kindern ([Kapitel 9](#nachwuchs-und-familie)). |
 
 <img src="bilder/app/zustand-handy.png" width="240"> <img src="bilder/app/station-handy.png" width="240"> <img src="bilder/app/spielen-tictactoe-handy.png" width="240">
+
+### Draußen: Tafflyns Welt, Himmel, Zeitung und Radio
+
+Ab Tafflyns 1.18.0 geht das alles auch ohne Basis, am PC wie am Handy.
+
+![Tafflyns Welt in der App](bilder/app/draussen-welt.png)
+
+- **Tafflyns Welt:** Deine Tafflyns laufen dort herum, sobald sie geschlüpft sind. Tipp auf ein Haus oder ein Schild, um hinzugehen, und auf ein Tafflyn, um ihm zu folgen. Über den Knopf oben rechts probierst du Uhrzeit, Wetter und Feste aus. Wetter, Zeitung und Landschaft wie bei dir zu Hause gibt es, sobald du der App das Internet erlaubst. **Landschaft holen** lädt sie einmal, danach bleibt sie auf deinem Gerät.
+- **Himmel:** wo Sonne, Mond und Planeten gerade stehen, dazu Wetter und die Flugzeuge im Umkreis von 50 km.
+- **Zeitung:** amtliche Warnungen, Wetter und Schlagzeilen deiner Zeitungen. Schlagzeilen, die nichts für Kinder sind, bleiben weg. Ein Klick öffnet den Artikel bei der Zeitung. Das ersetzt keine Warn-App.
+- **Radio:** Sender suchen, in deiner Nähe finden und bis zu acht merken. Am Handy spielt es bei dunklem Bildschirm weiter, ausschalten kannst du es auch in der Benachrichtigung.
+
+| | |
+|---|---|
+| ![Himmel](bilder/app/draussen-himmel.png) **Himmel** mit Sonnenbahn, Mond, Planeten und Flugzeugen | ![Flugzeuge](bilder/app/draussen-flugzeuge.png) **Flugzeuge** auf dem Radar und als Liste |
+| ![Zeitung](bilder/app/draussen-zeitung.png) **Zeitung** mit Warnung und Schlagzeilen | ![Radio](bilder/app/draussen-radio.png) **Radio** mit gemerkten Sendern |
+
+<img src="bilder/handy/welt.png" width="240" alt="Tafflyns Welt am Handy"> <img src="bilder/handy/himmel.png" width="240" alt="Himmel am Handy"> <img src="bilder/handy/radio.png" width="240" alt="Radio am Handy">
+
+**Das Internet ist ab Werk aus.** Einschalten kannst du es unter **Einstellungen → Ort und Internet**:
+
+1. **Internet für Wetter, Himmel, Zeitung und Radio** einschalten.
+2. Stadt oder Dorf eintippen, **Suchen** drücken und den richtigen Ort wählen.
+3. Wer mag, trägt darunter die Adresse einer Zeitung oder des Rathauses ein. Wer keine Zeitung will, schaltet sie dort aus.
+
+![Ort und Internet](bilder/app/draussen-internet.png)
+
+Die Dienste sehen die Internetadresse deines Anschlusses und deinen Ort auf etwa zehn Kilometer genau, mehr nicht. Bei der Ortssuche geht der eingetippte Name an photon.komoot.io. Es fragen: Bright Sky (Deutscher Wetterdienst), der Warndienst des Bundes, adsb.fi, radio-browser.info, für Nordlichter und Satelliten NOAA und CelesTrak, für die Landschaft OpenFreeMap und Amazon.
+
+**Weiter nur mit Basis:** Musik von der NAS, Kino, Lautsprecher im Netz, Funkland und Post. Sie brauchen Geräte oder einen Rechner, der immer läuft. Die App zeigt sie im [Basis-Modus](#der-basis-modus).
 
 ### Ausbrüten und Großziehen
 
@@ -1113,7 +1145,17 @@ Ist der Bildschirm aus, weckt die erste Eingabe ihn nur auf.
 
 Die Bildknöpfe im Menü laufen ab Version 1.13.0 endlos im Kreis: Nach dem letzten Symbol kommt wieder das erste. Das gewählte steht immer in der Mitte, und die Reihe folgt dem Drehrad. Drehst du nach rechts, läuft sie nach rechts. Listen haben weiterhin Anfang und Ende.
 
-Der Ring leuchtet gedämpft, wenn es etwas zu sagen gibt: rötlich = krank, orange = Hunger, lila = Artgenosse in der Nähe, grün = lädt.
+Der Ring leuchtet gedämpft, wenn es etwas zu sagen gibt: rötlich = krank, orange = Hunger, lila = Artgenosse in der Nähe.
+
+Er zeigt auch den Akku. Jede der acht LEDs steht für ein Achtel, die letzte leuchtet anteilig, mindestens eine ist immer an:
+
+| Anzeige am Ring | Bedeutung |
+|---|---|
+| füllt sich in Grün, hält kurz, beginnt von vorn | lädt, gefüllt bis zum Ladestand |
+| ganzer Ring grün | voll und noch am Strom |
+| so viele LEDs wie Ladestand, solange im Menü **Ein/Aus** („Akku 82 %“) oder unter **Einstellungen > Gerät** die Zeile **Akku** gewählt ist | grün ab 30 %, orange ab 15 %, darunter rot |
+
+Hat dein Tafflyn beim Laden Hunger oder ist es krank, blinkt das in den Pausen zwischen den Runden. Schläft es, leuchtet die Ladeanzeige nur ein Drittel so hell. Wie hell der Ring insgesamt ist, stellst du mit **LED-Helligkeit** ein, 0 % schaltet ihn aus.
 
 Beim ersten Mal suchst du mit dem Drehrad ein Ei aus und bestätigst mit OK. Das Gerät hat keine Uhr mit Batterie: Stelle die Uhrzeit unter **Einstellungen**, oder überlass das der Basis.
 
@@ -1235,7 +1277,7 @@ Die Basis bringt ihre eigene Oberfläche mit: **TafflynOS Mini**. Du öffnest si
 - **Die Bühne** zeigt alle deine Tafflyns unter dem Himmel, der gerade draußen ist, dazu Uhrzeit, Wetter und wann die Sonne auf- und untergeht.
 - **Darunter hat jedes Tafflyn seine Karte:** groß sein Display mit dem, was es gerade tut, dazu sein letzter Gedanke oder was ihm fehlt, sein Akku und wie nah es ist. Der grüne Punkt heißt: Es ist in Reichweite. Tipp auf das Display, um es zu pflegen. Das geht, sobald [Basis und Tafflyn sich kennen](#tafflyn-und-basis-bekannt-machen).
 - **Himmel, Zeitung und Flugzeuge** stehen in Kürze ganz unten auf der Seite.
-- **Die schmale Leiste am unteren Rand** gibt es auf jeder Seite. Links stehen vier Werte der Basis in kleinen Displays, alle zwei Sekunden neu: Prozessor, Temperatur, freier Speicher und Funkpakete. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
+- **Die schmale Leiste am unteren Rand** gibt es auf jeder Seite. Links stehen vier Werte der Basis in kleinen Displays: Prozessor, Temperatur, freier Speicher und Funkpakete. Ihre Kurven laufen live mit und zeigen die letzte Minute, rund drei Sekunden versetzt. Steht dort **–**, antwortet die Basis gerade nicht. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
 Diese Anordnung gibt es ab Version 1.17.0.
 
@@ -2309,12 +2351,47 @@ Auf einer neuen Karte ist jedes Modul aus. Du entscheidest unter **System**, **M
 |---|---|---|
 | **Wetter** | jetzt, heute und die nächsten Tage, auch auf der Startseite | [auf den Tafflyns](#wetter-sonne-und-mond-auf-den-tafflyns) |
 | **Zeitung**, **Himmel** | Schlagzeilen, Polarlicht und Satelliten in Tafflyns Welt | [Tafflyns Welt](#tafflyns-welt-auf-dem-raspberry-pi) |
+| **Flugzeuge** | wer gerade über dein Haus fliegt | [Flugzeuge](#flugzeuge-mit-tafflynos) |
 | **Musik**, **Kino** | eigene Seiten im Menü | [Musikanlage](#musikanlage-auf-dem-raspberry-pi), [Kino](#kino-auf-dem-raspberry-pi) |
 | **Radio** | Sender auf Lautsprechern und Tafflyns | [Radio](#radio-mit-tafflynos) |
 | **Sprache**, **Kluge Antworten**, **Google Home**, **Home Assistant**, **Ansagen**, **Mikrofon**, **Befehle über Tafflyns** | fragen, schalten, antworten | [Sprache](#sprache-und-smart-home) |
 | **TafflynMesh**, **Observer**, **APRS**, **Lücken überbrücken** | Funknetz mit LoRa-Modem | [Funkland](#funkland-auf-dem-raspberry-pi) |
 
 Manche Module brauchen ein anderes, etwa **Ansagen** das Modul **Sprache**. Dann steht dort **Wartet auf Sprache**. Schaltest du ein Modul aus, bleiben seine Einstellungen erhalten.
+
+### In der Galaxie leuchten
+
+Auf der [Galaxiekarte](https://www.tafkardarso.de/galaxie) ist jedes Zuhause von Tafflyns ein Stern, wenn sein Besitzer das möchte. Ab Werk ist das aus, und dann schickt TafflynOS auch nichts dorthin.
+
+1. Öffne „System“ und dort „Galaxie“, und schalte „Meinen Stern zeigen“ ein.
+2. Wähle deine Gegend: ein Bundesland, Österreich oder die Schweiz. TafflynOS rät sie nicht.
+3. Lies, was alle sehen und was bei dir bleibt, setz das Häkchen und tippe auf „Stern anzünden“.
+
+![Dein Stern unter System, Galaxie](bilder/tafflynos/galaxie.png)
+
+Name und Wahrzeichen deines Sterns lost der Server aus. Auf der Karte erscheint er spätestens am nächsten Tag, als einzelner Stern erst, wenn in deiner Gegend mindestens fünf leuchten. Deine Basis meldet sich etwa einmal am Tag. Tut sie das 30 Tage lang nicht, erlischt der Stern.
+
+![Die Galaxiekarte auf der Website, hier mit erfundenen Sternen](bilder/tafflynos/galaxiekarte.png)
+
+Mit „Stern löschen“ verschwindet er sofort. Ist der Server gerade nicht erreichbar, versucht TafflynOS es weiter, bis der Stern weg ist.
+
+### Flugzeuge mit TafflynOS
+
+![Radar und Liste der Flugzeuge, darunter der Schlüssel für ADSBExchange](bilder/tafflynos/flugzeuge.png)
+
+1. Schalte unter **System**, **Module** das Modul **Flugzeuge** ein. Das Modul **Wetter** geht dabei mit an, dort trägst du deinen Ort ein.
+2. Öffne **Flugzeuge**: Du siehst alle im Umkreis von 50 km mit Rufzeichen, Typ, Höhe, Tempo und Richtung. Auf der Startseite ziehen bis zu drei davon über den Himmel, Süden liegt in der Mitte.
+
+**Woher kommen die Daten?** Ohne weiteres Zutun kostenlos von [adsb.fi](https://adsb.fi). Mit eigenem Schlüssel kommen sie von [ADSBExchange](https://www.adsbexchange.com):
+
+1. Buche dort die [Community API](https://www.adsbexchange.com/api-lite/). Sie läuft über RapidAPI und kostet 10 Dollar im Monat für 10.000 Abrufe (Stand Dezember 2026), nur für private Zwecke.
+2. Kopiere bei RapidAPI den Wert **X-RapidAPI-Key**, füge ihn unter **Flugzeuge**, **ADSBExchange** ein und tippe auf **Speichern**.
+
+Weitere Abrufe kosten bei RapidAPI extra. Darum nimmt TafflynOS höchstens 320 am Tag und fragt nur, solange die Startseite oder die Flugzeuge offen sind. Danach, und wenn ADSBExchange nicht antwortet, springt adsb.fi ein. Nutzt du den Schlüssel noch anderswo, zählt TafflynOS das nicht mit.
+
+**Wer erfährt was?** Der Dienst bekommt deinen Ort auf etwa einen Kilometer genau. Ab Werk ist das Modul aus.
+
+> Am PC geprüft, mit echtem Schlüssel und auf dem Raspberry Pi noch nicht. Das Bild zeigt erfundene Flüge.
 
 ### Radio mit TafflynOS
 
@@ -2323,7 +2400,7 @@ Manche Module brauchen ein anderes, etwa **Ansagen** das Modul **Sprache**. Dann
 1. Schalte das Modul **Radio** ein und öffne **System**, **Module**, **Radio**.
 2. Wähl einen Lautsprecher aus. Er muss an und im selben WLAN sein.
 3. Such unter **Sender hinzufügen** nach einem Namen oder sieh nach, was in Deutschland viel gehört wird. Bis zu zwölf Sender passen in die Liste.
-4. Tipp auf einen Sender, schon spielt er.
+4. Tipp auf einen Sender, schon spielt er. Tippst du schnell mehrere an, spielt der letzte.
 
 **Auf den Tafflyns:** Schalte **Tafflyns dürfen einschalten** an und wähl den Sender. Am Tafflyn machst du das Radio im Menü unter **Basis** an. Es braucht einen Lautsprecher, und der Sender muss MP3 senden.
 
@@ -2352,7 +2429,13 @@ Einen Befehl bekommt immer zuerst Home Assistant. Erst wenn es nichts damit anfa
 
 ![Seite Updates mit allen Geräten](bilder/tafflynos/updates.png)
 
-**Updates** kommen von selbst. Der Pi sieht zu jeder vollen Stunde nach und prüft die Unterschrift. Die neue Fassung läuft erst zur Probe, klappt sie nicht, kommt die alte zurück. Auch Funkbrücke und Funkmodem holen sich ihre Firmware. Ein Tafflyn fragt dich vorher, oder du drückst hier **Update**. Wer selbst entscheiden will, schaltet **Von selbst aktualisieren** aus.
+**Updates** kommen von selbst. Der Pi sieht zu jeder vollen Stunde nach und prüft die Unterschrift. Die neue Fassung läuft erst zur Probe, klappt sie nicht, kommt die alte zurück. Auch Funkbrücke und Funkmodem holen sich ihre Firmware. Ein Tafflyn fragt dich vorher, oder du drückst hier **Update**. Das Laden und Funken übernimmt dann die Funkbrücke, der Pi zeigt nur den Fortschritt. Bleibt die Brücke am Strom, geht es auch weiter, wenn der Pi neu startet. Wer selbst entscheiden will, schaltet **Von selbst aktualisieren** aus.
+
+**Aufräumen:** Auf der SD-Karte bleiben immer nur die laufende Fassung und die Vorversion. Ältere Firmware verschwindet nach jedem Update von selbst. Liegt noch etwas Altes da, räumst du es unter **System**, **SD-Karte** mit **Jetzt aufräumen** weg. Tafflyns, Sicherungen und Musik bleiben davon unberührt.
+
+![Seite SD-Karte mit alter Firmware zum Aufräumen](bilder/tafflynos/firmware-aufraeumen.png)
+
+**Zurück zur Vorversion:** Macht ein Update Ärger, tippst du unter **System**, **Updates** ganz unten auf **Zurück zu …**. Der Pi startet neu und probiert die Vorversion aus, das dauert etwa fünf Minuten. Klappt sie nicht, kommt die neuere von selbst zurück. **Von selbst aktualisieren** ist danach aus, sonst käme das Update gleich wieder. Schalte es ein, sobald du wieder die neueste Fassung möchtest. Das gilt für TafflynOS selbst, Funkbrücke, Funkmodem und Tafflyns behalten ihre Fassung. Startet der Pi gar nicht mehr, hilft dieser Knopf nicht.
 
 ![Seite Datenbank mit Pflege und Sicherungen](bilder/tafflynos/datenbank.png)
 
@@ -2400,7 +2483,17 @@ Ab TafflynOS 0.5.19 ist in **Tafflyns Welt** alles räumlich: Tafflyns, Drachen,
 
 **Licht und Wiese:** Ab TafflynOS 0.5.39 hat die Welt wärmeres Sonnenlicht, klarere Schatten, blühende Wiesen und dichteres Laub.
 
+**Der See spiegelt:** Ab TafflynOS 0.5.45 siehst du im Wasser, was gerade am Ufer los ist: Himmel, Häuser, Laternen, Bäume, deine Tafflyns und an Silvester das Feuerwerk. Tipp dafür auf das Schild **See**. Auf einem langsamen Gerät folgt das Spiegelbild der Bewegung etwas später, damit die Welt flüssig bleibt.
+
+![Der See am Tag](bilder/welt/see-spiegel-tag.jpg)
+
+![Feuerwerk und Lichter im See](bilder/welt/see-spiegel-silvester.jpg)
+
 **Umsehen:** Ziehen dreht, zwei Finger oder das Mausrad zoomen. Tipp auf ein Schild, um hinzugehen, dort auf einen Raum oder ein Tafflyn. Mit dem [Gamepad](#mit-dem-gamepad-steuern) geht es auch. Während du zuschaust, bleibt der Blick, wo er ist.
+
+**Die Schilder** stehen ab TafflynOS 0.5.42 richtig in der Welt: Ist ein Haus, ein Baum oder der Ballon davor, verdeckt er das Schild. Dreh die Welt ein Stück, dann siehst du es wieder.
+
+![Schilder verschwinden hinter dem Hochhaus](bilder/welt/schilder.jpg)
 
 **Wohnen:** Junge Tafflyns haben jedes eine eigene Kapsel. Erwachsene wohnen im Hochhaus, danach in Eigenheimen. Wer [ausgezogen](#ausziehen-in-tafflyns-welt) ist, wohnt fest dort. Mit jedem Bewohner wächst die Welt, und jede Woche entsteht etwas Neues aus der Erfinderwerkstatt. In Wohnungen mit Vorhängen wohnt noch niemand.
 
@@ -2602,7 +2695,7 @@ Oben ist die Bühne: alle deine Tafflyns unter dem Himmel, der gerade draußen i
 
 ![Startseite mit Bühne, einer Karte je Tafflyn und der schmalen Leiste am unteren Rand](bilder/tafflynos/basis.png)
 
-**Die Leiste am unteren Rand** gibt es ab TafflynOS 0.5.38 auf allen Seiten außer in Tafflyns Welt. Links stehen Prozessor, Temperatur, Speicher und Funkpakete je Sekunde, jeweils mit den letzten zwei Minuten als Kurve in einem kleinen Display. Ein Klick öffnet den Systemmonitor. Steht bei der Funkbrücke rot **fehlt**, ist sie gerade nicht verbunden. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
+**Die Leiste am unteren Rand** gibt es ab TafflynOS 0.5.38 auf allen Seiten außer in Tafflyns Welt. Links stehen Prozessor, Temperatur, Speicher und Funkpakete je Sekunde, jeweils mit einer Kurve in einem kleinen Display. Sie läuft flüssig mit und zeigt die letzte halbe Minute, rund drei Sekunden versetzt. Ein Klick öffnet den Systemmonitor. Steht bei der Funkbrücke rot **fehlt**, ist sie gerade nicht verbunden. Steht überall **–**, antwortet die Basis nicht. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
 <img src="bilder/tafflynos/basis-handy.png" width="260" alt="Startseite am Handy">
 
@@ -2733,6 +2826,8 @@ Daneben suchst du aus, was laufen soll: **Sammlung**, **Radio** oder **Streaming
 > - Auf sehr kleinen Handys stehen Bass, Höhen und Loudness unter **Räume …** bei **Einstellen**.
 > - Kassettendeck und Equalizer gibt es seit 0.5.18 nicht mehr.
 
+**Schnell durch die Sender schalten:** Seit TafflynOS 0.5.40 holt die Basis nur den Sender, bei dem du stehen bleibst. Alle dazwischen überspringt sie. Das gilt für die Lautsprecher und für das Radio auf den Tafflyns.
+
 **Diese Lautsprecher gehen**
 
 | Lautsprecher | Eigene Musik | Radio | Ansagen | Was du dafür brauchst |
@@ -2767,7 +2862,7 @@ Daneben suchst du aus, was laufen soll: **Sammlung**, **Radio** oder **Streaming
 2. Trag den Ordner ein, zum Beispiel `//192.168.178.20/musik`, dazu Benutzer und Passwort. Für einen offenen Ordner bleibt beides leer.
 3. Die Basis liest Titel, Alben und Cover ein. Bei vielen Liedern dauert das beim ersten Mal, du kannst dabei schon hören.
 
-Die Lieder bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jede Nacht sieht sie nach Neuem. Die NAS muss SMB 2 oder 3 können. Verlangt sie Verschlüsselung, geht es nicht.
+Die Lieder bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jede Nacht sieht sie nach Neuem. Am besten kann die NAS SMB 2 oder 3. Ältere, die nur SMB 1 kennen, gehen ab TafflynOS 0.5.44 auch, siehe [Ältere NAS mit SMB 1](#ältere-nas-mit-smb-1). Verlangt die NAS Verschlüsselung, geht es nicht.
 
 > **Tipp:** Leg auf der NAS einen eigenen Benutzer an, der nur die Musik lesen darf. Das Passwort steht auf der SD-Karte der Basis und in ihrer nächtlichen Sicherung.
 
@@ -2782,6 +2877,17 @@ Die Lieder bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jed
 > Die Zeiger am Verstärker folgen Lautstärke und Takt. Den echten Pegel verraten die Lautsprecher nicht.
 >
 > Am PC und im Emulator geprüft, mit einer echten SMB-Freigabe (Samba) und nachgebautem Sonos und Spotify. Am echten Pi, mit einer gekauften NAS und mit echtem Spotify noch nicht.
+
+#### Ältere NAS mit SMB 1
+
+Ab TafflynOS 0.5.44 liest die Basis auch von alten NAS, die nur SMB 1 können. Einstellen musst du nichts: Sie versucht immer zuerst SMB 2 und 3 und nimmt SMB 1 nur, wenn die NAS nichts Neueres anbietet. Im Fenster **NAS** steht dann „Verbunden über SMB 1“.
+
+- **SMB 1 ist unsicher.** Kann deine NAS auch SMB 2 oder 3, schalte es dort ein und SMB 1 aus. Nimm sonst einen eigenen Benutzer, der nur Musik und Filme lesen darf, und ein Passwort, das du nirgends sonst benutzt.
+- **Anmeldung abgelehnt, obwohl das Passwort stimmt?** Sehr alte Geräte wie die Apple Time Capsule kennen nur die alte CIFS-Anmeldung (NTLMv1). Ab TafflynOS 0.5.47 erscheint nach der Ablehnung im Fenster **NAS** das Häkchen **Alte CIFS-Anmeldung erlauben**. Setze es und tippe noch einmal auf **Verbinden**. Wer im Heimnetz mitliest, kann das Passwort dann leicht herausfinden: Nimm dafür keins, das du auch anderswo benutzt. Das Häkchen gilt nur für diese NAS.
+- **Apple Time Capsule:** Ordner `//<IP der Time Capsule>/Data` oder statt `Data` der Name der Festplatte. Schützt ein einziges Passwort die Festplatte, ist der Benutzer beliebig, sonst nimm Namen und Passwort des Benutzerkontos.
+- In Klammern hinter der Ablehnung steht ein Code. Er hilft bei der Fehlersuche, gib ihn mit an.
+- Will die NAS das Passwort ganz unverschlüsselt, macht TafflynOS nicht mit.
+- Geprüft gegen einen Samba-Server, der nur SMB 1 spricht, auch mit der alten CIFS-Anmeldung, noch nicht mit einer echten alten NAS.
 
 ### Kino auf dem Raspberry Pi
 
@@ -2800,7 +2906,7 @@ Ab TafflynOS 0.5.16 gibt es die Seite **Kino**: Filme, Serien und eigene Videos 
 
 ![Fenster, in dem du den Filmordner einträgst](bilder/kino/nas.png)
 
-Die Filme bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jede Nacht sieht sie nach Neuem. Die NAS muss SMB 2 oder 3 können. Verlangt sie Verschlüsselung, geht es nicht.
+Die Filme bleiben auf der NAS, die Basis liest dort nur und ändert nichts. Jede Nacht sieht sie nach Neuem. Am besten kann die NAS SMB 2 oder 3. Ältere, die nur SMB 1 kennen, gehen ab TafflynOS 0.5.44 auch, siehe [Ältere NAS mit SMB 1](#ältere-nas-mit-smb-1). Verlangt die NAS Verschlüsselung, geht es nicht.
 
 **So findet das Kino Plakate und Titel**
 
@@ -2874,28 +2980,56 @@ Danach siehst du Stationen in deiner Umgebung mit allem, was sie melden: Akku, T
 
 > Am PC und mit einem nachgebauten APRS-Server geprüft, am echten Pi und am echten Server noch nicht.
 
+### Ein openHop-Modem übernehmen
+
+Läuft auf deinem Heltec V3 oder V4 noch openHop Modem, bekommt es die TafflynMesh-Firmware übers WLAN. Ab TafflynOS 0.5.43 findet die Basis es selbst.
+
+![Gefundenes openHop-Modem mit den Knöpfen Übernehmen und Verbinden](bilder/funkmodem/openhop-uebernehmen.png)
+
+1. Öffne im Funkland **Modem**. Unter **Modems im Heimnetz** steht es mit „openHop“ und seinem Board.
+2. Drück **Übernehmen** und gib das Passwort seiner Webseite ein. Hast du es nie geändert, lass das Feld leer.
+3. Lass den Strom dran, bis das Modem neu gestartet ist.
+
+WLAN, Name, Token und feste IP-Adresse bleiben. Die openHop-Webseite samt Passwort, GPS und die Einstellung für den Empfangsverstärker (V4.3) gehen verloren.
+
+**Von Hand, ohne Kabel:** Lade `tafflynmesh-modem-heltec-v4-v….-update.bin` aus dem neuesten [TafflynOS-Release](https://github.com/dhartmann1979/Tafflyns/releases). Öffne die IP-Adresse des Modems im Browser (Benutzer `admin`, Passwort ab Werk `openhop`) und lade die Datei unter **OTA Update** hoch.
+
+**Per USB für einen Neuanfang:** Halte beim Einstecken **BOOT** gedrückt und spiel die Datei ohne „update“ im Namen ab Adresse `0x0` auf. Das löscht auch das WLAN, danach richtest du das Modem neu ein.
+
+> Im Emulator mit einer nachgebauten openHop-Webseite geprüft, an einem echten openHop-Modem noch nicht.
+
 ### Das Funkmodem im Browser
 
-Das LoRa-Modem hat eine eigene Seite mit Statistik und Verläufen. Du brauchst dafür Modem-Firmware 1.1.0, TafflynOS spielt sie von selbst auf. Läuft auf deinem Modem noch 0.1.0, spiel die neue einmal über USB auf. Die Bilder zeigen erfundenen Funkverkehr.
+Das LoRa-Modem hat eine eigene Seite mit Statistik, Verläufen und technischen Daten. Du brauchst dafür Modem-Firmware 1.2.0, TafflynOS spielt sie von selbst auf. Läuft auf deinem Modem noch 0.1.0, spiel die neue einmal über USB auf. Die Bilder zeigen erfundenen Funkverkehr.
+
+![Funkland, Modem: verbundenes Modem und alle Modems im Heimnetz](bilder/funkmodem/funkland.png)
+
+1. Öffne im Funkland **Modem**. Unter **Modems im Heimnetz** steht jedes Modem, das die Basis gefunden hat.
+2. Drück bei einem Modem **Öffnen**. Seine Seite geht in einem neuen Tab auf, bei openHop ist es die Webseite von openHop. Dein Gerät muss im selben WLAN sein.
+3. Mit **Verbinden** funkt ein Modem für deine Basis. Fehlt eins in der Liste, hilft **Von Hand eintragen**.
+4. Die vier Symbole neben dem Display drehen es: quer, hochkant und jeweils andersherum.
 
 ![Funkmodem: Pakete, Empfang und Kanalbelegung](bilder/funkmodem/funk.png)
 
-1. Such im Funkland unter **Modem** die Adresse deines Modems. Sie steht dort bei der Verbindung.
-2. Öffne sie im Browser, zum Beispiel `http://192.168.178.60`. Dein Gerät muss im selben WLAN sein.
-3. Wähle oben den Zeitraum: **10 min**, **Stunde**, **Tag** oder **Woche**. Fahr mit der Maus oder dem Finger über eine Kurve, dann siehst du die Werte von damals.
-
 **Funk** zeigt:
 
-- **Funkpakete:** blau, was das Modem gehört hat, orange, was es gesendet hat.
+- **Funkpakete:** blau, was das Modem gehört hat, orange, was es gesendet hat. Den Zeitraum wählst du daneben: **10 min**, **Stunde**, **Tag** oder **Woche**.
 - **Empfang:** wie stark andere ankommen. Je weiter die grüne Linie über dem Rauschen liegt, desto besser.
 - **Kanal belegt:** wie viel der Zeit gerade jemand funkt. Je voller der Kanal, desto öfter stören sich Pakete.
-- **Sendezeit je Stunde:** wie viel davon du verbrauchst und wie viel auf deiner Frequenz in Europa erlaubt ist.
-- **Letzte Pakete** und **Was ist unterwegs?:** Art, Größe und Empfang. Den Inhalt zeigt das Modem nicht.
+- **Sendezeit:** wie viel du in der letzten Stunde verbraucht hast und wie viel auf deiner Frequenz in Europa erlaubt ist.
 
-![Funkmodem: WLAN, Speicher, Temperatur und Akku](bilder/funkmodem/geraet.png)
+Fahr mit der Maus oder dem Finger über eine Kurve, dann siehst du die Werte von damals.
 
-**Gerät** zeigt WLAN, freien Speicher, Temperatur, Akku und warum das Modem zuletzt gestartet ist. Oben rechts siehst du, was gerade auf seinem Display steht.
+![Funkmodem: letzte Pakete und was unterwegs ist](bilder/funkmodem/pakete.png)
 
-Die Seite zeigt nur an. Einstellen kannst du das Modem im Funkland, dorthin führt **In TafflynOS öffnen**. Sie hat kein Passwort: Jeder in deinem Heimnetz kann sie ansehen. Nach einem Neustart des Modems beginnen die Verläufe von vorn.
+**Pakete** zeigt die letzten Pakete mit Art, Größe und Empfang und wovon am meisten unterwegs ist. Den Inhalt zeigt das Modem nicht.
+
+![Funkmodem: technische Daten, WLAN, Speicher, Temperatur und Akku](bilder/funkmodem/geraet.png)
+
+**Gerät** zeigt die technischen Daten: Hardware, Firmware, Netzwerk und Funk, dazu die Verläufe von WLAN, freiem Speicher, Temperatur und Akku. Tipp auf das Display oben rechts, dann siehst du es groß. Am Handy gibt es dafür einen Knopf neben **Neu starten**.
+
+**Modem neu starten:** Drück unter **Gerät** auf **Neu starten** und bestätige. Rund zehn Sekunden lang geht kein Funk, danach verbindet sich das Modem von selbst wieder. Die Verläufe beginnen von vorn.
+
+Alles andere stellst du im Funkland ein, dorthin führt **TafflynOS** oben rechts. Die Seite hat kein Passwort: Jeder in deinem Heimnetz kann sie ansehen und das Modem neu starten.
 
 > Am PC mit nachgebautem Funk geprüft, am echten Modem noch nicht.

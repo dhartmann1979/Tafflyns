@@ -13,5 +13,7 @@ const char *SetzeZeitserver (const char *pName);
 unsigned TaktVon (void);			// MHz, 0 = so weit der Pi kann
 unsigned TaktBis (void);
 const char *SetzeTakt (unsigned nVon, unsigned nBis);
+boolean WeltGemalt (void);			// Aussehen von Tafflyns Welt: gemalt oder Original
+const char *SetzeWelt (boolean bGemalt);
 boolean Zuruecksetzen (void);		// merkt es für den nächsten Start vor
 }

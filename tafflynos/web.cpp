@@ -215,6 +215,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		static char w[2][64];
 		if (!strcmp (a, "erweitern")) return CSpeicher::Get () ? CSpeicher::Get ()->Erweitern () : Nicht;
 		if (!strcmp (a, "auto")) return Feld (pForm, "an", w[0], sizeof w[0]) ? einstellung::SetzeAuto (*w[0] == '1') : Nicht;
+		if (!strcmp (a, "welt")) return Feld (pForm, "gemalt", w[0], sizeof w[0]) ? einstellung::SetzeWelt (*w[0] == '1') : Nicht;
 		if (!strcmp (a, "takt"))
 		{
 			if (!Feld (pForm, "von", w[0], sizeof w[0]) || !Feld (pForm, "bis", w[1], sizeof w[1])) return Nicht;
@@ -641,6 +642,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	{
 		CString K;
 		if (!g_Zustand.bEinrichten) modul::Kopf (&K); else K = "const MODUL={};\n";
+		if (!g_Zustand.bEinrichten) K.Append (einstellung::WeltGemalt () ? "window.BASISSTIL='gemalt';\n" : "window.BASISSTIL='frueher';\n");	// vor himmel.js, dort fällt die Wahl
 		const unsigned k = K.GetLength ();
 		memcpy (pZiel, (const char *) K, k);
 		memcpy (pZiel + k, kAnmelden, *pLaenge = sizeof kAnmelden - 1);
@@ -712,7 +714,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		CString A ("{"), T;
 		if (CSpeicher::Get ()) CSpeicher::Get ()->Json (&A);
 		const unsigned p1 = datenbank::ProtokollLesen (0, 0, 0), p2 = datenbank::ProtokollLesen (1, 0, 0);
-		T.Format (",\"version\":\"" TAFFLYN_VERSION "\",\"auto\":%s,\"zeitserver\":\"%s\",\"zeit\":%u,\"ip\":\"%s\",\"kabel\":%s,\"protokoll\":[%u,%u],\"wlan\":", einstellung::Auto () ? "true" : "false",
+		T.Format (",\"version\":\"" TAFFLYN_VERSION "\",\"weltgemalt\":%s,\"auto\":%s,\"zeitserver\":\"%s\",\"zeit\":%u,\"ip\":\"%s\",\"kabel\":%s,\"protokoll\":[%u,%u],\"wlan\":", einstellung::WeltGemalt () ? "true" : "false", einstellung::Auto () ? "true" : "false",
 			  einstellung::Zeitserver (), CTimer::Get ()->GetUniversalTime (), g_Zustand.IP, g_Zustand.bKabel ? "true" : "false", p1, p2);
 		A.Append (T);
 		JsonText (&A, g_Zustand.Zuletzt);
@@ -870,7 +872,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		FILINFO I;
 		const boolean bDa = f_stat (WELT, &I) == FR_OK;
 		CString A;
-		A.Format ("{\"da\":%s,\"seit\":%u,\"uhr\":%u,\"bruecke\":%s,\"bewohner\":", bDa ? "true" : "false", bDa ? WeltSeit () : 0, CTimer::Get ()->GetUniversalTime (), CBruecke::Get () && CBruecke::Get ()->Offen () ? "true" : "false");
+		A.Format ("{\"stil\":\"%s\",\"da\":%s,\"seit\":%u,\"uhr\":%u,\"bruecke\":%s,\"bewohner\":", einstellung::WeltGemalt () ? "gemalt" : "frueher", bDa ? "true" : "false", bDa ? WeltSeit () : 0, CTimer::Get ()->GetUniversalTime (), CBruecke::Get () && CBruecke::Get ()->Offen () ? "true" : "false");
 		if (CBruecke::Get ()) CBruecke::Get ()->BewohnerJson (&A); else A.Append ("[]");
 		if (CEinzug::Get ()) CEinzug::Get ()->Json (&A);
 		if (CModulDienst::Get () && CModulDienst::Get ()->DerOrt ().da ())	// auf 0,01 Grad gerundet, für Himmel und Landschaft

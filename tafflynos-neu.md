@@ -1,8 +1,9 @@
-0.5.51
+0.5.52
 **Neu**
 
-- **Module aufgeräumt.** Deine eingeschalteten Module stehen jetzt oben, alle weiteren darunter in drei kurzen Listen: ohne Zusatzgeräte, mit Geräten zu Hause und mit Funk.
-- **Selbst anordnen:** auf „Anordnen“ tippen und ziehen, mit Maus, Finger oder Pfeiltasten. „Zurücksetzen“ stellt die Vorgabe wieder her.
-- **Karten unter „Ansehen“** für Wetter, Feste, Flugzeuge, Zeitung und Radio lassen sich genauso verschieben oder automatisch sortieren, damit wenig Platz leer bleibt. Computer und Handy merken sich je eine eigene Ordnung.
+- **Tafflyns Welt sieht aus wie gemalt.** Fell, Schuppen, Häuser und Wiesen haben Pinselstriche und viel mehr Einzelheiten: dicke Grashalme, Wege aus Erde und Steinplatten, Schindeldächer, Efeu, Pilze und einzelne rosa Bäume.
+- **Du wählst das Aussehen:** unter System, Tafflyns Welt zwischen „Gemalt“ und „Tafflyns Original“. Das gilt für alle Geräte, eine offene Welt wechselt von selbst.
+- **Ausnahme für ein Gerät:** In der Welt oben rechts unter „Aussehen“ kann jedes Handy und jeder Computer etwas anderes wählen.
+- Wird die Welt auf einem Gerät zu langsam, nimmt sie von selbst weniger Einzelheiten.
 
-Im Browser geprüft, an einem echten Raspberry Pi noch nicht.
+Im Browser und im nachgebauten Raspberry Pi geprüft, an einem echten noch nicht.

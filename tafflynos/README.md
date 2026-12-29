@@ -43,4 +43,4 @@ Ergebnis: `build-pi/TafflynOS-v….img.xz`, aufspielen mit dem Raspberry Pi Imag
 
 Der Quelltext in diesem Ordner steht unter der **GNU GPL, Version 3 oder später** ([LICENSE](LICENSE)). Er baut auf [Circle](https://github.com/rsta2/circle) von R. Stange auf.
 
-**Nicht frei:** die Tafflyns selbst, also ihre Figuren, Zeichnungen, Animationen und ihr Verhalten. `karte/welt/` enthält Tafflyns Welt mit den Figuren als eigenes Werk, **alle Rechte vorbehalten**, siehe [LIZENZ.txt](karte/welt/LIZENZ.txt). Du darfst sie unverändert zusammen mit TafflynOS benutzen und weitergeben. TafflynOS läuft auch ohne sie.
+**Nicht frei:** die Tafflyns selbst, also ihre Figuren, Zeichnungen, Animationen und ihr Verhalten. `karte/welt/` enthält Tafflyns Welt mit den Figuren als eigenes Werk, **alle Rechte vorbehalten**, siehe [LIZENZ.txt](karte/welt/LIZENZ.txt). Dasselbe gilt für die beiden Vorschaubilder der Welt in `einstellungen.html`. Du darfst sie unverändert zusammen mit TafflynOS benutzen und weitergeben. TafflynOS läuft auch ohne sie.

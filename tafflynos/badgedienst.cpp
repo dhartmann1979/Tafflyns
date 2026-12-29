@@ -22,7 +22,7 @@ static const char Von[] = "badge";
 static const unsigned PLATZ = 0x130000, OFFEN = 20;	// größte Datei. So viele Sekunden nach der letzten Abfrage geht Bluetooth aus
 static const unsigned SCHAU = 60, SCHAU_ALLEIN = 900, SUCHT_FERN = 50;	// Sekunden: so oft nach den Badges sehen, mit offener Startseite und ohne. So lange für einen Auftrag suchen
 enum TLage { Ruhe, Sucht, Verbindet, Verbunden, SpieltEsAuf };	// kennt badge.js
-enum TAuftrag { Nichts, Suchen, Verbinden, Aufspielen, Einstellen, Trennen };
+enum TAuftrag { Nichts, Suchen, Verbinden, Aufspielen, Einstellen, Trennen, Neustart, Aus };
 
 // Ein Badge, das diese Basis kennt. So liegt es auch auf der SD-Karte
 struct TBekannt
@@ -295,6 +295,15 @@ void CBadge::Run (void)
 			Sag (m_Ruf.stelleEin (m_Wert[0], m_Wert[1], m_Wert[2]), "Eingestellt.");
 			if (m_Ruf.verbunden () && !*m_Fehler) Lesen ();
 			break;
+		case Neustart:
+		case Aus: {
+			if (m_Lage != Verbunden) { Sag ("Verbinde dich zuerst mit dem Badge."); break; }
+			bool bGing = false;
+			const char *pF = m_Ruf.strom (A == Neustart, &bGing);
+			if (*pF || !bGing) { Sag (*pF ? pF : "Am Ladekabel bleibt das Badge an. Zieh es ab und versuch es noch einmal."); break; }
+			Sag ("", A == Neustart ? "Das Badge startet neu." : "Das Badge schaltet sich aus. Ein geht es mit seiner Taste.");
+			m_Ruf.ruhe (), m_Lage = Ruhe, m_bStand = FALSE;
+			break; }
 		case Trennen: m_Ruf.ruhe (), m_Lage = Ruhe, m_bStand = FALSE; break;
 		case Nichts: break;
 		}
@@ -496,6 +505,8 @@ const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
 	TAuftrag A;
 	if (!strcmp (pWas, "suchen")) A = Suchen;
 	else if (!strcmp (pWas, "trennen")) A = Trennen;
+	else if (!strcmp (pWas, "neustart")) A = Neustart;
+	else if (!strcmp (pWas, "aus")) A = Aus;
 	else if (!strcmp (pWas, "verbinden") || !strcmp (pWas, "aufspielen"))
 	{
 		u8 a[6];

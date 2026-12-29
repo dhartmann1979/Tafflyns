@@ -24,7 +24,7 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/post/*.o mesh/o/post/*.d mesh/o/libbear.a
 include $(if $(LINUX),linux,$(CIRCLEHOME))/Rules.mk
-web.o: badgeseite.h matrixuhr.h postseite.h kinoseite.h stammbaumseite.h tafflynsseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
+web.o: badgeseite.h matrixuhr.h postseite.h kinoseite.h stammbaumseite.h tafflynsseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h ansichtenseite.h
 # Die Seiten liegen gepackt im Kernel, siehe einbetten.py
 musikseite.h: musik.html einbetten.py
 	@python3 einbetten.py kMusikseite $@ musik.html
@@ -46,6 +46,8 @@ modulseite.h: module.html einbetten.py
 	@python3 einbetten.py kModulseite $@ module.html
 sprachseite.h: sprache.html einbetten.py
 	@python3 einbetten.py kSprachseite $@ sprache.html
+ansichtenseite.h: ansichten.js ansichtenpi.js einbetten.py
+	@python3 einbetten.py kAnsichten $@ ansichten.js ansichtenpi.js
 senderbildseite.h: senderbild.js einbetten.py
 	@python3 einbetten.py kSenderbild $@ senderbild.js
 anmelden.h: anmelden.js gamepad.js einbetten.py

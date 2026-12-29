@@ -10,11 +10,13 @@
 namespace tafflyn::besuch {
 
 constexpr uint8_t kFassung = 1;
+constexpr uint16_t kNestNetz = 0xFA4E;                        // kNestNetzId in nest.hpp
+constexpr uint8_t kNestBekannt = 0x6A;
 constexpr size_t kPaketKopf = 25, kPaketMac = 8, kNetz = 6;  // wie mesh.cpp
 
 size_t kopf(uint8_t* z, Art a) { z[0] = 'T', z[1] = 'G', z[2] = kFassung, z[3] = static_cast<uint8_t>(a); return kKopf; }
 bool lies(const uint8_t* p, size_t n, Art& a) {
-  if (n < kKopf || p[0] != 'T' || p[1] != 'G' || p[2] != kFassung || p[3] < 1 || p[3] > 9) return false;
+  if (n < kKopf || p[0] != 'T' || p[1] != 'G' || p[2] != kFassung || p[3] < 1 || p[3] > 12) return false;
   a = static_cast<Art>(p[3]);
   return true;
 }
@@ -87,6 +89,18 @@ bool darf(const uint8_t* p, size_t n) {
   return (p[3] >= 0x01 && p[3] < 0x60) || p[3] == 0x7F;  // MsgType: Ruf bis Nachwuchs, dazu Tschüss
 }
 
+bool istNest(const uint8_t* p, size_t n) {
+  if (n < kPaketKopf + kPaketMac || n > 250 || p[0] != 'A' || p[1] != 'L' || !absender(p)) return false;
+  return p[3] == 0x60 || (p[3] > 0x60 && p[3] < 0x80 && (p[kNetz] | p[kNetz + 1] << 8) == kNestNetz);  // Ruf der Basis, dazu Bekanntmachen und Fernwartung
+}
+size_t baueMiniHier(uint8_t* z, uint32_t id, const char* name) {
+  size_t n = kopf(z, Art::MiniHier), l = strlen(name);
+  for (int i = 0; i < 4; ++i) z[n++] = static_cast<uint8_t>(id >> (8 * i));
+  if (l > kMiniName) l = kMiniName;
+  memcpy(z + n, name, l);
+  return n + l;
+}
+
 static void schluessel(const char* pw, uint8_t* k, size_t& n, uint16_t& netz) {  // wie MeshNode::setGroupKey
   static const char vor[] = "DIY-ALF/";
   n = sizeof vor - 1;
@@ -104,12 +118,14 @@ static void mac(uint8_t aus[32], const uint8_t* k, size_t kn, const uint8_t* p, 
   h.update(p, 4), h.update(&null, 1), h.update(p + 5, n - 5);
   h.final(aus);
 }
+// Eine Bitte ums Bekanntmachen gehört zu keiner Gruppe, ist aber mit deren Schlüssel unterschrieben
+static bool ohneGruppe(const uint8_t* p) { return p[3] == kNestBekannt && (p[kNetz] | p[kNetz + 1] << 8) == kNestNetz; }
 bool echt(const uint8_t* p, size_t n, const char* gruppe) {
   uint8_t k[80], m[32];
   size_t kn;
   uint16_t netz;
   schluessel(gruppe, k, kn, netz);
-  if (n < kPaketKopf + kPaketMac || (p[kNetz] | p[kNetz + 1] << 8) != netz) return false;
+  if (n < kPaketKopf + kPaketMac || (!ohneGruppe(p) && (p[kNetz] | p[kNetz + 1] << 8) != netz)) return false;
   mac(m, k, kn, p, n - kPaketMac);
   return gleichKonstant(m, p + n - kPaketMac, kPaketMac);
 }
@@ -118,12 +134,11 @@ bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach) {
   size_t kn;
   uint16_t netz;
   schluessel(von, k, kn, netz);
-  if (n < kPaketKopf + kPaketMac || (p[kNetz] | p[kNetz + 1] << 8) != netz) return false;
+  if (n < kPaketKopf + kPaketMac || (!ohneGruppe(p) && (p[kNetz] | p[kNetz + 1] << 8) != netz)) return false;
   if (!strcmp(von, nach)) return true;  // Der Empfänger prüft selbst
-  mac(m, k, kn, p, n - kPaketMac);
-  if (!gleichKonstant(m, p + n - kPaketMac, kPaketMac)) return false;
+  if (!echt(p, n, von)) return false;
   schluessel(nach, k, kn, netz);
-  p[kNetz] = static_cast<uint8_t>(netz), p[kNetz + 1] = static_cast<uint8_t>(netz >> 8);
+  if (!ohneGruppe(p)) p[kNetz] = static_cast<uint8_t>(netz), p[kNetz + 1] = static_cast<uint8_t>(netz >> 8);
   mac(m, k, kn, p, n - kPaketMac);
   memcpy(p + n - kPaketMac, m, kPaketMac);
   return true;

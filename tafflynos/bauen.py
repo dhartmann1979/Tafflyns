@@ -43,7 +43,7 @@ def circle(modell):
 def kernel(modell):
     c = f"CIRCLEHOME={CIRCLE[modell]}"
     los("make", "-s", "clean", c, cwd=HIER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite kinoseite stammbaumseite tafflynsseite badgeseite postseite anmelden funkkarte matrixuhr".split():
+    for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite kinoseite stammbaumseite tafflynsseite badgeseite postseite anmelden funkkarte matrixuhr ansichtenseite".split():
         (HIER / f"{f}.h").unlink(missing_ok=True)
     los("make", "-s", f"-j{os.environ.get('KERNE', os.cpu_count())}", c, cwd=HIER, stdout=subprocess.DEVNULL)
     # Circle hält für das Programm 8 MB frei (circle.patch) und merkt nicht, wenn es größer wird

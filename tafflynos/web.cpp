@@ -6,6 +6,7 @@ struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "anmeldung.h"
 #include "anmelden.h"
 #include "senderbildseite.h"
+#include "ansichtenseite.h"
 #include "besuch.h"
 #include "bruecke.h"
 #include "einzug.h"
@@ -673,6 +674,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
 	if (!strcmp (pPfad, "/senderbild.js")) return Seite (kSenderbild, pZiel, pLaenge, ppArt, "");
+	if (!strcmp (pPfad, "/ansichten.js")) return Seite (kAnsichten, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/funkkarte.js")) return Seite (kFunkkarte, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/badge.js")) return Seite (kBadgeseite, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/matrixuhr.js")) return Seite (kMatrixuhr, pZiel, pLaenge, ppArt, "");

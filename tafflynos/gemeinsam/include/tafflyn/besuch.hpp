@@ -4,6 +4,8 @@
 //   App -> Rundruf: Suche. Basis -> App: Hier (Name). Danach App -> Basis: Gast alle zwei Sekunden, Funk in beide Richtungen, zum Schluss Weg.
 //   Jede Minute Ahnen: seine Familie für den Stammbaum, in Stücken. Ältere Basen überhören das
 //   Frage und Antwort: Auszug aus der App in Tafflyns Welt, siehe unten
+//   App -> Rundruf: MiniSuche. TafflynOS Mini -> App: MiniHier (Kennung, Name). Danach sprechen App-Tafflyns mit ihr dasselbe wie ein Gerät
+//   (nest.hpp): Nest in beide Richtungen, dazu Funk. Auf Suche antwortet sie nicht, ältere Apps hielten sie sonst für TafflynOS
 #pragma once
 
 #include <stddef.h>
@@ -16,7 +18,7 @@ namespace tafflyn::besuch {
 constexpr uint16_t kPort = 4291;
 constexpr size_t kKopf = 4;           // 'T' 'G' Fassung Art
 constexpr size_t kMax = 600;
-enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen, Frage, Antwort, Rueckweg };
+enum class Art : uint8_t { Suche = 1, Hier, Gast, Funk, Weg, Ahnen, Frage, Antwort, Rueckweg, MiniSuche, MiniHier, Nest };
 
 // Was die Basis zeigt. Texte sind UTF-8, enden mit 0 und sind nach liesGast() sauber
 struct Gast {
@@ -39,6 +41,12 @@ inline uint32_t absender(const uint8_t* p) { return p[8] | p[9] << 8 | p[10] << 
 // Unterschreibt ein Paket aus der Gruppe „von“ neu für die Gruppe „nach“ (Passwörter, leer = öffentliche Gruppe). false: gehört nicht dorthin
 bool umschreiben(uint8_t* p, size_t n, const char* von, const char* nach);
 bool echt(const uint8_t* p, size_t n, const char* gruppe);  // aus dieser Gruppe und unverfälscht
+
+// Ein Paket zwischen einem Tafflyn und seiner Basis (nest.hpp) oder ihr Ruf: Das geht als Art::Nest
+bool istNest(const uint8_t* paket, size_t n);
+inline uint32_t empfaenger(const uint8_t* p) { return p[20] | p[21] << 8 | p[22] << 16 | static_cast<uint32_t>(p[23]) << 24; }
+constexpr size_t kMiniName = 24;
+size_t baueMiniHier(uint8_t* z, uint32_t id, const char* name);     // Ziel kMax
 
 // HIMMEL (himmel.hpp) von der Basis für Gäste, in der öffentlichen Gruppe. Ziel: kHimmelPaket Byte. Rückgabe: Länge
 constexpr size_t kHimmelPaket = 25 + 1 + 22 + 8;

@@ -44,6 +44,7 @@ class Badgeruf : Badgedraht {
   const char* lies(Stand& s);
   const char* stelleEin(uint8_t anzeige, uint8_t hell, uint8_t ton);
   const char* tu(uint8_t art, uint8_t wert, bool* ging);    // KAPSEL_E_MAHLZEIT … KAPSEL_E_MEDIZIN, 8 = Licht aus, 9 = Licht an
+  const char* strom(bool neustart, bool* ging);              // „a“ ab Fassung 2.7: neu starten oder ausschalten. Danach ist die Verbindung weg
   void ruhe();                                              // trennen und Bluetooth aus
 
  private:

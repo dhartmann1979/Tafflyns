@@ -254,3 +254,11 @@ const char* Badgeruf::tu(uint8_t art, uint8_t wert, bool* ging) {
   *ging = k == 4 && a[2] == auftrag_ && a[3];
   return "";
 }
+const char* Badgeruf::strom(bool neustart, bool* ging) {
+  const uint8_t p[2] = {'a', uint8_t(neustart ? 2 : 1)};
+  uint8_t a[kMeldung];
+  const int k = frage(p, 2, a, sizeof a, 2);
+  if (k <= 0) return k ? kAbgerissen : kStumm;
+  *ging = a[1] == p[1];                                     // 0 = am Ladekabel bleibt es nicht aus
+  return "";
+}

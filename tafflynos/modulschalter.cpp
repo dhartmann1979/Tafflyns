@@ -2,13 +2,14 @@
 #include "modulschalter.h"
 #include "matrixdienst.h"
 #include "zustand.h"
+#include "module/ansichtplan.h"
 #include <circle/logger.h>
 #include <circle/util.h>
 #include <fatfs/ff.h>
 
 #define DATEI "SD:/module/schalter.txt"
 #define REIHE "SD:/module/reihe.txt"
-#define KARTEN "SD:/module/karten.txt"
+#define ANSICHTEN "SD:/module/ansichten.txt"
 namespace modul
 {
 static const char Von[] = "schalter";
@@ -18,7 +19,7 @@ static const struct { const char *pName; int nBraucht; } L[Zahl] = {
 static boolean s_bAn[Zahl], s_bGeladen;
 static u8 s_Reihe[Zahl];
 static unsigned s_nReihe;
-static char s_Karten[2][48];	// breiter und schmaler Bildschirm
+static char s_Ansicht[ansicht::Seiten][ansicht::Laenge];
 
 // Zweites Feld der Zeile, die mit pTeil beginnt, ist nicht leer. Felder mit Tabulator getrennt
 static boolean Steht (const char *pText, const char *pTeil)
@@ -89,23 +90,6 @@ static boolean Reihen (const char *p, u8 *pReihe, unsigned *pZahl)
 	}
 	return TRUE;
 }
-// Nur bekannte Karten, jede einmal
-static boolean KartenGut (const char *p)
-{
-	static const char *const K[] = {"wetter", "umgebung", "flug", "zeitung", "radio"};
-	unsigned nDa = 0;
-	if (!*p) return TRUE;
-	for (;;)
-	{
-		unsigned l = 0, i = 0;
-		while (p[l] && p[l] != ',' && p[l] != '|') l++;
-		while (i < 5 && (strlen (K[i]) != l || strncmp (K[i], p, l))) i++;
-		if (i == 5 || nDa >> i & 1) return FALSE;
-		nDa |= 1 << i;
-		if (!p[l]) return TRUE;
-		p += l + 1;
-	}
-}
 static void Laden (void)
 {
 	if (s_bGeladen) return;
@@ -113,19 +97,17 @@ static void Laden (void)
 	char r[256];
 	r[DateiLesen (REIHE, r, sizeof r - 1)] = 0;
 	Reihen (r, s_Reihe, &s_nReihe);
-	r[DateiLesen (KARTEN, r, sizeof r - 1)] = 0;
-	const char *z = r;
-	for (unsigned i = 0; i < 2; i++)
+	static char a[ansicht::Seiten * (ansicht::Laenge + 12)];	// „himmel=flug,-wetter“ je Zeile
+	a[DateiLesen (ANSICHTEN, a, sizeof a - 1)] = 0;
+	for (const char *z = a, *e; (e = strchr (z, '\n')); z = e + 1)
 	{
-		const char *e = strchr (z, '\n');
-		if (!e) break;
-		if ((unsigned) (e - z) < sizeof s_Karten[i])
-		{
-			memcpy (s_Karten[i], z, e - z);
-			s_Karten[i][e - z] = 0;
-			if (!KartenGut (s_Karten[i])) s_Karten[i][0] = 0;
-		}
-		z = e + 1;
+		const char *g = strchr (z, '=');
+		if (!g || g > e || e - g > ansicht::Laenge) continue;
+		const int i = ansicht::Seite (z, g - z);
+		if (i < 0) continue;
+		memcpy (s_Ansicht[i], g + 1, e - g - 1);
+		s_Ansicht[i][e - g - 1] = 0;
+		if (!ansicht::Gut (i, s_Ansicht[i])) s_Ansicht[i][0] = 0;
 	}
 	Vorgabe (s_bAn);	// gilt auch für Module, die es beim letzten Schalten noch nicht gab
 	if (Lies (DATEI)) return;
@@ -163,22 +145,16 @@ const char *Ordnen (const char *pReihe)
 	s_nReihe = n;
 	return "";
 }
-const char *Karten (boolean bSchmal, const char *pLage)
+const char *Ansicht (const char *pSeite, const char *pTeile)
 {
 	Laden ();
-	if (strlen (pLage) >= sizeof s_Karten[0] || !KartenGut (pLage)) return "Diese Reihenfolge verstehe ich nicht. Lade die Seite neu.";
-	CString T;
-	T.Format ("%s\n%s\n", bSchmal ? s_Karten[0] : pLage, bSchmal ? pLage : s_Karten[1]);
-	if (!DateiSchreiben (KARTEN, (const char *) T, T.GetLength ())) return "Die SD-Karte nimmt nichts an.";
-	strcpy (s_Karten[bSchmal ? 1 : 0], pLage);
+	const int n = ansicht::Seite (pSeite, strlen (pSeite));
+	if (!ansicht::Gut (n, pTeile)) return "Diese Anordnung verstehe ich nicht. Lade die Seite neu.";
+	CString T, Z;
+	for (int i = 0; i < ansicht::Seiten; i++) Z.Format ("%s=%s\n", ansicht::S[i].pName, i == n ? pTeile : s_Ansicht[i]), T.Append (Z);
+	if (!DateiSchreiben (ANSICHTEN, (const char *) T, T.GetLength ())) return "Die SD-Karte nimmt nichts an.";
+	strcpy (s_Ansicht[n], pTeile);
 	return "";
-}
-void KartenJson (CString *pZiel)
-{
-	Laden ();
-	CString T;
-	T.Format ("[\"%s\",\"%s\"]", s_Karten[0], s_Karten[1]);
-	pZiel->Append (T);
 }
 void Reihe (CString *pZiel)
 {
@@ -202,7 +178,14 @@ void Kopf (CString *pZiel)
 {
 	pZiel->Append ("const MODUL=");
 	Json (pZiel);
-	pZiel->Append (";\n");
+	pZiel->Append (";\nconst ANSICHT=");
+	for (int i = 0; i < ansicht::Seiten; i++)	// geprüft, darum ohne Umschreiben: nur Buchstaben, Ziffern, Komma, Minus
+	{
+		CString T;
+		T.Format ("%s\"%s\":\"%s\"", i ? "," : "{", ansicht::S[i].pName, s_Ansicht[i]);
+		pZiel->Append (T);
+	}
+	pZiel->Append ("};\n");
 	if (matrixdienst::Da ()) pZiel->Append ("MODUL.matrix=true;\n");	// kein Schalter: Das Menü gibt es nur mit gekoppelter Uhr
 }
 }

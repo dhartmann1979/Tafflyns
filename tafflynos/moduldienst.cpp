@@ -598,7 +598,7 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		return pFehler;
 	}
 	if (!strcmp (pWas, "ordnen")) return pFeld (pForm, "reihe", a, sizeof a) ? modul::Ordnen (a) : Nicht;
-	if (!strcmp (pWas, "karten")) return pFeld (pForm, "schmal", z, sizeof z) && pFeld (pForm, "reihe", a, sizeof a) ? modul::Karten (*z == '1', a) : Nicht;
+	if (!strcmp (pWas, "ansicht")) return pFeld (pForm, "seite", z, sizeof z) && pFeld (pForm, "teile", a, sizeof a) ? modul::Ansicht (z, a) : Nicht;
 	if (!strcmp (pWas, "ortsuche") || !strcmp (pWas, "sendersuche"))
 	{
 		if (!pFeld (pForm, "text", a, sizeof m_SuchText)) return "Das ist zu lang.";
@@ -769,8 +769,6 @@ unsigned CModulDienst::Json (char *pZiel, unsigned nMax)
 	});
 	CString Reihe;
 	modul::Reihe (&Reihe);
-	Reihe.Append (",\"karten\":");
-	modul::KartenJson (&Reihe);
 	s.f ("{\"uhr\":%u,\"module\":%s,\"reihe\":%s,\"wetter\":", (unsigned) plattform::uhrzeit (), (const char *) An, (const char *) Reihe);
 	m_Wetter.json (s);
 	if (modul::An (modul::Wetter) && (m_Umgebung.maerkte || m_Umgebung.feste)) s.f (",\"umgebung\":{"), m_Umgebung.json (s), s.f ("}");

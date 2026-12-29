@@ -13,7 +13,7 @@ void Starten (void);
 void Empfangen (const u8 *p, unsigned n);	// Inhalt::Badge von der Funkbrücke
 boolean SpieltAuf (void);			// jetzt nichts neu starten
 void Json (CString *pZiel);			// /badge-stand, hält die Verbindung am Leben
-const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// suchen, verbinden, aufspielen, einstellen, trennen, schluessel, name, vergessen. Rückgabe: Fehler oder ""
+const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// suchen, verbinden, aufspielen, einstellen, neustart, aus, trennen, schluessel, name, vergessen. Rückgabe: Fehler oder ""
 // Startseite, Nummern über denen von CBesuch::Pflege
 enum { FernAb = 1000000 };
 void NachbarnJson (CString *pZiel);	// hängt an die Liste von CBruecke::Json an

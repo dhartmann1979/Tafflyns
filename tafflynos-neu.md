@@ -1,10 +1,9 @@
-0.5.62
-**♀ oder ♂ vor dem Namen**
+0.5.63
+**Ansichten selbst ordnen, Akkuwarnung, Badge ausschalten**
 
-- **Jedes Tafflyn hat jetzt ein festes Geschlecht,** auch die, die schon bei dir leben. Es folgt aus den Genen und ist überall dasselbe. Es ist nur ein Zeichen: Wesen, Aussehen und Nachwuchs bleiben, wie sie sind.
-- **Zu sehen** auf der Startseite, im Stammbaum, auf der Seite „Tafflyns“ und in Tafflyns Welt, wenn du jemandem folgst.
-- **Einstellungen:** „Ein und aus“ mit Neustart und Herunterfahren bleibt unten in der Systemliste immer sichtbar.
+- **Neu unter System, Ansichten:** Du ordnest Startseite, Tafflyns, Himmel, Zeitung und Post selbst an und blendest aus, was du nicht brauchst. Himmel und Zeitung haben unter Module eigene Reiter. Das automatische Sortieren der Karten dort entfällt.
+- **Akkuwarnung ab 5 %:** Die Startseite zeigt, welches Tafflyn ans Ladekabel muss. Funkmodems mit Display warnen alle fünf Minuten, dafür kommt die Modem-Firmware 1.3.2.
+- **Rundes Badge neustarten und ausschalten:** Beides geht jetzt unter System, Badges. Wieder einschalten kannst du es nur mit seiner Taste. Die Knöpfe erscheinen ab Badge-Firmware 2.7, die noch in Arbeit ist.
+- **„Neustarten & Ausschalten“** heißt jetzt der Eintrag unten in der Systemliste, vorher „Ein und aus“.
 
-Im Stammbaum erscheint das Zeichen sofort. Überall sonst zeigt es sich, sobald das Gerät oder die App des Tafflyns Version 1.27.0 hat.
-
-Geprüft im Browser mit Beispielwerten, noch nicht auf echten Geräten.
+Geprüft am PC und im Browser, noch nicht auf echten Geräten.

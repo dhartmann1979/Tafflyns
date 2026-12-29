@@ -145,7 +145,7 @@ Das gilt für jedes Gerät mit Akku, hier am Beispiel des runden Boards:
 | **ESP32-S3-DevKitC-1 N16R8** oder ein baugleiches Board | [TinyTronics](https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/espressif-esp32-s3-devkitc-1-n16r8-16mb-flash-8mb-psram) | im Shop prüfen | **N16R8**: 16 MB Flash und 8 MB PSRAM. Kleinere Fassungen reichen nicht |
 | **USB-Netzteil 5 V, ab 1 A** | vorhanden? | – | Die Basis läuft dauernd |
 
-Boards mit 4 MB wie das ESP32-Entwicklerboard oder der MINI D1 ESP32 bekommen seit Tafflyns 1.20.0 keine neue Firmware mehr.
+Hast du schon ein ESP32-Entwicklerboard oder einen MINI D1 ESP32 mit 4 MB, geht auch das als Basis, mit [weniger Funktionen](bauanleitung.md#einfache-basis). Neu kaufen würden wir es dafür nicht.
 
 Kein Akku, kein Löten, kein Gehäuse nötig.
 

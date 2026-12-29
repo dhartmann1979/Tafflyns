@@ -277,7 +277,7 @@ Ein ESP32-S3-Entwicklerboard N16R8 mit zwei USB-C-Buchsen und einer LED. **Läuf
 2. Basis an ein USB-Netzteil stecken, nicht an einen schwachen USB-Hub.
 3. Mit dem Handy das WLAN **Tafflyns-Basis** wählen und die Basis [einrichten](handbuch.md#einrichten-mit-dem-handy).
 
-**Nur noch bis Tafflyns 1.19.0:** Mit einem ESP32-Entwicklerboard (WROOM-32) oder MINI D1 ESP32 (D1 mini32) geht es genauso, Board **ESP32-Entwicklerboard oder D1 mini32 (WROOM-32)**. Der D1 mini32 hat keine BOOT-Taste, dort verbindest du IO0 mit GND. Als Basis ist er noch ungetestet. Dort fehlt nur Tafflyns Welt, und die Adresse ist <http://tafflyns-buero.local>.
+**Auch mit 4 MB:** Mit einem ESP32-Entwicklerboard (WROOM-32) oder MINI D1 ESP32 (D1 mini32) geht es genauso, Board **ESP32-Entwicklerboard oder D1 mini32 (WROOM-32)**. Der D1 mini32 hat keine BOOT-Taste, dort verbindest du IO0 mit GND. Als Basis ist er noch ungetestet. Smartwatch, Radio, Display und Ton gibt es auf diesen Boards nicht, und die Adresse ist <http://tafflyns-buero.local>.
 
 **Es läuft, wenn** <http://tafflyns.local> im Browser das Webinterface zeigt. Was die LED bedeutet, steht im [Handbuch](handbuch.md#die-led-der-basis).
 

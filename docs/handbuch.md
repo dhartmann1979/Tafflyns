@@ -676,13 +676,14 @@ eingetragen, löscht die App ihn. Du kannst ihn auch [bei GitHub entfernen](http
 
 ## 15. Geräte ohne neue Firmware
 
-Neue Firmware gibt es für das runde Gerät, T-Embed, T-Deck, das ESP32-S3-Board N16R8, das runde Display mit ESP32-C6 und die TafflynMesh-Modems. Alles andere behält seine letzte Fassung.
+Neue Firmware gibt es für das runde Gerät, T-Embed, T-Deck, das ESP32-S3-Board N16R8, das ESP32-Entwicklerboard und den MINI D1 ESP32 als Basis, das runde Display mit ESP32-C6 und die TafflynMesh-Modems. Alles andere behält seine letzte Fassung.
 
 **Seit Tafflyns 1.20.0 und TafflynOS 0.5.54 eingestellt:**
 
 | Nicht mehr dabei | Letzte Fassung | Stattdessen |
 |---|---|---|
 | MINI D1 ESP32 und ESP32-Entwicklerboard als Funkbrücke | TafflynOS 0.5.53 | ESP32-S3 N16R8 oder [rundes Display](#funkbrücke-mit-rundem-display) |
+| Smartwatch und Speicherbasis an einer Basis mit 4 MB (ESP32-Entwicklerboard, MINI D1 ESP32) | Tafflyns 1.24.1 | Smartwatch: ESP32-S3 N16R8 oder TafflynOS |
 | Display-Basis mit 3,5 Zoll, Speicherbasis | Tafflyns 1.19.0 | [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) |
 | Poststelle mit Heltec V3, V4, T190, E290 | Tafflyns 1.19.0 | dasselbe Heltec als TafflynMesh-Modem an TafflynOS |
 | Postkasten mit M5Stack AtomS3 Lite | Tafflyns 1.19.0 | vorerst nichts |
@@ -2094,7 +2095,7 @@ Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie
 
 ![Zuhause, Pflegen und Zusammen auf der Uhr](bilder/uhr/uhr.png)
 
-**Tafflyns der Basis auf die Uhr holen:** Das Handy muss dafür im selben WLAN sein wie die Basis. Ist deine Basis ein Raspberry Pi, braucht sie **TafflynOS 0.5.25** oder neuer. Mit älteren Fassungen meldet die Uhr „Dort ist keine Basis“.
+**Tafflyns der Basis auf die Uhr holen:** Das Handy muss dafür im selben WLAN sein wie die Basis. Ist deine Basis ein Raspberry Pi, braucht sie **TafflynOS 0.5.25** oder neuer. Mit älteren Fassungen meldet die Uhr „Dort ist keine Basis“. Eine Basis mit 4 MB (ESP32-Entwicklerboard, MINI D1 ESP32) nimmt keine Uhr mehr an und sagt das auch.
 
 1. Wische auf der Uhr bis **Verbindung** und tippe auf **Basis verbinden**. Hat die Handy-App die Basis gefunden, steht ihre Adresse schon da. Sonst tippst du sie ein. Du findest sie in TafflynOS unter **System → Netzwerk**, bei einer Basis mit ESP32 im Webinterface unter **Basis**.
 2. Die Uhr zeigt eine vierstellige Zahl. In TafflynOS erscheint auf der Seite **Basis** die Karte **Eine Uhr möchte mitmachen**, bei einer Basis mit ESP32 im Webinterface ebenfalls auf der Seite **Basis**. Steht dort dieselbe Zahl, tippe auf **Ja, dieselbe Zahl**.

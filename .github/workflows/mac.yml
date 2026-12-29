@@ -91,7 +91,7 @@ jobs:
           APPLE_SIGNING_IDENTITY: "-"   # ohne Apple-Konto: nur für den eigenen Rechner signiert, sonst startet sie auf Apple Silicon nicht
         run: |
           leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
-          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md
+          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md src-tauri/firmware/*-update.bin
           $leise "Pakete laden" npm ci
           $leise "App bauen" npx tauri build --target universal-apple-darwin --config "{\"version\":\"$VERSION\"}"
           mkdir -p "$GITHUB_WORKSPACE/fertig"

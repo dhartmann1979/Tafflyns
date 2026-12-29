@@ -339,7 +339,7 @@ jobs:
           VERSION: ${{ needs.start.outputs.version }}
         run: |
           leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
-          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md   # sonst landen sie im Paket
+          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md src-tauri/firmware/*-update.bin   # sonst landen sie im Paket; die Update-Dateien stecken schon in den vollständigen
           $leise "Pakete laden" npm ci
           $leise "App-Tests (Rust)" cargo test --manifest-path src-tauri/Cargo.toml --lib
           $leise "App bauen" npx tauri build --config "{\"version\":\"$VERSION\"}"
@@ -398,7 +398,7 @@ jobs:
           VERSION: ${{ needs.start.outputs.version }}
         run: |
           leise="bash $GITHUB_WORKSPACE/.github/skripte/leise.sh"
-          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md
+          rm -f src-tauri/firmware/.gitignore src-tauri/firmware/LIESMICH.md src-tauri/firmware/*-update.bin
           $leise "Pakete laden" npm ci
           $leise "App bauen" npx tauri build --config "{\"version\":\"$VERSION\"}"
           mkdir -p "$GITHUB_WORKSPACE/fertig"

@@ -89,7 +89,7 @@ bool CModemLeitung::schreibe (const uint8_t *p, int n) { return m_pSocket && m_p
 // ---------------------------------------------------------------- Aufgabe
 CMeshDienst::CMeshDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_pNetz (pNetz), m_Leitung (pNetz), m_pSuche (0), m_nFunde (0), m_pObserver (), m_ModulLeitung (pNetz), m_pModul (0), m_pFrage (0), m_nLauf (0),
-	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bZeigen (FALSE), m_pAprs (0), m_bLaeuft (FALSE), m_bNeu (FALSE), m_nGleich (0), m_Neu (NeuNichts), m_nNeuProzent (0), m_nNeuVersuch (0), m_pNeuFehler (""), m_Passwort (), m_NeuIP ()
+	m_bModulNeu (FALSE), m_bLuecke (FALSE), m_IP (), m_Token (), m_nPort (0), m_Owner (), m_Mail (), m_nTage (30), m_bZeigen (FALSE), m_pAprs (0), m_bLaeuft (FALSE), m_bNeu (FALSE), m_nGleich (0), m_Neu (NeuNichts), m_nNeuProzent (0), m_nNeuVersuch (0), m_pNeuFehler (""), m_Passwort (), m_NeuIP (), m_Werte (), m_WeiterIP ()
 {
 	SetName ("mesh");
 }
@@ -525,6 +525,7 @@ void CMeshDienst::Run (void)
 		postdienst::Takt ();
 		Suchen ();
 		ErneuernTakt ();
+		WerteHolen ();
 		CScheduler::Get ()->MsSleep (5);
 	}
 }

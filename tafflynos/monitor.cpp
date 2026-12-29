@@ -183,6 +183,16 @@ void CMonitor::Run (void)
 	}
 }
 
+void CMonitor::Jetzt (int *pLast, int *pGrad, int *pFrei, int *pEmpfang) const
+{
+	if (!m_nWerte) return;
+	unsigned nLast = 0;			// eine halbe Sekunde allein springt zu sehr
+	const unsigned n = m_nWerte < 10 ? m_nWerte : 10;
+	for (unsigned i = 1; i <= n; i++) nLast += m_pWert[(m_nWerte - i) % Platz].nLast;
+	const TWert &W = m_pWert[(m_nWerte - 1) % Platz];
+	*pLast = nLast / n, *pFrei = W.nFrei, *pEmpfang = W.nEmpfang;
+	if (W.nGrad) *pGrad = W.nGrad;
+}
 void CMonitor::Messen (void)
 {
 	const u64 t = Uhr (), nDauer = t - m_nLetzt;

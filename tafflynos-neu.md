@@ -1,12 +1,12 @@
-0.5.64
-**Rundes Badge über das eigene Bluetooth des Rechners**
+0.5.65
+**Alle Geräte in einer Update-Liste, Firmware-Archiv mit zwei Fassungen**
 
-- **Badges ohne Funkbrücke:** Raspberry Pi und Banana Pi M2 Zero sprechen das runde Badge jetzt mit ihrem eigenen Bluetooth an. Über die Funkbrücke kam nie eine Antwort zurück, daher „Das Badge antwortet nicht“. Leg das Badge neben den Rechner, sein Bildschirm muss leuchten.
-- **Beim ersten Mal** holt TafflynOS noch eine kleine Datei für den Bluetooth-Chip aus dem Internet. Das dauert nach dem Update ein paar Minuten.
-- **Orange Pi Zero 2:** TafflynOS läuft jetzt ohne Linux darunter. Auf einer echten Platine ist das noch nicht geprüft. Startet die neue Fassung nach dem Update nicht oder findet sie kein Netz, soll die vorherige von selbst zurückkommen. WLAN und Bluetooth fehlen dort noch, es braucht ein Netzwerkkabel, und Badges kann er noch nicht ansprechen.
-- **Funkbrücke mit rundem Display:** Ihr Programm ist ohne Bluetooth kleiner, es braucht dafür niemand mehr.
-- **Weiches Blinzeln:** Auf den Seiten von TafflynOS schließen die Tafflyns ihre Augen jetzt sanft.
+- **Deine Geräte:** Unter System, Updates steht jetzt jedes Gerät, das seine Firmware von der Basis bekommt: Funkbrücke, TafflynOS Mini, Tafflyns, Funkmodems, Matrix-Uhr und Badge. Du siehst die laufende Fassung, was bereitliegt, Messwerte wie Akku, Auslastung, Temperatur und Empfang und beim Verteilen einen Ladebalken, egal ob über Internet, WLAN, ESP-NOW oder Bluetooth.
+- **Jetzt aktualisieren:** Auf Geräten, die sich anstoßen lassen, steht ein Knopf.
+- **Firmware-Archiv:** Für jede Geräteart liegen die aktuelle Fassung und die Vorversion auf der SD-Karte. Fehlt die Vorversion, zum Beispiel auf einer neuen Karte, lädt TafflynOS sie nach. Dafür muss „Von selbst aktualisieren“ an sein und genug Platz bleiben.
+- **Matrix-Uhr:** Updates per Funk sind bei schlechtem Empfang schneller, die Basis schickt dann alles doppelt.
+- **Orange Pi Zero 2:** WLAN und Bluetooth für die Badges, ohne Linux. Neu und noch nicht auf einer echten Platine geprüft, mit Netzwerkkabel bleibt alles wie bisher.
 
-Am Raspberry Pi 4 und älter endet das Protokoll an den Stiften 14 und 15, sobald Bluetooth angeht. Das in der Weboberfläche läuft weiter.
+Messwerte von TafflynOS Mini und Matrix-Uhr erscheinen erst, wenn dort Tafflyns 1.29.0 läuft. Der Ladebalken der Funkbrücke braucht dort 0.5.65, bei diesem Update fehlt er also noch.
 
-Geprüft am PC mit nachgebautem Funkchip, Badge und Orange Pi, noch nicht mit echten Geräten.
+Geprüft am PC mit nachgebauter Funkbrücke, Tafflyns und Matrix-Uhr, noch nicht mit echten Geräten.

@@ -2,6 +2,7 @@
 #include "matrixdienst.h"
 #include "aktualisieren.h"
 #include "bruecke.h"
+#include "updateliste.h"
 #include "zustand.h"
 #include <circle/logger.h>
 #include <circle/sched/scheduler.h>
@@ -82,17 +83,23 @@ static bool Lies (void *, uint32_t nStelle, uint8_t *p, size_t n)
 	return true;
 }
 
-boolean Funk (const u8 *p, unsigned n)
+static struct { u32 nID; s8 nRSSI; } s_Empfang[tafflyn::MatrixUhren::kMax];
+boolean Funk (const u8 *p, unsigned n, s8 nRSSI)
 {
 	if (n < 8 || (p[6] | p[7] << 8) != tafflyn::kMatrixNetzId) return FALSE;
 	Lage ();
 	s_U.paket (p, n, Ms ());
+	if (n >= 12)
+	{
+		const u32 nVon = p[8] | p[9] << 8 | p[10] << 16 | (u32) p[11] << 24;
+		for (unsigned i = 0; i < s_U.zahl (); i++) if (s_U.uhr (i).id == nVon) s_Empfang[i] = {nVon, nRSSI};
+	}
 	Sichern ();
 	u8 z[tafflyn::kMatrixTeilPaket];
 	while (const unsigned l = s_U.teil (z, Lies, 0, Ms ()))
 	{
 		CBruecke::Get ()->Funk (z, l);
-		CScheduler::Get ()->MsSleep (3);	// so lange braucht der Funk für eins, mehr stauen sich nur in der Brücke
+		CScheduler::Get ()->MsSleep (5);	// so lange braucht der Funk für eins, mehr stauen sich nur in der Brücke und in der Uhr
 	}
 	return TRUE;
 }
@@ -103,6 +110,24 @@ void Takt (void)
 	if (s_U.zahl () && !s_U.holt (Ms ()) && (!nGesehen || Ms () - nGesehen >= 60000)) nGesehen = Ms () | 1, Nachsehen ();
 	u8 z[tafflyn::kMatrixPaket];
 	if (const unsigned n = s_U.tick (Ms (), z)) CBruecke::Get ()->Funk (z, n);
+}
+void UpdateJson (CString *pZiel)
+{
+	using namespace updateliste;
+	Laden ();
+	const u32 ms = Ms ();
+	for (unsigned i = 0; i < s_U.zahl (); i++)
+	{
+		const tafflyn::MatrixUhren::Uhr &u = s_U.uhr (i);
+		TEintrag E ("matrixuhr", "funk");
+		E.ID.Format ("%08X", (unsigned) u.id), E.Name = "Matrix-Uhr", E.Geraet = "LED-Matrix 32 × 8", E.Fassung = u.fw;
+		E.nProzent = s_U.prozent (u, ms), E.bDa = u.da (ms) || E.nProzent >= 0;
+		if (u.gehoert) E.nVor = (ms - u.ms) / 1000;
+		if (s_U.veraltet (u)) updateliste::Fassung (&E.Neu, s_U.neue ()), E.Lage = E.nProzent >= 0 ? Laedt : E.bDa && s_U.holt (ms) ? Wartet : Bereit;
+		if (E.bDa && u.frei) E.nFrei = u.frei, E.nSeit = u.laufzeit + (ms - u.ms) / 1000;
+		for (const auto &x : s_Empfang) if (E.bDa && x.nID == u.id && x.nRSSI) E.nRSSI = x.nRSSI;
+		Dazu (pZiel, E);
+	}
 }
 boolean Da (void) { Laden (); return s_U.zahl () > 0; }
 

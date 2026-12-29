@@ -7,9 +7,10 @@
 namespace matrixdienst
 {
 typedef boolean TFeld (const char *pForm, const char *pName, char *pZiel, unsigned nMax);
-boolean Funk (const u8 *p, unsigned n);		// ein Paket aus dem Funk. TRUE = gehörte hierher
+boolean Funk (const u8 *p, unsigned n, s8 nRSSI);		// ein Paket aus dem Funk. TRUE = gehörte hierher
 void Takt (void);				// jede Sekunde, solange die Brücke verbunden ist
 boolean Da (void);				// mindestens eine ist gekoppelt
+void UpdateJson (CString *pZiel);		// für updateliste.h
 void Json (CString *pZiel);			// {"uhren":[…]}, Felder in matrixuhr.js
 const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// setze, finden, weg. Rückgabe: Fehler oder ""
 }

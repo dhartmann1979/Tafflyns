@@ -2,6 +2,7 @@
 // Der Bluetooth-Teil des eingebauten Funkchips: Strom, serielle Leitung, Firmware-Nachtrag. Darüber liegt module/bluetooth.cpp.
 //   Raspberry Pi Zero W, Zero 2 W, 3, 4: PL011 an GPIO 30 bis 33. Das Protokoll auf den Stiften 14 und 15 endet dann, denn es hat dieselbe Leitung
 //   Raspberry Pi 5: eigene Leitung im BCM2712 (UARTA). Banana Pi M2 Zero: UART1 des Allwinner H3
+//   Orange Pi Zero 2: dieselbe Leitung wie das WLAN (h3/uwe.cpp), dort gibt es kein Tempo und keinen Nachtrag
 // Ein weiterer Rechner braucht nur eine eigene Fassung von TLeitung
 #pragma once
 #include "module/bluetooth.h"

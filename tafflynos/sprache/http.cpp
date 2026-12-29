@@ -193,6 +193,7 @@ int Http::ruf(const char* art, const char* url, const char* kopf, const Teil* t,
   // Kopf und Inhalt Byte für Byte: Länge, Stücke („chunked“) oder bis zum Auflegen
   char zeile[2048];  // GitHubs unterschriebene Adressen sind rund 1000 Zeichen lang
   size_t zn = 0, rest = 0, zeilenAb = 0;
+  laenge = 0;
   int status = 0;
   bool ereignis = false, inhalt = false, stuecke = false, hatLaenge = false;
   enum { Laenge, Daten, Ende } st = Laenge;
@@ -228,7 +229,7 @@ int Http::ruf(const char* art, const char* url, const char* kopf, const Teil* t,
         }
         for (char* p = zeile; *p && *p != ':'; ++p) if (*p >= 'A' && *p <= 'Z') *p = static_cast<char>(*p + 32);
         if (zmax && !strncmp(zeile, "location:", 9)) { const char* a = zeile + 9; while (*a == ' ') ++a; snprintf(ziel, zmax, "%s", strlen(a) < zmax ? a : ""); }
-        if (!strncmp(zeile, "content-length:", 15)) hatLaenge = true, rest = strtoul(zeile + 15, nullptr, 10);
+        if (!strncmp(zeile, "content-length:", 15)) hatLaenge = true, laenge = rest = strtoul(zeile + 15, nullptr, 10);
         if (!strncmp(zeile, "transfer-encoding:", 18) && strstr(zeile, "chunked")) stuecke = true;
         continue;
       }

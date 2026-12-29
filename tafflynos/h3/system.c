@@ -2,6 +2,7 @@
 // TafflynOS allein auf dem Allwinner H3 oder H616, ohne Betriebssystem darunter: Speicher, Uhr, Schlaf, Wächter, Takt, Wärme, Zufall.
 // Dieselbe Grenze wie bei der Fassung auf dem Linux-Kern (../linux/system.h). Ein Kern rechnet, die drei anderen bleiben aus
 #include "h3.h"
+#include "uwe.h"
 #include "../linux/system.h"
 #include <bearssl.h>
 #include <stdarg.h>
@@ -305,20 +306,42 @@ void lx_zufall (void *p, unsigned n)
 
 // ---------------------------------------------------------------- Netz und das Übrige
 int lx_modell (char *p, unsigned n) { const unsigned l = strlen (s_modell); if (!l) return 0; strncpy (p, s_modell, n - 1), p[n - 1] = 0; return l; }
-int lx_netz (int wlan, unsigned char mac[6])
+static void eigene (unsigned char mac[6])			// aus der Nummer im Chip, bleibt immer gleich
 {
-	if (wlan || strstr (s_modell, "M2-Zero")) return -1;	// der Banana Pi M2 Zero hat keine Buchse, dort vergeht mit Suchen nur Zeit
 	const uint32_t a = sid (1) ^ sid (2), b = sid (3);
 	mac[0] = 0x02, mac[1] = a >> 24, mac[2] = b >> 24, mac[3] = b >> 16, mac[4] = b >> 8, mac[5] = b;
+}
+#ifdef H616
+int lx_blau (int an)
+{
+	unsigned char mac[6];
+	eigene (mac), mac[0] = 0x06;
+	return uwe_blau (an, mac);
+}
+#endif
+int lx_netz (int wlan, unsigned char mac[6])
+{
+#ifndef H616
+	if (wlan || strstr (s_modell, "M2-Zero")) return -1;	// der Banana Pi M2 Zero hat keine Buchse, dort vergeht mit Suchen nur Zeit
+#endif
+	eigene (mac);
+#ifdef H616
+	if (wlan) { mac[0] = 0x06; return uwe_beginne (mac) ? 1 : -1; }
+#endif
 	if (!netz_beginne (mac)) return -1;
 	s_netz = 1;
 	return 0;
 }
-int lx_netz_verbunden (int nr) { return !nr && netz_verbunden (); }
-int lx_netz_senden (int nr, const void *p, unsigned n) { return !nr && netz_senden (p, n); }
+#ifndef H616
+#define uwe_verbunden() 0
+#define uwe_senden(p, n) 0
+#define uwe_lesen(p, n) 0
+#endif
+int lx_netz_verbunden (int nr) { return nr ? uwe_verbunden () : netz_verbunden (); }
+int lx_netz_senden (int nr, const void *p, unsigned n) { return nr ? uwe_senden (p, n) : netz_senden (p, n); }
 int lx_netz_lesen (int nr, void *p, unsigned n)
 {
-	const int l = nr ? 0 : netz_lesen (p, n);
+	const int l = nr ? uwe_lesen (p, n) : netz_lesen (p, n);
 	if (l) h3_rauschen (l);
 	return l;
 }

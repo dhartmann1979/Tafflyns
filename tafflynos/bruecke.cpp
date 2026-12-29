@@ -15,6 +15,8 @@
 #include "modulschalter.h"
 #include "stammbaum.h"
 #include "tafflynruf.h"
+#include "updateliste.h"
+#include "sprache/http.h"
 #include "zuhoeren.h"
 #include "zustand.h"
 #include "tafflyn/crypto.hpp"
@@ -60,7 +62,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_Holen (HolenNicht), m_nHolenSeit (0), m_nBestaetigt (0), m_bZiel (FALSE), m_Ziel (), m_pHolenText (""), m_HolenName (), m_HolenWort (), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_bWerte (FALSE), m_nVerbunden (0), m_nKanal (0), m_nNachbarn (0), m_nGemeldet (0), m_bListeDa (FALSE), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen (), m_nSicherNr (0), m_SicherPause ()
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_bWerte (FALSE), m_nVerbunden (0), m_nKanal (0), m_nNachbarn (0), m_nGemeldet (0), m_bListeDa (FALSE), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen (), m_nSicherNr (0), m_SicherPause (), m_nWerteNr (0), m_TWerte ()
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -123,6 +125,7 @@ void CBruecke::Takt (unsigned t)
 	if (m_Sitzung.offen ()) matrixdienst::Takt ();
 	if (m_Sitzung.offen () && t % 20 == 7) Ahnen (t);
 	if (m_Sitzung.offen () && t % 20 == 17) Sichern (t);
+	if (m_Sitzung.offen () && t % 2) WerteHolen (t);
 	if (m_Sitzung.offen ()) lernen::Takt (t);
 	// Solange etwas fehlt, alle 5 s rufen, sonst jede Minute, damit die Liste stimmt
 	if (!m_nLetzteSuche || t - m_nLetzteSuche >= (m_Sitzung.offen () ? 60u : 5u))
@@ -294,7 +297,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 	else if (i == d::Inhalt::FunkRein)
 	{
 		m_nPakete++;
-		if (n > 7 && matrixdienst::Funk (p + 7, n - 7)) return;
+		if (n > 7 && matrixdienst::Funk (p + 7, n - 7, (s8) p[0])) return;
 		if (n > 7) zuhoeren::Hoere (p + 7, n - 7);
 		if (n > 7 && CBesuch::Get ()) CBesuch::Get ()->Funk (p + 7, n - 7);
 		if (n > 7 && CFunkRadio::Get () && CFunkRadio::Get ()->Funk (p + 7, n - 7)) return;
@@ -819,6 +822,105 @@ boolean CBruecke::FernFertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsig
 		return TRUE;
 	}
 	return TRUE;	// verdrängt: niemand weiß, was daraus wurde
+}
+
+// Messwerte der Tafflyns für die Update-Liste: nur, solange jemand sie ansieht, eins nach dem anderen, jedes alle zehn Minuten.
+// Die Antwort sind einige Kilobyte über den Funk, darum nicht öfter
+void CBruecke::WerteHolen (unsigned t)
+{
+	if (m_nWerteNr)
+	{
+		u8 nLage;
+		const u8 *p;
+		unsigned n;
+		if (!FernFertig (m_nWerteNr, &nLage, &p, &n)) return;
+		for (TFern &F : m_Fern)
+		{
+			if (F.nNr != m_nWerteNr) continue;
+			for (TWerte &W : m_TWerte)
+			{
+				if (W.nID != F.nID || nLage != 1 || !p) continue;
+				const ::Json J ((const char *) p);
+				const auto Wert = [&J] (const char *k, int nMal) { const char a = J[k]["jetzt"].art (); return a == '-' || (a >= '0' && a <= '9') ? J[k]["jetzt"].zahl () * nMal : (int) updateliste::Ohne; };
+				W.nLast = Wert ("last", 10), W.nGrad = Wert ("grad", 10), W.nFrei = Wert ("frei", 1), W.nRSSI = Wert ("empfang", 1), W.nSeit = J["laufzeit"].zahl (updateliste::Ohne);
+				W.nUm = t ? t : 1, W.nWieder = t + 600;
+			}
+			delete [] F.p;
+			F = {};
+		}
+		m_nWerteNr = 0;
+		return;
+	}
+	if (!updateliste::Offen () || !FunkFrei () || m_nSicherNr || m_nAhnenNr) return;
+	for (unsigned i = 0; i < m_nGeraete; i++)
+	{
+		const u32 nID = m_Geraet[i].nID;
+		if (!Hoert (nID)) continue;
+		TWerte *W = &m_TWerte[0];
+		for (TWerte &w : m_TWerte) { if (w.nID == nID) { W = &w; break; } if (w.nWieder < W->nWieder) W = &w; }
+		if (W->nID == nID && W->nWieder > t) continue;
+		if (W->nID != nID) *W = {}, W->nID = nID;
+		W->nWieder = t + 120;		// klappt es nicht, dann wieder
+		m_nWerteNr = Fern (nID, 8 /* NestFern::Hardware in nest.hpp */, "", 0);
+		return;
+	}
+}
+void CBruecke::UpdateJson (CString *pZiel)
+{
+	using namespace updateliste;
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	const boolean bDa = m_Sitzung.offen ();
+	if (m_bGekoppelt)
+	{
+		TEintrag E ("bruecke", "internet");
+		E.ID = "1", E.Name = m_PartnerName, E.Fassung = m_Version, E.bDa = bDa;
+		E.Geraet = "Funkbrücke";
+		if (!bDa && m_nGehoert) E.nVor = t - m_nGehoert;
+		u32 nNeu = Zahl (m_Version) && Zahl (m_Version) < Zahl (TAFFLYN_VERSION) ? Zahl (TAFFLYN_VERSION) : 0;	// Brücken vor 0.5.65 sagen es nicht selbst
+		if (const d::HardwareWerte *w = Werte ())
+		{
+			if (!strncmp (w->chip, "ESP", 3)) E.Geraet.Append (", "), E.Geraet.Append (w->chip);
+			if (w->neu) nNeu = w->neu;
+			if (w->laedt >= 0) E.Lage = w->laedt >= 100 ? StartetNeu : Laedt, E.nProzent = w->laedt;
+			E.nLast = w->last;
+			if (w->grad != d::HardwareWerte::kOhneGrad) E.nGrad = w->grad;
+			if (w->rssi) E.nRSSI = w->rssi;
+		}
+		if (bDa) E.nFrei = m_nFrei / 1024, E.nSeit = m_nLaufzeit;
+		updateliste::Fassung (&E.Neu, nNeu);
+		if (nNeu && E.Lage == Aktuell) E.Lage = Bereit, E.bKnopf = bDa;
+		Dazu (pZiel, E);
+	}
+	boolean bLaeuft = FALSE;
+	for (unsigned i = 0; i < m_nGeraete; i++) bLaeuft |= m_Geraet[i].nLage == 2;
+	for (unsigned i = 0; i < m_nGeraete; i++)
+	{
+		const TGeraet &G = m_Geraet[i];
+		TEintrag E ("tafflyn", "funk");
+		E.ID.Format ("%u", (unsigned) G.nID), E.Name = NameVon (G.nID), E.Geraet = G.Board;
+		updateliste::Fassung (&E.Fassung, G.nVersion), updateliste::Fassung (&E.Neu, G.nNeu);
+		E.bDa = FALSE;
+		for (unsigned k = 0; k < m_nNachbarn; k++)
+		{
+			const TNachbar &N = m_Nachbar[k];
+			if (N.nID != G.nID) continue;
+			E.nVor = t - N.nGehoert, E.bDa = bDa && E.nVor <= 120;
+			if (N.nAkku <= 100) E.nAkku = N.nAkku, E.bLaedtAkku = (N.nMerkmal & 2) != 0;
+			if (N.rssi) E.nRSSI = N.rssi;
+		}
+		for (const TWerte &W : m_TWerte)
+			if (W.nID == G.nID && W.nUm && t - W.nUm < 3600)
+			{
+				E.nLast = W.nLast, E.nGrad = W.nGrad, E.nFrei = W.nFrei;
+				if (W.nSeit != Ohne) E.nSeit = W.nSeit + (int) (t - W.nUm);
+				if (E.nRSSI == Ohne) E.nRSSI = W.nRSSI;
+			}
+		if (bDa && G.nLage == 2) E.Lage = Laedt, E.nProzent = G.nProzent, E.bDa = TRUE;
+		else if (G.nLage == 3) E.Lage = bLaeuft ? Wartet : Bereit;
+		else if (G.nLage) E.Lage = Bereit;
+		E.bKnopf = E.Lage == Bereit && E.bDa && Hoert (G.nID);
+		Dazu (pZiel, E);
+	}
 }
 
 // Fragt die Tafflyns der Reihe nach ihrer Familie, jedes alle sechs Stunden. Ältere Firmware kennt die Frage nicht und sagt nur Nein

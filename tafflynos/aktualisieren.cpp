@@ -156,7 +156,7 @@ boolean CAktualisierung::Probe (void) { return s_bProbe; }
 void CAktualisierung::Lebt (void) { s_nLebt = CTimer::Get ()->GetUptime (); }
 
 CAktualisierung::CAktualisierung (CNetSubSystem *pNetz)
-:	CTask (0x20000), m_Leitung (pNetz), m_Http (m_Leitung), m_p (0), m_n (0), m_bSofort (FALSE), m_bZurueck (FALSE), m_bRaeumen (FALSE), m_Lage (Wartet), m_nGeprueft (0), m_nNeueste (0), m_nMax (MAX), m_Vorrat (Fehlt), m_nVoll (0)
+:	CTask (0x20000), m_Leitung (pNetz), m_Http (m_Leitung), m_p (0), m_n (0), m_bSofort (FALSE), m_bZurueck (FALSE), m_bRaeumen (FALSE), m_Lage (Wartet), m_nGeprueft (0), m_nNeueste (0), m_nMax (MAX), m_Vorrat (Fehlt), m_nVoll (0), m_nNr (0), m_nVon (0), m_bKern (FALSE)
 {
 	SetName (Von);
 }
@@ -204,7 +204,7 @@ void CAktualisierung::Run (void)
 	unsigned nFehl = 0, nLetzt = 0, nStunde = 0;
 	u8 z;
 	ZufallsBytes (&z, 1);
-	unsigned nVorrat = 0, nTafflyns = 0, nNachtrag = 0;
+	unsigned nVorrat = 0, nTafflyns = 0, nArchiv = 0, nNachtrag = 0;
 	boolean bNachtrag = FALSE;
 	const unsigned nVersatz = z % 60;	// damit nicht alle im selben Moment fragen
 	while (1)
@@ -233,6 +233,11 @@ void CAktualisierung::Run (void)
 		if (m_Vorrat == Da && nUp >= nTafflyns && nUp >= UPDATE_NACH_START && einstellung::Auto () && !m_bSofort)
 		{
 			nTafflyns = nUp + (MitPuffer (&CAktualisierung::TafflynsHolen) ? 6 * 3600 : 900);
+			continue;
+		}
+		if (m_Vorrat == Da && nUp >= nArchiv && nUp >= UPDATE_NACH_START && einstellung::Auto () && !m_bSofort)
+		{
+			nArchiv = nUp + (MitPuffer (&CAktualisierung::ArchivHolen) ? 6 * 3600 : 900);
 			continue;
 		}
 		const unsigned nJetzt = (nUhr - nVersatz) / 3600;
@@ -403,7 +408,7 @@ boolean CAktualisierung::GeraeteOrdner (CString *pOrdner, CString *pFassung)
 	}
 	return FALSE;
 }
-// Einen Ordner legt nur an, wer hier auch gelaufen ist. Die Vorversion ist darum die höchste Nummer unter der eigenen
+// Einen Ordner hat, was hier gelaufen ist. Auf einer neuen Karte kommt das Release davor dazu (ArchivHolen). Die Vorversion ist darum die höchste Nummer unter der eigenen
 static unsigned Vorversion (const unsigned *v, unsigned n) { for (unsigned i = 0; i < n; i++) if (v[i] < Version (TAFFLYN_VERSION)) return v[i]; return 0; }
 static boolean Platz (unsigned nMB = 60)	// genug für die Firmware einer Fassung
 {
@@ -432,6 +437,15 @@ static boolean Knapp (const char *pName)	// ist die Karte klein oder noch nicht 
 	for (const char *b : Boards) if (!strncmp (pName + sizeof Modem - 1, b, strlen (b)) && pName[sizeof Modem - 1 + strlen (b)] <= '9') return TRUE;
 	return FALSE;
 }
+// Alle Dateien einer Fassung von TafflynOS. m_p hält schon ihre erste Liste, geprüft
+boolean CAktualisierung::FassungLaden (const char *pOrdner, const char *pOrt, boolean bAlles, unsigned *pDa)
+{
+	// Die Modems stehen in eigenen Listen: Basen, Funkbrücken und Modems lesen höchstens 8192 Byte
+	boolean bGut = TRUE;
+	static const char *const Listen[][2] = {{"", "/pruefsummen.txt"}, {"-modems", "/modemsummen.txt"}, {"-modems-usb", "/usbsummen.txt"}};
+	for (const auto &L : Listen) bGut = bGut && (!*L[0] || Summen (pOrt, L[0])) && Laden (pOrdner, pOrt, bAlles ? Gewollt : Knapp, pDa, L[1]);
+	return bGut;
+}
 boolean CAktualisierung::VorratHolen (void)
 {
 	static const char Fertig[] = "/fertig.txt";
@@ -448,10 +462,7 @@ boolean CAktualisierung::VorratHolen (void)
 	if (!Platz ()) TafflynsRaeumen (1);		// was TafflynOS selbst braucht, geht vor
 	if (!Platz ()) Aufraeumen (TRUE);
 	unsigned nDa = 0;
-	// Die Modems stehen in eigenen Listen: Basen, Funkbrücken und Modems lesen höchstens 8192 Byte
-	boolean bGut = TRUE;
-	static const char *const Listen[][2] = {{"", "/pruefsummen.txt"}, {"-modems", "/modemsummen.txt"}, {"-modems-usb", "/usbsummen.txt"}};
-	for (const auto &L : Listen) bGut = bGut && (!*L[0] || Summen (Ort, L[0])) && Laden (Ordner, Ort, bAlles ? Gewollt : Knapp, &nDa, L[1]);
+	const boolean bGut = FassungLaden (Ordner, Ort, bAlles, &nDa);
 	CLogger::Get ()->Write (Von, bGut ? LogNotice : LogWarning, bGut ? "Vorrat zu dieser Fassung: %u Dateien" : "Vorrat noch nicht vollstaendig, %u Dateien da", nDa);
 	if (bGut) DateiSchreiben (F, "ja\n", 3);
 	return bGut;
@@ -473,17 +484,39 @@ boolean CAktualisierung::NachtraegeHolen (void)
 	unsigned n;
 	for (const bluetoothchip::TDatei *D = bluetoothchip::Dateien (&n); n--; D++)
 	{
-		CString Pfad (SD "/firmware/"), Neu (SD "/firmware/nachtrag.neu"), Url (NACHTRAG);
+		CString Pfad (SD "/firmware/"), Url (NACHTRAG);
 		Pfad.Append (D->pName), Pfad.Append (".hcd"), Url.Append (D->pName), Url.Append (".hcd");
-		FILINFO I;
-		if (f_stat (Pfad, &I) == FR_OK) continue;
-		f_mkdir (SD "/firmware");
-		u8 Soll[32], s[32];
-		if (Holen (Url, 60000) != 200 || !AusHex (D->pSumme, Soll, 32)) return FALSE;
-		Summe (m_p, m_n, s);
-		if (memcmp (s, Soll, 32) || !DateiSchreiben (Neu, m_p, m_n) || f_rename (Neu, Pfad) != FR_OK) return FALSE;
-		CLogger::Get ()->Write (Von, LogNotice, "Nachtrag %s fuer Bluetooth liegt bereit", D->pName);
+		if (!NachtragHolen (Pfad, Url, D->pSumme)) return FALSE;
 	}
+#ifdef TAFFLYN_H616	// WLAN und Bluetooth des Orange Pi Zero 2, 960 KB. Neue Karten haben es schon (linux/bauen.py)
+	static const bluetoothchip::TDatei kFunk[] = {
+		{"bt_configure_pskey.ini", "dea8104861a7ad104b3d6686e073f821cb0250b1b9d52fcc2ef7e69e8249b5dc"},	// liegen dort eins höher
+		{"bt_configure_rf.ini", "4044252baefdfa0e884b61d4c42f4d07f74a8f3121ba1923e782968d013d617d"},
+		{"wifi_2355b001_1ant.ini", "1f3c40ec245a8d0b99ad1c23706597d6dd5008ab80cefb7bcc1956efc4e938f7"},
+		{"wcnmodem.bin", "119b87ce30875734a67462f7293fb8fe85acf3270fe8b78c978ae24be7715a80"},
+	};
+	f_mkdir (SD "/firmware"), f_mkdir (SD "/firmware/uwe5622");
+	for (const auto &D : kFunk)
+	{
+		CString Pfad (SD "/firmware/uwe5622/"), Url ("https://raw.githubusercontent.com/armbian/firmware/0fd4fb898218bca0624868aedefa4c1ed87570d3/");
+		if (D.pName[0] != 'b') Url.Append ("uwe5622/");
+		Pfad.Append (D.pName), Url.Append (D.pName);
+		if (!NachtragHolen (Pfad, Url, D.pSumme)) return FALSE;
+	}
+#endif
+	return TRUE;
+}
+boolean CAktualisierung::NachtragHolen (const char *pPfad, const char *pUrl, const char *pSumme)
+{
+	FILINFO I;
+	if (f_stat (pPfad, &I) == FR_OK) return TRUE;
+	f_mkdir (SD "/firmware");
+	const char *pNeu = SD "/firmware/nachtrag.neu";
+	u8 Soll[32], s[32];
+	if (Holen (pUrl, 60000) != 200 || !AusHex (pSumme, Soll, 32)) return FALSE;
+	Summe (m_p, m_n, s);
+	if (memcmp (s, Soll, 32) || !DateiSchreiben (pNeu, m_p, m_n) || f_rename (pNeu, pPfad) != FR_OK) return FALSE;
+	CLogger::Get ()->Write (Von, LogNotice, "Nachtrag %s liegt bereit", pPfad);
 	return TRUE;
 }
 // Das neueste Release der Geräte. TRUE: Es liegt ganz auf der Karte, oder dort ist kein Platz dafür
@@ -529,6 +562,97 @@ boolean CAktualisierung::TafflynsHolen (void)
 	if (bGut) DateiSchreiben (F, "ja\n", 3), TafflynsRaeumen (2);
 	return bGut;
 }
+// Welches Release kam vor diesem? Eine Liste dafür gibt es nicht, darum wird gefragt: erst die Nummern darunter, dann die letzte der Reihe davor.
+// 0 = keins gefunden. pbNetz: FALSE, wenn GitHub nicht antwortet
+unsigned CAktualisierung::Davor (unsigned v, const char *pVorn, boolean *pbNetz)
+{
+	*pbNetz = TRUE;
+	const auto Gibt = [&] (unsigned x) -> boolean
+	{
+		CString N, Url (pVorn);
+		VersionText (&N, x);
+		Url.Append (N), Url.Append ("/SHA256SUMS.sig");
+		const int s = *pbNetz ? Holen (Url, 20000) : 0;
+		if (s != 200 && s != 404) *pbNetz = FALSE;
+		return s == 200;
+	};
+	for (unsigned x = v; x & 255 && v - x < 12 && *pbNetz; ) if (Gibt (--x)) return x;
+	for (unsigned x = v & ~255u, i = 0; x >> 8 & 255 && i < 4 && *pbNetz; i++)
+	{
+		if (!Gibt (x -= 256)) continue;
+		while ((x & 255) < 60 && Gibt (x + 1)) x++;
+		return *pbNetz ? x : 0;
+	}
+	return 0;
+}
+// Prüfsumme des Kernels für dieses Modell, aus der geprüften Liste in m_p
+boolean CAktualisierung::KernelSumme (const char *pFassung, u8 *pSoll)
+{
+	CString Datei;
+	Datei.Format ("TafflynOS-v%s-" KERNEL ".img", pFassung);
+	const char *p = m_p, *q = 0;
+	const unsigned l = Datei.GetLength ();
+	m_p[m_n] = 0;
+	for (; p && *p; p = strchr (p, '\n') ? strchr (p, '\n') + 1 : 0)
+		if (strlen (p) >= 66 + l && !strncmp (p + 66, Datei, l) && (u8) p[66 + l] <= ' ') q = p;
+	return q && AusHex (q, pSoll, 32);
+}
+// Auf einer neuen SD-Karte liegt nur, was seither erschienen ist. Hier kommt die Vorversion dazu, für TafflynOS samt Kernel und für die Geräte.
+// Liegt schon eine da, bleibt es bei ihr. TRUE: fertig, oder es ist kein Platz
+boolean CAktualisierung::ArchivHolen (void)
+{
+	const TLage Lage = m_Lage;
+	const boolean bGut = ArchivTeil (FALSE) && ArchivTeil (TRUE);
+	m_Lage = Lage;
+	return bGut;
+}
+boolean CAktualisierung::ArchivTeil (boolean bGeraete)
+{
+	unsigned v[32], nVor = 0, nDa = 0;
+	const unsigned n = bGeraete ? TafflynsFassungen (v, 32) : Fassungen (v, 32);
+	const char *pVorn = bGeraete ? UPDATE_TAFFLYNS "/download/v" : UPDATE_ORT;
+	if (!n) return TRUE;
+	if (bGeraete) nVor = n > 1 ? v[1] : 0;
+	else if (v[0] > Version (TAFFLYN_VERSION)) return TRUE;		// nach dem Rückweg liegt die neuere noch da
+	else nVor = Vorversion (v, n);
+	CString N, Ordner (VORRAT "/"), F, Ort (pVorn);
+	FILINFO I;
+	const auto Pfade = [&] { VersionText (&N, nVor), Ordner.Append (bGeraete ? TAFFLYNS : ""), Ordner.Append (N), Ort.Append (N), F = Ordner, F.Append ("/fertig.txt"); };
+	if (nVor) Pfade ();
+	const boolean bFertig = nVor && f_stat (F, &I) == FR_OK;
+	// TafflynOS behält seine 60 MB, und ein neues Release soll danach noch Platz finden, ohne dass diese Fassung gleich wieder weichen muss
+	if (!bFertig && !Platz (bGeraete ? 280 : 350)) return TRUE;
+	if (!nVor)
+	{
+		boolean bNetz;
+		nVor = Davor (bGeraete ? v[0] : Version (TAFFLYN_VERSION), pVorn, &bNetz);
+		if (!nVor) return bNetz;
+		Pfade ();
+	}
+	if (!bFertig)
+	{
+		if (!Summen (Ort)) return FALSE;
+		f_mkdir (Ordner);
+		const boolean bGut = bGeraete ? Laden (Ordner, Ort, FuerGeraete, &nDa) : FassungLaden (Ordner, Ort, TRUE, &nDa);
+		CLogger::Get ()->Write (Von, bGut ? LogNotice : LogWarning, bGut ? "Vorversion %s%s: %u Dateien" : "Vorversion %s%s noch nicht vollstaendig, %u Dateien da", bGeraete ? "der Geraete " : "", (const char *) N, nDa);
+		if (!bGut) return FALSE;
+		DateiSchreiben (F, "ja\n", 3);
+	}
+	if (bGeraete || s_Stand.v > Version (TAFFLYN_VERSION)) return TRUE;
+	// Ihr Kernel liegt nach einem Update noch neben dem laufenden. Fehlt dort einer, kommt er dazu, dann geht der Rückweg auch ohne Internet
+	char t[513];
+	ConfigLesen (t);
+	const char *pFrei = NeuGilt (t) ? SD "/" KERNEL ".img" : SD "/" KERNEL ".neu";
+	u8 Soll[32], s[32];
+	CString Url;
+	if (!Zeile (t) || f_stat (pFrei, &I) == FR_OK || !SummenVomVorrat (N) || !KernelSumme (N, Soll)) return TRUE;
+	Url.Format ("%s/TafflynOS-v%s-" KERNEL ".img", (const char *) Ort, (const char *) N);
+	if (Holen (Url, 600000) != 200) return FALSE;
+	Summe (m_p, m_n, s);
+	if (memcmp (s, Soll, 32)) return FALSE;
+	if (!DateiSchreiben (pFrei, m_p, m_n)) return f_unlink (pFrei), FALSE;
+	return TRUE;
+}
 // Die Firmware der Funkmodems ändert sich selten: Dieselbe Datei liegt oft schon bei einer anderen Fassung, dann muss sie nicht aus dem Netz
 boolean CAktualisierung::VonFrueher (const char *pName, const char *pOrdner, const u8 *pSoll)
 {
@@ -552,6 +676,7 @@ boolean CAktualisierung::VonFrueher (const char *pName, const char *pOrdner, con
 boolean CAktualisierung::Laden (const char *pOrdner, const char *pOrt, boolean (*Will) (const char *), unsigned *pDa, const char *pName)
 {
 	const unsigned nText = m_n;
+	const boolean bEigen = !strcmp (pOrdner, VORRAT "/" TAFFLYN_VERSION);
 	{	// Funkmodems prüfen die Unterschrift noch einmal selbst
 		CString P (pOrdner);
 		P.Append (pName);
@@ -563,13 +688,24 @@ boolean CAktualisierung::Laden (const char *pOrdner, const char *pOrt, boolean (
 	memcpy (pText, m_p, nText);
 	pText[nText] = 0;
 	boolean bGut = TRUE;
+	m_nNr = m_nVon = 0;		// für die Anzeige
+	m_Ordner = pOrdner + sizeof VORRAT;
+	for (char *z = pText; *z; )
+	{
+		char *e = strchr (z, '\n'), *pNaechste = e ? e + 1 : z + strlen (z);
+		if (e) *e = 0;
+		m_nVon += strlen (z) >= 67 && Will (z + 66);
+		if (e) *e = '\n';
+		z = pNaechste;
+	}
 	for (char *z = pText, *pNaechste; bGut && *z; z = pNaechste)
 	{
 		pNaechste = strchr (z, '\n');
 		if (pNaechste) *pNaechste++ = 0; else pNaechste = z + strlen (z);
 		u8 Soll[32], s[32];
-		if (m_bZurueck || (Will != Gewollt && m_bSofort)) { bGut = FALSE; break; }	// der Mensch wartet
+		if (m_bZurueck || ((Will != Gewollt || !bEigen) && m_bSofort)) { bGut = FALSE; break; }	// der Mensch wartet
 		if (strlen (z) < 67 || !AusHex (z, Soll, 32) || !Will (z + 66)) continue;
+		m_nNr++;
 		CString Pfad (pOrdner), Url (pOrt);
 		Pfad.Append ("/"), Pfad.Append (z + 66), Url.Append ("/"), Url.Append (z + 66);
 		m_n = DateiLesen (Pfad, m_p, m_nMax);
@@ -585,10 +721,11 @@ boolean CAktualisierung::Laden (const char *pOrdner, const char *pOrt, boolean (
 		{
 			CString Ende ("-"), Ziel (SD "/wesen/");
 			Ende.Append (w), Ziel.Append (w);
-			if (bGut && Endet (z + 66, Ende)) f_mkdir (SD "/wesen"), bGut = DateiSchreiben (Ziel, m_p, m_n);
+			if (bGut && bEigen && Endet (z + 66, Ende)) f_mkdir (SD "/wesen"), bGut = DateiSchreiben (Ziel, m_p, m_n);
 		}
 		if (bGut) ++*pDa;
 	}
+	m_nVon = 0;
 	delete [] pText;
 	return bGut;
 }
@@ -633,6 +770,15 @@ void CAktualisierung::Aufraeumen (boolean bEng)
 	if (nWeg) CLogger::Get ()->Write (Von, LogNotice, "Vorrat aufgeraeumt, %u alte Fassungen", nWeg);
 }
 
+static unsigned KernelKB (unsigned v)	// 0 = liegt nicht da. Der andere Platz hält die Vorversion, solange nichts Neueres eingespielt ist
+{
+	const unsigned nIch = Version (TAFFLYN_VERSION);
+	char t[513];
+	FILINFO I;
+	ConfigLesen (t);
+	if (!Zeile (t) || s_Stand.v > nIch || v > nIch) return 0;
+	return f_stat (NeuGilt (t) == (v == nIch) ? SD "/" KERNEL ".neu" : SD "/" KERNEL ".img", &I) == FR_OK ? (I.fsize + 512) / 1024 : 0;
+}
 static void OrdnerJson (CString *pZiel, const unsigned *v, unsigned n, const char *pVorn)
 {
 	DIR D;
@@ -643,12 +789,12 @@ static void OrdnerJson (CString *pZiel, const unsigned *v, unsigned n, const cha
 		CString N, P (VORRAT "/"), T;
 		VersionText (&N, v[i]);
 		P.Append (pVorn), P.Append (N);
-		T.Format ("%s{\"version\":\"%s\",\"dateien\":[", i ? "," : "", (const char *) N);
+		T.Format ("%s{\"version\":\"%s\",\"kern\":%u,\"dateien\":[", i ? "," : "", (const char *) N, *pVorn ? 0 : KernelKB (v[i]));
 		pZiel->Append (T);
 		boolean bErste = TRUE;
 		if (f_opendir (&D, P) == FR_OK)
 		{
-			while (f_readdir (&D, &I) == FR_OK && I.fname[0]) if (Gewollt (I.fname))
+			while (f_readdir (&D, &I) == FR_OK && I.fname[0]) if (Gewollt (I.fname) || FuerGeraete (I.fname))
 			{
 				T.Format ("%s[\"%s\",%u]", bErste ? "" : ",", I.fname, (unsigned) (I.fsize / 1024));
 				pZiel->Append (T);
@@ -673,16 +819,11 @@ boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion, boolea
 {
 	m_Lage = Laedt;
 	CLogger::Get ()->Write (Von, LogNotice, bZurueck ? "Zurueck zur Vorversion %s" : "Neue Fassung %s, ich lade sie", pNeu);
-	CString Ort (UPDATE_ORT), Url, Datei;
+	CString Ort (UPDATE_ORT), Url;
 	Ort.Append (pNeu);
 	u8 s[32], Soll[32];
 	if (!(bZurueck && SummenVomVorrat (pNeu)) && !Summen (Ort)) return m_Lage == Unecht;
-	Datei.Format ("TafflynOS-v%s-" KERNEL ".img", pNeu);
-	const char *p = m_p, *q = 0;
-	const unsigned l = Datei.GetLength ();
-	for (; p && *p; p = strchr (p, '\n') ? strchr (p, '\n') + 1 : 0)
-		if (strlen (p) >= 66 + l && !strncmp (p + 66, Datei, l) && (u8) p[66 + l] <= ' ') q = p;
-	if (!q || !AusHex (q, Soll, 32)) return m_Lage = Wartet, TRUE;		// für dieses Modell ist nichts dabei
+	if (!KernelSumme (pNeu, Soll)) return m_Lage = Wartet, TRUE;		// für dieses Modell ist nichts dabei
 	char t[513];
 	ConfigLesen (t);
 	if (!Zeile (t)) return CLogger::Get ()->Write (Von, LogError, "config.txt ist zu alt, bitte einmal die SD-Karte neu schreiben"), m_Lage = Fehler, TRUE;
@@ -693,8 +834,11 @@ boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion, boolea
 	const boolean bDa = m_n && !memcmp (s, Soll, 32);
 	if (!bDa)
 	{
-		Url.Format ("%s/%s", (const char *) Ort, (const char *) Datei);
-		if (Holen (Url, 600000) != 200) return FALSE;
+		Url.Format ("%s/TafflynOS-v%s-" KERNEL ".img", (const char *) Ort, pNeu);
+		m_bKern = TRUE;
+		const int nStatus = Holen (Url, 600000);
+		m_bKern = FALSE;
+		if (nStatus != 200) return FALSE;
 		Summe (m_p, m_n, s);
 		if (m_n < 100000 || memcmp (s, Soll, 32)) return CLogger::Get ()->Write (Von, LogError, "Die Pruefsumme stimmt nicht"), FALSE;
 	}
@@ -738,6 +882,13 @@ boolean CAktualisierung::Einspielen (const char *pNeu, unsigned nVersion, boolea
 	g_Zustand.bNeustart = TRUE;
 	return TRUE;
 }
+
+int CAktualisierung::Prozent (void) const
+{
+	const size_t nVon = m_Http.laenge, n = m_n;
+	return m_Lage != Laedt || !m_bKern || !nVon || n > nVon ? -1 : (int) ((u64) n * 100 / nVon);
+}
+const char *CAktualisierung::Neueste (CString *pText) const { if (m_nNeueste > Version (TAFFLYN_VERSION)) VersionText (pText, m_nNeueste); else *pText = ""; return *pText; }
 
 const char *CAktualisierung::Trotzdem (void)
 {
@@ -801,8 +952,8 @@ void CAktualisierung::Json (CString *pZiel)
 	CString V;
 	const unsigned nVor = Vorversion (v, Fassungen (v, 32));
 	if (nVor) VersionText (&V, nVor);
-	T.Format (",\"update\":{\"lage\":%u,\"zurueck\":\"%s\",\"geht\":%s,\"probe\":%s,\"neueste\":\"%s\",\"vor\":%d,\"uhr\":%d,\"vorrat\":%u}", (unsigned) m_Lage, nVor ? (const char *) V : "", m_bZurueck ? "true" : "false", s_bProbe ? "true" : "false", m_nNeueste ? (const char *) N : "",
-		  m_nGeprueft ? (int) (t - m_nGeprueft) : -1, CZeitDienst::Gestellt () ? (int) (t - CZeitDienst::Gestellt ()) : -1, (unsigned) m_Vorrat);
+	T.Format (",\"update\":{\"lage\":%u,\"zurueck\":\"%s\",\"geht\":%s,\"probe\":%s,\"neueste\":\"%s\",\"vor\":%d,\"uhr\":%d,\"vorrat\":%u,\"prozent\":%d,\"archiv\":{\"was\":\"%s\",\"nr\":%u,\"von\":%u}}", (unsigned) m_Lage, nVor ? (const char *) V : "", m_bZurueck ? "true" : "false", s_bProbe ? "true" : "false", m_nNeueste ? (const char *) N : "",
+		  m_nGeprueft ? (int) (t - m_nGeprueft) : -1, CZeitDienst::Gestellt () ? (int) (t - CZeitDienst::Gestellt ()) : -1, (unsigned) m_Vorrat, Prozent (), m_nVon ? (const char *) m_Ordner : "", m_nVon ? m_nNr : 0, m_nVon);
 	pZiel->Append (T);
 }
 

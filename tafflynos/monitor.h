@@ -12,6 +12,7 @@ class CMonitor : public CTask
 public:
 	static void Starten (CNetSubSystem *pNetz, boolean bWLAN);
 	static void Arbeit (u64 *pArbeit, u64 *pJetzt);	// Rechenzeit aller Aufgaben seit dem Start und die Uhr dazu, für takt.cpp
+	void Jetzt (int *pLast, int *pGrad, int *pFrei, int *pEmpfang) const;	// Promille, Zehntelgrad, KB, dBm. Noch nichts gemessen: bleibt, wie es ist
 	unsigned Speicher (void) const;		// belegt, in Prozent
 	static CMonitor *Get (void) { return s_pIch; }
 	void Run (void) override;

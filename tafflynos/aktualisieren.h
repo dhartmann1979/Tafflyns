@@ -29,6 +29,11 @@ public:
 	const char *Zurueck (void);			// zur Vorversion. Leer = es geht los
 	void Raeume (void) { m_bRaeumen = TRUE; }	// alles außer der laufenden Fassung und der davor
 	void Json (CString *pZiel);
+	int Prozent (void) const;			// so viel vom neuen TafflynOS ist geladen, -1 = lädt gerade nicht
+	boolean StartetNeu (void) const { return m_Lage == Neustart; }
+	boolean AmLaden (void) const { return m_Lage == Laedt; }
+	boolean Gescheitert (void) const { return m_Lage == Fehler || m_Lage == Unecht; }
+	const char *Neueste (CString *pText) const;	// leer = diese hier ist die neueste
 	static boolean GeraeteOrdner (CString *pOrdner, CString *pFassung);	// neueste Firmware der Geräte, die ganz auf der SD-Karte liegt
 	static void VorratJson (CString *pZiel);	// was auf der SD-Karte liegt, neueste Fassung zuerst
 
@@ -43,7 +48,13 @@ private:
 	boolean Summen (const char *pOrt, const char *pListe = "");		// SHA256SUMS.txt nach m_p, geprüft. FALSE: nicht da oder unecht
 	boolean VorratHolen (void);			// Firmware und Welt zu dieser Fassung auf die SD-Karte
 	boolean NachtraegeHolen (void);			// für den Bluetooth-Teil des Funkchips, siehe bluetoothchip.h
+	boolean NachtragHolen (const char *pPfad, const char *pUrl, const char *pSumme);
 	boolean TafflynsHolen (void);			// dasselbe für die Tafflyn-Geräte und TafflynOS Mini, die ein eigenes Release haben
+	boolean ArchivHolen (void);			// die Vorversion dazu, wenn sie fehlt
+	boolean ArchivTeil (boolean bGeraete);
+	boolean FassungLaden (const char *pOrdner, const char *pOrt, boolean bAlles, unsigned *pDa);
+	unsigned Davor (unsigned v, const char *pVorn, boolean *pbNetz);
+	boolean KernelSumme (const char *pFassung, u8 *pSoll);
 	static void TafflynsRaeumen (unsigned nBleibt);
 	boolean VonFrueher (const char *pName, const char *pOrdner, const u8 *pSoll);
 	boolean Laden (const char *pOrdner, const char *pOrt, boolean (*Will) (const char *), unsigned *pDa, const char *pName = "/pruefsummen.txt");
@@ -60,6 +71,9 @@ private:
 	unsigned m_nGeprueft, m_nNeueste, m_nMax;
 	enum TVorrat { Fehlt, Holt, Da } m_Vorrat;
 	unsigned m_nVoll;				// für diese Fassung der Geräte war kein Platz, nur einmal melden
+	CString m_Ordner;				// Anzeige: Datei m_nNr von m_nVon für diesen Ordner, m_nVon 0 = lädt gerade nichts
+	unsigned m_nNr, m_nVon;
+	volatile boolean m_bKern;
 	static CAktualisierung *s_pIch;
 };
 

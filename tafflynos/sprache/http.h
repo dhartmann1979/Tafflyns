@@ -44,6 +44,8 @@ class Http {
   int hole(const char* url, const char* kopf, char* z, size_t max, size_t* n, uint32_t frist = 30000, bool strom = false) { return ruf("GET", url, kopf, nullptr, 0, z, max, n, frist, strom); }
   int sende(const char* url, const char* kopf, const char* text, char* z, size_t max, uint32_t frist = 30000);
 
+  volatile size_t laenge = 0;  // so viel kommt mit der laufenden Antwort, 0 = unbekannt. *n wächst dabei mit
+
  private:
   Netzleitung& netz_;
   Tls tls_;

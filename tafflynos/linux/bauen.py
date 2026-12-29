@@ -23,6 +23,7 @@ QUELLEN = {  # fester Stand, steht auch in Lizenzen.txt
     "hostap": ("rsta2/hostap", "966cab4a3bc958e7ff304a46d91a6172a1bfecaf", "wpa_supplicant 2.11, BSD-3-Clause"),
 }
 FUNK = "https://raw.githubusercontent.com/endlessm/linux-firmware/15fadb6da305801f74233d07602d174e58c4a611/brcm/"
+UWE = "https://raw.githubusercontent.com/armbian/firmware/0fd4fb898218bca0624868aedefa4c1ed87570d3/uwe5622/"
 RECHNER = {
     "bananapi-m2-zero": dict(name="BananaPi-M2-Zero", arch="arm", vor="arm-linux-gnueabihf", uboot="bananapi_m2_zero", ab=0x42000000, wlan=False, nativ="H3"),
     "bananapi-linux": dict(name="BananaPi-M2-Zero-Linux", als="bananapi-m2-zero", arch="arm", vor="arm-linux-gnueabihf", kern="zImage", dtb="allwinner/sun8i-h2-plus-bananapi-m2-zero", uboot="bananapi_m2_zero", ab=0x42000000, wlan=True),
@@ -270,7 +271,7 @@ def lizenzen(r):
     t = (PI / "karte/Lizenzen.txt").read_text(encoding="utf-8")
     quellen = [q for n, q in QUELLEN.items() if "nativ" not in r or n == "uboot" or n == "tfa" and r["arch"] == "arm64"]
     t += "\n\nUnterbau für Banana Pi und Orange Pi. Alles unverändert, die Einstellungen (*.config, boot.cmd, bauen.py) liegen im Quelltext von TafflynOS unter linux/.\n"
-    return t + "".join(f"- {was}: https://github.com/{repo}/tree/{stand}\n" for repo, stand, was in quellen) + ("" if "nativ" in r else "- wireless-regdb, ISC\n")
+    return t + "".join(f"- {was}: https://github.com/{repo}/tree/{stand}\n" for repo, stand, was in quellen) + ("- Ordner \"firmware/uwe5622\": Funk-Firmware von Unisoc, nicht unter der GPL, siehe HERKUNFT.txt dort\n" if r.get("nativ") == "H616" else "") + ("" if "nativ" in r else "- wireless-regdb, ISC\n")
 
 
 def main(wahl):
@@ -297,6 +298,12 @@ def main(wahl):
         for n in ("LICENCE.broadcom_bcm43xx", "LICENCE.cypress"):
             pi.hole(FUNK.replace("/brcm/", "/LICENSES/") + n, pi.BAU / "laden/firmware-linux" / n)
             shutil.copy(pi.BAU / "laden/firmware-linux" / n, karte / f"{n}.txt")
+    if r.get("nativ") == "H616":  # unverändert, als eigene Dateien, damit man sie jederzeit weglassen kann. TafflynOS läuft dann nur mit Kabel
+        (karte / "firmware/uwe5622").mkdir(parents=True)
+        for n in ("wcnmodem.bin", "wifi_2355b001_1ant.ini", "bt_configure_pskey.ini", "bt_configure_rf.ini"):
+            pi.hole(UWE.removesuffix("uwe5622/" if n[0] == "b" else "") + n, pi.BAU / "laden/firmware-uwe5622" / n)
+            shutil.copy(pi.BAU / "laden/firmware-uwe5622" / n, karte / "firmware/uwe5622" / n)
+        (karte / "firmware/uwe5622/HERKUNFT.txt").write_text(f"Funk-Firmware des Chips UWE5622 (AW859A) auf dem Orange Pi Zero 2.\nHersteller: Unisoc. Nicht von uns und NICHT unter der GPL. Eine Lizenz des Herstellers liegt der Quelle nicht bei.\nUnveraendert aus: {UWE.replace('raw.githubusercontent.com', 'github.com').replace('/firmware/', '/firmware/tree/', 1)}\nDie beiden Dateien bt_ liegen dort einen Ordner hoeher.\nOhne diesen Ordner laeuft TafflynOS weiter, dann nur mit Netzwerkkabel und ohne Bluetooth.\n")
     if "nativ" not in r:
         shutil.copy(kern(r) / "COPYING", karte / "Linux-COPYING.txt")
     pi.beilagen(karte)

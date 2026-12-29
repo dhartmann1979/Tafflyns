@@ -14,7 +14,9 @@ struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "funkland.h"
 #include "funkkarte.h"
 #include "badgedienst.h"
+#include "updateliste.h"
 #include "badgeseite.h"
+#include "updateseite.h"
 #include "matrixdienst.h"
 #include "fernabgleich.h"
 #include "minibasis.h"
@@ -215,6 +217,13 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		return pPfad[1] == 'l' ? lernen::Holen (strtoul (ID, 0, 10)) : lernen::Suchen (strtoul (ID, 0, 10));
 	}
 	if (!strncmp (pPfad, "/matrixuhr-", 11) && !g_Zustand.bEinrichten) return matrixdienst::Befehl (pPfad + 11, pForm, Feld);
+	if (!strcmp (pPfad, "/update-geraet") && !g_Zustand.bEinrichten)
+	{
+		char Art[12], ID[24] = "";
+		if (!Feld (pForm, "art", Art, sizeof Art)) return Nicht;
+		Feld (pForm, "id", ID, sizeof ID);
+		return updateliste::Befehl (Art, ID);
+	}
 	if (!strncmp (pPfad, "/badge-", 7) && !g_Zustand.bEinrichten) return badgedienst::Befehl (pPfad + 7, pForm, Feld);
 	if (!strcmp (pPfad, "/sicherung-holen"))	// auch beim Einrichten
 	{
@@ -676,6 +685,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	if (!strcmp (pPfad, "/senderbild.js")) return Seite (kSenderbild, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/ansichten.js")) return Seite (kAnsichten, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/funkkarte.js")) return Seite (kFunkkarte, pZiel, pLaenge, ppArt, "");
+	if (!strcmp (pPfad, "/updates.js")) return Seite (kUpdateseite, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/badge.js")) return Seite (kBadgeseite, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/matrixuhr.js")) return Seite (kMatrixuhr, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/anmelden.js"))
@@ -687,7 +697,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/lernen-stand") || !strcmp (pPfad, "/lernen-blatt") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand") || !strcmp (pPfad, "/badge-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/update-stand") || !strcmp (pPfad, "/lernen-stand") || !strcmp (pPfad, "/lernen-blatt") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand") || !strcmp (pPfad, "/badge-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/zuhoeren-stand"))
 	{
@@ -727,6 +737,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		if (!*pLaenge) return HTTPNotFound;
 		*ppArt = "text/plain; charset=utf-8";
 		return HTTPOK;
+	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/update-stand"))
+	{
+		CString A;
+		updateliste::Json (&A);
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/badge-stand"))
 	{

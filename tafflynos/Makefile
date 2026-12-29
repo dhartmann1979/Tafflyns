@@ -9,7 +9,7 @@ BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL
 POST = $(addprefix mesh/o/post/,postwerk.o bibliothek.o postamt.o poststelle.o meshcore.o funkfreunde.o siegel.o umschlag.o util.o)
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o brueckensuche.o besuch.o stammbaum.o lernen.o lager.o kofferlager.o chronik.o zuhoeren.o postdienst.o gespraech.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o minibasis.o fernabgleich.o fern.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o matrixfunk.o matrixdienst.o badgedienst.o bluetoothchip.o modemupdate.o uhrdienst.o $(MESH) $(POST)
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o brueckensuche.o besuch.o stammbaum.o lernen.o lager.o kofferlager.o chronik.o zuhoeren.o postdienst.o gespraech.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o minibasis.o fernabgleich.o fern.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o matrixfunk.o matrixdienst.o badgedienst.o updateliste.o bluetoothchip.o modemupdate.o uhrdienst.o $(MESH) $(POST)
 EXTRAINCLUDE += -I $(SQLITE) -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
@@ -24,7 +24,7 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/post/*.o mesh/o/post/*.d mesh/o/libbear.a
 include $(if $(LINUX),linux,$(CIRCLEHOME))/Rules.mk
-web.o: badgeseite.h matrixuhr.h postseite.h kinoseite.h stammbaumseite.h tafflynsseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h ansichtenseite.h
+web.o: badgeseite.h updateseite.h matrixuhr.h postseite.h kinoseite.h stammbaumseite.h tafflynsseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h ansichtenseite.h
 # Die Seiten liegen gepackt im Kernel, siehe einbetten.py
 musikseite.h: musik.html einbetten.py
 	@python3 einbetten.py kMusikseite $@ musik.html
@@ -54,6 +54,8 @@ anmelden.h: anmelden.js gamepad.js einbetten.py
 	@python3 einbetten.py kAnmelden $@ anmelden.js gamepad.js
 badgeseite.h: badge.js einbetten.py
 	@python3 einbetten.py kBadgeseite $@ badge.js
+updateseite.h: updates.js einbetten.py
+	@python3 einbetten.py kUpdateseite $@ updates.js
 matrixuhr.h: matrixuhr.js einbetten.py
 	@python3 einbetten.py kMatrixuhr $@ matrixuhr.js
 funkkarte.h: funkkarte.js einbetten.py

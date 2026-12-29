@@ -279,7 +279,7 @@ bool Sitzung::empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i
 namespace {
 template <class T>
 void setze(T& v, uint32_t x) { v = static_cast<T>(x); }
-constexpr size_t kWerteFest = 6 * 4 + 6 * 2 + 5 + 6;
+constexpr size_t kWerteFest = 6 * 4 + 6 * 2 + 5 + 6, kWerteAlle = kWerteFest + 5;  // die letzten fünf erst ab TafflynOS 0.5.65
 // Ein Weg für beide Richtungen, so passen sie immer zusammen
 template <class F>
 void werteFelder(F f, HardwareWerte& w) {
@@ -287,13 +287,14 @@ void werteFelder(F f, HardwareWerte& w) {
   f(w.last, 2), f(w.grad, 2), f(w.mhz, 2), f(w.flash, 2), f(w.programm, 2), f(w.platz, 2);
   f(w.rssi, 1), f(w.sende, 1), f(w.kerne, 1), f(w.start, 1), f(w.gedrosselt, 1);
   for (uint8_t& b : w.mac) f(b, 1);
+  f(w.neu, 4), f(w.laedt, 1);
 }
 }  // namespace
 
 size_t baueWerte(uint8_t ziel[kWerteMax], const HardwareWerte& w) {
   HardwareWerte k = w;
   uint8_t* z = ziel;
-  *z++ = static_cast<uint8_t>(kWerteFest);
+  *z++ = static_cast<uint8_t>(kWerteAlle);
   werteFelder([&](auto& v, int n) { for (int i = 0; i < n; ++i) *z++ = static_cast<uint8_t>(static_cast<uint32_t>(v) >> 8 * i); }, k);
   for (size_t i = 0; i + 1 < sizeof w.chip && w.chip[i]; ++i) *z++ = static_cast<uint8_t>(w.chip[i]);
   return static_cast<size_t>(z - ziel);
@@ -301,8 +302,9 @@ size_t baueWerte(uint8_t ziel[kWerteMax], const HardwareWerte& w) {
 
 bool liesWerte(const uint8_t* p, size_t n, HardwareWerte& aus) {
   if (n < 1 + kWerteFest || p[0] < kWerteFest || n < 1u + p[0]) return false;
-  const uint8_t* q = p + 1;
+  const uint8_t *q = p + 1, *ende = q + p[0];
   werteFelder([&](auto& v, int l) {
+    if (q + l > ende) return;  // eine ältere Brücke
     uint32_t x = 0;
     for (int i = 0; i < l; ++i) x |= static_cast<uint32_t>(*q++) << 8 * i;
     setze(v, x);

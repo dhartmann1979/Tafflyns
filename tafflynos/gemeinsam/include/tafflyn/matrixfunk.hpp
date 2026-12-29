@@ -57,6 +57,8 @@ struct UhrStand {
   uint32_t frage = 0;                       // muss im nächsten Setzen stehen, danach gilt eine neue: Aufgezeichnetes wirkt nicht
   UhrEinstellung e;
   char fw[16] = "";
+  uint16_t frei = 0;                        // KB, 0 = ältere Firmware
+  uint32_t laufzeit = 0;                    // Sekunden
 };
 struct UhrSetze {
   uint32_t basis = 0, uhr = 0, frage = 0;
@@ -130,6 +132,7 @@ class UhrLader {
   uint32_t basis_ = 0, neu_ = 0, bytes_ = 0;     // was gerade kommt
   uint32_t ab_ = 0;                              // alles davor ist geschrieben
   uint8_t fehlt_ = 0, versuch_ = 0;
+  bool kam_ = false;                             // auf die letzte Anfrage kam etwas
   uint16_t nr_ = 0;
   uint32_t gehoert_ = 0, gefragt_ = 0;
   uint32_t schlecht_ = 0, schlechtMs_ = 0;
@@ -154,6 +157,10 @@ class MatrixUhren {
     uint8_t bietet = 0;                     // so viele Angebote stehen aus
     uint16_t block = 0;
     uint8_t fehlt = 0;                      // diese Teile von block will sie noch
+    uint8_t doppelt = 0;                    // diese danach noch einmal: Sie musste nachfragen, der Empfang ist schlecht
+    uint8_t mies = 0;                       // für so viele Blöcke gilt das noch
+    uint16_t frei = 0;                      // wie in UhrStand
+    uint32_t laufzeit = 0;
     uint32_t holtMs = 0, stelle = 0;        // stelle: alles davor hat sie. 0 = holt nichts
     bool da(uint32_t jetzt) const { return gehoert && jetzt - ms < kDa; }
   };

@@ -7,6 +7,7 @@
 #include "module/badgefunk.h"
 #include "module/badgeruf.h"
 #include "module/wetter.h"
+#include "updateliste.h"
 #include "zustand.h"
 #include <circle/logger.h>
 #include <circle/sched/scheduler.h>
@@ -82,6 +83,9 @@ public:
 	unsigned m_nSeite = 0, m_nGeschaut = 0, m_nHalten = 0, m_nGesichert = 0, m_nFern = 0, m_nEile = 0;	// Sekunden: Startseite zuletzt offen, zuletzt nachgesehen, Verbindung halten bis
 	u32 m_nEilig = 0;			// dieses Tafflyn sieht sich gerade jemand an
 	boolean m_bBuchNeu = FALSE;
+	u8 m_Pech[6] = {};			// bei diesem Badge ging das letzte Aufspielen schief, m_PechText
+	char m_PechText[256] = "";
+	unsigned m_nArchiv = 0;
 	TFern m_Fern[4] = {};
 
 	TBekannt *Kennt (u32 nID) { for (unsigned i = 0; i < m_Buch.nZahl; i++) if (nID && m_Buch.B[i].nNr == nID) return &m_Buch.B[i]; return 0; }
@@ -243,6 +247,7 @@ void CBadge::Run (void)
 			TFern *F = 0;
 			for (TFern &x : m_Fern) if (x.nNr && !x.bFertig && (!F || x.nNr < F->nNr)) F = &x;
 			if (F) m_nEilig = F->nID;
+			if (updateliste::Offen () && t - m_nArchiv > 60) m_nArchiv = t, Nachsehen ();	// seit dem letzten Mal kann Neues gekommen sein
 			// Höchstens alle zehn Minuten auf die SD-Karte, Neues sofort
 			if (m_bBuchNeu && (!m_nGesichert || t - m_nGesichert > 600)) m_bBuchNeu = FALSE, m_nGesichert = t, DateiSchreiben (BADGES, &m_Buch, sizeof m_Buch);
 			if (m_nEilig)
@@ -295,9 +300,9 @@ void CBadge::Run (void)
 			m_nGesichert = 0;
 			break; }
 		case Aufspielen: {
-			if (!f) { Sag ("Dieses Badge ist nicht mehr da. Such noch einmal."); break; }
-			m_Lage = SpieltEsAuf;
-			const char *pF = DateiHolen ();
+			m_Lage = SpieltEsAuf, m_PechText[0] = 0;
+			if (!f && Kennt (m_Adresse)) m_Ruf.suche (8), f = Gemeint ();	// aus der Update-Liste
+			const char *pF = f ? DateiHolen () : "Das Badge ruht oder ist zu weit weg. Tippe es an oder steck es ans Ladekabel, dicht bei der Basis.";
 			if (!*pF)
 			{
 				CLogger::Get ()->Write (Von, LogNotice, "Firmware %s wird aufgespielt", (const char *) m_Fassung);
@@ -306,6 +311,7 @@ void CBadge::Run (void)
 				if (!*pF) CLogger::Get ()->Write (Von, LogNotice, "Aufgespielt in %u s", CTimer::Get ()->GetUptime () - nAb);
 				memset (m_pDatei, 0, PLATZ);
 			}
+			if (*pF) memcpy (m_Pech, m_Adresse, 6), strncpy (m_PechText, pF, sizeof m_PechText - 1);
 			Sag (pF, "Die neue Firmware ist drauf. Das Badge startet neu.");
 			m_Ruf.ruhe ();
 			m_Lage = Ruhe, m_bStand = FALSE;
@@ -392,6 +398,38 @@ void Json (CString *pZiel)
 		}
 	}
 	pZiel->Append ("}");
+}
+static const char *s_pID;
+const char *SpielAuf (const char *pID)
+{
+	s_pID = pID;
+	return Befehl ("aufspielen", "", [] (const char *, const char *, char *pZiel, unsigned nMax) -> boolean { if (strlen (s_pID) >= nMax) return FALSE; strcpy (pZiel, s_pID); return TRUE; });
+}
+void UpdateJson (CString *pZiel)
+{
+	using namespace updateliste;
+	if (!s_p || !s_pFunk) return;
+	CBadge &B = *s_p;
+	for (unsigned i = 0; i < B.m_Buch.nZahl; i++)
+	{
+		const TBekannt &K = B.m_Buch.B[i];
+		TEintrag E ("badge", "bt");
+		const boolean bDran = SpieltAuf () && !memcmp (K.Adresse, B.m_Adresse, 6);
+		Hex (&E.ID, K.Adresse, 6), E.Name = K.Name, E.Geraet = "Rundes Badge BG02", E.Fassung = K.Fassung;
+		if (K.nZeit > 1780000000) E.nVor = Her (K);
+		E.bDa = bDran || (E.nVor >= 0 && E.nVor < 1200);	// von selbst sieht die Basis jede Viertelstunde nach
+		if (K.nAkku <= 100) E.nAkku = K.nAkku, E.bLaedtAkku = K.nLaedt && E.nVor < 300;
+		if (*B.m_Fassung && strcmp (K.Fassung, B.m_Fassung) < 0) E.Neu = B.m_Fassung, E.Lage = Bereit, E.bKnopf = B.m_bSchluessel && !SpieltAuf ();
+		if (E.Lage == Bereit && !B.m_bSchluessel) E.Text = "Dafür fehlt noch der Schlüssel aus der App, siehe Badges.";
+		if (E.Lage == Bereit && B.m_PechText[0] && !memcmp (B.m_Pech, K.Adresse, 6)) E.Lage = Fehler, E.Text = B.m_PechText;
+		if (bDran)
+		{
+			const unsigned s = B.m_Ruf.schritt (), n = s ? (s - 1) * 50 + B.m_Ruf.prozent () / 2 : 0;
+			E.Lage = Laedt, E.Text = "", E.nProzent = s ? (n > 100 ? 100 : n) : -1;	// erst das Hilfsprogramm, dann die Firmware
+			if (B.m_Fassung.GetLength ()) E.Neu = B.m_Fassung;
+		}
+		Dazu (pZiel, E);
+	}
 }
 // ---- Startseite
 static const char *const STIMME[] = {"ist zufrieden", "ist froh", "ist aufgeregt", "ist müde", "hat Hunger", "ist traurig", "hat Angst", "langweilt sich", "ist einsam", "ist krank", "schläft"};

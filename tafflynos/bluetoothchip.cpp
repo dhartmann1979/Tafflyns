@@ -9,7 +9,9 @@
 #include <circle/timer.h>
 #include <circle/util.h>
 #include <fatfs/ff.h>
-#if defined TAFFLYN_NATIV && !defined TAFFLYN_H616
+#ifdef TAFFLYN_H616
+	#include "h3/uwe.h"
+#elif defined TAFFLYN_NATIV
 	#include "h3/h3.h"
 #elif !defined TAFFLYN_LINUX && !defined TAFFLYN_EMULATOR
 	#define TAFFLYN_PI
@@ -239,6 +241,14 @@ static unsigned Lies (uint8_t *p, unsigned nMax)
 }
 static unsigned Schnell (void) { return SCHNELL; }
 
+#elif defined TAFFLYN_H616
+boolean Da (void) { return TRUE; }
+static void Tempo (unsigned) {}
+static boolean Strom (bool bAn) { return lx_blau (bAn); }
+static bool Schreibe (const uint8_t *p, unsigned n) { return uwe_blau_senden (p, n); }
+static unsigned Lies (uint8_t *p, unsigned nMax) { return uwe_blau_lesen (p, nMax); }
+static unsigned Schnell (void) { return 0; }
+
 #else
 boolean Da (void) { return FALSE; }
 static void Tempo (unsigned) {}
@@ -283,6 +293,9 @@ const TDatei *Dateien (unsigned *pn)
 	*pn = 3;
 #else
 	*pn = 2;
+#endif
+#ifdef TAFFLYN_H616
+	*pn = 0;				// seine Dateien nennt aktualisieren.cpp
 #endif
 	if (!Da ()) *pn = 0;
 	return D + (RASPPI >= 4 ? 2 : 0);

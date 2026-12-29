@@ -85,6 +85,7 @@ public:
 	const Aprs *AprsStand (void) const { return m_pAprs ? &m_pAprs->Stand () : 0; }
 	boolean Fertig (modul::TModul m) const { if (m == modul::Aprs) return m_Aprs.ruf[0] != 0; boolean b = FALSE; for (const auto &w : m_Wahl) b |= w.ziel.host[0] != 0; return m == modul::Mesh ? m_IP[0] != 0 : m == modul::Luecke ? m_Modul.ziel.host[0] != 0 : b; }
 	void Json (CString *pZiel);	// Einstellungen und gefundene Modems
+	void UpdateJson (CString *pZiel);	// für updateliste.h, siehe modemupdate.cpp
 	void Erwarten (void);		// gleich kommt ein neues Modem ins WLAN
 	const char *ModemErneuern (const char *pPasswort, const char *pIP);	// neue Firmware übers WLAN. pPasswort: nur für openHop, das von dessen Webseite. pIP: ein gefundenes openHop-Modem, leer = das verbundene
 
@@ -134,6 +135,9 @@ private:
 	const char *OpenHop (void);
 	boolean NeueFassung (void) const;	// für das verbundene Modem liegt etwas Neueres im Vorrat
 	void ErneuernTakt (void);
+	struct TWerte { char IP[16], Board[24]; int nAkku, nGrad, nFrei, nRSSI, nSeit; unsigned nUm, nWieder; } m_Werte[4];	// aus /stand der Modems, nUm 0 = noch keine
+	void WerteHolen (void);
+	char m_WeiterIP[16];		// dieses andere Modem bekommt gerade seine Firmware
 	enum TNeu { NeuNichts, NeuWartet, NeuLaeuft, NeuFertig, NeuFehler } m_Neu;
 	unsigned m_nNeuProzent, m_nNeuVersuch;
 	const char *m_pNeuFehler;

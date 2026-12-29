@@ -8,6 +8,7 @@
 #include "einstellung.h"
 #include "kernel.h"
 #include "mesh/tafflynmesh.h"
+#include "updateliste.h"
 #include "zustand.h"
 #include <circle/logger.h>
 #include <circle/sched/scheduler.h>
@@ -33,6 +34,14 @@ static unsigned Zahlen (const char *p)		// „1.2.3“, 0 = keine
 		v = v << 8 | z;
 	}
 	return v;
+}
+static int Akkustand (int nMv)			// Lithiumzelle, grob in Prozent
+{
+	static const u16 S[][2] = {{3300, 0}, {3600, 10}, {3700, 25}, {3780, 45}, {3870, 60}, {4000, 80}, {4150, 100}};
+	if (nMv <= S[0][0]) return 0;
+	for (unsigned i = 1; i < sizeof S / sizeof S[0]; i++)
+		if (nMv < S[i][0]) return S[i-1][1] + (nMv - S[i-1][0]) * (S[i][1] - S[i-1][1]) / (S[i][0] - S[i-1][0]);
+	return 100;
 }
 // Datei für dieses Board, leer = keine. Ohne Board: irgendeine, für die Fassung
 static unsigned Suche (const char *pBoard, char *pDatei, unsigned nMax)
@@ -143,10 +152,97 @@ void CMeshDienst::WeitereErneuern (void)
 		const unsigned nPort = F.nPort;
 		m_Leitung.trenne ();			// eine Leitung für alles, das eigene Modem kommt danach von selbst wieder
 		tafflynmesh::takt ();
+		strcpy (m_WeiterIP, V.IP), m_nNeuProzent = 0;
 		const char *pFehler = Erneuern (V.IP, nPort, "");
+		m_WeiterIP[0] = 0;
 		m_Leitung.trenne ();
 		CLogger::Get ()->Write (Von, *pFehler ? LogWarning : LogNotice, *pFehler ? "Modem %s: %s" : "Modem %s hat die neue Firmware%s", V.IP, pFehler);
 		return;
+	}
+}
+
+// ---------------------------------------------------------------- Update-Liste
+// Fragt die Webseite der eigenen Modems nach ihren Messwerten, nur solange jemand die Liste ansieht, eins je Runde
+void CMeshDienst::WerteHolen (void)
+{
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	if (!updateliste::Offen () || m_Neu == NeuWartet) return;
+	const char *pIP = 0;
+	TWerte *W = 0;
+	for (unsigned i = 0; i <= m_nFunde && !pIP; i++)
+	{
+		const char *p = i ? m_Fund[i - 1].IP : Fassung () ? m_IP : "";
+		if (!*p || (i && strncmp (m_Fund[i - 1].Version, "tafflyn-", 8))) continue;
+		W = &m_Werte[0];
+		for (TWerte &w : m_Werte) { if (!strcmp (w.IP, p)) { W = &w; break; } if (w.nWieder < W->nWieder) W = &w; }
+		if (!strcmp (W->IP, p) && W->nWieder > t) continue;
+		pIP = p;
+	}
+	if (!pIP) return;
+	if (strcmp (W->IP, pIP)) *W = {}, strcpy (W->IP, pIP);
+	W->nWieder = t + 120;
+	CString Url;
+	Url.Format ("http://%s/stand?spanne=0", pIP);
+	const unsigned nMax = 24576;
+	char *p = new char[nMax];
+	CModemLeitung *pL = new CModemLeitung (m_pNetz);	// eine eigene, das Mesh behält seine
+	size_t n = 0;
+	Http H (*pL);
+	if (H.hole (Url, "", p, nMax - 1, &n, 3000) == 200)
+	{
+		p[n < nMax ? n : nMax - 1] = 0;
+		const ::Json J (p);
+		if (J["version"] && J["seit"])
+		{
+			const int nMv = J["akku"].zahl ();
+			if (!J["board"].text (W->Board, sizeof W->Board)) W->Board[0] = 0;
+			W->nAkku = nMv ? Akkustand (nMv) : (int) updateliste::Ohne;
+			W->nGrad = J["grad"].zahl () ? J["grad"].zahl () * 10 : (int) updateliste::Ohne;
+			W->nFrei = J["frei"].zahl (updateliste::Ohne), W->nRSSI = J["rssi"].zahl (updateliste::Ohne), W->nSeit = J["seit"].zahl ();
+			W->nUm = CTimer::Get ()->GetUptime (), W->nWieder = W->nUm + 30;
+		}
+	}
+	delete pL;
+	delete [] p;
+}
+void CMeshDienst::UpdateJson (CString *pZiel)
+{
+	using namespace updateliste;
+	if (!modul::An (modul::Mesh)) return;
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	for (unsigned i = 0; i <= m_nFunde; i++)
+	{
+		const TFund *F = i ? &m_Fund[i - 1] : 0;
+		if (!F && !m_IP[0]) continue;
+		if (F && !strcmp (F->IP, m_IP)) continue;		// steht schon oben
+		if (F && strncmp (F->Version, "tafflyn-", 8)) continue;	// fremde bekommen von hier erst nach der Übernahme etwas
+		TEintrag E ("modem", "wlan");
+		const char *pIP = F ? F->IP : m_IP, *pVersion = F ? F->Version : tafflynmesh::modemFassung ();
+		E.ID = pIP, E.Name = "Funkmodem";
+		if (F) E.Name = F->Name;
+		else for (unsigned k = 0; k < m_nFunde; k++) if (!strcmp (m_Fund[k].IP, m_IP))
+		{
+			E.Name = m_Fund[k].Name;
+			if (!*pVersion) pVersion = m_Fund[k].Version;	// beim Erneuern ist die Leitung zum Mesh getrennt
+		}
+		const boolean bUnseres = !strncmp (pVersion, "tafflyn-", 8);
+		const u32 v = bUnseres ? Zahl (pVersion + 8) : 0;
+		if (v) updateliste::Fassung (&E.Fassung, v); else E.Fassung = pVersion;
+		E.bDa = F || *pVersion;
+		for (const TWerte &W : m_Werte)
+			if (!strcmp (W.IP, pIP) && W.nUm)
+			{
+				E.Geraet = W.Board;
+				if (t - W.nUm > 300) continue;
+				E.nAkku = W.nAkku, E.nGrad = W.nGrad, E.nFrei = W.nFrei, E.nRSSI = W.nRSSI, E.nSeit = W.nSeit + (int) (t - W.nUm);
+			}
+		if (v && v < ImVorrat ()) updateliste::Fassung (&E.Neu, ImVorrat ()), E.Lage = Bereit, E.bKnopf = !F && v >= 0x010000;
+		const boolean bDran = F ? !strcmp (m_WeiterIP, pIP) : (m_Neu == NeuLaeuft && !m_NeuIP[0]);
+		if (bDran) E.Lage = m_nNeuProzent >= 100 ? StartetNeu : Laedt, E.nProzent = m_nNeuProzent, E.bDa = TRUE;
+		else if (!F && m_Neu == NeuWartet) E.Lage = Wartet;
+		else if (!F && m_Neu == NeuFehler && !m_NeuIP[0] && E.Lage == Bereit) E.Lage = updateliste::Fehler, E.Text = m_pNeuFehler;
+		if (E.Lage == Laedt && !E.Neu.GetLength ()) updateliste::Fassung (&E.Neu, ImVorrat ());
+		Dazu (pZiel, E);
 	}
 }
 

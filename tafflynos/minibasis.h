@@ -20,6 +20,8 @@ public:
 
 	const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld);	// suchen, koppeln (ip: Adresse oder Kennung im Funkland), nein, weg (k), jetzt. Leer = hat geklappt
 	static const char *Uebernimm (const char *pStand, CString *pHin);	// Ort und Zeitungen einer anderen Basis: {"ort":{…},"zeitungen":{…}}, der Ort darf fehlen
+	void UpdateJson (CString *pZiel) const;		// für updateliste.h
+	const char *Nachsehen (const char *pK);		// diese Mini soll nach einer neuen Fassung sehen
 	void Angaben (CString *pZiel) const;		// {"liste":[…],"funde":[…],"sucht":…,"zahl":"1234","fehler":"…"}
 
 private:
@@ -28,6 +30,7 @@ private:
 	struct TLage { char Frage[33]; u32 z; unsigned nWieder, nUm; char Fehler[100]; boolean bFern, bZuletztFern; };	// nWieder: Laufzeit. nUm: Uhrzeit des letzten Abgleichs
 	struct TNetz { char k[9], Netz[9]; };		// Kennung im Funkland, eigene Datei: So lesen auch ältere Fassungen die Liste noch
 	struct TFund { char Name[33], IP[16]; };
+	struct TWerte { char Fassung[16], Neu[16], Board[32], Ging[120]; int nProzent, nLast, nGrad, nFrei, nRSSI, nSeit; unsigned nUm, nWieder; boolean bWeg; };	// nUm: Sekunden seit dem Start, 0 = noch keine. bWeg: antwortet gerade nicht
 
 	CMiniBasis (CNetSubSystem *pNetz);
 	void Laden (void);
@@ -43,6 +46,7 @@ private:
 	const char *Einstellungen (int i);
 	const char *Gleiches (CString *pHin);			// Schalter und Radiosender aus m_pText, pHin wie bei Uebernimm
 	void NetzMerken (int i, const char *pNetz);
+	void Werte (int i);					// Fassung, Fortschritt und Messwerte für die Update-Liste
 	void Finde (int i);					// hat der Router ihr eine andere Adresse gegeben?
 
 	static CMiniBasis *s_pIch;
@@ -61,5 +65,7 @@ private:
 	char m_ZielIP[16], m_Zahl[5], m_Fehler[120];
 	TMini m_Neu;						// wartet auf das Ja, solange m_Zahl steht
 	unsigned m_nNeuSeit;
+	TWerte m_Werte[Plaetze];
+	unsigned m_nNachsehen;					// Bit je Mini
 	unsigned m_nWeg;					// Bit je Mini: wird entfernt
 };

@@ -4,6 +4,7 @@
 #include "lager.h"
 #include "mesh/openhopsuche.h"
 #include "moduldienst.h"
+#include "updateliste.h"
 #include "zustand.h"
 #include <circle/logger.h>
 #include <circle/net/in.h>
@@ -46,7 +47,7 @@ static void Hmac (const u8 Schluessel[32], const char *pWas, const u8 a[32], con
 
 CMiniBasis::CMiniBasis (CNetSubSystem *pNetz)
 :	CTask (0x10000), m_pNetz (pNetz), m_Leitung (pNetz), m_Http (m_Leitung), m_pAntwort (new char[Puffer]), m_pText (new char[Puffer]), m_pBau (new char[2 * 2048]), m_pHin (new u8[2 * 2048 + tafflyn::minitunnel::kKopf]),
-	m_Mini (), m_Lage (), m_Netz (), m_NeuNetz (), m_nMini (0), m_Fund (), m_nFunde (0), m_bSucht (FALSE), m_ZielIP (), m_Zahl (), m_Fehler (), m_Neu (), m_nNeuSeit (0), m_nWeg (0)
+	m_Mini (), m_Lage (), m_Netz (), m_NeuNetz (), m_nMini (0), m_Fund (), m_nFunde (0), m_bSucht (FALSE), m_ZielIP (), m_Zahl (), m_Fehler (), m_Neu (), m_nNeuSeit (0), m_Werte (), m_nNachsehen (0), m_nWeg (0)
 {
 	SetName ("mini");
 	Laden ();
@@ -285,6 +286,7 @@ void CMiniBasis::Warten (void)
 	m_Zahl[0] = 0;
 	if (m_nMini >= Plaetze) return;
 	memset (&m_Lage[m_nMini], 0, sizeof m_Lage[0]);
+	m_Werte[m_nMini] = {};
 	strcpy (m_Netz[m_nMini], m_NeuNetz);
 	m_Mini[m_nMini++] = m_Neu;
 	if (!Sichern ()) strcpy (m_Fehler, "Die SD-Karte nimmt nichts an.");
@@ -537,6 +539,66 @@ const char *CMiniBasis::Abgleich (int i)
 	return pFehler;
 }
 
+// Nur, solange jemand die Update-Liste ansieht. Minis vor Tafflyns 1.29.0 kennen die Frage nicht
+void CMiniBasis::Werte (int i)
+{
+	TWerte &W = m_Werte[i];
+	const unsigned t = Laufzeit ();
+	if (m_nNachsehen >> i & 1)
+	{
+		m_nNachsehen &= ~(1 << i);
+		W.nWieder = 0;
+		openhopsuche::kopiere (W.Ging, sizeof W.Ging, Frage (i, "{\"t\":\"nachsehen\"}"));
+		if (W.Ging[0]) { W.nWieder = t + 30; return; }		// der Satz soll erst einmal stehen bleiben
+	}
+	if (!updateliste::Offen () || t < W.nWieder || (m_Lage[i].Fehler[0] && !W.nUm)) return;
+	const char *p = Frage (i, "{\"t\":\"geraet\"}");
+	W.nWieder = Laufzeit () + (*p ? 20 : m_Lage[i].bFern ? 30 : 5);
+	W.bWeg = p == Weg || p == OhneServer;
+	if (*p)
+	{
+		if (!W.bWeg) W.nWieder += 600;
+		return;
+	}
+	const Json J (m_pText);
+	const auto Text = [&J] (const char *k, char *z, unsigned n) { if (!J[k].text (z, n)) *z = 0; };
+	const auto Wert = [&J] (const char *k) { return J[k] ? J[k].zahl () : (int) updateliste::Ohne; };
+	Text ("fw", W.Fassung, sizeof W.Fassung), Text ("neu", W.Neu, sizeof W.Neu), Text ("board", W.Board, sizeof W.Board), Text ("ging", W.Ging, sizeof W.Ging);
+	W.nProzent = J["prozent"].zahl (-1);
+	W.nLast = Wert ("last"), W.nGrad = Wert ("grad"), W.nFrei = Wert ("frei"), W.nRSSI = Wert ("rssi"), W.nSeit = Wert ("seit");
+	W.nUm = Laufzeit ();
+}
+const char *CMiniBasis::Nachsehen (const char *pK)
+{
+	for (unsigned i = 0; i < m_nMini; i++) if (!strcmp (m_Mini[i].k, pK)) return m_nNachsehen |= 1 << i, "";
+	return "Diese Basis gibt es hier nicht mehr.";
+}
+void CMiniBasis::UpdateJson (CString *pZiel) const
+{
+	using namespace updateliste;
+	const unsigned t = Laufzeit ();
+	const u32 nUhr = plattform::uhrzeit ();
+	for (unsigned i = 0; i < m_nMini; i++)
+	{
+		const TWerte &W = m_Werte[i];
+		const TLage &L = m_Lage[i];
+		TEintrag E ("mini", "internet");
+		E.ID = m_Mini[i].k, E.Name = m_Mini[i].Name, E.Geraet = W.nUm ? W.Board : "TafflynOS Mini", E.Fassung = W.Fassung;
+		E.bDa = W.nUm ? !W.bWeg : !L.Fehler[0];
+		if (W.nUm) E.nVor = t - W.nUm;
+		else if (L.nUm && nUhr >= L.nUm) E.nVor = nUhr - L.nUm;
+		if (Zahl (W.Neu) > Zahl (W.Fassung)) E.Neu = W.Neu, E.Lage = Bereit, E.bKnopf = E.bDa;
+		if (E.bDa && W.nUm)
+		{
+			E.nLast = W.nLast, E.nGrad = W.nGrad, E.nFrei = W.nFrei, E.nRSSI = W.nRSSI;
+			if (W.nSeit != Ohne) E.nSeit = W.nSeit + (int) (t - W.nUm);
+			if (W.nProzent >= 0) E.nProzent = W.nProzent, E.Lage = W.nProzent >= 100 ? StartetNeu : Laedt;
+		}
+		if (W.Ging[0] && E.Lage < Laedt) E.Lage = updateliste::Fehler, E.Text = W.Ging;
+		Dazu (pZiel, E);
+	}
+}
+
 void CMiniBasis::Run (void)
 {
 	unsigned nWandel = 0;
@@ -553,7 +615,7 @@ void CMiniBasis::Run (void)
 		{
 			if (!(m_nWeg >> i & 1)) continue;
 			m_nMini--;
-			for (unsigned k = i; k < m_nMini; k++) m_Mini[k] = m_Mini[k + 1], m_Lage[k] = m_Lage[k + 1], strcpy (m_Netz[k], m_Netz[k + 1]);
+			for (unsigned k = i; k < m_nMini; k++) m_Mini[k] = m_Mini[k + 1], m_Lage[k] = m_Lage[k + 1], m_Werte[k] = m_Werte[k + 1], strcpy (m_Netz[k], m_Netz[k + 1]);
 			Sichern ();
 		}
 		m_nWeg = 0;
@@ -569,5 +631,6 @@ void CMiniBasis::Run (void)
 			else CLogger::Get ()->Write (Von, LogWarning, "%s: %s", m_Mini[i].Name, p);
 			m_Lage[i].nWieder = Laufzeit () + (*p ? NochmalS : AlleS);
 		}
+		for (unsigned i = 0; i < m_nMini && !m_nWeg && plattform::uhrzeit (); i++) Werte (i);
 	}
 }

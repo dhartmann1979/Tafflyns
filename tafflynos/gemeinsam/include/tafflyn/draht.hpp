@@ -102,8 +102,10 @@ struct HardwareWerte {
   uint8_t kerne = 1, start = 0, gedrosselt = 0;    // start: esp_reset_reason_t. gedrosselt: Stufe nach einem Spannungseinbruch
   uint8_t mac[6] = {};
   char chip[13] = "";
+  uint32_t neu = 0;                                // neuere Fassung ihrer Firmware, 0 = keine bekannt
+  int8_t laedt = -1;                               // Prozent davon geladen, 100 = startet gleich neu, -1 = lädt nichts
 };
-constexpr size_t kWerteMax = 64;
+constexpr size_t kWerteMax = 80;
 size_t baueWerte(uint8_t ziel[kWerteMax], const HardwareWerte& w);
 bool liesWerte(const uint8_t* p, size_t n, HardwareWerte& aus);
 

@@ -43,6 +43,7 @@ public:
 	boolean FernFertig (unsigned nNr, u8 *pLage, const u8 **ppDaten, unsigned *pn);	// FALSE = läuft noch. Die Daten gelten bis zum nächsten Fern()
 	boolean FunkFrei (void) const;		// kein Auftrag unterwegs, kein Update: Platz für etwas, das Zeit hat
 	unsigned FuersLernen (Lernwesen *pZiel, unsigned nMax) const;	// bekannte Tafflyns auf Geräten, die gerade da sind
+	void UpdateJson (CString *pZiel);	// Brücke und Tafflyns für die Update-Liste (updateliste.h)
 	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
 	boolean Neustart (boolean bWerk);	// bWerk: auf Werkseinstellungen, danach muss sie neu gekoppelt werden
 	boolean Meldung (const char *pText);
@@ -147,6 +148,9 @@ private:
 	unsigned m_nSicherNr;		// laufende Bitte um eine Vollsicherung (lager.h), 0 = keine
 	struct TPause { u32 nID; unsigned nWieder; } m_SicherPause[40];	// klappte es nicht, erst danach wieder
 	void Sichern (unsigned nJetzt);
+	unsigned m_nWerteNr;		// laufende Frage nach den Messwerten eines Tafflyns, 0 = keine
+	struct TWerte { u32 nID; unsigned nUm, nWieder; int nLast, nGrad, nFrei, nRSSI, nSeit; } m_TWerte[24];	// nUm: Sekunden seit dem Start, 0 = noch keine
+	void WerteHolen (unsigned nJetzt);
 	void Buch (void);
 	void BuchSichern (unsigned nUhr);
 	void Bewohner (const u8 *p, unsigned n);

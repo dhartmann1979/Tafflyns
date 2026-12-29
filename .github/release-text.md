@@ -6,6 +6,7 @@
 | `Tafflyns.apk` | Handy-App für Android 10 oder neuer |
 | `Tafflyn-Uhr-{VERSION}.rpk` | Uhren-App für die Redmi Watch 6, zusammen mit der Handy-App derselben Version |
 | `tafflyns-<Modul>-<Board>-….bin` | Firmware für jedes Modul und Board: `….bin` komplett für leere Boards, `…-update.bin` für Updates. Aufspielen per USB mit der Seite „Flashen“ der Tafflyns-App |
+| `tafflyns-matrixuhr-…` | LED-Matrix-Uhr mit ESP8266: `…-flasher-….html` in Edge oder Chrome öffnen und per USB aufspielen, danach kommt neue Firmware per Funk. `…-neulinken-….zip` braucht nur, wer den Arduino-Kern (LGPL) darin austauschen will |
 | `tafflynmesh-modem-<Board>-….bin` | Firmware für Funkmodems (Heltec): `….bin` komplett ab Adresse 0x0, `…-update.bin` für Updates. Ist ein Modem mit TafflynOS verbunden, kommt sie von selbst. Baut auf [MeshCore](https://github.com/meshcore-dev/MeshCore) auf (MIT-Lizenz) |
 | `tafflyns-gehaeuse-stl-…`, `tafflyns-aufsaetze-stl-…` | Druckdateien (STL) für Gehäuse mit Basis-Sockel und Aufsätze |
 | `Tafflyns-Druckdateien-{VERSION}.zip` | Druckdateien, nach Gerät sortiert |

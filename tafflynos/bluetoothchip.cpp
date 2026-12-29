@@ -13,7 +13,7 @@
 	#include "h3/uwe.h"
 #elif defined TAFFLYN_NATIV
 	#include "h3/h3.h"
-#elif !defined TAFFLYN_LINUX && !defined TAFFLYN_EMULATOR
+#elif !defined TAFFLYN_LINUX && (!defined TAFFLYN_EMULATOR || defined TAFFLYN_BTPROBE)	// webprobe/bluetooth.py
 	#define TAFFLYN_PI
 	#include <circle/bcm2835.h>
 	#include <circle/bcm2835int.h>
@@ -33,10 +33,11 @@
 namespace bluetoothchip
 {
 static const char Von[] = "bluetooth";
+static CString s_Befund;				// der letzte Fehlschlag, für die Seite
 static void Pause (unsigned n) { CScheduler::Get ()->MsSleep (n); }
 
 #if defined TAFFLYN_PI && RASPPI <= 4
-// ---------------------------------------------------------------- PL011. Beim Pi 3 und 4 ohne Flusskontrolle, darum mit Unterbrechung
+// ---------------------------------------------------------------- PL011. Der Pi 3B hat keine Flusskontrolle, darum mit Unterbrechung
 #define REG(n) (ARM_UART0_BASE + (n))
 enum { DR = 0x00, FR = 0x18, IBRD = 0x24, FBRD = 0x28, LCRH = 0x2C, CR = 0x30, IFLS = 0x34, IMSC = 0x38, MIS = 0x40, ICR = 0x44 };
 enum { ENTGLEIST = 0xF00, RXLEER = 1 << 4, TXVOLL = 1 << 5, IRX = 1 << 4, ITX = 1 << 5, IRT = 1 << 6 };
@@ -74,6 +75,8 @@ boolean Da (void)
 	default: return FALSE;
 	}
 }
+static boolean s_bFluss;		// CTS und RTS macht die Hardware, sonst halten wir RTS dauernd auf „darf senden“
+static CGPIOPin *s_pStift[4];		// 30 CTS, 31 RTS, 32 TXD, 33 RXD
 static void Tempo (unsigned nBaud)
 {
 	const unsigned nTakt = CMachineInfo::Get ()->GetClockRate (CLOCK_ID_UART), n = (nTakt * 4 + nBaud / 2) / nBaud;	// in Vierundsechzigsteln
@@ -83,16 +86,18 @@ static void Tempo (unsigned nBaud)
 	write32 (REG (CR), 0);
 	write32 (REG (IMSC), 0);
 	write32 (REG (ICR), 0x7FF);
+	write32 (REG (LCRH), 0);				// leert die Fächer
 	write32 (REG (IBRD), n >> 6);
 	write32 (REG (FBRD), n & 63);
 	write32 (REG (IFLS), 1 << 3);				// melden ab einem Viertel, dann bleibt Luft
 	write32 (REG (LCRH), 3 << 5 | 1 << 4);			// 8N1
-	write32 (REG (CR), 1 << 9 | 1 << 8 | 1 | (Zero () ? 1 << 15 | 1 << 14 : 0));
+	write32 (REG (CR), 1 << 9 | 1 << 8 | 1 | 1 << 11 | (s_bFluss ? 1 << 15 | 1 << 14 : 0));
 	write32 (REG (IMSC), IRX | IRT);
 	s_Schloss.Release ();
 	PeripheralExit ();
 }
-static void ChipAn (boolean bAn)
+static boolean s_bStumm;		// Die Firmware des Pi kennt den Schalter nicht
+static void ChipAn (boolean bAn, boolean bRichten = FALSE)
 {
 	const TMachineModel m = CMachineInfo::Get ()->GetMachineModel ();
 	if (Zero ())
@@ -104,10 +109,35 @@ static void ChipAn (boolean bAn)
 	}
 	CBcmPropertyTags T;					// hängt an der Firmware des Pi
 	TPropertyTagGPIOState G;
+	if (bRichten)					// wie Linux: erst als Ausgang einrichten. Sonst hat das die Firmware schon getan
+	{
+		struct { TPropertyTag Tag; u32 nGPIO, nAusgang, nUmgekehrt, nZug, nNachOben, nState; } PACKED C = {{}, EXP_GPIO_BASE, 1, 0, 0, 0, bAn};
+		T.GetTag (0x00038043, &C, sizeof C, 24);
+	}
 	G.nGPIO = EXP_GPIO_BASE, G.nState = bAn;
-	if (!T.GetTag (PROPTAG_SET_SET_GPIO_STATE, &G, sizeof G, 8)) CLogger::Get ()->Write (Von, LogWarning, "Der Schalter antwortet nicht");
+	s_bStumm = !T.GetTag (PROPTAG_SET_SET_GPIO_STATE, &G, sizeof G, 8);
 }
-static boolean Strom (bool bAn)
+// GPIO 32 aufwärts, verschoben: Bit 1 = RXD (33), Bit 4 = CTS (30)
+static u32 Pegel (void)
+{
+	PeripheralEntry ();
+	const u32 n = (read32 (ARM_GPIO_GPLEV0 + 4) & 3) | (read32 (ARM_GPIO_GPLEV0) >> 30 & 1) << 4;
+	PeripheralExit ();
+	return n;
+}
+static CString s_Leitung;
+static const char *Takt (void)
+{
+	static CString T;
+	T.Format (", %u MHz", CMachineInfo::Get ()->GetClockRate (CLOCK_ID_UART) / 1000000);
+#if RASPPI <= 3
+	PeripheralEntry ();
+	T.Append (read32 (ARM_CM_BASE + 0x80) & 1 << 7 ? ", 32 kHz an" : ", 32 kHz aus");
+	PeripheralExit ();
+#endif
+	return T;
+}
+static boolean Strom (bool bAn, bool bAndersherum)
 {
 	static boolean s_bBereit;
 	if (!s_bBereit)
@@ -117,8 +147,7 @@ static boolean Strom (bool bAn)
 		CLogger::Get ()->Write (Von, LogNotice, "Die Leitung gehoert jetzt Bluetooth, das Protokoll steht nur noch auf der Seite");
 		CLogger::Get ()->SetNewTarget (new CNullDevice);
 		new CGPIOPin (14, GPIOModeInput), new CGPIOPin (15, GPIOModeInputPullUp);
-		static const u8 Stift[] = {30, 31, 32, 33};	// CTS, RTS, TXD, RXD
-		for (unsigned i = Zero () ? 0 : 2; i < 4; i++) (new CGPIOPin (Stift[i], GPIOModeAlternateFunction3))->SetPullMode (i == 0 || i == 3 ? GPIOPullModeUp : GPIOPullModeOff);
+		for (unsigned i = 0; i < 4; i++) (s_pStift[i] = new CGPIOPin (30 + i, GPIOModeAlternateFunction3))->SetPullMode (i == 0 || i == 3 ? GPIOPullModeUp : GPIOPullModeOff);
 #if RASPPI <= 3
 		// Der Chip schläft und horcht nach einem Takt von 32 kHz. Meist läuft er schon, das WLAN braucht ihn auch
 		new CGPIOPin (43, GPIOModeAlternateFunction0);
@@ -131,11 +160,22 @@ static boolean Strom (bool bAn)
 	}
 	ChipAn (FALSE);
 	if (!bAn) return TRUE;
+	s_bFluss = (CMachineInfo::Get ()->GetMachineModel () != MachineModel3B) != bAndersherum;
 	Pause (50);
-	Tempo (115200);
 	s_nEinAb = s_nEinHin, s_nAusAb = s_nAusHin;
-	ChipAn (TRUE);
-	Pause (200);
+	Tempo (115200);
+	s_pStift[3]->SetPullMode (GPIOPullModeDown), s_pStift[0]->SetPullMode (GPIOPullModeDown);
+	Pause (10);
+	const u32 nVor = Pegel ();
+	ChipAn (TRUE, bAndersherum);
+	Pause (bAndersherum ? 500 : 200);
+	const u32 nNach = Pegel ();				// Gegen den Zug nach unten: Oben hält RXD nur ein Chip, der läuft
+	s_pStift[3]->SetPullMode (GPIOPullModeUp), s_pStift[0]->SetPullMode (GPIOPullModeUp);
+	Pause (5);
+	s_nEinAb = s_nEinHin;
+	s_Leitung.Format ("RXD %u-%u, CTS %u-%u, %s Fluss", nVor >> 1 & 1, nNach >> 1 & 1, nVor >> 4 & 1, nNach >> 4 & 1, s_bFluss ? "mit" : "ohne");
+	s_Leitung.Append (Takt ());
+	if (s_bStumm) s_Leitung.Append (", Schalter stumm");
 	return TRUE;
 }
 static bool Schreibe (const uint8_t *p, unsigned n)
@@ -159,7 +199,7 @@ static unsigned Lies (uint8_t *p, unsigned nMax)
 	s_nEinAb = s_nEinAb + n;
 	return n;
 }
-static unsigned Schnell (void) { return 921600; }
+static unsigned Schnell (void) { return CMachineInfo::Get ()->GetClockRate (CLOCK_ID_UART) >= 16 * 921600 ? 921600 : 115200; }
 
 #elif defined TAFFLYN_PI || (defined TAFFLYN_NATIV && !defined TAFFLYN_H616)
 // ---------------------------------------------------------------- 16550 mit Flusskontrolle in der Hardware: Der Chip wartet, bis wir abholen
@@ -196,6 +236,8 @@ static void Anschluss (void)
 static void ChipAn (boolean bAn) { Aendere (ARM_GPIO1_DATA0, 1 << 29, bAn ? 1 << 29 : 0); }
 #endif
 enum { IER = 1, FCR = 2, LCR = 3, MCR = 4, LSR = 5 };
+static boolean s_bFluss;
+static CString s_Leitung;
 static void Tempo (unsigned nBaud)
 {
 	const unsigned n = (TAKT / 16 + nBaud / 2) / nBaud;
@@ -205,9 +247,9 @@ static void Tempo (unsigned nBaud)
 	Wr (0, n & 255), Wr (1, n >> 8);
 	Wr (LCR, 3);
 	Wr (FCR, 1);
-	Wr (MCR, 0x22);						// RTS und CTS macht die Hardware
+	Wr (MCR, s_bFluss ? 0x22 : 2);				// RTS und CTS macht die Hardware
 }
-static boolean Strom (bool bAn)
+static boolean Strom (bool bAn, bool bAndersherum)
 {
 	static boolean s_bBereit;
 	if (!s_bBereit)
@@ -218,10 +260,12 @@ static boolean Strom (bool bAn)
 	}
 	ChipAn (FALSE);
 	if (!bAn) return TRUE;
+	s_bFluss = !bAndersherum;
 	Pause (50);
 	Tempo (115200);
 	ChipAn (TRUE);
-	Pause (200);
+	Pause (bAndersherum ? 500 : 200);
+	s_Leitung = s_bFluss ? "mit Fluss" : "ohne Fluss";
 	return TRUE;
 }
 static bool Schreibe (const uint8_t *p, unsigned n)
@@ -244,7 +288,8 @@ static unsigned Schnell (void) { return SCHNELL; }
 #elif defined TAFFLYN_H616
 boolean Da (void) { return TRUE; }
 static void Tempo (unsigned) {}
-static boolean Strom (bool bAn) { return lx_blau (bAn); }
+static const char *s_Leitung = "SDIO";
+static boolean Strom (bool bAn, bool) { return lx_blau (bAn); }
 static bool Schreibe (const uint8_t *p, unsigned n) { return uwe_blau_senden (p, n); }
 static unsigned Lies (uint8_t *p, unsigned nMax) { return uwe_blau_lesen (p, nMax); }
 static unsigned Schnell (void) { return 0; }
@@ -252,7 +297,8 @@ static unsigned Schnell (void) { return 0; }
 #else
 boolean Da (void) { return FALSE; }
 static void Tempo (unsigned) {}
-static boolean Strom (bool) { return FALSE; }
+static const char *s_Leitung = "";
+static boolean Strom (bool, bool) { return FALSE; }
 static bool Schreibe (const uint8_t *, unsigned) { return false; }
 static unsigned Lies (uint8_t *, unsigned) { return 0; }
 static unsigned Schnell (void) { return 0; }
@@ -301,9 +347,17 @@ const TDatei *Dateien (unsigned *pn)
 	return D + (RASPPI >= 4 ? 2 : 0);
 }
 
+static void Merke (const char *p)
+{
+	if (!*p) { s_Befund = ""; CLogger::Get ()->Write (Von, LogNotice, "Bluetooth laeuft (%s)", (const char *) s_Leitung); return; }
+	s_Befund.Format ("%s, %s, %s", CMachineInfo::Get ()->GetMachineName (), p, (const char *) s_Leitung);
+	CLogger::Get ()->Write (Von, LogWarning, "%s", (const char *) s_Befund);
+}
+const char *Befund (void) { return s_Befund; }
+
 Bluetoothumwelt Umwelt (void)
 {
 	return {[] () -> uint32_t { return CTimer::GetClockTicks64 () / 1000; }, Pause, [] (uint8_t *p, unsigned n) { ZufallsBytes (p, n); },
-		[] (bool b) -> bool { return Da () && Strom (b); }, Schreibe, Lies, Schnell, Tempo, Nachtrag};
+		[] (bool b, bool a) -> bool { return Da () && Strom (b, a); }, Schreibe, Lies, Schnell, Tempo, Nachtrag, Merke};
 }
 }

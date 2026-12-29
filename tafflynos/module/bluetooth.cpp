@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bluetooth.h"
 
+#include <stdio.h>
 #include <string.h>
 
 namespace {
@@ -21,7 +22,7 @@ const struct { uint16_t nr; const char* name; } kChips[] = {
 void Bluetooth::takt() {
   for (;;) {
     const unsigned k = u_.lies(ein_ + nEin_, unsigned(sizeof ein_) - nEin_);
-    if (k) nEin_ += k, einMs_ = u_.ms();
+    if (k) nEin_ += k, gehoert_ += k, einMs_ = u_.ms();
     else if (nEin_ && u_.ms() - einMs_ > 300) nEin_ = 0;    // halbes Paket: Bytes verloren, neu ansetzen
     unsigned i = 0;
     while (i < nEin_) {
@@ -54,51 +55,70 @@ bool Bluetooth::sendeBefehl(uint16_t op, const uint8_t* p, unsigned n) {
   return u_.schreibe(z, 4 + n);
 }
 int Bluetooth::befehl(uint16_t op, const uint8_t* p, unsigned n, unsigned ms) {
-  op_ = op, status_ = -1, nAntwort_ = 0;
+  op_ = letzter_ = op, status_ = letzterStatus_ = -1, nAntwort_ = 0;
   if (!sendeBefehl(op, p, n)) return op_ = 0, -1;
-  for (const uint32_t ab = u_.ms(); status_ < 0 && u_.ms() - ab < ms;) {
-    takt();
-    if (status_ < 0) u_.schlaf(1);
+  // Hält eine andere Aufgabe alles auf, ist die Zeit um, ohne dass wir nachgesehen haben. Darum zählen auch die Blicke
+  const uint32_t ab = u_.ms();
+  for (unsigned blicke = 0; takt(), status_ < 0 && (blicke < 20 || u_.ms() - ab < ms); ++blicke) {
+    if (nebenbei) nebenbei();
+    u_.schlaf(1);
   }
   op_ = 0;
-  return status_;
+  return letzterStatus_ = status_;
 }
 
 bool Bluetooth::start() {
   if (laeuft_) return true;
-  nEin_ = 0, sucht_ = zusatz_ = false, chip_[0] = 0;
+  // Stumm: noch einmal mit der anderen Flusskontrolle. Antwortet er und bricht später ab: ohne Nachtrag und bei 115200 Baud
+  bool nackt = false;
+  for (int mal = 0; mal < 4; ++mal) {
+    if (versuche(nackt)) {
+      if (u_.befund) u_.befund("");
+      return laeuft_ = true;
+    }
+    char t[72];
+    if (letzterStatus_ < 0) snprintf(t, sizeof t, "Versuch %d, Befehl %04X ohne Antwort, %u Byte", mal + 1, letzter_, gehoert_);
+    else snprintf(t, sizeof t, "Versuch %d, Befehl %04X Antwort %02X, %u Byte", mal + 1, letzter_, unsigned(letzterStatus_), gehoert_);
+    if (u_.befund) u_.befund(t);
+    const bool sprach = chip_[0] || gehoert_ >= 7;
+    aus();
+    if (!u_.tempo() || (sprach && nackt)) break;            // keine serielle Leitung, dort gibt es nichts zu wechseln
+    if (sprach) nackt = true; else anders_ = !anders_;
+  }
+  return false;
+}
+bool Bluetooth::versuche(bool nackt) {
+  nEin_ = gehoert_ = 0, sucht_ = zusatz_ = false, chip_[0] = 0, letzter_ = 0, letzterStatus_ = -1;
   getrennt();
-  if (!u_.strom(true)) return false;
-  int r = -1;
-  for (int mal = 0; mal < 3 && r; ++mal) r = befehl(0x0C03);
-  if (r) return aus(), false;
-  if (!befehl(0x1001) && nAntwort_ >= 8 && wort(antwort_ + 4) == 0x000F)  // Broadcom
+  if (!u_.strom(true, anders_)) return false;
+  if (befehl(0x0C03, nullptr, 0, 1500) && befehl(0x0C03, nullptr, 0, 1500)) return false;
+  if (!befehl(0x1001) && nAntwort_ >= 8 && (wort(antwort_ + 4) == 0x000F || wort(antwort_ + 4) == 0x0131))  // Broadcom, Cypress
     for (const auto& c : kChips) if (c.nr == wort(antwort_ + 6)) strcpy(chip_, c.name);
-  if (*chip_ && !ladeZusatz()) return aus(), false;
-  if (const unsigned baud = *chip_ ? u_.tempo() : 0) {
+  if (*chip_ && !nackt && !ladeZusatz()) return false;
+  if (const unsigned baud = *chip_ && !nackt ? u_.tempo() : 0) {
     const uint8_t p[6] = {0, 0, uint8_t(baud), uint8_t(baud >> 8), uint8_t(baud >> 16), uint8_t(baud >> 24)};
     if (!befehl(0xFC18, p, 6)) {
       u_.stelleTempo(baud);
       u_.schlaf(20);
-      if (befehl(0x1001) && befehl(0x1001)) return aus(), false;
+      if (befehl(0x1001) && befehl(0x1001)) return false;
     }
   }
   static const uint8_t maske[8] = {0xFF, 0xFF, 0xFB, 0xFF, 0x07, 0xF8, 0xBF, 0x3D}, leMaske[8] = {0x07}, leAn[2] = {1, 0};
-  if (befehl(0x0C01, maske, 8) || befehl(0x2001, leMaske, 8)) return aus(), false;
+  if (befehl(0x0C01, maske, 8) || befehl(0x2001, leMaske, 8)) return false;
   befehl(0x0C6D, leAn, 2);                                  // reine LE-Chips kennen das nicht
-  if (befehl(0x2002) || nAntwort_ < 3) return aus(), false;
+  if (befehl(0x2002) || nAntwort_ < 3) return false;
   aclLaenge_ = wort(antwort_), aclZahl_ = antwort_[2];
   if (!aclLaenge_ || !aclZahl_) {                           // LE und Klassisch teilen sich die Puffer
-    if (befehl(0x1005) || nAntwort_ < 5) return aus(), false;
+    if (befehl(0x1005) || nAntwort_ < 5) return false;
     aclLaenge_ = wort(antwort_), aclZahl_ = wort(antwort_ + 3);
   }
-  if (aclLaenge_ < 27 || !aclZahl_) return aus(), false;
+  if (aclLaenge_ < 27 || !aclZahl_) return false;
   const uint8_t lang[4] = {251, 0, 0x48, 0x08};             // ab Bluetooth 4.2, sonst eben kurze Pakete
   befehl(0x2024, lang, 4);
   u_.zufall(eigene_, 6);
   eigene_[5] |= 0xC0;                                       // feste Zufallsadresse
-  if (befehl(0x2005, eigene_, 6)) return aus(), false;
-  return laeuft_ = true;
+  if (befehl(0x2005, eigene_, 6)) return false;
+  return true;
 }
 bool Bluetooth::ladeZusatz() {
   const uint8_t* d = nullptr;
@@ -121,7 +141,7 @@ void Bluetooth::aus() {
   if (verbunden()) trenne();
   getrennt();
   laeuft_ = sucht_ = false;
-  u_.strom(false);
+  u_.strom(false, anders_);
 }
 
 void Bluetooth::ereignis(const uint8_t* p, unsigned n) {

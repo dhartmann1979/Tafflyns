@@ -15,6 +15,9 @@ LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/f
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
 ifeq ($(EMULATOR),1)
 DEFINE += -DTAFFLYN_EMULATOR
+ifeq ($(BTPROBE),1)
+DEFINE += -DTAFFLYN_BTPROBE
+endif
 else
 LIBS := $(CIRCLEHOME)/addon/wlan/hostap/wpa_supplicant/libwpa_supplicant.a $(CIRCLEHOME)/addon/wlan/libwlan.a $(LIBS)
 endif

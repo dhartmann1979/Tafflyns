@@ -23,6 +23,7 @@ class Badgefunk : Bluetooth::Ohr {
   tafflyn::badge::Grund oeffne(const tafflyn::badge::Wunsch& w);
   void reiche();
   void stelle();
+  void uebernimm();                                         // der jüngste Wunsch gilt
 
   Bluetoothumwelt u_;
   void (*sag_)(const uint8_t* d, unsigned n);

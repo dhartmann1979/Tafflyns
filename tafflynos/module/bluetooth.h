@@ -9,12 +9,14 @@ struct Bluetoothumwelt {
   uint32_t (*ms)();
   void (*schlaf)(unsigned ms);
   void (*zufall)(uint8_t* z, unsigned n);
-  bool (*strom)(bool an);                                   // Chip an, Leitung auf 115200 Baud. false = hier gibt es keinen
+  // Chip an, Leitung auf 115200 Baud. false = hier gibt es keinen. andersherum = mit statt ohne Flusskontrolle oder umgekehrt
+  bool (*strom)(bool an, bool andersherum);
   bool (*schreibe)(const uint8_t* d, unsigned n);           // H4 zum Chip
   unsigned (*lies)(uint8_t* z, unsigned max);               // was da ist, wartet nicht
   unsigned (*tempo)();                                      // so schnell darf die Leitung werden, 0 = bleibt
   void (*stelleTempo)(unsigned baud);
   unsigned (*zusatz)(const char* chip, const uint8_t*& d);  // Firmware-Nachtrag (.hcd), 0 = keiner da
+  void (*befund)(const char* text);                         // warum ein Versuch scheiterte, "" = läuft. Darf fehlen
 };
 
 class Bluetooth {
@@ -35,6 +37,7 @@ class Bluetooth {
   void takt();                                              // oft rufen
   bool suche(bool an);
 
+  void (*nebenbei)() = nullptr;                             // ruft start() beim Warten, es dauert manchmal lange
   // Alles Folgende wartet. weiter() == false bricht ab
   bool (*weiter)() = nullptr;
   bool verbinde(const uint8_t adresse[6], uint8_t typ, unsigned ms);
@@ -62,6 +65,7 @@ class Bluetooth {
   static constexpr uint16_t kKein = 0xFFFF;
   int befehl(uint16_t op, const uint8_t* p = nullptr, unsigned n = 0, unsigned ms = 2000);  // Status, -1 = stumm. Antwort danach in antwort_
   bool sendeBefehl(uint16_t op, const uint8_t* p, unsigned n);
+  bool versuche(bool nackt);
   bool ladeZusatz();
   bool aes(uint8_t z[16], const uint8_t k[16], const uint8_t d[16]);
   void ereignis(const uint8_t* p, unsigned n);
@@ -77,6 +81,10 @@ class Bluetooth {
 
   Bluetoothumwelt u_;
   Ohr& ohr_;
+  bool anders_ = false;                                     // so antwortete der Chip zuletzt
+  uint16_t letzter_ = 0;                                    // jüngster Befehl, für den Befund
+  int letzterStatus_ = 0;
+  unsigned gehoert_ = 0;                                    // Bytes seit dem Einschalten
   bool laeuft_ = false, sucht_ = false, zusatz_ = false, willKoppeln_ = false;
   char chip_[12] = "";
   uint8_t eigene_[6] = {}, fremde_[6] = {}, fremdTyp_ = 0;

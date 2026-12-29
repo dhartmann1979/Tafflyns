@@ -124,6 +124,12 @@ void Badgefunk::reiche() {
   }
 }
 
+void Badgefunk::uebernimm() {
+  neu_ = false;
+  rein_.neu(w_.lauf), raus_.neu(w_.lauf);
+  l_ = Lage(), l_.lauf = w_.lauf;
+  lage();
+}
 void Badgefunk::lauf() {
   if (!neu_) {                                              // erledigt oder nichts zu tun
     if (bt_.laeuft()) bt_.takt();
@@ -131,17 +137,17 @@ void Badgefunk::lauf() {
     if (!gilt()) stelle();
     return;
   }
-  neu_ = false;
-  const Wunsch w = w_;
-  rein_.neu(w.lauf), raus_.neu(w.lauf);
-  l_ = Lage(), l_.lauf = w.lauf;
-  if (w.was == Was::Aus) return stelle();
-  lage();
+  uebernimm();
+  if (w_.was == Was::Aus) return stelle();
   bt_.weiter = [] { return s_->gilt(); };
-  if (!bt_.start()) {
-    stand(Lauf::Gescheitert, Grund::Funk);
-    return;
-  }
+  // Das Einschalten samt Nachtrag dauert Sekunden. Wer so lange nichts hört oder sich inzwischen etwas anderes wünscht, hielte uns für tot
+  bt_.nebenbei = [] { if (s_->neu_) s_->uebernimm(); else if (s_->u_.ms() - s_->lageMs_ >= 1000) s_->lage(); };
+  const bool an = bt_.start();
+  bt_.nebenbei = nullptr;
+  if (neu_) uebernimm();
+  const Wunsch w = w_;
+  if (w.was == Was::Aus) return stelle();
+  if (!an) return stand(Lauf::Gescheitert, Grund::Funk);
   bt_.trenne();
   if (w.was == Was::Suchen) {
     nf_ = 0;

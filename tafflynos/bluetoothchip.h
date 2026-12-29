@@ -12,6 +12,7 @@ namespace bluetoothchip
 {
 boolean Da (void);				// hat dieser Rechner einen Funkchip mit Bluetooth, den wir kennen?
 Bluetoothumwelt Umwelt (void);
+const char *Befund (void);			// warum Bluetooth zuletzt nicht anlief, sonst leer
 boolean NachtragNeu (void);			// Der Chip lief ohne Nachtrag an, inzwischen liegt er auf der SD-Karte
 
 // Was aktualisieren.cpp für dieses Modell auf die SD-Karte holt: Dateien von Broadcom/Cypress, darum weder im Programm noch in unserem Release

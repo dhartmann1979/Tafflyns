@@ -112,8 +112,14 @@ static CBadge *s_p;
 void CBadge::Sag (const char *pFehler, const char *pGut)
 {
 	strncpy (m_Fehler, pFehler, sizeof m_Fehler - 1);
+	if (!strncmp (pFehler, "Bluetooth startet", 17) && *bluetoothchip::Befund ())	// steht mit in der Meldung: Ein Bild davon genügt zum Suchen
+	{
+		CString T;
+		T.Format ("%s Befund: %s", pFehler, bluetoothchip::Befund ());
+		strncpy (m_Fehler, T, sizeof m_Fehler - 1);
+	}
 	m_pGut = *pFehler ? "" : pGut;
-	if (*pFehler) CLogger::Get ()->Write (Von, LogWarning, "%s", pFehler);
+	if (*pFehler) CLogger::Get ()->Write (Von, LogWarning, "%s", m_Fehler);
 }
 const Badgeruf::Fund *CBadge::Gemeint (void) const
 {

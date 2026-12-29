@@ -433,12 +433,30 @@ function aprsMalen() {
   const q = S?.dienst?.aprs; if (!q || $('aprs').hidden) return; const an = !!q.ruf, m = meinOrt();
   setz('aplage', !an ? 'Noch aus. Trag rechts dein Rufzeichen ein.' : `<b class="${q.lage == 2 ? 'gut' : q.lage == 3 ? 'rot' : ''}">${APLAGE[q.lage]}</b> als ${e(q.ruf)}, ${e(q.host)}${q.lage == 2 ? q.darf ? `. ${zahl(q.gesendet)} ${q.gesendet == 1 ? 'Meldung' : 'Meldungen'} gesendet.` : q.code ? '. <span class="rot">Der Passcode passt nicht zum Rufzeichen, ich höre nur zu.</span>' : '. Ohne Passcode höre ich nur zu.' : ''}` + (an && !m && (q.umkreis || q.eigene) ? '<br><span class="rot">Für die Umgebung fehlt dein Ort. Setz ihn auf der Karte im Funkland.</span>' : ''));
   setz('apliste', [...AP].sort((a, b) => (aprsAb(a) ?? 1e9) - (aprsAb(b) ?? 1e9)).slice(0, 120).map(a => `<li>${sym(a.wetter ? 'regler' : a.faehrt ? 'leute' : 'funk')}<div><b>${e(a.name)}</b><span>${e(a.art)}${aprsAb(a) != null ? ', ' + kmText(aprsAb(a)) : ''}, ${a.her < 5 ? 'jetzt' : 'vor ' + her(a.her)}</span><div class="apw">${a.werte.map(([k, v]) => `<span><small>${e(k)}</small>${e(v)}</span>`).join('')}</div></div>${a.lat != null ? `<button data-aufkarte="aprs:${e(a.name)}">Karte</button>` : ''}</li>`).join('') || `<li><span>${q.lage == 2 ? 'Noch niemand in der Umgebung.' : 'Sobald die Verbindung steht, erscheinen hier die Stationen der Umgebung mit ihren Werten.'}</span></li>`);
-  if (!ab.aprs) { ab.aprs = 1; $('aphost').value = q.host; $('apport').value = q.port; $('apruf').value = q.ruf; $('apcode').placeholder = q.code ? 'gespeichert' : 'ohne: nur zuhören'; $('apkm').value = q.umkreis; $('apich').checked = q.eigene; $('apmesh').checked = q.mesh; $('apteil').checked = q.teilnehmer }
+  if (!ab.aprs) { ab.aprs = 1; $('apmein').checked = false; $('aphost').value = q.host; $('apport').value = q.port; $('apruf').value = q.ruf; $('apcode').placeholder = q.code ? 'gespeichert' : 'ohne: nur zuhören'; $('apkm').value = q.umkreis; $('apich').checked = q.eigene; $('apmesh').checked = q.mesh; $('apteil').checked = q.teilnehmer; apPruef() }
   $('apaus').hidden = !an;
 }
-const apSende = (f = {}) => { const q = S.dienst.aprs, c = $('apcode').value.trim(); return tu('/mesh-aprs', { host: $('aphost').value.trim(), port: $('apport').value, ruf: $('apruf').value.trim(), code: c || (q.code ? '*' : ''), umkreis: $('apkm').value, eigene: +$('apich').checked, mesh: +$('apmesh').checked, teilnehmer: +$('apteil').checked, ...f }) };
-$('apform').onsubmit = async v => { v.preventDefault(); const r = await apSende(); $('aptext').textContent = r.fehler || 'Gespeichert.'; if (!r.fehler) $('apcode').value = ''; ab.aprs = 0; await hol(); aprsMalen() };
-$('apaus').onclick = async () => { const r = await apSende({ ruf: '', code: '' }); $('aptext').textContent = r.fehler || 'Abgeschaltet.'; AP = []; ab.aprs = 0; await hol(); aprsMalen(); karteNeu() };
+// Rufzeichen wie in mesh/aprs.cpp (Aprs::rufzeichen). Der Passcode ergibt sich aus dem Rufzeichen ohne Zusatz, das Verfahren ist öffentlich (z. B. callpass in Xastir)
+const apGut = r => /^(?=[A-Z]*[0-9])(?=[0-9]*[A-Z])[A-Z0-9]{3,6}(-[A-Z0-9]{1,2})?$/.test(r), apStamm = r => r.split('-')[0];
+const apPasscode = r => [...apStamm(r)].reduce((c, z, i) => c ^ z.charCodeAt() << (i & 1 ? 0 : 8), 0x73e2) & 0x7fff;
+const apRuf = () => $('apruf').value.trim().toUpperCase();
+let apFuer = '';	// für welches Rufzeichen der Passcode im Feld erstellt wurde
+const apBleibt = () => { const q = S.dienst.aprs; return q.code && apStamm(q.ruf) == apStamm(apRuf()) };	// der gespeicherte gilt nur für sein Rufzeichen
+function apPruef() {
+  const r = apRuf(), gut = apGut(r), c = $('apcode');
+  if (apFuer && apFuer != apStamm(r)) c.value = apFuer = '';
+  $('apruf').classList.toggle('falsch', !!r && !gut);
+  $('aprufinfo').textContent = !r || gut ? '' : 'Es sieht aus wie DL1ABC oder DL1ABC-10.';
+  $('apneu').disabled = !gut || !$('apmein').checked;
+  c.placeholder = apBleibt() ? 'gespeichert' : 'ohne: nur zuhören';
+  $('apcodeinfo').textContent = apFuer ? `Erstellt für ${apFuer}. Jetzt noch speichern.` : c.value ? '' : apBleibt() ? 'Dein Passcode ist gespeichert.' : 'Trag deinen ein, oder setz das Häkchen und lass ihn erstellen.';
+}
+$('apruf').oninput = $('apmein').onchange = apPruef;
+$('apcode').oninput = () => { apFuer = ''; apPruef() };
+$('apneu').onclick = () => { const r = apRuf(); if (!apGut(r) || !$('apmein').checked) return; $('apcode').value = apPasscode(r); apFuer = apStamm(r); $('aptext').textContent = ''; apPruef() };
+const apSende = (f = {}) => { const c = $('apcode').value.trim(); return tu('/mesh-aprs', { host: $('aphost').value.trim(), port: $('apport').value, ruf: apRuf(), code: c || (apBleibt() ? '*' : ''), umkreis: $('apkm').value, eigene: +$('apich').checked, mesh: +$('apmesh').checked, teilnehmer: +$('apteil').checked, ...f }) };
+$('apform').onsubmit = async v => { v.preventDefault(); const r = await apSende(); $('aptext').textContent = r.fehler || 'Gespeichert.'; if (!r.fehler) $('apcode').value = apFuer = '', ab.aprs = 0; await hol(); aprsMalen() };
+$('apaus').onclick = async () => { const r = await apSende({ ruf: '', code: '' }); $('aptext').textContent = r.fehler || 'Abgeschaltet.'; AP = []; $('apcode').value = apFuer = ''; ab.aprs = 0; await hol(); aprsMalen(); karteNeu() };
 
 // Nach jedem Abruf und jedem Seitenwechsel
 function karteStand() { karteTafel(); karteNeu(); wegeMalen(); aprsMalen(); holAprs() }

@@ -1,10 +1,11 @@
-0.5.55
+0.5.56
 **Neu**
 
-- **Kompass in Tafflyns Welt:** Unten links zeigt ein Kompass, wohin du schaust. Antippen dreht den Blick nach Norden. Wie durchsichtig er ist, stellst du unter „Aussehen“ ein, dort lässt er sich auch ganz ausschalten.
+- **APRS einrichten:** Trag dein Rufzeichen im Funkland unter „APRS“ ein und lass dir den Passcode dazu gleich dort erstellen. Einen vorhandenen Passcode kannst du weiterhin selbst eintragen. Du brauchst ein zugeteiltes Amateurfunk-Rufzeichen.
+- **Matrix-Uhr:** Im Menü gibt es einen Schalter für „Überraschungen“. Er erscheint, sobald die Uhr Firmware 1.22.0 oder neuer hat.
 
 **Behoben**
 
-- Tafflyns Welt lud sich ab und zu von selbst neu, etwa wenn ein Tafflyn die Laune wechselte. Neues Aussehen erscheint jetzt im laufenden Bild.
+- Wer sein APRS-Rufzeichen wechselte, behielt den alten Passcode, der dann nicht mehr passte.
 
-Geprüft im Browser, noch nicht auf einem echten Raspberry Pi oder Handy.
+Geprüft im Browser, noch nicht auf einem echten Raspberry Pi und nicht an einem echten APRS-Server.

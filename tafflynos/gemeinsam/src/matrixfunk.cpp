@@ -30,11 +30,11 @@ bool meins(const uint8_t* d, size_t n, uint8_t art) { return n >= kPaketKopf + k
 
 void UhrEinstellung::packe(uint8_t* p) const {
   p[0] = hell, p[1] = von, p[2] = bis, p[3] = zeigt;
-  p[4] = static_cast<uint8_t>((nachtAus ? 1 : 0) | (gedreht ? 2 : 0));
+  p[4] = static_cast<uint8_t>((nachtAus ? 1 : 0) | (gedreht ? 2 : 0) | (ernst ? 4 : 0));
 }
 bool UhrEinstellung::lies(const uint8_t* p) {
   UhrEinstellung x;
-  x.hell = p[0], x.von = p[1], x.bis = p[2], x.zeigt = p[3], x.nachtAus = p[4] & 1, x.gedreht = p[4] & 2;
+  x.hell = p[0], x.von = p[1], x.bis = p[2], x.zeigt = p[3], x.nachtAus = p[4] & 1, x.gedreht = p[4] & 2, x.ernst = p[4] & 4;
   if (!x.gueltig()) return false;
   *this = x;
   return true;

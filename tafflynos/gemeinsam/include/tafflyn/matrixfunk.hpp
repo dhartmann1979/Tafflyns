@@ -23,9 +23,10 @@ struct UhrEinstellung {
   uint8_t zeigt = kZeigtAlles;
   bool nachtAus = false;                    // nachts dunkel statt gedimmt
   bool gedreht = false;
+  bool ernst = false;                       // keine Überraschungen. Ältere Fassungen überlesen das Bit
   bool gueltig() const { return hell < 16 && von < 24 && bis < 24 && zeigt <= kZeigtAlles; }
   bool operator==(const UhrEinstellung& a) const {
-    return hell == a.hell && von == a.von && bis == a.bis && zeigt == a.zeigt && nachtAus == a.nachtAus && gedreht == a.gedreht;
+    return hell == a.hell && von == a.von && bis == a.bis && zeigt == a.zeigt && nachtAus == a.nachtAus && gedreht == a.gedreht && ernst == a.ernst;
   }
   void packe(uint8_t* p) const;
   bool lies(const uint8_t* p);              // false = ungültig, dann unverändert

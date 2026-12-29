@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Menü der LED-Matrix-Uhr (docs/63-matrix-uhr.md), eine Datei für TafflynOS und Mini-Basis. Es gibt sie nur mit gekoppelter Uhr.
 //   const m = matrixuhr(element, tu);  m.zeige(uhren);  tu(was, felder) schickt „setze“, „finden“ oder „weg“ an die Basis
-// uhren: [{id, name, fw, da, vor, offen, hell, nacht, von, bis, zeigt, gedreht}], Bits von zeigt wie UhrZeigt in matrixfunk.hpp
+// uhren: [{id, name, fw, da, vor, offen, hell, nacht, von, bis, zeigt, gedreht, spass}], Bits von zeigt wie UhrZeigt in matrixfunk.hpp
 globalThis.matrixuhr = (() => {
   // Schrift und Bilder wie in firmware/matrixuhr/matrixuhr.cpp
   const GROSS = { 0: [6, 9, 9, 9, 9, 9, 6], 1: [2, 6, 2, 2, 2, 2, 7], 2: [6, 9, 1, 2, 4, 8, 15], 3: [6, 9, 1, 6, 1, 9, 6], 4: [9, 9, 9, 15, 1, 1, 1], 5: [15, 8, 14, 1, 1, 9, 6], 6: [6, 9, 8, 14, 9, 9, 6], 7: [15, 1, 1, 2, 2, 4, 4], 8: [6, 9, 9, 6, 9, 9, 6], 9: [6, 9, 9, 7, 1, 9, 6] };
@@ -13,6 +13,8 @@ globalThis.matrixuhr = (() => {
     [3, 'Post', 'Wenn ein Brief angekommen ist', [0x00000000, 0x7f83bbb8, 0x6182aa10, 0x5283ab90, 0x4c822890, 0x40823b90, 0x7f800000, 0x00000000]],
     [4, 'Besuch', 'Wenn ein Tafflyn dazukommt', [0x20400204, 0x3fc363fc, 0x3fc7f3fc, 0x2647f264, 0x2643e264, 0x3fc1c3fc, 0x30c0830c, 0x1f8001f8]],
     [5, 'Ei', 'Zeit bis zum Schlüpfen', [0x0c000000, 0x1e0e3bb0, 0x3b022128, 0x370e3928, 0x77880928, 0x7b8e3930, 0x3f000000, 0x1e000000]]];
+  const SPASS = [0x81000000, 0xff000000, 0x99000880, 0x99044f91, 0xff07ca9f, 0xe7054f95, 0xe707c71f, 0x7e03800e];
+  const kannSpass = (u) => { const [a, b] = String(u.fw).split('.').map(Number); return u.spass !== undefined && (a > 1 || (a === 1 && b >= 22)); };  // ältere Uhren überlesen den Schalter
   const zwei = (n) => String(n).padStart(2, '0');
   const nachts = (u, h) => u.von !== u.bis && (u.von < u.bis ? h >= u.von && h < u.bis : h >= u.von || h < u.bis);
 
@@ -75,7 +77,7 @@ globalThis.matrixuhr = (() => {
         const kasten = (k, t, h, w) => `<label class="zeile"><span>${t}${h ? `<small>${h}</small>` : ''}</span>${w ?? ''}<input type="checkbox" role="switch" data-k="${k}"></label>`;
         el.innerHTML = `<div class="kopf"><svg></svg><div><h2>${e(u.name || 'Matrix-Uhr')}</h2><p data-lage role="status"></p><p class="leise">Sie hat sich von selbst mit dieser Basis gekoppelt. Firmware ${e(u.fw)}, Kennung ${e(u.id)}</p>
           <div class="reihe">${uhren.length > 1 ? uhren.map((x, i) => `<button data-uhr="${i}" aria-pressed="${i === nr}">${e(x.name || x.id)}</button>`).join('') : ''}${u.da ? '<button data-tu="finden">Uhr blinken lassen</button>' : '<button data-tu="weg">Entfernen</button>'}</div></div></div>
-          <div><h3>Im Wechsel mit der Uhrzeit</h3>${ZEIGT.map(([bit, t, h, b]) => kasten('z' + bit, t, h, punkte(b, 1))).join('')}</div>
+          <div><h3>Im Wechsel mit der Uhrzeit</h3>${ZEIGT.map(([bit, t, h, b]) => kasten('z' + bit, t, h, punkte(b, 1))).join('')}${kannSpass(u) ? kasten('spass', 'Überraschungen', 'Ab und zu passiert etwas, wann, weiß niemand', punkte(SPASS, 1)) : ''}</div>
           <div><h3>Helligkeit</h3><label for="mu-hell">Am Tag <b class="wert" data-hell></b></label><input type="range" id="mu-hell" min="0" max="15" step="1">
           <h3 style="margin-top:18px">In der Nacht</h3><p class="leise">Dann zeigt sie nur die Uhrzeit, und der Kopf schläft.</p><div class="reihe"><button data-nacht="0">Gedimmt</button><button data-nacht="1">Ganz aus</button></div>
           <div class="reihe"><label>von <select data-k="von"></select></label><label>bis <select data-k="bis"></select></label></div>
@@ -87,6 +89,7 @@ globalThis.matrixuhr = (() => {
       if (q('[data-lage]').innerHTML !== l) q('[data-lage]').innerHTML = l;
       for (const [bit] of ZEIGT) q(`[data-k=z${bit}]`).checked = !!(u.zeigt & 1 << bit);
       q('[data-k=gedreht]').checked = !!u.gedreht;
+      if (q('[data-k=spass]')) q('[data-k=spass]').checked = !!u.spass;
       if (document.activeElement !== q('#mu-hell')) q('#mu-hell').value = u.hell;
       q('[data-hell]').textContent = `${u.hell + 1} von 16`;
       for (const k of ['von', 'bis']) { const s = q(`select[data-k=${k}]`); if (document.activeElement !== s && s.dataset.w !== String(u[k])) s.innerHTML = stunden(u[k]), s.dataset.w = u[k]; }
@@ -96,7 +99,7 @@ globalThis.matrixuhr = (() => {
       eigen = { ...eigen, ...x }, fehler = '';
       male();
       const u = ist(), id = u.id, meins = eigen;
-      const f = await tu('setze', { id, hell: u.hell, nacht: u.nacht, von: u.von, bis: u.bis, zeigt: u.zeigt, gedreht: u.gedreht ? 1 : 0 });
+      const f = await tu('setze', { id, hell: u.hell, nacht: u.nacht, von: u.von, bis: u.bis, zeigt: u.zeigt, gedreht: u.gedreht ? 1 : 0, spass: u.spass === false ? 0 : 1 });
       if (eigen !== meins) return;  // inzwischen kam die nächste Änderung
       if (!f) Object.assign(uhren[nr], eigen, { offen: true });
       eigen = null, fehler = f || '';
@@ -106,7 +109,7 @@ globalThis.matrixuhr = (() => {
     el.addEventListener('change', (v) => {
       const t = v.target, k = t.dataset.k, u = ist();
       if (t.id === 'mu-hell') aendern({ hell: +t.value });
-      else if (k === 'gedreht') aendern({ gedreht: t.checked });
+      else if (k === 'gedreht' || k === 'spass') aendern({ [k]: t.checked });
       else if (k === 'von' || k === 'bis') t.dataset.w = t.value, aendern({ [k]: +t.value });
       else if (k) aendern({ zeigt: u.zeigt & ~(1 << k.slice(1)) | (t.checked ? 1 << k.slice(1) : 0) });
     });

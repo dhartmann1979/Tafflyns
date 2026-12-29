@@ -63,8 +63,8 @@ void Json (CString *pZiel)
 		T.Format ("%s{\"id\":\"%08X\",\"fw\":", i ? "," : "", (unsigned) u.id);
 		pZiel->Append (T);
 		JsonText (pZiel, u.fw);
-		T.Format (",\"da\":%s,\"vor\":%d,\"offen\":%s,\"hell\":%u,\"nacht\":%u,\"von\":%u,\"bis\":%u,\"zeigt\":%u,\"gedreht\":%s}", u.da (ms) ? "true" : "false", u.gehoert ? (int) ((ms - u.ms) / 1000) : -1,
-			  u.offen ? "true" : "false", u.soll.hell, u.soll.nachtAus ? 1 : 0, u.soll.von, u.soll.bis, u.soll.zeigt, u.soll.gedreht ? "true" : "false");
+		T.Format (",\"da\":%s,\"vor\":%d,\"offen\":%s,\"hell\":%u,\"nacht\":%u,\"von\":%u,\"bis\":%u,\"zeigt\":%u,\"gedreht\":%s,\"spass\":%s}", u.da (ms) ? "true" : "false", u.gehoert ? (int) ((ms - u.ms) / 1000) : -1,
+			  u.offen ? "true" : "false", u.soll.hell, u.soll.nachtAus ? 1 : 0, u.soll.von, u.soll.bis, u.soll.zeigt, u.soll.gedreht ? "true" : "false", u.soll.ernst ? "false" : "true");
 		pZiel->Append (T);
 	}
 	pZiel->Append ("]}");
@@ -80,16 +80,16 @@ const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
 	if (!strcmp (pWas, "weg")) { if (!s_U.entferne (nID)) return Nicht; Sichern (); return ""; }
 	if (!strcmp (pWas, "finden")) return s_U.finde (nID, Ms ()) ? "" : "Die Uhr ist gerade nicht erreichbar.";
 	if (strcmp (pWas, "setze")) return Nicht;
-	static const char *const F[] = {"hell", "nacht", "von", "bis", "zeigt", "gedreht"};
-	unsigned w[6];
-	for (unsigned i = 0; i < 6; i++)
+	static const char *const F[] = {"hell", "nacht", "von", "bis", "zeigt", "gedreht", "spass"};
+	unsigned w[7];
+	for (unsigned i = 0; i < 7; i++)
 	{
 		if (!pFeld (pForm, F[i], t, sizeof t) || *t < '0' || *t > '9') return "Angaben fehlen.";
 		w[i] = strtoul (t, 0, 10);
 		if (w[i] > 255) return "Diese Einstellung gibt es nicht.";
 	}
 	tafflyn::UhrEinstellung e;
-	e.hell = w[0], e.nachtAus = w[1], e.von = w[2], e.bis = w[3], e.zeigt = w[4], e.gedreht = w[5];
+	e.hell = w[0], e.nachtAus = w[1], e.von = w[2], e.bis = w[3], e.zeigt = w[4], e.gedreht = w[5], e.ernst = !w[6];
 	if (!e.gueltig ()) return "Diese Einstellung gibt es nicht.";
 	if (!s_U.setze (nID, e)) return Nicht;
 	Sichern ();

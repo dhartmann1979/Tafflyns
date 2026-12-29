@@ -68,7 +68,7 @@ int Bluetooth::befehl(uint16_t op, const uint8_t* p, unsigned n, unsigned ms) {
 }
 
 // Der Chip quittiert zuerst und startet dann neu. Was ihn dabei erreicht, verschluckt er halb und bleibt danach stumm.
-// So war es am Pi 4 (TafflynOS 0.5.66), Linux wartet darum 100 ms
+// Linux wartet darum 100 ms
 bool Bluetooth::zuruecksetzen() {
   for (int mal = 0; mal < 2; ++mal) {
     const bool gut = !befehl(0x0C03, nullptr, 0, 1500);
@@ -79,29 +79,28 @@ bool Bluetooth::zuruecksetzen() {
 }
 bool Bluetooth::start() {
   if (laeuft_) return true;
-  // Stumm: noch einmal mit der anderen Flusskontrolle. Antwortet er und bricht später ab: ohne Nachtrag und bei 115200 Baud
-  bool nackt = false;
-  for (int mal = 0; mal < 4; ++mal) {
-    if (versuche(nackt)) {
+  // Erst beide Arten der Flusskontrolle, dann beide noch einmal ohne Zurücksetzen, ohne Nachtrag und bei 115200 Baud
+  const bool zuletzt = anders_;
+  for (int mal = 0; mal < (u_.tempo() ? 4 : 1); ++mal) {    // kein Tempo: keine serielle Leitung, dort gibt es nichts zu wechseln
+    anders_ = zuletzt != (mal & 1);
+    if (versuche(mal > 1)) {
       if (u_.befund) u_.befund("");
       return laeuft_ = true;
     }
-    char t[72];
-    if (letzterStatus_ < 0) snprintf(t, sizeof t, "Versuch %d, Befehl %04X ohne Antwort, %u Byte", mal + 1, letzter_, gehoert_);
-    else snprintf(t, sizeof t, "Versuch %d, Befehl %04X Antwort %02X, %u Byte", mal + 1, letzter_, unsigned(letzterStatus_), gehoert_);
+    char t[48];
+    if (letzterStatus_ < 0) snprintf(t, sizeof t, "%d: %04X stumm, %u Byte", mal + 1, letzter_, gehoert_);
+    else snprintf(t, sizeof t, "%d: %04X Fehler %02X, %u Byte", mal + 1, letzter_, unsigned(letzterStatus_), gehoert_);
     if (u_.befund) u_.befund(t);
-    const bool sprach = chip_[0] || gehoert_ >= 7;
     aus();
-    if (!u_.tempo() || (sprach && nackt)) break;            // keine serielle Leitung, dort gibt es nichts zu wechseln
-    if (sprach) nackt = true; else anders_ = !anders_;
   }
+  anders_ = zuletzt;
   return false;
 }
 bool Bluetooth::versuche(bool nackt) {
   nEin_ = gehoert_ = 0, sucht_ = zusatz_ = false, chip_[0] = 0, letzter_ = 0, letzterStatus_ = -1;
   getrennt();
   if (!u_.strom(true, anders_)) return false;
-  if (!zuruecksetzen() || befehl(0x1001) < 0) return false;
+  if ((!nackt && !zuruecksetzen()) || befehl(0x1001) < 0) return false;
   if (!status_ && nAntwort_ >= 8 && (wort(antwort_ + 4) == 0x000F || wort(antwort_ + 4) == 0x0131))  // Broadcom, Cypress
     for (const auto& c : kChips) if (c.nr == wort(antwort_ + 6)) strcpy(chip_, c.name);
   if (*chip_ && !nackt && !ladeZusatz()) return false;

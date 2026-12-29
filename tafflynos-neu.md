@@ -1,6 +1,8 @@
-0.5.67
-**Bluetooth für die Badges: Startfehler am Raspberry Pi 4 behoben**
+0.5.68
+**Bluetooth am Raspberry Pi 3 und 4 auf dem Weg von Raspberry Pi OS**
 
-- **Pause nach dem Zurücksetzen:** Der Bluetooth-Chip startet nach diesem Befehl kurz neu. TafflynOS schickte den nächsten Befehl zu früh, danach antwortete der Chip nicht mehr. Jetzt wartet es, wie Linux auch.
+- **Badges:** Am Raspberry Pi 4 verstummte der Bluetooth-Chip nach dem ersten Befehl. TafflynOS spricht ihn am Raspberry Pi 3 und 4 jetzt so an wie Raspberry Pi OS und probiert bei Schwierigkeiten drei weitere Wege.
+- **Befund:** Klappt es trotzdem nicht, steht unter System, Badges zu jedem Versuch, woran er scheiterte.
+- **System:** „Neustarten & Ausschalten“ steht jetzt in der Liste gleich unter Updates und klebt nicht mehr fest am unteren Rand.
 
-Der Fehler von einem echten Raspberry Pi 4 ist am PC genau nachgestellt und dort behoben. Die Prüfung am Gerät steht noch aus.
+Geprüft am PC mit nachgebautem Bluetooth-Chip, die Prüfung an einem echten Raspberry Pi 4 steht noch aus.

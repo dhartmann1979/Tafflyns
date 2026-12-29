@@ -37,7 +37,9 @@ static CString s_Befund;				// der letzte Fehlschlag, für die Seite
 static void Pause (unsigned n) { CScheduler::Get ()->MsSleep (n); }
 
 #if defined TAFFLYN_PI && RASPPI <= 4
-// ---------------------------------------------------------------- PL011. Der Pi 3B hat keine Flusskontrolle, darum mit Unterbrechung
+// ---------------------------------------------------------------- PL011
+// Raspberry Pi OS nutzt Flusskontrolle nur an den Zeros (30 bis 33), sonst nur 32 und 33 bei 921600 Baud (Gerätebaum, pi-bluetooth/btuart).
+// Am Pi 4 blieb der Chip mit ihr nach dem ersten Befehl stumm (TafflynOS 0.5.67)
 #define REG(n) (ARM_UART0_BASE + (n))
 enum { DR = 0x00, FR = 0x18, IBRD = 0x24, FBRD = 0x28, LCRH = 0x2C, CR = 0x30, IFLS = 0x34, IMSC = 0x38, MIS = 0x40, ICR = 0x44 };
 enum { ENTGLEIST = 0xF00, RXLEER = 1 << 4, TXVOLL = 1 << 5, IRX = 1 << 4, ITX = 1 << 5, IRT = 1 << 6 };
@@ -51,12 +53,12 @@ static void Nachschieben (void)
 	while (s_nAusAb != s_nAusHin && !(read32 (REG (FR)) & TXVOLL)) write32 (REG (DR), s_Aus[s_nAusAb++ % AUS]);
 	write32 (REG (IMSC), IRX | IRT | (s_nAusAb != s_nAusHin ? ITX : 0));
 }
-static void Unterbrechung (void *)
+static volatile unsigned s_nRufe;
+static void Leeren (void)
 {
 	PeripheralEntry ();
 	s_Schloss.Acquire ();
-	const u32 n = read32 (REG (MIS));
-	write32 (REG (ICR), n);
+	write32 (REG (ICR), read32 (REG (MIS)));
 	while (!(read32 (REG (FR)) & RXLEER))
 	{
 		const u32 d = read32 (REG (DR));
@@ -66,6 +68,7 @@ static void Unterbrechung (void *)
 	s_Schloss.Release ();
 	PeripheralExit ();
 }
+static void Unterbrechung (void *) { s_nRufe++, Leeren (); }
 static boolean Zero (void) { const TMachineModel m = CMachineInfo::Get ()->GetMachineModel (); return m == MachineModelZeroW || m == MachineModelZero2W; }
 boolean Da (void)
 {
@@ -160,9 +163,9 @@ static boolean Strom (bool bAn, bool bAndersherum)
 	}
 	ChipAn (FALSE);
 	if (!bAn) return TRUE;
-	s_bFluss = (CMachineInfo::Get ()->GetMachineModel () != MachineModel3B) != bAndersherum;
+	s_bFluss = Zero () != bAndersherum;
 	Pause (50);
-	s_nEinAb = s_nEinHin, s_nAusAb = s_nAusHin;
+	s_nEinAb = s_nEinHin, s_nAusAb = s_nAusHin, s_nRufe = 0;
 	Tempo (115200);
 	s_pStift[3]->SetPullMode (GPIOPullModeDown), s_pStift[0]->SetPullMode (GPIOPullModeDown);
 	Pause (10);
@@ -173,10 +176,19 @@ static boolean Strom (bool bAn, bool bAndersherum)
 	s_pStift[3]->SetPullMode (GPIOPullModeUp), s_pStift[0]->SetPullMode (GPIOPullModeUp);
 	Pause (5);
 	s_nEinAb = s_nEinHin;
-	s_Leitung.Format ("RXD %u-%u, CTS %u-%u, %s Fluss", nVor >> 1 & 1, nNach >> 1 & 1, nVor >> 4 & 1, nNach >> 4 & 1, s_bFluss ? "mit" : "ohne");
-	s_Leitung.Append (Takt ());
+	s_Leitung.Format ("%s Fluss, RXD %u%u, CTS %u%u", s_bFluss ? "mit" : "ohne", nVor >> 1 & 1, nNach >> 1 & 1, nVor >> 4 & 1, nNach >> 4 & 1);
 	if (s_bStumm) s_Leitung.Append (", Schalter stumm");
 	return TRUE;
+}
+// Wie es um die Leitung steht, wenn ein Befehl ohne Antwort blieb: Rest = nicht gesendet, FR = Zustand der Leitung (PL011), U = Unterbrechungen
+static void Nachtragen (void)
+{
+	CString T;
+	PeripheralEntry ();
+	const u32 nFR = read32 (REG (FR));
+	PeripheralExit ();
+	T.Format (", jetzt CTS %u, Rest %u, FR %02X, U %u", Pegel () >> 4 & 1, s_nAusHin - s_nAusAb, nFR, s_nRufe);
+	s_Leitung.Append (T);
 }
 static bool Schreibe (const uint8_t *p, unsigned n)
 {
@@ -192,6 +204,7 @@ static bool Schreibe (const uint8_t *p, unsigned n)
 static unsigned Lies (uint8_t *p, unsigned nMax)
 {
 	unsigned n = 0;
+	Leeren ();						// auch ohne Unterbrechung, falls eine ausbleibt
 	const unsigned nHin = s_nEinHin;
 	DataMemBarrier ();
 	while (n < nMax && s_nEinAb + n != nHin) p[n] = s_Ein[(s_nEinAb + n) % EIN], n++;
@@ -238,6 +251,7 @@ static void ChipAn (boolean bAn) { Aendere (ARM_GPIO1_DATA0, 1 << 29, bAn ? 1 <<
 enum { IER = 1, FCR = 2, LCR = 3, MCR = 4, LSR = 5 };
 static boolean s_bFluss;
 static CString s_Leitung;
+static const char *Takt (void) { return ""; }
 static void Tempo (unsigned nBaud)
 {
 	const unsigned n = (TAKT / 16 + nBaud / 2) / nBaud;
@@ -283,24 +297,29 @@ static unsigned Lies (uint8_t *p, unsigned nMax)
 	while (n < nMax && Rd (LSR) & 1) p[n++] = Rd (0);
 	return n;
 }
+static void Nachtragen (void) {}
 static unsigned Schnell (void) { return SCHNELL; }
 
 #elif defined TAFFLYN_H616
 boolean Da (void) { return TRUE; }
 static void Tempo (unsigned) {}
 static const char *s_Leitung = "SDIO";
+static const char *Takt (void) { return ""; }
 static boolean Strom (bool bAn, bool) { return lx_blau (bAn); }
 static bool Schreibe (const uint8_t *p, unsigned n) { return uwe_blau_senden (p, n); }
 static unsigned Lies (uint8_t *p, unsigned nMax) { return uwe_blau_lesen (p, nMax); }
+static void Nachtragen (void) {}
 static unsigned Schnell (void) { return 0; }
 
 #else
 boolean Da (void) { return FALSE; }
 static void Tempo (unsigned) {}
 static const char *s_Leitung = "";
+static const char *Takt (void) { return ""; }
 static boolean Strom (bool, bool) { return FALSE; }
 static bool Schreibe (const uint8_t *, unsigned) { return false; }
 static unsigned Lies (uint8_t *, unsigned) { return 0; }
+static void Nachtragen (void) {}
 static unsigned Schnell (void) { return 0; }
 #endif
 
@@ -350,8 +369,12 @@ const TDatei *Dateien (unsigned *pn)
 static void Merke (const char *p)
 {
 	if (!*p) { s_Befund = ""; CLogger::Get ()->Write (Von, LogNotice, "Bluetooth laeuft (%s)", (const char *) s_Leitung); return; }
-	s_Befund.Format ("%s, %s, %s", CMachineInfo::Get ()->GetMachineName (), p, (const char *) s_Leitung);
-	CLogger::Get ()->Write (Von, LogWarning, "%s", (const char *) s_Befund);
+	Nachtragen ();
+	CString T;
+	T.Format ("%s, %s", p, (const char *) s_Leitung);
+	CLogger::Get ()->Write (Von, LogWarning, "%s", (const char *) T);
+	if (*p == '1') s_Befund = CMachineInfo::Get ()->GetMachineName (), s_Befund.Append (Takt ());
+	s_Befund.Append (" | "), s_Befund.Append (T);
 }
 const char *Befund (void) { return s_Befund; }
 

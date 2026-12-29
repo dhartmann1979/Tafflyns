@@ -72,7 +72,7 @@ public:
 	volatile TAuftrag m_Auftrag = Nichts;
 	u8 m_Wert[3] = {}, m_Adresse[6] = {};
 	const char *m_pText = "", *m_pGut = "";
-	char m_Fehler[256] = "";
+	char m_Fehler[640] = "";
 	Badgeruf::Stand m_Stand = {};
 	boolean m_bStand = FALSE, m_bSchluessel = FALSE;
 	unsigned m_nGefragt = 0, m_nGelesen = 0, m_nDatei = 0;	// Sekunden seit dem Start. m_nDatei: Firmware liegt entschlüsselt in m_pDatei

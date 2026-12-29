@@ -5,8 +5,13 @@ Die [Nutzungsbedingungen](LICENSE) von Tafflyns gelten nicht für die folgenden 
 | Datei | Enthält | Lizenztexte |
 |---|---|---|
 | Firmware (`tafflyns-….bin`) | ESP-IDF 5.5.1 (Espressif) mit FreeRTOS, lwIP, Mbed TLS, wpa_supplicant und Newlib; Schrift DejaVu Sans; Stimmerkennung trainiert mit Speech Commands v0.02 (CC BY 4.0); Stimme der Tafflyns gelernt aus Thorsten-Voice (CC0) und Multilingual LibriSpeech (CC BY 4.0) | [firmware.txt](lizenzen/firmware.txt) |
+| Matrix-Uhr (`tafflyns-matrixuhr-…`) | Arduino-Kern 3.1.2 für den ESP8266 (LGPL 2.1 oder neuer) mit BearSSL, lwIP, Newlib und Espressif-SDK; in der Seite zum Aufspielen esptool-js, esp-flasher-stub und pako | [matrixuhr.txt](lizenzen/matrixuhr.txt) |
 | Tafflyns-App | Tauri und weitere Rust-Pakete, Lucide-Symbole, Schriften Fredoka und Figtree, Emscripten-Laufzeit; außerdem die Firmware | [companion-app.txt](lizenzen/companion-app.txt), [firmware.txt](lizenzen/firmware.txt) |
 | Handy-App | ZXing core, LLVM libc++, Schriften Fredoka, Figtree und DejaVu Sans | [handy-app.txt](lizenzen/handy-app.txt), [firmware.txt](lizenzen/firmware.txt) |
+
+## Arduino-Kern in der Matrix-Uhr austauschen
+
+Der [Arduino-Kern für den ESP8266](https://github.com/esp8266/Arduino/tree/3.1.2) steht unter der LGPL und ist unverändert enthalten. Du darfst ihn ändern und die Firmware damit neu zusammensetzen. Unser Teil liegt dafür als Objektdateien im Release, in `tafflyns-matrixuhr-neulinken-….zip`, samt Anleitung.
 
 ## Zusätzlich im AppImage für Linux
 

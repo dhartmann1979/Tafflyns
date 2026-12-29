@@ -2234,6 +2234,29 @@ Das Lager für Briefe, Tagebücher und ältere Sicherungen, auf einer microSD-Ka
 | blinkt schnell | koppelt gerade |
 | langsam rot | Störung, zum Beispiel fehlt die Karte. Was es ist, steht im Webinterface unter **Module** |
 
+### Matrix-Uhr
+
+Eine LED-Matrix-Uhr mit 32 × 8 Punkten auf dem Schreibtisch, geführt von deiner Basis, egal ob TafflynOS oder Mini-Basis. Sie braucht kein WLAN und koppelt sich von selbst. Es geht jede verbreitete Uhr mit ESP8266 (D1 mini oder ESP-12F) und vier MAX7219-Modulen.
+
+![Alle Anzeigen der Matrix-Uhr](bilder/matrix-uhr.png)
+
+- **Uhrzeit** mit Tafflyn-Kopf, im Wechsel mit Datum und Wetter. Von 22 bis 7 Uhr gedimmt.
+- **Hunger, Post, Besuch und Ei** erscheinen von selbst, sobald bei den Tafflyns in Reichweite etwas los ist.
+- **Überraschungen:** Ab und zu passiert einfach etwas. Ein Tafflyn läuft durchs Bild, ein Drache kommt vorbei, oder es schneit. Wann, weiß niemand. Nachts ist Ruhe.
+- **Laufen drei Punkte,** sucht sie noch eine Basis. Das dauert bis zu einer halben Minute.
+- **Einstellen:** Sobald die Uhr deine Basis gehört hat, erscheint dort unter **System** der Punkt **Matrix-Uhr**. Dort wählst du Helligkeit, Nachtzeit, Überraschungen und was sie zeigt, und lässt sie blinken, wenn du sie suchst. Ohne Uhr gibt es den Punkt nicht. TafflynOS braucht dafür seine Funkbrücke.
+- **Hat deine Tafflyn-Gruppe ein Passwort,** braucht die Uhr es einmal per USB: `passwort DEINPASSWORT`.
+
+![Überraschungen der Matrix-Uhr](bilder/matrix-uhr-ueberraschungen.png)
+
+![Menü der Matrix-Uhr](bilder/matrix-uhr-menue.png)
+
+- **Neue Firmware** kommt von selbst per Funk, von TafflynOS oder der Mini-Basis. Das dauert etwa eine Minute, die Uhr zeigt dabei Prozent und Balken. **Zieh in dieser Zeit nicht den Stecker.** Eine Uhr mit Firmware vor 1.23.0 braucht einmal USB.
+
+![Die Uhr bekommt neue Firmware](bilder/matrix-uhr-update.png)
+
+- **Aufspielen:** `tafflyns-matrixuhr-flasher-….html` aus dem [Release](https://github.com/dhartmann1979/Tafflyns/releases/latest) laden, Uhr per USB an den PC, die Datei in Edge oder Chrome öffnen, „Uhr auswählen“ und den Anschluss anklicken. Das geht auch unter Windows ohne Adminrechte. Die alte Firmware wird vorher gesichert, zurück geht es mit „Sicherung zurückspielen“.
+
 ### Display-Basis
 
 Eine vollwertige Basis mit 3,5-Zoll-Bildschirm zum Antippen, Lichtleiste und Akku für den Stromausfall. Alles aus [Kapitel 18](#18-webinterface-der-basis) gilt auch für sie.
@@ -2651,14 +2674,14 @@ Deine Tafflyns erinnern sich an das, was sie wirklich erlebt haben: Freunde, Spi
 
 ![Training im Gym](bilder/welt/gym-innen.jpg)
 
-**Die Jahreszeiten:** Ab TafflynOS 0.5.32 lebt die Welt mit dem Jahr. Tipp auf das Schild neben dem Hochhaus: Es heißt je nach Jahreszeit **Blumenwiese**, **Sommerwiese**, **Laubwiese** oder **Schneewiese**. Im Sommer gibt es dazu den **Grillplatz** am See, das **Freibad** steht das ganze Jahr da und ist im Sommer offen.
+**Die Jahreszeiten:** Ab TafflynOS 0.5.32 lebt die Welt mit dem Jahr. Tipp auf das Schild neben dem Hochhaus: Es heißt je nach Jahreszeit **Blumenwiese**, **Sommerwiese**, **Laubwiese** oder **Winterwiese**, bei Schnee **Schneewiese**. Im Sommer gibt es dazu den **Grillplatz** am See, das **Freibad** steht das ganze Jahr da und ist im Sommer offen.
 
 | Jahreszeit | Was du dort siehst |
 |---|---|
 | **Frühling** | Die Bäume blühen, die Tafflyns gehen zu zweit spazieren |
 | **Sommer** | Grillen und Dösen am See, im Freibad Sprungturm, Liegen und Eiskiosk |
 | **Herbst** | Bunte Bäume und Laubhaufen, in die sie hineinspringen |
-| **Winter** | Schneemänner, ein Iglu und Schneeballschlachten, abends Buch und Kakao vor dem Kamin |
+| **Winter** | Spaziergänge, bei Schnee Schneemänner, ein Iglu und Schneeballschlachten, an manchen Wochenenden eine Eisbahn, abends Buch und Kakao vor dem Kamin |
 
 ![Blumenwiese im Frühling](bilder/welt/fruehling-wiese.jpg)
 
@@ -2666,10 +2689,14 @@ Deine Tafflyns erinnern sich an das, was sie wirklich erlebt haben: Freunde, Spi
 
 ![Laubhaufen im Herbst](bilder/welt/herbst-laub.jpg)
 
-![Schneewiese im Winter](bilder/welt/winter-schneeballschlacht.jpg)
+![Schneeballschlacht bei echtem Schnee](bilder/welt/winter-schneeballschlacht.jpg)
+
+![Mobile Eisbahn am Abend](bilder/welt/winter-eisbahn-abend.jpg)
 
 - **Andere Jahreszeit ansehen:** Öffne die **Vorschau** mit dem Knopf für Zeit und Wetter und wähl dort eine Jahreszeit aus. **Echt** bringt dich zurück.
-- **Schnee:** Auf der Schneewiese kommt er aus der Schneekanone. Die ganze Welt wird weiß, wenn es bei dir wirklich schneit. Dafür brauchst du das Modul Wetter.
+- **Schnee:** Er liegt nur, wenn es bei dir wirklich schneit, dann ist die ganze Welt weiß. Dafür brauchst du das Modul Wetter. Nach dem letzten Schneefall bleibt er bei Kälte noch bis zu sechs Stunden liegen.
+- **Schneekanone:** An manchen Wochenenden im Winter macht sie die Wiese neben dem Hochhaus weiß, auch ohne echten Schnee.
+- **Eisbahn:** An manchen Wochenenden im Winter steht auf dem Freibad eine mobile Eisbahn. Die Tafflyns laufen dort bis 20:30 Uhr Schlittschuh, Wanda passt auf, Elli schenkt Kakao aus. In der **Vorschau** kannst du beides jederzeit unter **Feste** ansehen.
 - **Kamin:** Er verbraucht Holz. Ist es fast alle, geht der Bewohner zum Holzplatz, hackt neues und trägt es heim.
 - **Berufe:** Ole kümmert sich um den Wald, Wanda passt im Freibad auf, Elli verkauft Eis und kocht im Winter Kakao im Café. Auch deine Tafflyns können dort Arbeit finden.
 

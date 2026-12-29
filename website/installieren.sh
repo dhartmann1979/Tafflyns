@@ -133,6 +133,8 @@ ablegen() {   # ablegen <Paketordner>
   neu=$(mktemp -d "$ORT/versionen/.neu.XXXXXX")
   cp -R "$1/seite" "$1/vorlagen" "$1/dienst" "$1/VERSION" "$neu/"
   fuellen "$neu/vorlagen" "$neu/seite"
+  # Schon gepackt daneben: Der Webserver muss es nicht bei jedem Aufruf tun, und es wird kleiner. Seiten mit Angaben ändern sich, die nicht
+  find "$neu/seite" -type f \( -name '*.wasm' -o -name '*.js' -o -name '*.css' -o -name '*.txt' \) -exec gzip -9nk {} +
   chown -R root:root "$neu"; chmod -R u=rwX,go=rX "$neu"
   rm -rf "/var/www/tafflyns-website/versionen/${nr:?}"
   mv "$neu" "$ORT/versionen/$nr"
@@ -241,12 +243,17 @@ nginx_tls() {   # nginx_tls <Adresse> <mit IPv6> <mit HTTP/2>
 TEXT
 }
 nginx_seite() {
+  local GEPACKT="    # gzip_static fehlt in diesem nginx"
+  [[ "$(nginx -V 2>&1)" != *http_gzip_static_module* ]] || GEPACKT="    gzip_static on;"
   cat <<TEXT
     root $ORT/aktuell/seite;
     client_max_body_size 1k;
     log_not_found off;   # sonst könnte jeder mit erfundenen Adressen die Platte füllen
     charset utf-8;
     gzip on;
+    gzip_vary on;
+    gzip_comp_level 6;
+$GEPACKT
     gzip_types text/css text/plain application/javascript text/javascript application/wasm;
     add_header Content-Security-Policy "$CSP" always;
     add_header X-Content-Type-Options nosniff always;

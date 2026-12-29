@@ -41,7 +41,7 @@ private:
 	SmbZiel m_Ziel;
 	boolean m_bAn, m_bLiest;
 	volatile boolean m_bJetzt;
-	unsigned m_nFassung, m_nFilme, m_nNaechste;	// Uptime
+	unsigned m_nFassung, m_nFilme, m_nWeg, m_nNaechste;	// nWeg: aus dem Programm genommen, nNaechste: Uptime
 	char m_Fehler[160], m_Plakate[100];
 	struct { u32 nId; char Titel[120]; unsigned nStelle, nSeit, nGeschrieben; boolean bAn, bOffen; } m_Laeuft;	// nSeit: Uptime der letzten Meldung
 	static CNetSubSystem *s_pNetz;

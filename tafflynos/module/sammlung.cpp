@@ -47,7 +47,8 @@ bool Sammlung::oeffne(const char* datei) {
           "CREATE TABLE IF NOT EXISTS suche(id INTEGER PRIMARY KEY,text TEXT NOT NULL);"
           "CREATE TABLE IF NOT EXISTS album(id INTEGER PRIMARY KEY,ordner TEXT NOT NULL,name TEXT NOT NULL,kuenstler TEXT NOT NULL,anzahl INTEGER NOT NULL);"
           "CREATE INDEX IF NOT EXISTS album_ordner ON album(ordner);"
-          "CREATE TABLE IF NOT EXISTS bild(album INTEGER PRIMARY KEY,quelle TEXT NOT NULL,png INTEGER NOT NULL,groesse INTEGER NOT NULL,inhalt BLOB NOT NULL);")) {
+          "CREATE TABLE IF NOT EXISTS bild(album INTEGER PRIMARY KEY,quelle TEXT NOT NULL,png INTEGER NOT NULL,groesse INTEGER NOT NULL,inhalt BLOB NOT NULL);"
+          "CREATE TABLE IF NOT EXISTS weg(pfad TEXT PRIMARY KEY,lauf INTEGER)WITHOUT ROWID;")) {
     Satz s(p_, "PRAGMA user_version");
     const int64_t v = s.zeile() ? s.z() : -1;
     if (v == 0 || v == 1) { lauf_ = zahl("SELECT max(lauf)FROM titel"); sqlite3_finalize(s.p), s.p = nullptr; if (v || los("PRAGMA user_version=1")) return true; }
@@ -60,6 +61,7 @@ void Sammlung::schliesse() { if (p_) sqlite3_close_v2(p_); p_ = nullptr; }
 bool Sammlung::beginne() { lauf_ = zahl("SELECT max(lauf)FROM titel") + 1; return p_; }
 bool Sammlung::packe(bool auf) { return p_ && (auf ? !sqlite3_get_autocommit(p_) || los("BEGIN") : sqlite3_get_autocommit(p_) || los("COMMIT") || (los("ROLLBACK"), false)); }
 bool Sammlung::bekannt(const char* pfad, uint32_t groesse, uint32_t zeit) {
+  { Satz s(p_, "UPDATE weg SET lauf=? WHERE pfad=?"); if (s.i(lauf_).t(pfad).fertig() && sqlite3_changes(p_) == 1) return true; }
   Satz s(p_, "UPDATE titel SET lauf=? WHERE pfad=? AND groesse=? AND zeit=?");
   return s.i(lauf_).t(pfad).i(groesse).i(zeit).fertig() && sqlite3_changes(p_) == 1;
 }
@@ -128,9 +130,25 @@ bool Sammlung::rechne() {
              "kuenstler=(SELECT CASE count(DISTINCT kuenstler)WHEN 0 THEN'' WHEN 1 THEN max(kuenstler)WHEN 2 THEN min(kuenstler)||', '||max(kuenstler)ELSE'Verschiedene' END FROM titel WHERE album=album.id AND kuenstler<>'')");
 }
 bool Sammlung::fertig() {
-  Satz s(p_, "DELETE FROM titel WHERE lauf<>?");
-  return s.i(lauf_).fertig() && los("DELETE FROM suche WHERE id NOT IN(SELECT id FROM titel);DELETE FROM album WHERE id NOT IN(SELECT album FROM titel);DELETE FROM bild WHERE album NOT IN(SELECT id FROM album)") && rechne();
+  { Satz s(p_, "DELETE FROM titel WHERE lauf<>? OR pfad IN(SELECT pfad FROM weg)"); if (!s.i(lauf_).fertig()) return false; }
+  { Satz s(p_, "DELETE FROM weg WHERE lauf<>?"); if (!s.i(lauf_).fertig()) return false; }  // auf der NAS inzwischen gelöscht
+  return raeume();
 }
+bool Sammlung::raeume() { return los("DELETE FROM suche WHERE id NOT IN(SELECT id FROM titel);DELETE FROM album WHERE id NOT IN(SELECT album FROM titel);DELETE FROM bild WHERE album NOT IN(SELECT id FROM album)") && rechne(); }
+bool Sammlung::verbirg(const uint32_t* ids, int n, bool alben) {
+  if (!p_) return false;
+  const bool eigen = sqlite3_get_autocommit(p_);  // Beim Einlesen läuft schon eine Klammer
+  bool g = !eigen || los("BEGIN");
+  for (int i = 0; g && i < n; ++i) {
+    { Satz s(p_, alben ? "INSERT OR REPLACE INTO weg SELECT pfad,? FROM titel WHERE album=?" : "INSERT OR REPLACE INTO weg SELECT pfad,? FROM titel WHERE id=?"); g = s.i(lauf_).i(ids[i]).fertig(); }
+    if (g) { Satz s(p_, alben ? "DELETE FROM titel WHERE album=?" : "DELETE FROM titel WHERE id=?"); g = s.i(ids[i]).fertig(); }
+  }
+  g = g && raeume();
+  if (eigen) g = (g && los("COMMIT")) || (los("ROLLBACK"), false);
+  return g;
+}
+uint32_t Sammlung::verborgen() { return static_cast<uint32_t>(zahl("SELECT count(*)FROM weg")); }
+bool Sammlung::zeigeAlle() { return los("DELETE FROM weg"); }
 
 uint32_t Sammlung::lieder() { return static_cast<uint32_t>(zahl("SELECT count(*)FROM suche")); }
 uint32_t Sammlung::alben() { return static_cast<uint32_t>(zahl("SELECT count(*)FROM album")); }

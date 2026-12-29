@@ -140,6 +140,9 @@ private:
 	unsigned m_nAhnenNr;		// laufende Frage nach der Familie (stammbaum.h), 0 = keine
 	struct TAhnen { u32 nID; unsigned nWieder; } m_Ahnen[40];	// wann wieder gefragt wird, Sekunden seit dem Start
 	void Ahnen (unsigned nJetzt);
+	unsigned m_nSicherNr;		// laufende Bitte um eine Vollsicherung (lager.h), 0 = keine
+	struct TPause { u32 nID; unsigned nWieder; } m_SicherPause[40];	// klappte es nicht, erst danach wieder
+	void Sichern (unsigned nJetzt);
 	void Buch (void);
 	void BuchSichern (unsigned nUhr);
 	void Bewohner (const u8 *p, unsigned n);

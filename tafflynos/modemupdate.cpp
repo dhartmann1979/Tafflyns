@@ -60,11 +60,16 @@ static unsigned Fassung (void)			// des verbundenen Modems, 0 = fremd oder nicht
 	const char *p = tafflynmesh::modemFassung ();
 	return strncmp (p, "tafflyn-", 8) ? 0 : Zahlen (p + 8);
 }
-boolean CMeshDienst::NeueFassung (void) const
+static unsigned ImVorrat (void)
 {
 	static unsigned nVorrat, nUm;			// die Karte nicht bei jeder Anfrage durchsuchen
 	const unsigned t = CTimer::Get ()->GetUptime ();
 	if (!nUm || t - nUm > 60) nUm = t ? t : 1, nVorrat = Suche ("", 0, 100);
+	return nVorrat;
+}
+boolean CMeshDienst::NeueFassung (void) const
+{
+	const unsigned nVorrat = ImVorrat ();
 	return nVorrat && (Fassung () ? Fassung () < nVorrat : tafflynmesh::modemFassung ()[0] != 0);
 }
 const char *CMeshDienst::ModemErneuern (const char *pPasswort, const char *pIP)
@@ -96,7 +101,8 @@ void CMeshDienst::ErneuernTakt (void)
 	// Von selbst nur eigene Modems, wenn Updates von selbst laufen, höchstens alle sechs Stunden
 	if (m_Neu != NeuWartet)
 	{
-		if (t < 120 || (m_nNeuVersuch && t - m_nNeuVersuch < 21600) || !einstellung::Auto () || CAktualisierung::Probe () || Fassung () < 0x010000 || !NeueFassung ()) return;
+		if (t < 120 || !einstellung::Auto () || CAktualisierung::Probe ()) return;
+		if ((m_nNeuVersuch && t - m_nNeuVersuch < 21600) || Fassung () < 0x010000 || !NeueFassung ()) return WeitereErneuern ();
 		m_Passwort[0] = m_NeuIP[0] = 0;
 	}
 	m_nNeuVersuch = t;
@@ -105,7 +111,7 @@ void CMeshDienst::ErneuernTakt (void)
 	m_Neu = NeuLaeuft;
 	m_Leitung.trenne ();
 	tafflynmesh::takt ();
-	m_pNeuFehler = bEigen ? Erneuern () : OpenHop ();
+	m_pNeuFehler = bEigen ? Erneuern (m_IP, m_nPort, m_Token) : OpenHop ();
 	m_Leitung.trenne ();
 	memset (m_Passwort, 0, sizeof m_Passwort);
 	if (!bEigen && !*m_pNeuFehler)
@@ -115,6 +121,33 @@ void CMeshDienst::ErneuernTakt (void)
 	}
 	m_Neu = *m_pNeuFehler ? NeuFehler : NeuFertig;
 	CLogger::Get ()->Write (Von, *m_pNeuFehler ? LogWarning : LogNotice, *m_pNeuFehler ? "Modem: %s" : "Das Modem hat die neue Firmware%s", m_pNeuFehler);
+}
+// Modems mit unserer Firmware, die hier gefunden, aber nicht verbunden sind. Gehört eins einer anderen Basis, nimmt es keinen zweiten
+// Auftraggeber an und bekommt sie von dort. Mit Token geht es nicht, das kennt nur sein Besitzer
+void CMeshDienst::WeitereErneuern (void)
+{
+	static struct { char IP[16]; unsigned nUm; } Versuch[8];	// auch Gescheiterte erst nach sechs Stunden wieder
+	static unsigned nNaechster;
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	for (unsigned i = 0; i < m_nFunde; i++)
+	{
+		const TFund &F = m_Fund[i];
+		if (F.bOpenHop || F.bToken || !strcmp (F.IP, m_IP) || strncmp (F.Version, "tafflyn-", 8)) continue;
+		const unsigned v = Zahlen (F.Version + 8);
+		if (v < 0x010000 || v >= ImVorrat ()) continue;
+		boolean bSchon = FALSE;
+		for (const auto &q : Versuch) bSchon |= !strcmp (q.IP, F.IP) && t - q.nUm < 21600;
+		if (bSchon) continue;
+		auto &V = Versuch[nNaechster++ % 8];
+		strcpy (V.IP, F.IP), V.nUm = t;
+		const unsigned nPort = F.nPort;
+		m_Leitung.trenne ();			// eine Leitung für alles, das eigene Modem kommt danach von selbst wieder
+		tafflynmesh::takt ();
+		const char *pFehler = Erneuern (V.IP, nPort, "");
+		m_Leitung.trenne ();
+		CLogger::Get ()->Write (Von, *pFehler ? LogWarning : LogNotice, *pFehler ? "Modem %s: %s" : "Modem %s hat die neue Firmware%s", V.IP, pFehler);
+		return;
+	}
 }
 
 // ---------------------------------------------------------------- eigenes Modem
@@ -168,12 +201,12 @@ const char *CMeshDienst::Schicken (u8 nWas, const u8 *p, unsigned n)
 	if (!a[0] && (!Rahmen (0xB8, b, 1, 0xB9, a, &l, 15000) || l != 5)) return Weg;
 	return a[0] == 4 ? "aktuell" : a[0] < 7 ? Text[a[0]] : Text[1];
 }
-const char *CMeshDienst::Erneuern (void)
+const char *CMeshDienst::Erneuern (const char *pIP, unsigned nPort, const char *pToken)
 {
 	u8 IP[4], a[300];
 	unsigned l;
-	if (!IPLesen (m_IP, IP) || !m_Leitung.Verbinden (CIPAddress (IP), m_nPort)) return "Das Modem ist nicht erreichbar.";
-	if (!Rahmen (0x50, m_Token, strlen (m_Token), 0x51, 0, 0)) return "Das Token stimmt nicht.";
+	if (!IPLesen (pIP, IP) || !m_Leitung.Verbinden (CIPAddress (IP), nPort)) return "Das Modem ist nicht erreichbar.";
+	if (!Rahmen (0x50, pToken, strlen (pToken), 0x51, 0, 0)) return "Das Token stimmt nicht.";
 	if (!Rahmen (0xB6, "", 0, 0xB7, a, &l) || l > 100) return "Dieses Modem nimmt so keine neue Firmware an.";
 	a[l] = 0;
 	char *pBoard = (char *) a, *e = strchr (pBoard, '|');

@@ -27,7 +27,7 @@ TafflynOS und die Funkbrücke sehen zu jeder vollen Stunde hier nach, ob es etwa
 
 Das Funkmodem zeigt ab Firmware 1.2.0 unter seiner Adresse im Heimnetz Statistik, Verläufe und technische Daten und lässt sich dort neu starten. Im Funkland öffnest du die Seite mit einem Klick.
 
-Die Firmware für alle Geräte (Funkbrücken, Funkmodems) legt TafflynOS nach jedem Update auf seiner SD-Karte bereit und behält die letzten drei Fassungen.
+Die Firmware für alle Geräte (Funkbrücken, Funkmodems) legt TafflynOS nach jedem Update auf seiner SD-Karte bereit und behält die laufende und die vorige Fassung. Funkmodems im Heimnetz hält es damit von selbst aktuell, auch solche, die gerade nicht verbunden sind. Ausgenommen sind Modems mit Token, die nicht verbunden sind.
 
 ## Bauen
 

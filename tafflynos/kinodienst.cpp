@@ -268,7 +268,7 @@ private:
 // ---------------------------------------------------------------- Der Dienst
 void CKinoDienst::Nachstarten (void) { if (!s_pIch && s_pNetz && modul::An (modul::Kino)) s_pIch = new CKinoDienst; }
 CKinoDienst::CKinoDienst (void)
-:	CTask (0x10000), m_Leitung (s_pNetz), m_Smb (m_Leitung), m_Leser (m_Smb, m_Liste, datenbank::Auf), m_Pfad (), m_bAn (FALSE), m_bLiest (FALSE), m_bJetzt (FALSE), m_nFassung (1), m_nFilme (0), m_nNaechste (0), m_Fehler (),
+:	CTask (0x10000), m_Leitung (s_pNetz), m_Smb (m_Leitung), m_Leser (m_Smb, m_Liste, datenbank::Auf), m_Pfad (), m_bAn (FALSE), m_bLiest (FALSE), m_bJetzt (FALSE), m_nFassung (1), m_nFilme (0), m_nWeg (0), m_nNaechste (0), m_Fehler (),
 	m_Plakate ("[]"), m_Laeuft ()
 {
 	SetName (Von);
@@ -291,7 +291,7 @@ void CKinoDienst::Leeren (void)
 void CKinoDienst::Zaehlen (void)
 {
 	Schreiber s{m_Plakate, sizeof m_Plakate};
-	datenbank::Rufe ([&] { m_nFilme = m_Liste.filme (); m_Liste.plakateJson (s); });
+	datenbank::Rufe ([&] { m_nFilme = m_Liste.filme (); m_nWeg = m_Liste.verborgen (); m_Liste.plakateJson (s); });
 	m_nFassung++;
 }
 boolean CKinoDienst::Merken (void)
@@ -401,6 +401,28 @@ const char *CKinoDienst::Befehl (const char *pWas, const char *pForm, TFeld *pFe
 	if (!modul::An (modul::Kino)) return "Schalte das Modul zuerst ein.";
 	if (ist ("nas")) return Verbinden (pForm, pFeld);
 	if (ist ("nas-lesen")) { if (!m_bAn) return Nicht; if (!m_bLiest) m_bJetzt = TRUE; return ""; }
+	if (ist ("alle-zeigen"))
+	{
+		boolean b = FALSE;
+		if (!m_bAn) return Nicht;
+		Anhalten ();		// Was schon durch ist, käme sonst erst in der Nacht wieder
+		datenbank::Rufe ([&] { b = m_Liste.zeigeAlle (); });
+		m_nFassung++, m_bJetzt = TRUE;
+		return b ? "" : Voll;
+	}
+	if (ist ("weg"))	// nur aus dem Programm, auf der NAS bleibt alles
+	{
+		static const unsigned MAX = 64;
+		char T[MAX * 9 + 1];
+		uint32_t M[MAX];
+		boolean b = FALSE;
+		const int n = m_bAn && pFeld (pForm, "ids", T, sizeof T) ? kennungen (T, M, MAX) : 0;
+		if (!n) return Nicht;
+		for (int i = 0; i < n; i++) if (M[i] == m_Laeuft.nId) m_Laeuft.nId = 0, m_Laeuft.bOffen = FALSE;
+		datenbank::Rufe ([&] { b = m_Liste.verbirg ((uint32_t *) M, n); });
+		Zaehlen ();
+		return b ? "" : Voll;
+	}
 	if (ist ("nas-weg"))
 	{
 		m_bAn = FALSE;
@@ -451,7 +473,7 @@ void CKinoDienst::Stand (Schreiber &s)
 	const boolean bLiest = m_bAn && (m_bLiest || m_bJetzt);
 	s.f ("{\"an\":true,\"port\":%u,\"nas\":{\"lage\":\"%s\",\"name\":", PORT_KINO, !m_bAn ? "aus" : bLiest ? "liest" : m_Fehler[0] ? "fehler" : "da"), s.text (pName);
 	s.f (",\"pfad\":"), s.text (m_Pfad), s.f (",\"nutzer\":"), s.text (m_Ziel.nutzer), s.f (",\"text\":"), s.text (m_Fehler);
-	s.f (",\"filme\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u,\"cifs\":%u", m_nFilme, m_bLiest ? (unsigned) m_Leser.gelesen : m_nFilme, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0, m_Ziel.cifs ? 1 : 0);
+	s.f (",\"filme\":%u,\"weg\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u,\"cifs\":%u", m_nFilme, m_nWeg, m_bLiest ? (unsigned) m_Leser.gelesen : m_nFilme, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0, m_Ziel.cifs ? 1 : 0);
 	if (!m_bAn)	// Wer schon Musik von der NAS hört, tippt nur noch den Ordner
 	{
 		SmbZiel M;

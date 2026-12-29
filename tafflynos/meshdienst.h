@@ -119,7 +119,8 @@ private:
 	// Firmware des Modems (modemupdate.cpp)
 	boolean Rahmen (u8 nBefehl, const void *p, unsigned n, u8 nAntwort, u8 *pZiel, unsigned *pLang, unsigned nFrist = 5000);
 	const char *Schicken (u8 nWas, const u8 *p, unsigned n);
-	const char *Erneuern (void);
+	const char *Erneuern (const char *pIP, unsigned nPort, const char *pToken);
+	void WeitereErneuern (void);		// auch die Modems im Heimnetz, die gerade niemand benutzt
 	const char *OpenHop (void);
 	boolean NeueFassung (void) const;	// für das verbundene Modem liegt etwas Neueres im Vorrat
 	void ErneuernTakt (void);

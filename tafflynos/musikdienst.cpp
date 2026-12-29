@@ -1272,17 +1272,26 @@ const char *CMusikDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		strcpy (m_Hand, w), strcat (m_Hand, ":"), strcat (m_Hand, d ? d + 1 : "1400");
 		return m_bNeuSuchen = TRUE, m_bGesucht = FALSE, "";
 	}
-	if (!strcmp (pWas, "weg"))		// ein Lied löschen
+	if (!strcmp (pWas, "weg"))		// Lieder von der SD-Karte löschen
 	{
-		u32 m;
-		int i;
-		if (!pFeld (pForm, "id", w, sizeof w) || !Hex (w, &m) || (i = Finde (m)) < 0) return Nicht;
-		CString P (MUSIK "/");
-		P.Append (m_pTitel[i].Pfad);
-		if (f_unlink (P) != FR_OK) return "Die SD-Karte lässt das nicht zu.";
-		for (m_nTitel--; i < (int) m_nTitel; i++) m_pTitel[i] = m_pTitel[i + 1];
+		static const unsigned MAX = 64;
+		char T[MAX * 9 + 1];
+		uint32_t M[MAX];
+		const int n = pFeld (pForm, "ids", T, sizeof T) ? kennungen (T, M, MAX) : 0;
+		boolean bGut = n > 0;
+		if (!bGut) return Nicht;
+		for (int k = 0; k < n; k++)
+		{
+			int i = Finde (M[k]);
+			if (i < 0) continue;		// ein anderes Gerät war schneller
+			CString P (MUSIK "/");
+			P.Append (m_pTitel[i].Pfad);
+			const FRESULT r = f_unlink (P);
+			if (r != FR_OK && r != FR_NO_FILE && r != FR_NO_PATH) { bGut = FALSE; continue; }
+			for (m_nTitel--; i < (int) m_nTitel; i++) m_pTitel[i] = m_pTitel[i + 1];
+		}
 		m_nFassung++;
-		return "";
+		return bGut ? "" : "Die SD-Karte lässt das nicht zu.";
 	}
 	TAuftrag a = {};
 	if (strlen (pWas) >= sizeof a.Was || !pFeld (pForm, "box", a.Box, sizeof a.Box) || Welcher (a.Box) < 0) return Nicht;

@@ -30,6 +30,11 @@ class Filmliste {
   uint32_t bild(const char* quelle, bool png, const void* d, uint32_t n);
   bool fertig();                   // was nicht mehr da ist, fliegt hinaus. Nur nach einem Lauf ohne Fehler
 
+  // Aus dem Programm nehmen: Die Datei bleibt auf der NAS, ihr Pfad wird gemerkt, damit sie beim nächsten Einlesen nicht wiederkommt
+  bool verbirg(const uint32_t* ids, int n);
+  uint32_t verborgen();
+  bool zeigeAlle();                // danach neu einlesen
+
   uint32_t filme();
   bool film(uint32_t id, Film* f);
   bool merke(uint32_t id, uint32_t stelle);  // in s, 0 = zu Ende oder von vorn
@@ -40,6 +45,7 @@ class Filmliste {
 
  private:
   bool los(const char* sql);
+  bool raeume();
   int64_t zahl(const char* sql, int64_t a = 0);
   sqlite3* p_ = nullptr;
   int64_t lauf_ = 0;

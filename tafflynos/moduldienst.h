@@ -30,6 +30,10 @@ public:
 	unsigned Json (char *pZiel, unsigned nMax);				// 0 = passt nicht
 	unsigned HimmelJson (char *pZiel, unsigned nMax) const;			// {"kp":"2.33","zeit":"2026-…","satelliten":"…"}, 0 = passt nicht
 	const Wetter::Ort &DerOrt (void) const { return m_Wetter.ort; }
+	const Zeitung &DieZeitung (void) const { return m_Zeitung; }
+	unsigned OrtSeit (void) const { return m_nOrtSeit; }
+	unsigned ZeitungSeit (void) const { return m_nZeitungSeit; }
+	void AbgleichJson (CString *pZiel) const;				// {"ort":{…,"seit":…},"zeitungen":{"seit":…,"liste":[…]}}, docs/65-abgleich.md
 	const Galaxie &DieGalaxie (void) const { return m_Galaxie; }
 	unsigned FlugJson (char *pZiel, unsigned nMax);				// merkt sich, dass jemand hinsieht: Nur dann wird geholt
 	const Umgebung &DieUmgebung (void) const { return m_Umgebung; }		// Märkte und Feste rund um den Ort
@@ -49,6 +53,7 @@ private:
 	boolean FlugSichern (void);
 	boolean GalaxieSichern (void);
 	boolean ZeitungSichern (void);
+	void Geaendert (unsigned *pSeit, const char *pForm, TFeld *pFeld);
 	void Radiolauf (void);			// eigene Aufgabe, damit Tasten nicht auf das Internet warten
 	static CModulDienst *s_pIch;
 	CModemLeitung m_Netz, m_Heim;
@@ -63,6 +68,7 @@ private:
 	Flugzeuge m_Flug;
 	unsigned m_nFlug, m_nFlugGesehen;	// Laufzeit: nächster Abruf, letzter Blick (0 = nie)
 	unsigned m_nUmgebung;			// Laufzeit, wann die Liste wieder dran ist
+	unsigned m_nOrtSeit, m_nZeitungSeit;	// wann ein Mensch das zuletzt geändert hat, Uhrzeit. 0 = vor dem Abgleich
 	boolean m_bFeeds;			// Vorschläge aus der Umgebung noch nicht geprüft
 	unsigned m_nZeitung[Zeitung::kQuellen];	// wann die Quelle wieder dran ist, Laufzeit in s
 	char *m_pSat;				// Satellitenbahnen von CelesTrak als CSV, 0 = keine

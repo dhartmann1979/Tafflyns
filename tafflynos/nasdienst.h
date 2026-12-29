@@ -39,7 +39,7 @@ private:
 	SmbZiel m_Ziel;
 	boolean m_bAn, m_bLiest;
 	volatile boolean m_bJetzt;
-	unsigned m_nFassung, m_nLieder, m_nAlben, m_nNaechste;	// Uptime
+	unsigned m_nFassung, m_nLieder, m_nAlben, m_nWeg, m_nNaechste;	// nWeg: aus der Sammlung genommen, nNaechste: Uptime
 	char m_Fehler[160];
 	static CNasDienst *s_pIch;
 };

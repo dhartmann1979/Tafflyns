@@ -41,6 +41,10 @@ private:
 	boolean SummenVomVorrat (const char *pFassung);	// dasselbe wie Summen, von der SD-Karte
 	boolean Summen (const char *pOrt);		// SHA256SUMS.txt nach m_p, geprüft. FALSE: nicht da oder unecht
 	boolean VorratHolen (void);			// Firmware und Welt zu dieser Fassung auf die SD-Karte
+	boolean TafflynsHolen (void);			// dasselbe für die Tafflyn-Geräte und TafflynOS Mini, die ein eigenes Release haben
+	static void TafflynsRaeumen (unsigned nBleibt);
+	boolean Laden (const char *pOrdner, const char *pOrt, boolean (*Will) (const char *), unsigned *pDa);
+	boolean MitPuffer (boolean (CAktualisierung::*Arbeit) (void));
 	void Aufraeumen (boolean bEng);			// nach jedem Update: Es bleiben die laufende Fassung und die davor. bEng: von der davor nur, was der Rückweg braucht
 
 	CModemLeitung m_Leitung;
@@ -52,6 +56,7 @@ private:
 	TLage m_Lage;
 	unsigned m_nGeprueft, m_nNeueste, m_nMax;
 	enum TVorrat { Fehlt, Holt, Da } m_Vorrat;
+	unsigned m_nVoll;				// für diese Fassung der Geräte war kein Platz, nur einmal melden
 	static CAktualisierung *s_pIch;
 };
 

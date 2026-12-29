@@ -14,7 +14,7 @@ static const char Von[] = "nas";
 CNasDienst *CNasDienst::s_pIch = 0;
 
 CNasDienst::CNasDienst (CNetSubSystem *pNetz)
-:	CTask (0x10000), m_pNetz (pNetz), m_Leitung (pNetz), m_Smb (m_Leitung), m_Leser (m_Smb, m_Sammlung, datenbank::Auf), m_Pfad (), m_bAn (FALSE), m_bLiest (FALSE), m_bJetzt (FALSE), m_nFassung (1), m_nLieder (0), m_nAlben (0),
+:	CTask (0x10000), m_pNetz (pNetz), m_Leitung (pNetz), m_Smb (m_Leitung), m_Leser (m_Smb, m_Sammlung, datenbank::Auf), m_Pfad (), m_bAn (FALSE), m_bLiest (FALSE), m_bJetzt (FALSE), m_nFassung (1), m_nLieder (0), m_nAlben (0), m_nWeg (0),
 	m_nNaechste (0), m_Fehler ()
 {
 	SetName (Von);
@@ -37,7 +37,7 @@ void CNasDienst::Leeren (void)
 }
 void CNasDienst::Zaehlen (void)
 {
-	datenbank::Rufe ([&] { m_nLieder = m_Sammlung.lieder (), m_nAlben = m_Sammlung.alben (); });
+	datenbank::Rufe ([&] { m_nLieder = m_Sammlung.lieder (), m_nAlben = m_Sammlung.alben (), m_nWeg = m_Sammlung.verborgen (); });
 	m_nFassung++;
 }
 boolean CNasDienst::Merken (void)
@@ -83,8 +83,30 @@ void CNasDienst::Run (void)
 
 const char *CNasDienst::Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
 {
-	static const char Nicht[] = "Das geht gerade nicht.";
+	static const char Nicht[] = "Das geht gerade nicht.", Voll[] = "Die SD-Karte nimmt nichts an.";
 	if (!strcmp (pWas, "nas-lesen")) { if (!m_bAn) return Nicht; if (!m_bLiest) m_bJetzt = TRUE; return ""; }
+	if (!strcmp (pWas, "nas-alle-zeigen"))
+	{
+		boolean b = FALSE;
+		if (!m_bAn) return Nicht;
+		Anhalten ();		// Was schon durch ist, käme sonst erst in der Nacht wieder
+		datenbank::Rufe ([&] { b = m_Sammlung.zeigeAlle (); });
+		m_nFassung++, m_bJetzt = TRUE;
+		return b ? "" : Voll;
+	}
+	const boolean bAlben = !strcmp (pWas, "nas-alben-weg");
+	if (bAlben || !strcmp (pWas, "nas-lieder-weg"))	// nur aus der Sammlung, auf der NAS bleibt alles
+	{
+		static const unsigned MAX = 64;
+		char T[MAX * 9 + 1];
+		uint32_t M[MAX];
+		boolean b = FALSE;
+		const int n = m_bAn && pFeld (pForm, "ids", T, sizeof T) ? kennungen (T, M, MAX) : 0;
+		if (!n) return Nicht;
+		datenbank::Rufe ([&] { b = m_Sammlung.verbirg ((uint32_t *) M, n, bAlben); });
+		Zaehlen ();
+		return b ? "" : Voll;
+	}
 	if (!strcmp (pWas, "nas-weg"))
 	{
 		m_bAn = FALSE;
@@ -142,7 +164,7 @@ void CNasDienst::Stand (Schreiber &s)
 	const boolean bLiest = m_bAn && (m_bLiest || m_bJetzt);
 	s.f ("{\"lage\":\"%s\",\"name\":", !m_bAn ? "aus" : bLiest ? "liest" : m_Fehler[0] ? "fehler" : "da"), s.text (pName);
 	s.f (",\"pfad\":"), s.text (m_Pfad), s.f (",\"nutzer\":"), s.text (m_Ziel.nutzer), s.f (",\"text\":"), s.text (m_Fehler);
-	s.f (",\"lieder\":%u,\"alben\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u,\"cifs\":%u}", m_nLieder, m_nAlben, m_bLiest ? (unsigned) m_Leser.gelesen : m_nLieder, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0, m_Ziel.cifs ? 1 : 0);
+	s.f (",\"lieder\":%u,\"alben\":%u,\"weg\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u,\"cifs\":%u}", m_nLieder, m_nAlben, m_nWeg, m_bLiest ? (unsigned) m_Leser.gelesen : m_nLieder, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0, m_Ziel.cifs ? 1 : 0);
 }
 
 // ---------------------------------------------------------------- Nachschlagen

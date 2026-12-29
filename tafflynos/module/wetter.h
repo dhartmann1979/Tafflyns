@@ -14,6 +14,7 @@ struct Schreiber {  // baut Text, ohne überzulaufen. n > max: hat nicht gepasst
 };
 size_t urlText(char* z, size_t max, const char* t);  // für die Adresszeile verschlüsselt, 0 = passt nicht
 void kopiere(char* z, size_t max, const char* t);    // kürzt, ohne einen Umlaut zu zerteilen
+int kennungen(const char* t, uint32_t* z, int max);  // „00c0ffee.0badcafe“: je acht Stellen, ein Punkt dazwischen. 0 = passt nicht
 
 class Wetter {
  public:

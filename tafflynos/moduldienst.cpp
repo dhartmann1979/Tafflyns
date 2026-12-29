@@ -109,7 +109,7 @@ private:
 
 CModulDienst::CModulDienst (CNetSubSystem *pNetz)
 :	CTask (0x20000), m_Netz (pNetz), m_Heim (pNetz), m_HttpNetz (m_Netz), m_HttpHeim (m_Heim), m_pNetzPuffer (new char[PUFFER]), m_pHeimPuffer (new char[PUFFER]),
-	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nFlug (0), m_nFlugGesehen (0), m_nUmgebung (0), m_bFeeds (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
+	m_Radio (m_HttpHeim, m_pHeimPuffer, PUFFER), m_bWetterNeu (FALSE), m_nFlug (0), m_nFlugGesehen (0), m_nUmgebung (0), m_nOrtSeit (0), m_nZeitungSeit (0), m_bFeeds (FALSE), m_nZeitung (), m_pSat (0), m_nSat (0), m_nKp (0), m_nSatPause (0), m_Kp (), m_KpZeit (), m_Suche (Nichts), m_bSucht (FALSE), m_SuchText (), m_SuchFehler (), m_nFunde (0),
 	m_Taste (Keine), m_nLaut (-1), m_nTaste (0), m_nGesehen (0)
 {
 	SetName ("module");
@@ -136,6 +136,8 @@ void CModulDienst::Laden (void)
 	Wetter::Ort &o = m_Wetter.ort;
 	if (Felder (t, f, 4) == 4 && strlen (f[0]) < sizeof o.name && strlen (f[1]) < sizeof o.land && strlen (f[2]) < sizeof o.breite && strlen (f[3]) < sizeof o.laenge && Wetter::gradzahl (f[2], 90) && Wetter::gradzahl (f[3], 180))
 		strcpy (o.name, f[0]), strcpy (o.land, f[1]), strcpy (o.breite, f[2]), strcpy (o.laenge, f[3]);
+	t[DateiLesen (ORDNER "/abgleich.txt", t, 40)] = 0;
+	if (Felder (t, f, 2) == 2) m_nOrtSeit = strtoul (f[0], 0, 10), m_nZeitungSeit = strtoul (f[1], 0, 10);
 	t[DateiLesen (ORDNER "/sender.txt", t, sizeof t - 1)] = 0;
 	for (char *z = t, *pNaechste; *z && m_Radio.n < Radio::kSender; z = pNaechste)
 	{
@@ -161,6 +163,26 @@ boolean CModulDienst::ZeitungSichern (void)
 	CString T;
 	for (int i = 0; i < m_Zeitung.n; i++) T.Append (m_Zeitung.quelle[i].url), T.Append ("\n");
 	return DateiSchreiben (ORDNER "/zeitung.txt", (const char *) T, T.GetLength ());
+}
+// Ort und Zeitungen gelten auch in der App und auf der Mini-Basis. Die jüngste Änderung gewinnt. „seit“ schickt, wer eine von dort bringt
+void CModulDienst::Geaendert (unsigned *pSeit, const char *pForm, TFeld *pFeld)
+{
+	char t[16];
+	const unsigned nUhr = plattform::uhrzeit (), nDort = pFeld (pForm, "seit", t, sizeof t) ? strtoul (t, 0, 10) : 0;
+	*pSeit = nDort && (!nUhr || nDort <= nUhr) ? nDort : nUhr ? nUhr : 1;	// eine Uhr, die vorgeht, soll nicht für immer gewinnen
+	CString T;
+	T.Format ("%u\t%u", m_nOrtSeit, m_nZeitungSeit);
+	DateiSchreiben (ORDNER "/abgleich.txt", (const char *) T, T.GetLength ());
+}
+void CModulDienst::AbgleichJson (CString *pZiel) const
+{
+	CString T;
+	pZiel->Append ("{\"ort\":{\"name\":");
+	JsonText (pZiel, m_Wetter.ort.name);
+	T.Format (",\"breite\":\"%s\",\"laenge\":\"%s\",\"seit\":%u},\"zeitungen\":{\"seit\":%u,\"liste\":[", m_Wetter.ort.breite, m_Wetter.ort.laenge, m_nOrtSeit, m_nZeitungSeit);
+	pZiel->Append (T);
+	for (int i = 0; i < m_Zeitung.n; i++) { if (i) pZiel->Append (","); JsonText (pZiel, m_Zeitung.quelle[i].url); }
+	pZiel->Append ("]}}");
 }
 // Reihum eine Quelle nach der anderen, jede einmal in der Stunde
 void CModulDienst::Zeitungslauf (unsigned t)
@@ -531,6 +553,7 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		if (strcmp (o.breite, m_Wetter.ort.breite) || strcmp (o.laenge, m_Wetter.ort.laenge)) DateiWeg (HEIMAT), m_Umgebung = Umgebung (), m_nUmgebung = 0;	// Landschaft, Märkte und Feste gehören zum alten Ort
 		m_Wetter.vergiss (), m_Flug.vergiss (), m_nFlug = 0;
 		m_Wetter.ort = o;
+		Geaendert (&m_nOrtSeit, pForm, pFeld);
 		m_bWetterNeu = TRUE;
 		m_Suche = Nichts;
 		m_bSucht = FALSE;
@@ -561,7 +584,32 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 		const int i = m_Zeitung.neu (Url);
 		if (i < 0) return i == -2 ? "Diese Zeitung hast du schon." : "Es gehen höchstens drei Zeitungen. Entferne zuerst eine.";
 		m_nZeitung[i] = 0;
-		return ZeitungSichern () ? "" : (m_Zeitung.weg (i), Voll);
+		if (!ZeitungSichern ()) return m_Zeitung.weg (i), Voll;
+		return Geaendert (&m_nZeitungSeit, pForm, pFeld), "";
+	}
+	if (!strcmp (pWas, "zeitung-liste"))	// aus dem Abgleich: genau diese, mit Leerzeichen getrennt. Was nicht mehr hineinpasst, bleibt weg
+	{
+		static char l[Zeitung::kQuellen * Zeitung::kUrl + 1];
+		static char Url[Zeitung::kQuellen][Zeitung::kUrl];
+		if (!pFeld (pForm, "liste", l, sizeof l)) return Nicht;
+		int n = 0;
+		for (char *p = l, *e; p && *p && n < Zeitung::kQuellen; p = e)
+		{
+			e = strchr (p, ' ');
+			if (e) *e++ = 0;
+			if (Zeitung::adresse (p, Url[n], sizeof Url[n])) n++;
+		}
+		for (int i = m_Zeitung.n - 1; i >= 0; i--)
+		{
+			boolean bBleibt = FALSE;
+			for (int k = 0; k < n; k++) if (!strcmp (m_Zeitung.quelle[i].url, Url[k])) bBleibt = TRUE;
+			if (bBleibt) continue;
+			m_Zeitung.weg (i);
+			for (int k = i; k + 1 < Zeitung::kQuellen; k++) m_nZeitung[k] = m_nZeitung[k + 1];
+		}
+		for (int k = 0; k < n; k++) if (const int i = m_Zeitung.neu (Url[k]); i >= 0) m_nZeitung[i] = 0;
+		if (!ZeitungSichern ()) return Voll;
+		return Geaendert (&m_nZeitungSeit, pForm, pFeld), "";
 	}
 	if (!strcmp (pWas, "zeitung-weg"))
 	{
@@ -571,7 +619,8 @@ const char *CModulDienst::Befehl (const char *pWas, const char *pForm, TFeld *pF
 			if (strcmp (m_Zeitung.quelle[i].url, a)) continue;
 			m_Zeitung.weg (i);
 			for (int k = i; k + 1 < Zeitung::kQuellen; k++) m_nZeitung[k] = m_nZeitung[k + 1];
-			return ZeitungSichern () ? "" : Voll;
+			if (!ZeitungSichern ()) return Voll;
+			return Geaendert (&m_nZeitungSeit, pForm, pFeld), "";
 		}
 		return "";
 	}

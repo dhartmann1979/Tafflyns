@@ -26,6 +26,10 @@ constexpr unsigned kAusgewachsenTage = 35;                   // letzte Stufe, ab
 constexpr uint32_t kAbreiseAb = 1 << 16 | 17 << 8 | 2;          // Tafflyns 1.17.2: Ältere Geräte sagen Ja zur Abreise und behalten es trotzdem
 constexpr char kWeltName[] = "Tafflyns Welt";                 // Ziel des Umzugs, steht auch auf dem Display des Geräts
 
+// Kopf einer Vollsicherung (SicherungKopf in sicherung.hpp), geprüft samt Prüfsumme über alles
+struct KofferKopf { uint32_t kennung, id, fassung, roh; uint8_t stufe, form; unsigned tage; char name[25]; };
+bool liesKoffer(const uint8_t* d, size_t n, KofferKopf& k);
+
 struct EinzugEintrag {
   enum Lage : uint8_t { Frei = 0, Abreise = 1, Wohnt = 2,
                        Zurueck = 3,   // Der Mensch sagt, es ist noch auf dem Gerät. Gespeichert, nie umnummerieren

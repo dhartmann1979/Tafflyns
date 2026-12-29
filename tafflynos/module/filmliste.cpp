@@ -17,7 +17,8 @@ bool Filmliste::oeffne(const char* datei) {
           "CREATE TABLE IF NOT EXISTS film(id INTEGER PRIMARY KEY,pfad TEXT NOT NULL UNIQUE,titel TEXT NOT NULL,jahr INTEGER,dauer INTEGER,sorte INTEGER,sammlung TEXT NOT NULL,nummer INTEGER,bild INTEGER,art TEXT NOT NULL,"
           "genre TEXT NOT NULL,inhalt TEXT NOT NULL,breite INTEGER,hoehe INTEGER,bildformat TEXT NOT NULL,tonformat TEXT NOT NULL,kanaele INTEGER,tonspuren INTEGER,mime TEXT NOT NULL,groesse INTEGER,zeit INTEGER,bei INTEGER,lauf INTEGER);"
           "CREATE TABLE IF NOT EXISTS bild(id INTEGER PRIMARY KEY,quelle TEXT NOT NULL UNIQUE,png INTEGER NOT NULL,inhalt BLOB NOT NULL);"
-          "CREATE TABLE IF NOT EXISTS stelle(film INTEGER PRIMARY KEY,stelle INTEGER NOT NULL,nr INTEGER NOT NULL);")) {
+          "CREATE TABLE IF NOT EXISTS stelle(film INTEGER PRIMARY KEY,stelle INTEGER NOT NULL,nr INTEGER NOT NULL);"
+          "CREATE TABLE IF NOT EXISTS weg(pfad TEXT PRIMARY KEY,lauf INTEGER)WITHOUT ROWID;")) {
     int64_t v;
     { Satz s(p_, "PRAGMA user_version"); v = s.zeile() ? s.z() : -1; }
     if (v == 1 || (v == 0 && los("PRAGMA user_version=1"))) return lauf_ = zahl("SELECT max(lauf)FROM film"), true;
@@ -30,6 +31,7 @@ void Filmliste::schliesse() { if (p_) sqlite3_close_v2(p_); p_ = nullptr; }
 bool Filmliste::beginne() { lauf_ = zahl("SELECT max(lauf)FROM film") + 1; return p_; }
 bool Filmliste::packe(bool auf) { return p_ && (auf ? !sqlite3_get_autocommit(p_) || los("BEGIN") : sqlite3_get_autocommit(p_) || los("COMMIT") || (los("ROLLBACK"), false)); }
 bool Filmliste::bekannt(const char* pfad, uint64_t groesse, uint32_t zeit, uint32_t bei) {
+  { Satz s(p_, "UPDATE weg SET lauf=? WHERE pfad=?"); if (s.i(lauf_).t(pfad).fertig() && sqlite3_changes(p_) == 1) return true; }
   Satz s(p_, "UPDATE film SET lauf=? WHERE pfad=? AND groesse=? AND zeit=? AND bei=?");
   return s.i(lauf_).t(pfad).i(static_cast<int64_t>(groesse)).i(zeit).i(bei).fertig() && sqlite3_changes(p_) == 1;
 }
@@ -49,9 +51,26 @@ uint32_t Filmliste::bild(const char* quelle, bool png, const void* d, uint32_t n
   return n && n <= kBildMax && s.t(quelle).i(png).b(d, n).fertig() ? static_cast<uint32_t>(sqlite3_last_insert_rowid(p_)) : 0;
 }
 bool Filmliste::fertig() {
-  Satz s(p_, "DELETE FROM film WHERE lauf<>?");
-  return s.i(lauf_).fertig() && los("DELETE FROM bild WHERE id NOT IN(SELECT bild FROM film);DELETE FROM stelle WHERE film NOT IN(SELECT id FROM film)");
+  { Satz s(p_, "DELETE FROM film WHERE lauf<>? OR pfad IN(SELECT pfad FROM weg)"); if (!s.i(lauf_).fertig()) return false; }
+  { Satz s(p_, "DELETE FROM weg WHERE lauf<>?"); if (!s.i(lauf_).fertig()) return false; }  // auf der NAS inzwischen gelöscht
+  return raeume();
 }
+bool Filmliste::raeume() { return los("DELETE FROM bild WHERE id NOT IN(SELECT bild FROM film);DELETE FROM stelle WHERE film NOT IN(SELECT id FROM film)"); }
+bool Filmliste::verbirg(const uint32_t* ids, int n) {
+  if (!p_) return false;
+  const bool eigen = sqlite3_get_autocommit(p_);  // Beim Einlesen läuft schon eine Klammer
+  bool g = !eigen || los("BEGIN");
+  for (int i = 0; g && i < n; ++i) {
+    { Satz s(p_, "INSERT OR REPLACE INTO weg SELECT pfad,? FROM film WHERE id=?"); g = s.i(lauf_).i(ids[i]).fertig(); }
+    if (g) { Satz s(p_, "DELETE FROM film WHERE id=?"); g = s.i(ids[i]).fertig(); }
+  }
+  // Die Plakate räumt erst das nächste Einlesen weg: Sonst fehlte eins, das ein Film gerade erst bekommt
+  g = g && (eigen ? raeume() : los("DELETE FROM stelle WHERE film NOT IN(SELECT id FROM film)"));
+  if (eigen) g = (g && los("COMMIT")) || (los("ROLLBACK"), false);
+  return g;
+}
+uint32_t Filmliste::verborgen() { return static_cast<uint32_t>(zahl("SELECT count(*)FROM weg")); }
+bool Filmliste::zeigeAlle() { return los("DELETE FROM weg"); }
 
 uint32_t Filmliste::filme() { return static_cast<uint32_t>(zahl("SELECT count(*)FROM film")); }
 bool Filmliste::film(uint32_t id, Film* f) {

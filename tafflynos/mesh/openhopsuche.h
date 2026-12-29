@@ -34,9 +34,8 @@ inline size_t name(const uint8_t* p, size_t n, size_t i, char* z, size_t max) {
   }
   return 0;
 }
-// Name des Geräts aus einer Antwort auf kFrage. false = keine
-inline bool antwort(const uint8_t* p, size_t n, char* z, size_t max) {
-  static const char kDienst[] = "_arduino._tcp.local";
+// Name des Geräts aus einer Antwort auf kFrage oder die nach einem anderen Dienst. false = keine
+inline bool antwort(const uint8_t* p, size_t n, char* z, size_t max, const char* dienst = "_arduino._tcp.local") {
   char a[256];
   if (n < 12 || !(p[2] & 0x80)) return false;
   size_t i = 12;
@@ -47,9 +46,9 @@ inline bool antwort(const uint8_t* p, size_t n, char* z, size_t max) {
     const size_t l = static_cast<size_t>(p[i + 8] << 8 | p[i + 9]);
     i += 10;
     if (l > n - i) return false;
-    if (art == 12 && !strcmp(a, kDienst)) {
+    if (art == 12 && !strcmp(a, dienst)) {
       if (!name(p, n, i, a, sizeof a)) return false;
-      char* e = strstr(a, "._arduino.");
+      char* e = strstr(a, "._");
       if (!e || e == a) return false;
       *e = 0;
       kopiere(z, max, a);

@@ -20,10 +20,15 @@ uint32_t crc(const uint8_t* p, size_t n) {  // wie crc32 in util.hpp, das die St
 }
 uint32_t u32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | static_cast<uint32_t>(p[3]) << 24; }
 
-struct Kopf { uint32_t kennung, id, fassung, roh; uint8_t stufe, form; unsigned tage; char name[25]; };
+bool enthaelt(const uint8_t* d, size_t n, const char* t) {
+  const size_t l = strlen(t);
+  for (size_t i = 0; i + l <= n; ++i) if (!memcmp(d + i, t, l)) return true;
+  return false;
+}
+}  // namespace
 
 // SicherungKopf aus sicherung.cpp, samt Prüfsumme über alles
-bool lies(const uint8_t* d, size_t n, Kopf& k) {
+bool liesKoffer(const uint8_t* d, size_t n, KofferKopf& k) {
   if (n < kHuelle + 4 + 32 || memcmp(d, "ALFS", 4) || (d[4] | d[5] << 8) != 1) return false;
   const size_t m = u32(d + 6);
   if (m != n - kHuelle - 4 || crc(d + kHuelle, m) != u32(d + kHuelle + m)) return false;
@@ -36,12 +41,6 @@ bool lies(const uint8_t* d, size_t n, Kopf& k) {
   k.stufe = d[0], k.form = d[1], k.tage = d[2] | d[3] << 8, k.roh = u32(d + 9);
   return k.kennung != 0;
 }
-bool enthaelt(const uint8_t* d, size_t n, const char* t) {
-  const size_t l = strlen(t);
-  for (size_t i = 0; i + l <= n; ++i) if (!memcmp(d + i, t, l)) return true;
-  return false;
-}
-}  // namespace
 
 void Einzug::sage(const char* t, size_t n) {
   if (!n) n = strlen(t);
@@ -121,8 +120,8 @@ void Einzug::siehNach(uint32_t s) {
 }
 
 void Einzug::nimm(const uint8_t* d, size_t n, uint32_t s) {
-  Kopf k;
-  if (!lies(d, n, k) || k.id != wer_) {  // unterwegs beschädigt
+  KofferKopf k;
+  if (!liesKoffer(d, n, k) || k.id != wer_) {  // unterwegs beschädigt
     if (++versuche_ >= kVersuche) bleibt("Der Koffer kam nicht heil an. Es bleibt, wo es ist.");
     return;
   }
@@ -176,8 +175,8 @@ bool Einzug::antwort(unsigned nr, uint8_t lage, const uint8_t* d, size_t n, uint
 
 void Einzug::nachgesehen(EinzugEintrag& e, uint8_t lage, const uint8_t* d, size_t n, uint32_t s) {
   sieht_ = false;
-  Kopf k;
-  if (lage == 1 && lies(d, n, k)) {
+  KofferKopf k;
+  if (lage == 1 && liesKoffer(d, n, k)) {
     if (k.kennung != e.kennung) e.gefragt ? wohnt(e) : bleibt("Auf dem Gerät lebt inzwischen jemand anderes.");
     else if (k.fassung != e.fassung) bleibt("Es lebt weiter auf dem Gerät.");
     else nimm(d, n, s);  // Es ist noch da, denn wer auszieht, gibt keinen Koffer mehr heraus: mit dem neuen noch einmal
@@ -272,8 +271,8 @@ const char* Einzug::entscheide(uint32_t kennung, bool ausgezogen) {
 }
 
 bool rueckwegAus(const EinzugEintrag& e, const uint8_t* koffer, size_t n, draht::Rueckweg& r) {
-  Kopf k;
-  if (!lies(koffer, n, k) || k.kennung != e.kennung || k.fassung != e.fassung) return false;
+  KofferKopf k;
+  if (!liesKoffer(koffer, n, k) || k.kennung != e.kennung || k.fassung != e.fassung) return false;
   r = draht::Rueckweg();
   r.kennung = k.kennung, r.id = k.id, r.fassung = k.fassung, r.bytes = static_cast<uint32_t>(n), r.roh = k.roh;
   r.tage = static_cast<uint16_t>(k.tage), r.stufe = k.stufe, r.form = k.form;

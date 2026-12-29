@@ -11,6 +11,7 @@
 #include "funkland.h"
 #include "funkkarte.h"
 #include "matrixdienst.h"
+#include "minibasis.h"
 #include "matrixuhr.h"
 #include "mesh/tafflynmesh.h"
 #include "datenbank.h"
@@ -24,6 +25,7 @@
 #include "kinoseite.h"
 #include "musikseite.h"
 #include "kinodienst.h"
+#include "lager.h"
 #include "musikdienst.h"
 #include "speicher.h"
 #include "stammbaum.h"
@@ -172,6 +174,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 	if (CMusikDienst::Get () && !strncmp (pPfad, "/musik-", 7)) return CMusikDienst::Get ()->Befehl (pPfad + 7, pForm, Feld, pAntwort);
 	if (CKinoDienst::Get () && !strncmp (pPfad, "/kino-", 6)) return CKinoDienst::Get ()->Befehl (pPfad + 6, pForm, Feld);
 	if (CModulDienst::Get () && !strncmp (pPfad, "/modul-", 7)) return CModulDienst::Get ()->Befehl (pPfad + 7, pForm, Feld);
+	if (CMiniBasis::Get () && !strncmp (pPfad, "/mini-", 6) && !g_Zustand.bEinrichten) return CMiniBasis::Get ()->Befehl (pPfad + 6, pForm, Feld);
 	if (!strncmp (pPfad, "/post-", 6) && !g_Zustand.bEinrichten) return postdienst::Befehl (pPfad + 6, pForm, Feld);
 	if (!strncmp (pPfad, "/matrixuhr-", 11) && !g_Zustand.bEinrichten) return matrixdienst::Befehl (pPfad + 11, pForm, Feld);
 	if (!strcmp (pPfad, "/sicherung-holen"))	// auch beim Einrichten
@@ -462,6 +465,39 @@ const char *CWeb::Sicherungsteil (void)
 	return pFehler;
 }
 
+// Der Stand eines Tafflyns aus der App (docs/65-abgleich.md). Die Daten kommen in Base64
+const char *CWeb::Standteil (void)
+{
+	static const char *const F[] = {"marke", "gesamt", "ab"};
+	char t[3][140];
+	const u8 *p;
+	unsigned n;
+	static u8 *s_p;
+	static unsigned s_nGesamt, s_nDa;
+	const char *pFehler = Stueck (F, 3, t, &p, &n);
+	if (*pFehler) return pFehler;
+	if (g_Zustand.bEinrichten) return "Das geht gerade nicht.";
+	const unsigned nGesamt = Zahl (t[1]), nAb = Zahl (t[2]);
+	if (!nAb) { delete [] s_p; s_nDa = 0, s_nGesamt = nGesamt, s_p = nGesamt && nGesamt <= 200u << 10 ? new u8[nGesamt] : 0; }
+	if (!s_p || nAb != s_nDa || nGesamt != s_nGesamt) return "Der Stand ist nicht ganz angekommen.";
+	unsigned nWort = 0, nBits = 0;
+	for (; n && *p != '='; p++, n--)
+	{
+		const char c = (char) *p;
+		const int v = c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52 : c == '+' ? 62 : c == '/' ? 63 : -1;
+		if (v < 0) return "Der Stand kam nicht heil an.";
+		nWort = nWort << 6 | v;
+		if ((nBits += 6) < 8) continue;
+		if (s_nDa == s_nGesamt) return "Der Stand kam nicht heil an.";
+		s_p[s_nDa++] = (u8) (nWort >> (nBits -= 8));
+	}
+	if (s_nDa < s_nGesamt) return "";
+	pFehler = lager::Nimm (s_p, s_nGesamt, 0, TRUE);
+	delete [] s_p;
+	s_p = 0;
+	return pFehler;
+}
+
 // Tafflyns Welt: Figuren und Zeichnungen sind ein eigenes Werk und liegen nur auf der SD-Karte
 #define WELT "SD:/wesen/welt.html"
 #define WELT_SEIT "SD:/wesen/welt.txt"
@@ -552,10 +588,10 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		return Fertig == HTTPOK ? Status : Fertig;
 	}
 	const boolean bSicherung = !strcmp (pPfad, "/sicherung-teil");
-	if (bSicherung || !strcmp (pPfad, "/musik-teil") || !strcmp (pPfad, "/welt-heimat-teil") || !strcmp (pPfad, "/uhr-teil"))
+	if (bSicherung || !strcmp (pPfad, "/musik-teil") || !strcmp (pPfad, "/welt-heimat-teil") || !strcmp (pPfad, "/uhr-teil") || !strcmp (pPfad, "/abgleich-teil"))
 	{
 		CString A ("{\"fehler\":");
-		JsonText (&A, bSicherung ? Sicherungsteil () : !strcmp (pPfad, "/musik-teil") ? MusikTeil () : !strcmp (pPfad, "/uhr-teil") ? UhrTeil () : Heimatteil ());
+		JsonText (&A, bSicherung ? Sicherungsteil () : !strcmp (pPfad, "/musik-teil") ? MusikTeil () : !strcmp (pPfad, "/abgleich-teil") ? Standteil () : !strcmp (pPfad, "/uhr-teil") ? UhrTeil () : Heimatteil ());
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
@@ -612,7 +648,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/zuhoeren-stand"))
 	{
@@ -659,6 +695,15 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		matrixdienst::Json (&A);
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/abgleich-stand"))
+	{
+		CString A ("{\"tafflyns\":");
+		lager::Json (&A);
+		if (CModulDienst::Get ()) A.Append (",\"einstellungen\":"), CModulDienst::Get ()->AbgleichJson (&A);
+		if (CMiniBasis::Get ()) A.Append (",\"mini\":"), CMiniBasis::Get ()->Angaben (&A);
+		A.Append ("}");
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/system-stand"))
 	{
 		CString A ("{"), T;
@@ -673,6 +718,8 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		takt::Json (&A);
 		A.Append (",\"datenbank\":");
 		datenbank::Json (&A);
+		A.Append (",\"tafflyns\":");
+		lager::Json (&A);
 		A.Append (",\"vorrat\":");
 		CAktualisierung::VorratJson (&A);
 		A.Append (",\"geraete\":");

@@ -27,6 +27,11 @@ class Sammlung {
   bool rechne();                   // Alben zusammenzählen, auch zwischendurch
   bool fertig();                   // was nicht mehr da ist, fliegt hinaus. Nur nach einem Lauf ohne Fehler
 
+  // Aus der Sammlung nehmen: Die Datei bleibt auf der NAS, ihr Pfad wird gemerkt, damit sie beim nächsten Einlesen nicht wiederkommt
+  bool verbirg(const uint32_t* ids, int n, bool alben);  // ganze Alben oder einzelne Lieder
+  uint32_t verborgen();
+  bool zeigeAlle();                // danach neu einlesen
+
   // Nachschlagen
   uint32_t lieder(), alben();
   bool lied(uint32_t id, Lied* l);
@@ -39,6 +44,7 @@ class Sammlung {
 
  private:
   bool los(const char* sql);
+  bool raeume();
   int64_t zahl(const char* sql, int64_t a = 0);
   sqlite3* p_ = nullptr;
   int64_t lauf_ = 0;

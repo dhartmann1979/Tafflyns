@@ -4,6 +4,7 @@
 #include "brueckensuche.h"
 #include "einzug.h"
 #include "kernel.h"
+#include "lager.h"
 #include "funkradio.h"
 #include "matrixdienst.h"
 #include "meshdienst.h"
@@ -56,7 +57,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_Holen (HolenNicht), m_nHolenSeit (0), m_nBestaetigt (0), m_bZiel (FALSE), m_Ziel (), m_pHolenText (""), m_HolenName (), m_HolenWort (), m_nKopplungSeit (0),
 	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
-	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_bWerte (FALSE), m_nVerbunden (0), m_nKanal (0), m_nNachbarn (0), m_nGemeldet (0), m_bListeDa (FALSE), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen ()
+	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_bWerte (FALSE), m_nVerbunden (0), m_nKanal (0), m_nNachbarn (0), m_nGemeldet (0), m_bListeDa (FALSE), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen (), m_nSicherNr (0), m_SicherPause ()
 {
 	SetName ("bruecke");
 	pNetz->GetNetDeviceLayer ()->GetMACAddress ()->CopyTo (m_ID);
@@ -118,6 +119,7 @@ void CBruecke::Takt (unsigned t)
 	}
 	if (m_Sitzung.offen ()) matrixdienst::Takt ();
 	if (m_Sitzung.offen () && t % 20 == 7) Ahnen (t);
+	if (m_Sitzung.offen () && t % 20 == 17) Sichern (t);
 	// Solange etwas fehlt, alle 5 s rufen, sonst jede Minute, damit die Liste stimmt
 	if (!m_nLetzteSuche || t - m_nLetzteSuche >= (m_Sitzung.offen () ? 60u : 5u))
 	{
@@ -843,6 +845,42 @@ void CBruecke::Ahnen (unsigned t)
 		if (A->nID == nID && A->nWieder > t) continue;
 		*A = {nID, t + 6 * 3600};
 		m_nAhnenNr = Fern (nID, 18 /* NestFern::Ahnen in nest.hpp */, "", 0);
+		return;
+	}
+}
+// Holt von jedem bekannten Tafflyn in Reichweite seinen neuesten Stand, eins nach dem anderen, alle sechs Stunden und am Ladekabel jede Stunde
+void CBruecke::Sichern (unsigned t)
+{
+	if (m_nSicherNr)
+	{
+		u8 nLage;
+		const u8 *p;
+		unsigned n;
+		if (!FernFertig (m_nSicherNr, &nLage, &p, &n)) return;
+		for (TFern &F : m_Fern)
+		{
+			if (F.nNr != m_nSicherNr) continue;
+			const boolean bGut = nLage == 1 && !*lager::Nimm (p, n, F.nID, FALSE);
+			for (TPause &a : m_SicherPause) if (a.nID == F.nID) a.nWieder = bGut ? 0 : t + (nLage == 2 ? 3600 : 600);	// 2: Dort wartet noch ein Ei, oder ihm fehlt gerade Speicher
+			delete [] F.p;
+			F = {};
+		}
+		m_nSicherNr = 0;
+		return;
+	}
+	for (const TFern &F : m_Fern) if (F.nNr && !F.bFertig && t - F.nSeit <= 200) return;	// der Mensch und ein Umzug gehen vor
+	for (const TGeraet &G : m_Geraet) if (G.nID && G.nLage == 2) return;			// ein Update braucht den Funk für sich
+	for (unsigned i = 0; i < m_nNachbarn; i++)
+	{
+		const TNachbar &N = m_Nachbar[i];
+		unsigned k = 0;
+		while (k < m_nBewohner && m_Bewohner[k].nID != N.nID) k++;
+		if (!N.nID || k == m_nBewohner || !lager::Faellig (N.nID, N.nMerkmal & 2)) continue;
+		TPause *A = m_SicherPause;
+		for (TPause &a : m_SicherPause) { if (a.nID == N.nID) { A = &a; break; } if (a.nWieder < A->nWieder) A = &a; }
+		if (A->nID == N.nID && A->nWieder > t) continue;
+		*A = {N.nID, t + 600};
+		m_nSicherNr = Fern (N.nID, 7 /* NestFern::Vollsicherung in nest.hpp */, "", 0);
 		return;
 	}
 }

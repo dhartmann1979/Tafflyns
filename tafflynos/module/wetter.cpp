@@ -23,6 +23,20 @@ size_t urlText(char* z, size_t max, const char* t) {
   z[n] = 0;
   return n;
 }
+int kennungen(const char* t, uint32_t* z, int max) {
+  for (int n = 0; n < max;) {
+    uint32_t v = 0;
+    for (int i = 0; i < 8; ++i, ++t) {
+      const int c = *t >= '0' && *t <= '9' ? *t - '0' : *t >= 'a' && *t <= 'f' ? *t - 'a' + 10 : -1;
+      if (c < 0) return 0;
+      v = v << 4 | static_cast<uint32_t>(c);
+    }
+    z[n++] = v;
+    if (!*t) return n;
+    if (*t++ != '.') return 0;
+  }
+  return 0;
+}
 void kopiere(char* z, size_t max, const char* t) {
   size_t n = strlen(t);
   if (n >= max) { n = max - 1; while (n && (t[n] & 0xC0) == 0x80) --n; }

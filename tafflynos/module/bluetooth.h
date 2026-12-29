@@ -66,6 +66,7 @@ class Bluetooth {
   int befehl(uint16_t op, const uint8_t* p = nullptr, unsigned n = 0, unsigned ms = 2000);  // Status, -1 = stumm. Antwort danach in antwort_
   bool sendeBefehl(uint16_t op, const uint8_t* p, unsigned n);
   bool versuche(bool nackt);
+  bool zuruecksetzen();
   bool ladeZusatz();
   bool aes(uint8_t z[16], const uint8_t k[16], const uint8_t d[16]);
   void ereignis(const uint8_t* p, unsigned n);

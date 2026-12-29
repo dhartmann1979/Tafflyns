@@ -67,6 +67,16 @@ int Bluetooth::befehl(uint16_t op, const uint8_t* p, unsigned n, unsigned ms) {
   return letzterStatus_ = status_;
 }
 
+// Der Chip quittiert zuerst und startet dann neu. Was ihn dabei erreicht, verschluckt er halb und bleibt danach stumm.
+// So war es am Pi 4 (TafflynOS 0.5.66), Linux wartet darum 100 ms
+bool Bluetooth::zuruecksetzen() {
+  for (int mal = 0; mal < 2; ++mal) {
+    const bool gut = !befehl(0x0C03, nullptr, 0, 1500);
+    u_.schlaf(150);
+    if (gut) return true;
+  }
+  return false;
+}
 bool Bluetooth::start() {
   if (laeuft_) return true;
   // Stumm: noch einmal mit der anderen Flusskontrolle. Antwortet er und bricht später ab: ohne Nachtrag und bei 115200 Baud
@@ -91,8 +101,8 @@ bool Bluetooth::versuche(bool nackt) {
   nEin_ = gehoert_ = 0, sucht_ = zusatz_ = false, chip_[0] = 0, letzter_ = 0, letzterStatus_ = -1;
   getrennt();
   if (!u_.strom(true, anders_)) return false;
-  if (befehl(0x0C03, nullptr, 0, 1500) && befehl(0x0C03, nullptr, 0, 1500)) return false;
-  if (!befehl(0x1001) && nAntwort_ >= 8 && (wort(antwort_ + 4) == 0x000F || wort(antwort_ + 4) == 0x0131))  // Broadcom, Cypress
+  if (!zuruecksetzen() || befehl(0x1001) < 0) return false;
+  if (!status_ && nAntwort_ >= 8 && (wort(antwort_ + 4) == 0x000F || wort(antwort_ + 4) == 0x0131))  // Broadcom, Cypress
     for (const auto& c : kChips) if (c.nr == wort(antwort_ + 6)) strcpy(chip_, c.name);
   if (*chip_ && !nackt && !ladeZusatz()) return false;
   if (const unsigned baud = *chip_ && !nackt ? u_.tempo() : 0) {
@@ -135,7 +145,7 @@ bool Bluetooth::ladeZusatz() {
   nEin_ = 0;
   while (u_.lies(ein_, sizeof ein_)) {}
   zusatz_ = true;
-  return !befehl(0x0C03) || !befehl(0x0C03);
+  return zuruecksetzen();
 }
 void Bluetooth::aus() {
   if (verbunden()) trenne();

@@ -1,8 +1,6 @@
-0.5.66
-**Bluetooth für die Badges startet zuverlässiger**
+0.5.67
+**Bluetooth für die Badges: Startfehler am Raspberry Pi 4 behoben**
 
-- **Mehr Versuche:** Antwortet der Bluetooth-Chip des Raspberry Pi oder Banana Pi nicht, probiert TafflynOS einen zweiten Weg auf der Leitung zum Chip, danach den Start ohne Firmware-Nachtrag. Das dauert höchstens etwa 15 Sekunden.
-- **Mehr Geduld:** Ist die Basis gerade beschäftigt, gilt der Chip nicht mehr vorschnell als stumm.
-- **Befund in der Meldung:** Klappt es trotzdem nicht, stehen unter System, Badges der Rechner und die Stelle, an der es hakt. Ein Bild davon genügt, um die Ursache zu finden.
+- **Pause nach dem Zurücksetzen:** Der Bluetooth-Chip startet nach diesem Befehl kurz neu. TafflynOS schickte den nächsten Befehl zu früh, danach antwortete der Chip nicht mehr. Jetzt wartet es, wie Linux auch.
 
-Geprüft am PC mit nachgebautem Funkchip, noch nicht auf einem echten Raspberry Pi.
+Der Fehler von einem echten Raspberry Pi 4 ist am PC genau nachgestellt und dort behoben. Die Prüfung am Gerät steht noch aus.

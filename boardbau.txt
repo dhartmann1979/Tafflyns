@@ -1,1 +1,1 @@
-b6fd36cf97577d7b8ad8762282f00bed01c17d4c esp32-s3-ohne-display
+71b9ff002d3fc45375a178b3b85201bd0c55b231 esp32-s3-ohne-display esp32-s3-sprachstation t-embed-cc1101 waveshare-lcd-35

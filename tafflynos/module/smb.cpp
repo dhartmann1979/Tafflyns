@@ -123,7 +123,7 @@ struct Wer {
   }
 };
 // NTLMv2: Nachweis (16 Byte) über Aufgabe und Angaben, dazu der Sitzungsschlüssel
-void ntlmv2(const Wer& wer, const char* passwort, const uint8_t* aufgabe, const uint8_t* info, uint32_t in, uint8_t* proof, uint8_t* basis) {
+void ntlmv2(const Wer& wer, const char* passwort, const uint8_t* aufgabe, const uint8_t* info, uint32_t in, uint8_t* proof, uint8_t* basis, uint8_t* lm = nullptr) {
   uint8_t w[260], nt[16], v2[16];
   md4(w, weit(passwort, w, sizeof w), nt);
   uint32_t wn = weit(wer.nutzer, w, 128, true);
@@ -131,6 +131,21 @@ void ntlmv2(const Wer& wer, const char* passwort, const uint8_t* aufgabe, const 
   { const Teil t{w, wn}; hmac(&br_md5_vtable, nt, 16, &t, 1, v2); }
   { const Teil t[2] = {{aufgabe, 8}, {info, in}}; hmac(&br_md5_vtable, v2, 16, t, 2, proof); }
   { const Teil t{proof, 16}; hmac(&br_md5_vtable, v2, 16, &t, 1, basis); }
+  if (lm) { memcpy(lm + 16, info + 16, 8); const Teil t[2] = {{aufgabe, 8}, {lm + 16, 8}}; hmac(&br_md5_vtable, v2, 16, t, 2, lm); }
+}
+// NTLMv1: dreimal DES mit Stücken des Schlüssels, z: 24 Byte
+void ntlmv1(const char* passwort, const uint8_t* aufgabe, uint8_t* z, uint8_t* basis) {
+  uint8_t w[260], nt[21] = {};
+  md4(w, weit(passwort, w, sizeof w), nt), md4(nt, 16, basis);
+  for (int i = 0; i < 3; ++i) {
+    const uint8_t* q = nt + 7 * i;
+    uint8_t k[8], null[8] = {};
+    k[0] = q[0], k[7] = static_cast<uint8_t>(q[6] << 1);
+    for (int j = 1; j < 7; ++j) k[j] = static_cast<uint8_t>(q[j - 1] << (8 - j) | q[j] >> j);
+    br_des_ct_cbcenc_keys c;
+    br_des_ct_cbcenc_init(&c, k, 8);
+    memcpy(z + 8 * i, aufgabe, 8), br_des_ct_cbcenc_run(&c, null, z + 8 * i, 8);
+  }
 }
 // Die Angaben dazu, ziele: was die NAS über sich sagt. z ist genullt
 uint32_t angaben(uint8_t* z, const uint8_t* zeit, const uint8_t* ziele, uint32_t n) {
@@ -189,10 +204,15 @@ const char* Smb::text(Lage l) {
     case Lage::Alt: return "Die NAS spricht keine passende Fassung von SMB. Erlaube dort SMB 2 oder SMB 3.0.";
     case Lage::Geheim: return "Die Freigabe verlangt SMB-Verschlüsselung. Das kann TafflynOS nicht, stelle sie dort auf „optional“.";
     case Lage::Weg: return "Diesen Ordner gibt es in der Freigabe nicht.";
-    case Lage::Uralt: return "Anmeldung abgelehnt. Benutzer oder Passwort stimmen nicht, oder die NAS kann nur Verfahren, die Passwörter kaum schützen. Die benutzt TafflynOS nicht.";
+    case Lage::Uralt: return "Benutzer oder Passwort stimmen nicht, oder die NAS kennt nur die alte CIFS-Anmeldung.";
+    case Lage::Klartext: return "Die NAS will das Passwort unverschlüsselt haben. Das kann TafflynOS nicht. Schalte dort verschlüsselte Passwörter ein.";
     case Lage::Kaputt: break;
   }
   return "Die NAS hat unverständlich geantwortet.";
+}
+void Smb::meldung(char* z, size_t max) const {
+  const bool code = abgelehnt_ && (lage_ == Lage::Anmeldung || lage_ == Lage::Uralt);
+  snprintf(z, max, code ? "%s (SMB %d, Code %08X)" : "%s", text(lage_), mit1_ ? 1 : 2, static_cast<unsigned>(abgelehnt_));
 }
 bool SmbZiel::lies(const char* p) {
   char t[340];
@@ -297,13 +317,13 @@ bool Smb::anmelden(const SmbZiel& z) {
   uint32_t n = ersterBrief(b + 24);
   s16(b, 25), b[3] = 1, s16(b + 12, kKopf + 24), s16(b + 14, n);
   if (!ruf(24 + n, &st)) return false;
-  if (st != kMehr || n_ < kKopf + 8) return scheitere(st == 0 ? Lage::Kaputt : Lage::Anmeldung);
+  if (st != kMehr || n_ < kKopf + 8) return abgelehnt_ = st, scheitere(st == 0 ? Lage::Kaputt : Lage::Anmeldung);
   sitzung_ = l64(p_ + 40);
   b = anfang(Sitzung, 24 + kBrief);
   if (!(n = zweiterBrief(p_ + kKopf + 8, n_ - kKopf - 8, z, b + 24, basis))) return scheitere(Lage::Kaputt);
   s16(b, 25), b[3] = 1, s16(b + 12, kKopf + 24), s16(b + 14, n);
   if (!ruf(24 + n, &st)) return false;
-  if (st) return scheitere(st == kVerboten && dialekt_ >= 0x0300 ? Lage::Geheim : Lage::Anmeldung);  // verboten, obwohl das Passwort stimmt: So lehnt Samba ab, wenn Verschlüsselung Pflicht ist
+  if (st) return abgelehnt_ = st, scheitere(st == kVerboten && dialekt_ >= 0x0300 ? Lage::Geheim : Lage::Anmeldung);  // verboten, obwohl das Passwort stimmt: So lehnt Samba ab, wenn Verschlüsselung Pflicht ist
   const uint32_t art = l16(p_ + kKopf + 2);
   if (art & 4) return scheitere(Lage::Geheim);
   if (art & 3) return true;  // Gast: keine Unterschrift
@@ -349,6 +369,25 @@ bool Smb::zwei(const SmbZiel& z, uint16_t port, bool* stumm) {
 // Wer nur SMB 1 kann, ist eine Stunde lang bekannt. Sonst ginge jedes Lied und jeder Film erst den Umweg über SMB 2
 static char s_alt[64];
 static uint32_t s_altSeit;
+static uint8_t s_altArt;
+
+// Lehnt die NAS die Anmeldung ab, versteht sie vielleicht nur die Form nicht. NTLMv1 nur, wenn es erlaubt ist
+bool Smb::einsReihum(const SmbZiel& z, uint16_t port) {
+  const uint8_t zuerst = !strcmp(s_alt, z.host) ? s_altArt : 0;
+  bool blank = false;  // die NAS kennt NTLMSSP nicht
+  for (int i = -1; i < 3; ++i) {
+    const uint8_t a = i < 0 ? zuerst : static_cast<uint8_t>(i);
+    if ((i >= 0 && a == zuerst) || (a == static_cast<uint8_t>(Art::Alt) && !z.cifs && *z.passwort)) continue;
+    if (a == static_cast<uint8_t>(Art::Neu) && blank) continue;  // das war gerade eben schon so
+    const uint32_t ab = static_cast<uint32_t>(plattform::ms());
+    if (eins(z, port, static_cast<Art>(a))) return snprintf(s_alt, sizeof s_alt, "%s", z.host), s_altSeit = static_cast<uint32_t>(plattform::ms()), s_altArt = a, true;
+    blank = !(faehig_ >> 31);
+    if (lage_ == Lage::Anmeldung) lage_ = Lage::Uralt;
+    else if (!z.cifs || (lage_ != Lage::Netz && lage_ != Lage::Kaputt) || plattform::ms() - ab > 3000) return false;  // manche legen bei fremder Anmeldung einfach auf
+  }
+  if (lage_ == Lage::Uralt && z.cifs) lage_ = Lage::Anmeldung;  // alles probiert, dann stimmt das Passwort nicht
+  return false;
+}
 
 bool Smb::verbinde(const SmbZiel& z, uint16_t port) {
   const auto jetzt = [] { return static_cast<uint32_t>(plattform::ms()); };
@@ -356,16 +395,18 @@ bool Smb::verbinde(const SmbZiel& z, uint16_t port) {
   const bool bekannt = !strcmp(s_alt, z.host) && jetzt() - s_altSeit < 3600000u;
   const auto fremd = [&] { return lage_ == Lage::Alt || lage_ == Lage::Netz; };
   bool stumm = false;
+  abgelehnt_ = 0, mit1_ = false;
   if (bekannt) {
-    if (eins(z, port)) return gut(true);
+    if (einsReihum(z, port)) return gut(true);
     if (!fremd()) return false;
     s_alt[0] = 0;
   }
   const uint32_t ab = jetzt();
+  mit1_ = false;
   if (zwei(z, port, &stumm)) return gut(false);
-  if (lage_ == Lage::Netz && port == 445 && jetzt() - ab < 3000) return eins(z, 139) && gut(true);  // sehr alte hören nur dort. Wer gar nicht antwortet, ist aus
+  if (lage_ == Lage::Netz && port == 445 && jetzt() - ab < 3000) return einsReihum(z, 139) && gut(true);  // sehr alte hören nur dort. Wer gar nicht antwortet, ist aus
   if (lage_ != Lage::Alt || bekannt) return false;
-  if (eins(z, port)) { snprintf(s_alt, sizeof s_alt, "%s", z.host), s_altSeit = jetzt(); return gut(true); }
+  if (einsReihum(z, port)) return gut(true);
   return fremd() ? scheitere(stumm ? Lage::Netz : Lage::Alt) : false;
 }
 uint8_t* Smb::anfang1(uint8_t b, uint8_t worte) {
@@ -382,7 +423,7 @@ bool Smb::ruf1(uint32_t ende, uint32_t* st, uint8_t worte, uint32_t frist) {
   if (!tausche(ende, st, frist)) return false;
   return (*st && *st != kMehr) || p_[kKopf1] >= worte || weg(Lage::Kaputt);
 }
-bool Smb::anmelden1(const SmbZiel& z, const uint8_t* aufgabe, uint32_t marke, uint8_t modus) {
+bool Smb::anmelden1(const SmbZiel& z, const uint8_t* aufgabe, uint32_t marke, uint8_t modus, Art art) {
   uint32_t st, n;
   const auto worte = [&](uint8_t* w) { w[0] = 0xFF, s16(w + 4, 0xFFFF), s16(w + 6, 1), s16(w + 8, 1), s32(w + 10, marke); };
   uint8_t basis[16], *w;
@@ -390,7 +431,7 @@ bool Smb::anmelden1(const SmbZiel& z, const uint8_t* aufgabe, uint32_t marke, ui
     w = anfang1(Sitzung1, 12), worte(w);
     n = ersterBrief(w + 26), s16(w + 14, n), s32(w + 20, faehig_);
     if (!ruf1((59 + n + 1) / 2 * 2 + 4, &st)) return false;
-    if (st != kMehr) return scheitere(st ? Lage::Anmeldung : Lage::Kaputt);
+    if (st != kMehr) return abgelehnt_ = st, scheitere(st ? Lage::Anmeldung : Lage::Kaputt);
     sitzung_ = l16(p_ + 28);
     w = anfang1(Sitzung1, 12), worte(w);
     if (!(n = zweiterBrief(p_ + kKopf1, n_ - kKopf1, z, w + 26, basis))) return scheitere(Lage::Kaputt);
@@ -400,26 +441,29 @@ bool Smb::anmelden1(const SmbZiel& z, const uint8_t* aufgabe, uint32_t marke, ui
     w = anfang1(Sitzung1, 13), worte(w), s32(w + 22, faehig_), n = 61;
     if (modus & 2) {  // sonst will die NAS das Passwort im Klartext: Dann geht nur Gast
       static const uint8_t keine[4] = {};
-      uint8_t* a = w + 28;
-      const uint32_t in = angaben(a + 16, nullptr, keine, 4);
-      ntlmv2(wer, z.passwort, aufgabe, a + 16, in, a, basis);
-      s16(w + 16, antwortLen_ = 16 + in), memcpy(antwort_, a, antwortLen_), n += antwortLen_;
-    } else if (*z.nutzer) return scheitere(Lage::Uralt);
+      uint8_t *lm = w + 28, *a = lm + 24;  // manche wollen das alte Feld nicht leer sehen
+      if (art == Art::Alt) ntlmv1(z.passwort, aufgabe, a, basis), memcpy(lm, a, 24), antwortLen_ = 24;
+      else {
+        const uint32_t in = angaben(a + 16, nullptr, keine, 4);
+        ntlmv2(wer, z.passwort, aufgabe, a + 16, in, a, basis, lm), antwortLen_ = 16 + in;
+      }
+      s16(w + 14, 24), s16(w + 16, antwortLen_), memcpy(antwort_, a, antwortLen_), n += 24 + antwortLen_;
+    } else if (*z.nutzer) return scheitere(Lage::Klartext);
     n = (n + 1) / 2 * 2;
     uint8_t* k = s_ + 4;
     n += weit(wer.nutzer, k + n, 128) + 2, n += weit(wer.bereich, k + n, 128) + 2, n += 4;
   }
   ersteNr_ = nr_;
   if (!ruf1(n, &st, 3)) return false;
-  if (st) return scheitere(aufgabe ? Lage::Uralt : Lage::Anmeldung);
+  if (st) return abgelehnt_ = st, scheitere(Lage::Anmeldung);
   sitzung_ = l16(p_ + 28);
   if (modus & 8 && !(p_[kKopf1 + 5] & 1)) memcpy(schluessel_, basis, 16), signiert_ = modus & 2;  // nur wo es Pflicht ist, Gäste haben keinen Schlüssel
   return true;
 }
-bool Smb::eins(const SmbZiel& z, uint16_t port) {
+bool Smb::eins(const SmbZiel& z, uint16_t port, Art art) {
   uint32_t st;
   trenne();
-  lage_ = Lage::Gut;
+  lage_ = Lage::Gut, faehig_ = 0, mit1_ = true;
   if (!netz_.verbinde(z.host, port)) return scheitere(Lage::Netz);
   if (port == 139) {  // NetBIOS will vorher wissen, wer wen anruft
     uint8_t* q = s_ + 4;
@@ -434,7 +478,7 @@ bool Smb::eins(const SmbZiel& z, uint16_t port) {
     if (!netz_.schreibe(s_, 72) || !genau(k, 4, static_cast<uint32_t>(plattform::ms()), 5000)) return weg(Lage::Netz);
     if (k[0] != 0x82) return weg(Lage::Alt);
   }
-  eins_ = true, antwortLen_ = 0, zeichen_ = 0xC801;  // Unicode, neue Fehlernummern, NTLMSSP, lange Namen
+  eins_ = true, antwortLen_ = 0, zeichen_ = art == Art::Brief ? 0xC801 : 0xC001;  // Unicode, neue Fehlernummern, NTLMSSP, lange Namen
   anfang1(Aushandeln1, 0);
   memcpy(s_ + 4 + 35, "\2NT LM 0.12", 12);
   if (!ruf1(47, &st, 0, 8000)) return weg(Lage::Alt);
@@ -443,23 +487,28 @@ bool Smb::eins(const SmbZiel& z, uint16_t port) {
   const uint8_t modus = a[2];
   const uint32_t kann = l32(a + 19), platz = l32(a + 7), marke = l32(a + 15);
   if (~kann & 0x14) return weg(Lage::Alt);  // ohne Unicode und die Befehle von NT
-  faehig_ = kann & 0x8000405C;
+  faehig_ = kann & (art == Art::Brief ? 0x8000405Cu : 0x405Cu);
   lesen_ = kann & 0x4000 ? 61440 : platz > 16448 ? 16384 : platz > 1088 ? platz - 64 : 0;
   if (!lesen_) return weg(Lage::Kaputt);
   uint8_t aufgabe[8];
-  const bool brief = kann >> 31;
+  const bool brief = kann >> 31 && art == Art::Brief;
   if (!brief) {
     if (modus & 2 && (a[33] != 8 || n_ < kKopf1 + 45)) return weg(Lage::Kaputt);
     if (modus & 2) memcpy(aufgabe, a + 36, 8);
     zeichen_ = 0xC001;
   }
   if (modus & 8) zeichen_ |= 4;
-  if (!anmelden1(z, brief ? nullptr : aufgabe, marke, modus)) { const Lage l = lage_; return weg(l); }
+  if (!anmelden1(z, brief ? nullptr : aufgabe, marke, modus, art)) { const Lage l = lage_; return weg(l); }
   char pfad[160];
   snprintf(pfad, sizeof pfad, "\\\\%s\\%s", z.host, z.freigabe);
   uint8_t* w = anfang1(Baum1, 4);
   w[0] = 0xFF, s16(w + 6, 1);  // ein leeres Passwort, der Pfad liegt ab 44
-  const uint32_t n = 44 + weit(pfad, w + 11, 330) + 2;
+  uint32_t n = 44;
+  if (!(modus & 1) && modus & 2 && !brief && *z.passwort && z.cifs) {  // die NAS fragt das Passwort nicht je Benutzer ab, sondern je Freigabe
+    uint8_t basis[16];
+    ntlmv1(z.passwort, aufgabe, w + 10, basis), s16(w + 6, 24), n = 68;
+  }
+  n += weit(pfad, s_ + 4 + n, 330) + 2;
   memcpy(s_ + 4 + n, "?????", 6);
   if (!ruf1(n + 6, &st, 2)) return weg(lage_);
   if (st) return weg(st == kVerboten ? Lage::Verboten : Lage::Freigabe);
@@ -539,11 +588,15 @@ bool Smb::oeffne(const char* pfad, Datei* d, bool ordner) {
   uint32_t st;
   d->offen = false;
   if (!da()) return scheitere(Lage::Netz);
+  if (eins_ && ordner) {  // nur nachsehen, ob er da ist, so wie beim Einlesen
+    Liste l(*this);
+    return l.suche(pfad);
+  }
   if (eins_) {
     uint8_t* w = anfang1(Oeffnen1, 24);
     const uint32_t n = pfad1(pfad, w + 51, 1800);  // ab 84
     if (!n) return scheitere(Lage::Weg);
-    w[0] = 0xFF, s16(w + 5, n), s32(w + 15, ordner ? 0x00100081 : 0x00120089), s32(w + 31, 7), s32(w + 35, 1), s32(w + 39, ordner ? 1 : 0x40), s32(w + 43, 2);
+    w[0] = 0xFF, s16(w + 5, n), s32(w + 15, 0x00120089), s32(w + 31, 7), s32(w + 35, 1), s32(w + 39, 0x40), s32(w + 43, 2);
     if (!ruf1(84 + n + 2, &st, 34)) return false;
     if (st) return scheitere(Lage::Weg);
     const uint8_t* a = p_ + kKopf1 + 1;

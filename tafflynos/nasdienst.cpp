@@ -43,7 +43,7 @@ void CNasDienst::Zaehlen (void)
 boolean CNasDienst::Merken (void)
 {
 	CString T;
-	T.Format ("%s\n%s\n%s\n", m_Pfad, m_Ziel.nutzer, m_Ziel.passwort);
+	T.Format ("%s\n%s\n%s\n%s\n", m_Pfad, m_Ziel.nutzer, m_Ziel.passwort, m_Ziel.cifs ? "1" : "");
 	return DateiSchreiben (GEMERKT, (const char *) T, T.GetLength ());
 }
 void CNasDienst::Anhalten (void)
@@ -55,9 +55,9 @@ void CNasDienst::Run (void)
 {
 	static char t[600];
 	t[DateiLesen (GEMERKT, t, sizeof t - 1)] = 0;
-	char *f[3] = {t, 0, 0}, *p = t;
-	for (int k = 1; *p; p++) if (*p == '\n') { *p = 0; if (k < 3) f[k++] = p + 1; }
-	if (f[2] && m_Ziel.lies (f[0])) kopiere (m_Pfad, sizeof m_Pfad, f[0]), kopiere (m_Ziel.nutzer, sizeof m_Ziel.nutzer, f[1]), kopiere (m_Ziel.passwort, sizeof m_Ziel.passwort, f[2]), m_bAn = TRUE;
+	char *f[4] = {t, 0, 0, 0}, *p = t;
+	for (int k = 1; *p; p++) if (*p == '\n') { *p = 0; if (k < 4) f[k++] = p + 1; }
+	if (f[2] && m_Ziel.lies (f[0])) kopiere (m_Pfad, sizeof m_Pfad, f[0]), kopiere (m_Ziel.nutzer, sizeof m_Ziel.nutzer, f[1]), kopiere (m_Ziel.passwort, sizeof m_Ziel.passwort, f[2]), m_Ziel.cifs = f[3] && *f[3] == '1', m_bAn = TRUE;
 	Oeffnen ();
 	m_nNaechste = CTimer::Get ()->GetUptime () + 180;		// nach dem Start einmal nachsehen, dann jede Nacht
 	unsigned nFassung = 0;
@@ -102,6 +102,8 @@ const char *CNasDienst::Befehl (const char *pWas, const char *pForm, TFeld *pFel
 	Z = SmbZiel ();
 	if (!pFeld (pForm, "pfad", Pfad, sizeof Pfad) || !Z.lies (Pfad)) return "So sieht der Ordner aus: //192.168.178.20/musik";
 	if (!pFeld (pForm, "nutzer", Z.nutzer, sizeof Z.nutzer) || !pFeld (pForm, "passwort", Wort, sizeof Wort)) return "Benutzer und Passwort haben höchstens 63 Zeichen.";
+	char Alt[4];
+	Z.cifs = pFeld (pForm, "cifs", Alt, sizeof Alt) && Alt[0] == '1';
 	const char *const A[] = {Pfad, Z.nutzer, Wort};
 	for (const char *q : A) for (; *q; q++) if ((u8) *q < 32) return "In den Angaben steht ein Zeichen, das nicht geht.";
 	// Das alte Passwort bleibt nur für denselben Benutzer auf demselben Gerät: Sonst käme man mit einer anderen Adresse daran
@@ -113,7 +115,7 @@ const char *CNasDienst::Befehl (const char *pWas, const char *pForm, TFeld *pFel
 		CModemLeitung *pL = new CModemLeitung (m_pNetz);
 		Smb *pS = new Smb (*pL);
 		Smb::Datei D;
-		if (!pS->verbinde (Z) || !pS->oeffne (Z.ordner, &D, true)) kopiere (Fehler, sizeof Fehler, Smb::text (pS->lage ()));
+		if (!pS->verbinde (Z) || !pS->oeffne (Z.ordner, &D, true)) pS->meldung (Fehler, sizeof Fehler);
 		else pS->schliesse (D);
 		delete pS;
 		delete pL;
@@ -140,7 +142,7 @@ void CNasDienst::Stand (Schreiber &s)
 	const boolean bLiest = m_bAn && (m_bLiest || m_bJetzt);
 	s.f ("{\"lage\":\"%s\",\"name\":", !m_bAn ? "aus" : bLiest ? "liest" : m_Fehler[0] ? "fehler" : "da"), s.text (pName);
 	s.f (",\"pfad\":"), s.text (m_Pfad), s.f (",\"nutzer\":"), s.text (m_Ziel.nutzer), s.f (",\"text\":"), s.text (m_Fehler);
-	s.f (",\"lieder\":%u,\"alben\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u}", m_nLieder, m_nAlben, m_bLiest ? (unsigned) m_Leser.gelesen : m_nLieder, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0);
+	s.f (",\"lieder\":%u,\"alben\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u,\"cifs\":%u}", m_nLieder, m_nAlben, m_bLiest ? (unsigned) m_Leser.gelesen : m_nLieder, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0, m_Ziel.cifs ? 1 : 0);
 }
 
 // ---------------------------------------------------------------- Nachschlagen

@@ -32,14 +32,14 @@ static boolean Hex (const char *&p, u32 *pWert)	// acht Stellen, danach nichts, 
 	*pWert = m;
 	return TRUE;
 }
-// Pfad, Benutzer, Passwort, je eine Zeile
+// Pfad, Benutzer, Passwort, „1“ für die alte CIFS-Anmeldung, je eine Zeile
 static boolean Zugang (const char *pDatei, char *pPfad, unsigned nPfad, SmbZiel *pZiel)
 {
-	char t[600], *f[3] = {t, 0, 0}, *p = t;
+	char t[600], *f[4] = {t, 0, 0, 0}, *p = t;
 	t[DateiLesen (pDatei, t, sizeof t - 1)] = 0;
-	for (int k = 1; *p; p++) if (*p == '\n') { *p = 0; if (k < 3) f[k++] = p + 1; }
+	for (int k = 1; *p; p++) if (*p == '\n') { *p = 0; if (k < 4) f[k++] = p + 1; }
 	if (!f[2] || !pZiel->lies (f[0])) return FALSE;
-	kopiere (pPfad, nPfad, f[0]), kopiere (pZiel->nutzer, sizeof pZiel->nutzer, f[1]), kopiere (pZiel->passwort, sizeof pZiel->passwort, f[2]);
+	kopiere (pPfad, nPfad, f[0]), kopiere (pZiel->nutzer, sizeof pZiel->nutzer, f[1]), kopiere (pZiel->passwort, sizeof pZiel->passwort, f[2]), pZiel->cifs = f[3] && *f[3] == '1';
 	return TRUE;
 }
 
@@ -298,7 +298,7 @@ boolean CKinoDienst::Merken (void)
 {
 	char T[600];
 	Schreiber s{T, sizeof T};
-	s.f ("%s\n%s\n%s\n", m_Pfad, m_Ziel.nutzer, m_Ziel.passwort);
+	s.f ("%s\n%s\n%s\n%s\n", m_Pfad, m_Ziel.nutzer, m_Ziel.passwort, m_Ziel.cifs ? "1" : "");
 	return s.passt () && DateiSchreiben (GEMERKT, T, s.n);
 }
 void CKinoDienst::Anhalten (void)
@@ -356,6 +356,8 @@ const char *CKinoDienst::Verbinden (const char *pForm, TFeld *pFeld)
 	Z = SmbZiel ();
 	if (!pFeld (pForm, "pfad", Pfad, sizeof Pfad) || !Z.lies (Pfad)) return "So sieht der Ordner aus: //192.168.178.20/filme";
 	if (!pFeld (pForm, "nutzer", Z.nutzer, sizeof Z.nutzer) || !pFeld (pForm, "passwort", Wort, sizeof Wort)) return "Benutzer und Passwort haben höchstens 63 Zeichen.";
+	char Alt[4];
+	Z.cifs = pFeld (pForm, "cifs", Alt, sizeof Alt) && Alt[0] == '1';
 	const char *const A[] = {Pfad, Z.nutzer, Wort};
 	for (const char *q : A) for (; *q; q++) if ((u8) *q < 32) return "In den Angaben steht ein Zeichen, das nicht geht.";
 	strcpy (Z.passwort, Wort);
@@ -365,7 +367,7 @@ const char *CKinoDienst::Verbinden (const char *pForm, TFeld *pFeld)
 		SmbZiel M;
 		char x[sizeof m_Pfad];
 		if (!strcmp (Z.nutzer, m_Ziel.nutzer) && !strcasecmp (Z.host, m_Ziel.host)) strcpy (Z.passwort, m_Ziel.passwort);
-		else if (Zugang (MUSIK_NAS, x, sizeof x, &M) && !strcmp (Z.nutzer, M.nutzer) && !strcasecmp (Z.host, M.host)) strcpy (Z.passwort, M.passwort);
+		else if (Zugang (MUSIK_NAS, x, sizeof x, &M) && !strcmp (Z.nutzer, M.nutzer) && !strcasecmp (Z.host, M.host)) strcpy (Z.passwort, M.passwort), Z.cifs |= M.cifs;
 	}
 	s_bPrueft = TRUE;
 	Fehler[0] = 0;
@@ -373,7 +375,7 @@ const char *CKinoDienst::Verbinden (const char *pForm, TFeld *pFeld)
 		CModemLeitung *pL = new CModemLeitung (s_pNetz);
 		Smb *pS = new Smb (*pL);
 		Smb::Datei D;
-		if (!pS->verbinde (Z) || !pS->oeffne (Z.ordner, &D, true)) kopiere (Fehler, sizeof Fehler, Smb::text (pS->lage ()));
+		if (!pS->verbinde (Z) || !pS->oeffne (Z.ordner, &D, true)) pS->meldung (Fehler, sizeof Fehler);
 		else pS->schliesse (D);
 		delete pS;
 		delete pL;
@@ -449,7 +451,7 @@ void CKinoDienst::Stand (Schreiber &s)
 	const boolean bLiest = m_bAn && (m_bLiest || m_bJetzt);
 	s.f ("{\"an\":true,\"port\":%u,\"nas\":{\"lage\":\"%s\",\"name\":", PORT_KINO, !m_bAn ? "aus" : bLiest ? "liest" : m_Fehler[0] ? "fehler" : "da"), s.text (pName);
 	s.f (",\"pfad\":"), s.text (m_Pfad), s.f (",\"nutzer\":"), s.text (m_Ziel.nutzer), s.f (",\"text\":"), s.text (m_Fehler);
-	s.f (",\"filme\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u", m_nFilme, m_bLiest ? (unsigned) m_Leser.gelesen : m_nFilme, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0);
+	s.f (",\"filme\":%u,\"gelesen\":%u,\"fassung\":%u,\"smb1\":%u,\"cifs\":%u", m_nFilme, m_bLiest ? (unsigned) m_Leser.gelesen : m_nFilme, m_nFassung + m_Leser.fassung, m_bAn && m_Smb.alt () ? 1 : 0, m_Ziel.cifs ? 1 : 0);
 	if (!m_bAn)	// Wer schon Musik von der NAS hört, tippt nur noch den Ordner
 	{
 		SmbZiel M;

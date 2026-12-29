@@ -1,8 +1,10 @@
-0.5.46
+0.5.47
 **Neu**
 
-- **Flugzeuge über deinem Haus, mit ADSBExchange.** Das neue Modul „Flugzeuge“ zeigt alles, was im Umkreis von 50 km fliegt, auf einem Radar und als Liste mit Rufzeichen, Typ, Höhe und Tempo. Auf der Startseite ziehen bis zu drei davon über den Himmel deiner Tafflyns.
-- Die Daten kommen kostenlos von adsb.fi oder, mit eigenem Schlüssel, von ADSBExchange (Community API über RapidAPI, 10 Dollar im Monat für 10.000 Abrufe). TafflynOS nimmt höchstens 320 Abrufe am Tag, damit keine Mehrkosten entstehen.
-- Einschalten unter System, Module. Ab Werk ist es aus, denn der Dienst erfährt deinen Ort auf etwa einen Kilometer genau.
+- **Modem-Menü im Funkland neu gestaltet.** Verbindung, Werte und Display deines Funkmodems stehen groß auf einer Bühne, darunter alle Modems im Heimnetz. Am PC passt alles ohne Scrollen.
+- **Jedes Modem im Browser öffnen.** Der Knopf „Öffnen“ in der Liste bringt dich zur Seite des Modems, bei openHop zu dessen Webseite.
+- **Modem-Firmware 1.2.0 mit neuer Oberfläche.** Die Seite des Modems sieht jetzt aus wie TafflynOS. Unter „Gerät“ stehen die technischen Daten zu Hardware, Firmware, Netzwerk und Funk, und dort startest du das Modem neu. TafflynOS spielt die Firmware von selbst auf.
+- **Display hochkant oder quer:** Es hat einen festen Platz, beim Drehen verschiebt sich nichts mehr. Auf der Seite des Modems war es hochkant gestaucht, das ist behoben. Antippen zeigt es dort groß.
+- **Musik und Filme auch von sehr alten NAS wie der Apple Time Capsule.** Lehnt die NAS das Passwort ab, erscheint im NAS-Fenster das Häkchen „Alte CIFS-Anmeldung erlauben“. Dein Passwort ist damit im Heimnetz schlecht geschützt, darum ist es ab Werk aus. Bei einer Ablehnung steht jetzt auch der Code der NAS dabei.
 
-Am PC geprüft, ADSBExchange nur gegen einen nachgebauten Dienst. Mit echtem Schlüssel und auf einem echten Raspberry Pi noch nicht.
+Am PC geprüft, mit nachgebautem Modem und gegen einen Testserver. An einem echten Funkmodem und einer echten Time Capsule noch nicht.

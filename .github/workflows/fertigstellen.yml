@@ -109,11 +109,7 @@ jobs:
           (cd quelle/hardware && zip -qr "$GITHUB_WORKSPACE/release/Tafflyns-Druckdateien-v$VERSION.zip" {gehaeuse,homestation,displaybasis,poststelle,postkasten,speicherbasis,gemeinsam,tafflynos-haus,basis-familie,bruecke-s3,bruecke-sprache,pi-zero-basis}/stl -i '*.stl')
           for f in release/*' '*; do [ -e "$f" ] && mv "$f" "${f// /-}"; done
           python3 -I .github/skripte/pruefen.py release
-          (cd release && sha256sum -- * > SHA256SUMS.txt)
-          python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
-          test -s release/SHA256SUMS.sig
-          # Die Basen lesen höchstens 8192 Byte
-          [ "$(stat -c %s release/SHA256SUMS.txt)" -le 8000 ] || { echo "::error::SHA256SUMS.txt ist zu groß für die Basen"; exit 1; }
+          bash .github/skripte/summen.sh
           ls -l release
       - name: Release anlegen
         id: release

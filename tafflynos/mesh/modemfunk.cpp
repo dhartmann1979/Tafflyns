@@ -131,15 +131,17 @@ void ModemFunk::rahmen(uint8_t c, const uint8_t* p, int n) {
       const uint32_t ab = n >= 8 ? hole(p, 2) : 0;
       if (!holt || n < 8 || ab != holtAb_) break;
       const uint16_t w = static_cast<uint16_t>(hole(p + 2, 2)), h = static_cast<uint16_t>(hole(p + 4, 2));
-      const uint32_t alle = (w + 7u) / 8 * h, l = static_cast<uint32_t>(n - 8);
-      if (!alle || alle > sizeof holt_.d || ab + l > alle || !l || (ab && p[6] != holt_.nr)) { holt = false; break; }  // das Bild hat inzwischen gewechselt: beim nächsten Mal
+      const bool farbe = p[7] & 8;
+      const uint32_t l = static_cast<uint32_t>(n - 8), alle = farbe ? (l < 240 ? ab + l : sizeof holt_.d) : (w + 7u) / 8 * h;  // gepackt endet es mit dem ersten kurzen Stück
+      if (!alle || alle > sizeof holt_.d || ab + l > alle || (!l && (!farbe || !ab)) || (ab && p[6] != holt_.nr)) { holt = false; break; }  // das Bild hat inzwischen gewechselt: beim nächsten Mal
       holt_.w = w, holt_.h = h, holt_.nr = p[6], holt_.art = p[7];
       memcpy(holt_.d + ab, p + 8, l);
       holtAb_ = static_cast<uint16_t>(ab + l);
-      if (holtAb_ == alle) { holt_.mal = schirm_.mal + 1; schirm_ = holt_; holt = false; break; }
+      if (ab + l == alle && (!farbe || l < 240)) { holt_.n = alle; holt_.mal = schirm_.mal + 1; schirm_ = holt_; holt = false; break; }
       uint8_t b[2];
-      lege(b, holtAb_, 2);
-      raus(0xB4, b, 2);
+      // Farbbilder sind bis zu achtmal so groß: vier Stücke zugleich anfordern, sonst dauert es zu lange
+      for (uint32_t k = farbe && ab ? 3 : 0; k < (farbe ? 4u : 1u); ++k) lege(b, holtAb_ + 240 * k, 2), raus(0xB4, b, 2);
+      holtSeit_ = static_cast<uint32_t>(millis());
       break;
     }
     case 0xFE:

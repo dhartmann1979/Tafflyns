@@ -753,7 +753,7 @@ void drehe(uint8_t v) { radio_driver.drehe(v & 3); }
 size_t schirm(uint8_t* z, size_t max) {
   radio_driver.holeSchirm();
   const ModemFunk::Schirm& s = radio_driver.schirm();
-  const size_t n = static_cast<size_t>((s.w + 7) / 8 * s.h);
+  const size_t n = s.n;
   if (!s.mal || !radio_driver.bereit() || n + 5 > max) return 0;
   z[0] = static_cast<uint8_t>(s.w), z[1] = static_cast<uint8_t>(s.w >> 8), z[2] = static_cast<uint8_t>(s.h), z[3] = static_cast<uint8_t>(s.h >> 8), z[4] = s.art;
   memcpy(z + 5, s.d, n);

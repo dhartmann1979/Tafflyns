@@ -219,7 +219,7 @@ const char *CMeshDienst::Erneuern (const char *pIP, unsigned nPort, const char *
 	const unsigned nMax = 4u << 20;
 	u8 *p = new u8[nMax];
 	const char *pFehler = "Die Firmware fehlt auf der SD-Karte.";
-	unsigned n = DateiLesen (ORDNER "/pruefsummen.txt", p, 8192);
+	unsigned n = DateiLesen (ORDNER "/modemsummen.txt", p, 8192);
 	if (n && !*(pFehler = Schicken (0, p, n)))
 	{
 		n = DateiLesen (P, p, nMax);

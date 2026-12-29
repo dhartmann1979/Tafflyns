@@ -4,7 +4,8 @@
 #
 # Der Quellcode ist nicht öffentlich. Er wird zum Bauen mit einem reinen Leseschlüssel geholt (Secret
 # QUELLCODE_SCHLUESSEL) und erscheint weder in Protokollen noch in Artefakten oder Caches. Darum laufen alle
-# Schritte, die ihn anfassen, über .github/skripte/leise.sh, und es gibt absichtlich keinen Cache.
+# Schritte, die ihn anfassen, über .github/skripte/leise.sh, und es gibt absichtlich keinen Cache
+# (Ausnahme: die fertige Firmware der Funkmodems in modems.yml, die ohnehin öffentlich ist).
 #
 # Startet von selbst: Zweimal je Stunde sieht der Ablauf nach, ob im Quellcode eine neue Versionsnummer steht, baut
 # sie und veröffentlicht sie. Ebenso, wenn jemand mit Schreibrecht hier in bauen.txt die nächste Versionsnummer
@@ -206,28 +207,10 @@ jobs:
     name: Funkmodems
     needs: start
     if: needs.start.outputs.bauen == 'ja'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
     permissions: { contents: read }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - name: Quellcode holen
-        env:
-          SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
-          STAND: ${{ needs.start.outputs.commit }}
-        run: bash .github/skripte/quellcode.sh
-      - name: Funkmodems bauen
-        run: |
-          python3 quelle/pi/modem/bauen.py --pruefen || { echo "::error::Die Modem-Firmware braucht eine neue Nummer (pi/modem/bauen.py)"; exit 1; }
-          pip install -q platformio==6.1.18
-          $LEISE "Funkmodems bauen" python3 quelle/pi/modem/bauen.py --release
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: modem
-          path: quelle/build-modem/paket/
-          if-no-files-found: error
-          retention-days: 3
+    uses: ./.github/workflows/modems.yml
+    with: { stand: "${{ needs.start.outputs.commit }}" }
+    secrets: inherit
 
   kern:
     name: Simulator-Kern
@@ -470,11 +453,7 @@ jobs:
           (cd quelle/hardware && zip -qr "$GITHUB_WORKSPACE/release/Tafflyns-Druckdateien-v$VERSION.zip" {gehaeuse,homestation,displaybasis,poststelle,postkasten,speicherbasis,gemeinsam,tafflynos-haus,basis-familie,bruecke-s3,bruecke-sprache,pi-zero-basis}/stl -i '*.stl')
           for f in release/*' '*; do [ -e "$f" ] && mv "$f" "${f// /-}"; done
           python3 -I .github/skripte/pruefen.py release
-          (cd release && sha256sum -- * > SHA256SUMS.txt)
-          python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
-          test -s release/SHA256SUMS.sig
-          # Die Basen lesen höchstens 8192 Byte
-          [ "$(stat -c %s release/SHA256SUMS.txt)" -le 8000 ] || { echo "::error::SHA256SUMS.txt ist zu groß für die Basen"; exit 1; }
+          bash .github/skripte/summen.sh
           ls -l release
       - name: Programmgröße mit dem letzten Release vergleichen
         env:

@@ -318,15 +318,15 @@ boolean CAktualisierung::Pruefen (void)
 	return Einspielen (Neu, v);
 }
 
-boolean CAktualisierung::Summen (const char *pOrt)
+boolean CAktualisierung::Summen (const char *pOrt, const char *pListe)
 {
 	CString Url;
-	Url.Format ("%s/SHA256SUMS.sig", pOrt);
+	Url.Format ("%s/SHA256SUMS%s.sig", pOrt, pListe);
 	if (Holen (Url, 20000) != 200 || m_n < 128) return FALSE;
 	char *Sig = m_Sig;
 	memcpy (Sig, m_p, 128);
 	Sig[128] = 0;
-	Url.Format ("%s/SHA256SUMS.txt", pOrt);
+	Url.Format ("%s/SHA256SUMS%s.txt", pOrt, pListe);
 	if (Holen (Url, 20000) != 200) return FALSE;
 	u8 s[32];
 	Summe (m_p, m_n, s);
@@ -392,6 +392,15 @@ static boolean FuerGeraete (const char *pName)	// aus dem Release der Geräte: a
 {
 	return Gewollt (pName) && !strncmp (pName, "tafflyns-", 9) && Endet (pName, ".bin") && strncmp (pName, "tafflyns-funkbruecke-", 21);
 }
+static boolean Knapp (const char *pName)	// ist die Karte klein oder noch nicht erweitert: Modems nur für die verbreiteten Boards
+{
+	static const char Modem[] = "tafflynmesh-modem-";
+	static const char *const Boards[] = {"heltec-e290-v", "heltec-t190-v", "heltec-v2-v", "heltec-v3-v", "heltec-v4-v", "heltec-ct62-v"};
+	if (!Gewollt (pName)) return FALSE;
+	if (strncmp (pName, Modem, sizeof Modem - 1)) return TRUE;
+	for (const char *b : Boards) if (!strncmp (pName + sizeof Modem - 1, b, strlen (b)) && pName[sizeof Modem - 1 + strlen (b)] <= '9') return TRUE;
+	return FALSE;
+}
 boolean CAktualisierung::VorratHolen (void)
 {
 	static const char Fertig[] = "/fertig.txt";
@@ -402,12 +411,16 @@ boolean CAktualisierung::VorratHolen (void)
 	f_mkdir (VORRAT);
 	f_mkdir (Ordner);
 	if (!Summen (Ort)) return FALSE;
-	// Auf einer noch nicht erweiterten Karte ist wenig Platz
-	if (!Platz ()) Aufraeumen (FALSE);
+	// Alles zusammen sind rund 125 MB, das meiste für die vielen Funkmodems. Auf einer noch nicht erweiterten Karte ist wenig Platz
+	if (!Platz (160)) Aufraeumen (FALSE);
+	const boolean bAlles = Platz (160);
 	if (!Platz ()) TafflynsRaeumen (1);		// was TafflynOS selbst braucht, geht vor
 	if (!Platz ()) Aufraeumen (TRUE);
 	unsigned nDa = 0;
-	const boolean bGut = Laden (Ordner, Ort, Gewollt, &nDa);
+	// Die Modems stehen in eigenen Listen: Basen, Funkbrücken und Modems lesen höchstens 8192 Byte
+	boolean bGut = TRUE;
+	static const char *const Listen[][2] = {{"", "/pruefsummen.txt"}, {"-modems", "/modemsummen.txt"}, {"-modems-usb", "/usbsummen.txt"}};
+	for (const auto &L : Listen) bGut = bGut && (!*L[0] || Summen (Ort, L[0])) && Laden (Ordner, Ort, bAlles ? Gewollt : Knapp, &nDa, L[1]);
 	CLogger::Get ()->Write (Von, bGut ? LogNotice : LogWarning, bGut ? "Vorrat zu dieser Fassung: %u Dateien" : "Vorrat noch nicht vollstaendig, %u Dateien da", nDa);
 	if (bGut) DateiSchreiben (F, "ja\n", 3);
 	return bGut;
@@ -455,13 +468,32 @@ boolean CAktualisierung::TafflynsHolen (void)
 	if (bGut) DateiSchreiben (F, "ja\n", 3), TafflynsRaeumen (2);
 	return bGut;
 }
+// Die Firmware der Funkmodems ändert sich selten: Dieselbe Datei liegt oft schon bei einer anderen Fassung, dann muss sie nicht aus dem Netz
+boolean CAktualisierung::VonFrueher (const char *pName, const char *pOrdner, const u8 *pSoll)
+{
+	unsigned v[32];
+	const unsigned n = Fassungen (v, 32);
+	for (unsigned i = 0; i < n; i++)
+	{
+		CString Nummer, P (VORRAT "/");
+		VersionText (&Nummer, v[i]);
+		P.Append (Nummer);
+		if (!strcmp (P, pOrdner)) continue;
+		P.Append ("/"), P.Append (pName);
+		u8 s[32];
+		m_n = DateiLesen (P, m_p, m_nMax);
+		if (m_n) Summe (m_p, m_n, s);
+		if (m_n && !memcmp (s, pSoll, 32)) return TRUE;
+	}
+	return FALSE;
+}
 // Alles aus den geprüften Prüfsummen in m_p, was gewollt ist
-boolean CAktualisierung::Laden (const char *pOrdner, const char *pOrt, boolean (*Will) (const char *), unsigned *pDa)
+boolean CAktualisierung::Laden (const char *pOrdner, const char *pOrt, boolean (*Will) (const char *), unsigned *pDa, const char *pName)
 {
 	const unsigned nText = m_n;
 	{	// Funkmodems prüfen die Unterschrift noch einmal selbst
 		CString P (pOrdner);
-		P.Append ("/pruefsummen.txt");
+		P.Append (pName);
 		m_p[m_n] = 0;
 		memcpy (m_p + m_n, m_Sig, 128);
 		DateiSchreiben (P, m_p, m_n + 128);
@@ -483,7 +515,8 @@ boolean CAktualisierung::Laden (const char *pOrdner, const char *pOrt, boolean (
 		if (m_n) Summe (m_p, m_n, s);
 		if (!m_n || memcmp (s, Soll, 32))
 		{
-			bGut = Holen (Url, 900000) == 200;
+			bGut = !strncmp (z + 66, "tafflynmesh-", 12) && VonFrueher (z + 66, pOrdner, Soll);
+			if (!bGut) bGut = Holen (Url, 900000) == 200;
 			if (bGut) Summe (m_p, m_n, s), bGut = !memcmp (s, Soll, 32) && DateiSchreiben (Pfad, m_p, m_n);
 		}
 		static const char *const Welt[] = {"welt.html", "himmel.js", "figuren.wasm", "kapsel.js"};

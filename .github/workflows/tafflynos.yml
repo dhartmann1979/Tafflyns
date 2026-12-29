@@ -21,8 +21,35 @@ defaults:
     shell: bash
 
 jobs:
+  auftrag:
+    name: Auftrag lesen
+    if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read }
+    outputs:
+      stand: ${{ steps.a.outputs.stand }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: a
+        run: |
+          read -r version stand < tafflynos.txt || true
+          [[ "$stand" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Commit ist ungültig"; exit 1; }
+          echo "stand=$stand" >> "$GITHUB_OUTPUT"
+
+  # Alle Boards aus pi/modem/bauen.py, unverändert aus dem Zwischenspeicher
+  modem:
+    name: Funkmodems
+    needs: auftrag
+    permissions: { contents: read }
+    uses: ./.github/workflows/modems.yml
+    with: { stand: "${{ needs.auftrag.outputs.stand }}" }
+    secrets: inherit
+
   bauen:
     name: TafflynOS und Funkbrücke
+    needs: modem
     if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -81,10 +108,8 @@ jobs:
           grep -qxF "$oeffentlich" quelle/firmware/components/tafflyn_release/update_schluessel.txt && grep -qF "$oeffentlich" quelle/pi/aktualisieren.cpp \
             || { echo "::error::Der Schlüssel für die Unterschrift passt nicht zum Quelltext"; exit 1; }
           $LEISE "Funkbrücke bauen" python3 quelle/firmware/tools/bauen.py funkbruecke --paket build-firmware/paket
-      - name: Funkmodems bauen
-        run: |
-          pip install -q platformio==6.1.18
-          $LEISE "Funkmodems bauen" python3 quelle/pi/modem/bauen.py --release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: modem, path: modem }
       - name: Zusammenlegen, prüfen und unterschreiben
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
@@ -98,12 +123,10 @@ jobs:
             cp "quelle/build-pi/TafflynOS-BananaPi-M2-Zero-v$VERSION.img.xz" "quelle/build-pi/TafflynOS-OrangePi-Zero-2-v$VERSION.img.xz" release/
           fi
           cp quelle/build-firmware/paket/tafflyns-funkbruecke-*.bin release/
-          cp quelle/build-modem/paket/tafflynmesh-modem-* release/
+          cp modem/tafflynmesh-modem-* release/
           for f in welt.html himmel.js figuren.wasm kapsel.js; do cp "quelle/pi/karte/welt/$f" "release/TafflynOS-v$VERSION-$f"; done
           python3 -I .github/skripte/pruefen.py release
-          (cd release && sha256sum -- * > SHA256SUMS.txt)
-          python3 quelle/tools/update_signatur.py unterschreiben release/SHA256SUMS.txt
-          test -s release/SHA256SUMS.sig
+          bash .github/skripte/summen.sh
           ls -l release
       # Vorabversion, damit „releases/latest“ bei der Firmware der Tafflyns bleibt
       - name: Veröffentlichen
@@ -118,10 +141,10 @@ jobs:
             "- \`TafflynOS-v$VERSION.img.xz\`: ganze SD-Karte, für den ersten Start. Mit dem Raspberry Pi Imager aufspielen („Eigenes Image“)." \
             "- \`TafflynOS-BananaPi-M2-Zero-v$VERSION.img.xz\` und \`TafflynOS-OrangePi-Zero-2-v$VERSION.img.xz\`: dasselbe für diese beiden, noch nicht auf echten Geräten geprüft. Der Orange Pi braucht ein Netzwerkkabel. Darunter liegt ein kleiner Linux-Kern, Quellen und Stände stehen in Lizenzen.txt auf der Karte." \
             "- \`tafflyns-funkbruecke-…-v$VERSION.bin\`: Funkbrücke für leere ESP32, ab Adresse 0x0." \
-            "- \`tafflynmesh-modem-….bin\`: Firmware für Funkmodems, ab Adresse 0x0. Baut auf [MeshCore](https://github.com/meshcore-dev/MeshCore) auf (MIT-Lizenz)." \
+            "- \`tafflynmesh-modem-….bin\`: Firmware für Funkmodems, je Board eine, ab Adresse 0x0. Modems im Heimnetz bekommen sie von selbst. Baut auf [MeshCore](https://github.com/meshcore-dev/MeshCore) auf (MIT-Lizenz)." \
             "- \`…-welt.html\`, \`…-himmel.js\`, \`…-figuren.wasm\` und \`…-kapsel.js\`: Tafflyns Welt, eigenes Werk, alle Rechte vorbehalten. Holt sich TafflynOS selbst." \
             "- \`…-update.bin\` und \`…-kernel….img\`: holen sich die Geräte selbst." \
-            "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." "" \
+            "- \`SHA256SUMS….txt\` und \`….sig\`: Prüfsummen und Unterschriften, die der Funkmodems in eigenen Listen." "" \
             "Quelltext von TafflynOS: [tafflynos/](https://github.com/$GITHUB_REPOSITORY/tree/tafflynos-v$VERSION/tafflynos), GNU GPL 3 oder später." > text.md
           # Ohne --target zeigt der Tag auf main: Hat sich ein Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab
           gh release create "tafflynos-v$VERSION" release/* -R "$GITHUB_REPOSITORY" --draft --prerelease --latest=false --title "TafflynOS $VERSION" --notes-file text.md

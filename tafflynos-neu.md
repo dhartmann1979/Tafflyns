@@ -1,9 +1,10 @@
-0.5.52
+0.5.53
 **Neu**
 
-- **Tafflyns Welt sieht aus wie gemalt.** Fell, Schuppen, Häuser und Wiesen haben Pinselstriche und viel mehr Einzelheiten: dicke Grashalme, Wege aus Erde und Steinplatten, Schindeldächer, Efeu, Pilze und einzelne rosa Bäume.
-- **Du wählst das Aussehen:** unter System, Tafflyns Welt zwischen „Gemalt“ und „Tafflyns Original“. Das gilt für alle Geräte, eine offene Welt wechselt von selbst.
-- **Ausnahme für ein Gerät:** In der Welt oben rechts unter „Aussehen“ kann jedes Handy und jeder Computer etwas anderes wählen.
-- Wird die Welt auf einem Gerät zu langsam, nimmt sie von selbst weniger Einzelheiten.
+- **Die Displays der Funkmodems sehen aus wie TafflynOS:** neues Logo, dein Stationsname, Nachbarn und Pakete, dazu ein Systemmonitor mit Kurven. Was zu sehen ist, richtet sich nach Größe und Ausrichtung des Displays.
+- **Live:** Farbdisplays und OLED laufen jede Sekunde, E-Ink zeigt neue Zahlen alle zwei Minuten.
+- **Farbig im Funkland:** Die Vorschau dort und auf der Seite des Modems zeigt das Display jetzt in Farbe und voller Auflösung.
+- **Firmware für 52 Boards** statt bisher sechs: alle Boards von MeshCore mit WLAN. Die Liste steht im Handbuch.
+- Die Modem-Firmware 1.3.0 holen sich Modems im Heimnetz von selbst, wenn „Von selbst aktualisieren“ an ist. TafflynOS lädt dafür einmal rund 115 MB auf die SD-Karte. Auf einer kleinen oder noch nicht erweiterten Karte sind es nur die Modems von Heltec.
 
-Im Browser und im nachgebauten Raspberry Pi geprüft, an einem echten noch nicht.
+Am PC geprüft, auf echten Modems noch nicht.

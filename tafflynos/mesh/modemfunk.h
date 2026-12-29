@@ -15,7 +15,7 @@ class ModemFunk : public mesh::Radio {
   void anzeige(const uint8_t* d, int n);  // eigene Displaybefehle, fremde Modems lehnen sie ab
   void drehe(uint8_t viertel) { if (bereit() && anzeige_) raus(0xB2, &viertel, 1); }
   // Vorschau: holeSchirm() stößt das Abholen an, das fertige Bild steht danach in schirm()
-  struct Schirm { uint16_t w = 0, h = 0; uint8_t nr = 0, art = 0; uint32_t mal = 0; uint8_t d[5000]; };
+  struct Schirm { uint16_t w = 0, h = 0; uint8_t nr = 0, art = 0; uint32_t mal = 0, n = 0; uint8_t d[60000]; };  // art Bit 3: in Farbe, gepackt wie in modem/quelle/vorschau.h
   void holeSchirm();
   const Schirm& schirm() const { return schirm_; }
   bool bereit() const { return stand_ == Stand::Bereit; }

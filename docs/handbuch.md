@@ -1316,10 +1316,10 @@ Ab 1.24.0 sind Farben, Zeichen, Knöpfe und das Menü am Handy dieselben wie in 
 
 - **Die Bühne** zeigt alle deine Tafflyns unter dem Himmel, der gerade draußen ist, dazu Uhrzeit, Wetter und wann die Sonne auf- und untergeht.
 - **Darunter hat jedes Tafflyn seine Karte:** groß sein Display mit dem, was es gerade tut, dazu sein letzter Gedanke oder was ihm fehlt, sein Akku und wie nah es ist. Der grüne Punkt heißt: Es ist in Reichweite. Tipp auf das Display, dann öffnet sich die [Fernbedienung](#fernbedienung-am-runden-display). Das geht, sobald [Basis und Tafflyn sich kennen](#tafflyn-und-basis-bekannt-machen).
-- **Himmel, Zeitung und Flugzeuge** stehen in Kürze ganz unten auf der Seite.
+- **Himmel, Zeitung und Flugzeuge** haben ihre eigenen Seiten im Menü. Bis 1.25.0 standen sie in Kürze auch hier. Amtliche Warnungen findest du unter **Zeitung**.
 - **Die schmale Leiste am unteren Rand** gibt es auf jeder Seite. Links stehen vier Werte der Basis in kleinen Displays: Prozessor, Temperatur, freier Speicher und Funkpakete. Ihre Kurven laufen live mit und zeigen die letzte Minute, rund drei Sekunden versetzt. Steht dort **–**, antwortet die Basis gerade nicht. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
-Diese Anordnung gibt es ab Version 1.17.0.
+Die Aufteilung gibt es ab Version 1.17.0. **Ab 1.25.1 ordnen sich die Kästen selbst:** Sie richten sich danach, wie groß dein Fenster ist und wie viele Tafflyns da sind. Ein oder zwei Tafflyns bekommen große Displays, bei vielen rücken sie enger zusammen. Reicht der Platz nicht, scrollst du nach unten. Auch auf Seiten wie **Post** oder **Module** verteilen sich die Kästen auf die ganze Breite.
 
 <img src="bilder/webinterface/start-handy.png" width="260" alt="Startseite am Handy"> <img src="bilder/webinterface/start-hell.png" width="560" alt="Startseite in hellen Farben">
 

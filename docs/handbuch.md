@@ -2209,7 +2209,6 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 | Lange tippen oder eine Taste drücken | Menü öffnen |
 | Im Menü Taste 1 und Taste 2 | nächster Punkt und auswählen |
 | Eine Taste 3 Sekunden halten | Bluetooth-Seite an und aus |
-| Taste 8 Sekunden halten | Neustart |
 
 ![Statistik und Einstellungen](bilder/kapsel/badge-2.png)
 ![Neustarten, Ausschalten und Akku-Warnung](bilder/kapsel/badge-7.png)
@@ -2242,7 +2241,7 @@ Steckt es am Ladekabel, bleibt der Bildschirm gedimmt an und zeigt den Ladestand
 
 Startet das Badge dreimal nicht richtig, zeigt es ein Tafflyn mit orangem Ring und wartet auf Firmware. Eine Taste kurz drücken startet es normal.
 
-**Von TafflynOS aus (ab 0.5.61):** Das Tafflyn auf dem Badge steht auf der Startseite bei allen anderen. Tippe es an, dann siehst du seine Werte und kannst es füttern, waschen, streicheln und mit ihm spielen. Dafür verbindest du das Badge einmal: Leg es neben die Funkbrücke (ESP32-S3 oder rundes C6), am besten ans Ladekabel, und drück unter **System → Badges** auf **Badge suchen**. Dort gibst du ihm auch einen Namen, stellst Bildschirm, Helligkeit und Ton ein und spielst Firmware auf.
+**Von TafflynOS aus (ab 0.5.61):** Das Tafflyn auf dem Badge steht auf der Startseite bei allen anderen. Tippe es an, dann siehst du seine Werte und kannst es füttern, waschen, streicheln und mit ihm spielen. Dafür verbindest du das Badge einmal: Leg es neben die Basis, am besten ans Ladekabel, und drück unter **System → Badges** auf **Badge suchen**. Dort gibst du ihm auch einen Namen, stellst Bildschirm, Helligkeit und Ton ein und spielst Firmware auf.
 
 ![Startseite, rechts das Tafflyn auf dem Badge](bilder/tafflynos/badge.png)
 
@@ -2253,7 +2252,8 @@ Ruht das Badge ohne Ladekabel, zeigt die Basis seinen letzten Stand und wie alt 
 - **Firmware aufspielen** braucht einmal den Schlüssel: Wähle unter **System → Badges** deine Test-App (`Tafflyns-Badge-Test-….apk`) aus. Der Schlüssel bleibt danach auf der SD-Karte deiner Basis.
 - **Auf der Startseite** steht es ab Badge-Firmware 3.3.
 - **Neustarten & Ausschalten** geht unter **System → Badges** ab Badge-Firmware 3.3. Wieder einschalten kannst du es nur mit der Taste am Badge.
-- Solange Bluetooth läuft, kann die Funkbrücke deine Tafflyns schlechter hören. Schließt du die Seite, endet es nach etwa 20 Sekunden, außer beim Aufspielen.
+- Ab TafflynOS 0.5.64 funkt der Raspberry Pi oder Banana Pi **mit seinem eigenen Bluetooth**. Leg das Badge also neben ihn, nicht neben die Funkbrücke. Der Orange Pi Zero 2 kann es ab 0.5.65, auch am Netzwerkkabel. Auf einer echten Platine ist das noch nicht geprüft.
+- Schließt du die Seite, endet Bluetooth nach etwa 20 Sekunden, außer beim Aufspielen.
 
 ![Badges in den Einstellungen](bilder/tafflynos/badge-einstellungen.png)
 
@@ -2505,7 +2505,7 @@ Das ESP32-C6-LCD-1.28 zeigt auf seinem runden Display Himmel, Uhrzeit, wer da is
 - Hängt der Pi am Netzwerkkabel, kennt er dein WLAN nicht. Dann fragt die Seite nach Name und Passwort.
 - Dein WLAN-Passwort geht dabei kurz über das offene WLAN der Brücke, genau wie beim Einrichten mit dem Handy.
 - Findet TafflynOS nichts, hatte die Brücke schon ein WLAN. Halte an ihr **BOOT** fünf Sekunden und drück noch einmal auf den Knopf.
-- Der Orange Pi kann das nicht. Verbinde dort dein Handy mit **Tafflyns-Bruecke** und wähle dein WLAN, wie oben beim Pi.
+- Der Orange Pi kann das noch nicht. Verbinde dort dein Handy mit **Tafflyns-Bruecke** und wähle dein WLAN, wie oben beim Pi.
 
 ![Brücke gefunden und Zahl vergleichen](bilder/tafflynos/koppeln.png)
 
@@ -2727,7 +2727,15 @@ Einen Befehl bekommt immer zuerst Home Assistant. Erst wenn es nichts damit anfa
 
 **Updates** kommen von selbst. Der Pi sieht zu jeder vollen Stunde nach und prüft die Unterschrift. Die neue Fassung läuft erst zur Probe, klappt sie nicht, kommt die alte zurück. Auch Funkbrücke und Funkmodem holen sich ihre Firmware. Weitere Funkmodems im Heimnetz bekommen sie ebenfalls, wenn sie gerade frei sind und kein Token verlangen. Der LoRa-Funk ist dabei etwa eine Minute weg. Ein Tafflyn fragt dich vorher, oder du drückst hier **Update**. Das Laden und Funken übernimmt dann die Funkbrücke, der Pi zeigt nur den Fortschritt. Bleibt die Brücke am Strom, geht es auch weiter, wenn der Pi neu startet. Wer selbst entscheiden will, schaltet **Von selbst aktualisieren** aus.
 
-**Firmware-Archiv:** Unter **System**, **Updates** siehst du, welche Firmware auf der SD-Karte liegt: für Funkbrücke und Funkmodem, für alle Tafflyn-Geräte und für TafflynOS Mini. Die Basis holt sie von selbst und prüft jede Datei. Für die Geräte sieht sie alle sechs Stunden nach und bei **Jetzt nachsehen**. Dafür braucht die Karte rund 140 MB. Ist sie dafür zu klein, bleibt nur das, was TafflynOS selbst braucht.
+**Deine Geräte:** Unter **System**, **Updates** steht jedes Gerät, das seine Firmware von der Basis bekommt: die Basis selbst, Funkbrücke, TafflynOS Mini, Tafflyns, Funkmodems, Matrix-Uhr und Badge. Es ist gleich, ob es sie über Internet, WLAN, ESP-NOW oder Bluetooth holt, der Weg steht dabei. Du siehst die laufende Fassung, was bereitliegt, und Messwerte wie Akku, Auslastung, Temperatur, freien Arbeitsspeicher und Empfang. Bekommt ein Gerät gerade Firmware, rückt es nach oben und zeigt einen Ladebalken. Auf Geräten, die du anstoßen kannst, steht **Jetzt aktualisieren**.
+
+![Liste aller Geräte mit Fassung, Messwerten und Ladebalken](bilder/tafflynos/updates-liste.png)
+
+- Nicht jedes Gerät misst alles. Was es nicht kennt, fehlt in seiner Zeile.
+- Die Werte der Tafflyns holt die Basis nur, solange die Seite offen ist, eins nach dem anderen. Bis alle da sind, dauert es ein paar Minuten.
+- Messwerte von TafflynOS Mini und Matrix-Uhr brauchen dort Tafflyns 1.29.0 oder neuer, der Ladebalken der Funkbrücke braucht dort TafflynOS 0.5.65.
+
+**Firmware-Archiv:** Darunter siehst du, welche Firmware auf der SD-Karte liegt, für jede Geräteart die **aktuelle Fassung und die Vorversion**. Die Basis holt sie von selbst und prüft jede Datei, auf einer neuen Karte auch die Vorversion. Für die Geräte sieht sie alle sechs Stunden nach und bei **Jetzt nachsehen**. Die Vorversion lädt sie nur nach, wenn **Von selbst aktualisieren** an ist und auf der Karte reichlich Platz bleibt, rund 350 MB. Auf einer kleineren Karte bleibt es bei dem, was TafflynOS selbst braucht.
 
 ![Firmware für alle Geräte auf der SD-Karte](bilder/tafflynos/updates-archiv.png)
 

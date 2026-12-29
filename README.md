@@ -25,6 +25,7 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 | **Tafflyns-App für Android** | Ab Android 10: dein Tafflyn zieht aufs Handy und wieder zurück. Dateiname: `Tafflyns.apk`. Hast du schon eine ältere Version, installiere sie einmal von Hand darüber, ohne die alte zu löschen |
 | **Tafflyn auf der Uhr** | Redmi Watch 6: `Tafflyn-Uhr-v….rpk`, [so geht es](docs/handbuch.md#auf-der-uhr) |
 | **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Die Tafflyns-App lädt die richtige von selbst |
+| **Firmware für Funkmodems** | `tafflynmesh-modem-….bin` für sechs Heltec-Boards, in jedem Release. TafflynOS hält deine Modems damit von selbst aktuell |
 | **Druckdateien** | `Tafflyns-Druckdateien-v….zip`: alle Gehäuse als STL |
 | **[TafflynOS](https://github.com/dhartmann1979/Tafflyns/tree/main/tafflynos)** | Die Basis auf dem Raspberry Pi, mit eigenen Releases (`tafflynos-v…`): Abbild für die SD-Karte und Firmware der Funkbrücke. [So richtest du sie ein](docs/handbuch.md#22-tafflynos-die-basis-auf-dem-raspberry-pi). Freie Software |
 | **[Plugin für openHop](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin)** | Vorschau: bringt die Post der Tafflyns über LoRa zu Freunden, mit einer Basis ab 1.1.0. Eigenes Release, [Anleitung und Download](https://github.com/dhartmann1979/Tafflyns/tree/main/openhop-plugin#installieren) |

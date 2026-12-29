@@ -207,7 +207,7 @@ Ab Version 1.10.0 siehst du dein Tafflyn in der App als echten Körper mit Fell,
 
 Ab Version 1.11.0 gilt das auch für das runde Gerät, das T-Deck und das T-Embed. Nach dem Einschalten siehst du dort erst kurz die gezeichnete Fassung, bis der Körper fertig gerechnet ist. Auf allen anderen Boards bleiben die Tafflyns gezeichnet. Stürzt das Gerät zweimal ab, zeigt es von selbst wieder die gezeichnete Fassung, bis du es ganz ausschaltest.
 
-Ab Version 1.18.0 sind auch die **Eier** räumlich, überall dort, wo die Tafflyns es sind. Die Schale zeigt, was darin steckt: Schuppen, Fell, Kristall oder Glut. Das Ei wendet sich langsam hin und her, so siehst du mehr vom Muster. Kurz vor dem Schlupf bekommt es Risse, erst einen, dann mehr, und zuletzt leuchtet es golden heraus.
+Ab Version 1.18.0 sind auch die **Eier** räumlich, überall dort, wo die Tafflyns es sind, in TafflynOS ab 0.5.48. Die Schale zeigt, was darin steckt: Schuppen, Fell, Kristall oder Glut. Das Ei wendet sich langsam hin und her, so siehst du mehr vom Muster. Kurz vor dem Schlupf bekommt es Risse, erst einen, dann mehr, und zuletzt leuchtet es golden heraus.
 
 Ab Version 1.16.0 sind auf diesen drei Geräten auch die kleinen Ansichten räumlich und bewegt: Freunde-Radar, Freundesliste, Sammelkarten, Karte, Tagebuch und Menü. Alle Wesen haben weichere Kanten. Fasst du das Gerät eine halbe Minute nicht an, stehen die Kleinen auf ruhigen Seiten fast still, das spart Akku. Sind sehr viele Freunde da, bleiben einige gezeichnet, je nach freiem Speicher.
 
@@ -2429,7 +2429,7 @@ Einen Befehl bekommt immer zuerst Home Assistant. Erst wenn es nichts damit anfa
 
 ![Seite Updates mit allen Geräten](bilder/tafflynos/updates.png)
 
-**Updates** kommen von selbst. Der Pi sieht zu jeder vollen Stunde nach und prüft die Unterschrift. Die neue Fassung läuft erst zur Probe, klappt sie nicht, kommt die alte zurück. Auch Funkbrücke und Funkmodem holen sich ihre Firmware. Ein Tafflyn fragt dich vorher, oder du drückst hier **Update**. Das Laden und Funken übernimmt dann die Funkbrücke, der Pi zeigt nur den Fortschritt. Bleibt die Brücke am Strom, geht es auch weiter, wenn der Pi neu startet. Wer selbst entscheiden will, schaltet **Von selbst aktualisieren** aus.
+**Updates** kommen von selbst. Der Pi sieht zu jeder vollen Stunde nach und prüft die Unterschrift. Die neue Fassung läuft erst zur Probe, klappt sie nicht, kommt die alte zurück. Auch Funkbrücke und Funkmodem holen sich ihre Firmware. Weitere Funkmodems im Heimnetz bekommen sie ebenfalls, wenn sie gerade frei sind und kein Token verlangen. Der LoRa-Funk ist dabei etwa eine Minute weg. Ein Tafflyn fragt dich vorher, oder du drückst hier **Update**. Das Laden und Funken übernimmt dann die Funkbrücke, der Pi zeigt nur den Fortschritt. Bleibt die Brücke am Strom, geht es auch weiter, wenn der Pi neu startet. Wer selbst entscheiden will, schaltet **Von selbst aktualisieren** aus.
 
 **Aufräumen:** Auf der SD-Karte bleiben immer nur die laufende Fassung und die Vorversion. Ältere Firmware verschwindet nach jedem Update von selbst. Liegt noch etwas Altes da, räumst du es unter **System**, **SD-Karte** mit **Jetzt aufräumen** weg. Tafflyns, Sicherungen und Musik bleiben davon unberührt.
 

@@ -2084,7 +2084,7 @@ Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie
 1. Installiere **Notify for Xiaomi** aus dem Play Store und verbinde die Uhr damit. Mi Fitness darf nicht gleichzeitig verbunden sein: Beende es und nimm ihm in Android die Erlaubnis „Geräte in der Nähe“, oder deinstalliere es. Entkopple die Uhr dort **nicht** vorher.
 2. Lade aus demselben Release `Tafflyns.apk` und `Tafflyn-Uhr-v….rpk`.
 3. Wähle in Notify **Device → Third party app** und die `.rpk`-Datei. Lass die Uhr dabei am Handy.
-4. Öffne in der Tafflyns-App auf dem Handy **Einstellungen → Uhr → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
+4. Öffne in der Tafflyns-App auf dem Handy **Einstellungen → Uhr & Badges → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
 5. Öffne **Tafflyn** auf der Uhr.
 
 **Neue Version auf die Uhr bringen.** Die Tafflyns-App meldet sich, wenn es eine neue Uhren-App gibt. Tippe auf der Seite „Uhr“ auf **Laden und installieren**. Dann geht Notify auf, dort bestätigst du die Installation. Öffnet Notify die Datei nicht, liegt sie in Downloads/Tafflyns: in Notify **Device → Third party app** wählen. Öffne danach „Tafflyn“ auf der Uhr, dann zeigt die App die neue Version an.
@@ -2113,7 +2113,7 @@ Ein Auftrag wie Füttern braucht bis gut eine Minute, weil das Tafflyn nur ab un
 
 Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, **Tafflyns**, **Zusammen** und **Verbindung**. Nach rechts wischen schließt die App.
 
-**Was es von dir wissen darf:** Unter **Einstellungen → Uhr** gibst du einzeln frei, was dein Tafflyn mitbekommt. Am Anfang ist alles aus.
+**Was es von dir wissen darf:** Unter **Einstellungen → Uhr & Badges** gibst du einzeln frei, was dein Tafflyn mitbekommt. Am Anfang ist alles aus.
 
 | Freigabe | Was passiert |
 |---|---|
@@ -2123,6 +2123,41 @@ Wische hoch und runter: **Zuhause** (antippen heißt streicheln), **Pflegen**, *
 | Training | Nach deinem Training macht es selbst Sport |
 
 Schritte, Puls und Training brauchen **Android 14** und kommen aus **Health Connect**. Notify gibt sie dorthin weiter, sobald du in Notify den Abgleich mit Health Connect einrichtest. Es braucht dafür die Zusatz-App **Simple Health**, der Abgleich kann in Notify etwas kosten. Neue Werte können etwas dauern. Deine Werte bleiben auf Handy und Uhr, und **Alle Uhrdaten löschen** entfernt sie wieder.
+
+### Rundes Badge
+
+<img src="bilder/handy/uhr-badges.png" width="240" align="right">
+
+Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte) lebt ein eigenes Tafflyn. Du brütest dort ein Ei aus, fütterst, spielst und pflegst. Es läuft immer in echter Zeit. Ein Tafflyn vom Handy oder von einem Gerät kann noch nicht aufs Badge umziehen.
+
+> **Ehrlicher Stand:** Frühere Fassungen der Firmware liefen auf einem echten Badge, Fassung 2.3 ist nur am PC geprüft. Wie lange der Akku hält, ist noch nicht gemessen.
+
+> **Wer die Firmware bekommt:** Sie liegt jedem Release verschlüsselt bei (`Tafflyns-Badge-BG02-v….tbf`). Öffnen kann sie nur eine Tafflyns-App, die den Schlüssel schon hat. Öffentlich gibt es ihn nicht. In der Firmware stecken Bibliotheken des Chipherstellers JieLi (Zhuhai Jieli Technology). Die Rechte daran liegen bei JieLi, unsere Nutzungsbedingungen gelten dafür nicht.
+
+<br clear="right">
+
+![Zu Hause, Menü, Füttern, Spielen und Pflegen auf dem Badge](bilder/kapsel/badge-1.png)
+
+| So geht es | |
+|---|---|
+| Tippen oder streichen | streicheln, beim Ei wärmen |
+| Lange tippen oder eine Taste drücken | Menü öffnen |
+| Im Menü Taste 1 und Taste 2 | nächster Punkt und auswählen |
+| Eine Taste 3 Sekunden halten | Bluetooth-Seite an und aus |
+| Taste 8 Sekunden halten | Neustart |
+
+![Statistik und Einstellungen](bilder/kapsel/badge-2.png)
+![Neues Ei, Wärmen und Schlüpfen](bilder/kapsel/badge-3.png)
+
+Steckt es am Ladekabel, bleibt der Bildschirm gedimmt an und zeigt den Ladestand. Antippen weckt es. Schlüpft oder wächst dein Tafflyn in dieser Zeit, siehst du den Film nach dem Antippen.
+
+**Mit dem Handy verbinden:** Öffne in der Handy-App (Android) **Einstellungen → Uhr & Badges → Badge verbinden**. Tippe das Badge an, damit sein Bildschirm leuchtet, dann in der App auf **Badge suchen**. Die App stellt die Uhr von selbst. Wie lange der Bildschirm an bleibt, Helligkeit und Ton stellst du dort ein, es gilt sofort.
+
+![Suchen, einstellen, aktualisieren und zum ersten Mal aufspielen](bilder/kapsel/badge-app.png)
+
+**Firmware aufspielen:** Das Badge vorher ganz laden, in SuperBand trennen und aus den Bluetooth-Einstellungen des Handys entfernen. Dann **Aufspielen** oder **Aktualisieren** antippen. Lass die App offen und das Badge daneben liegen, es startet zwischendurch neu. Zur Firmware des Herstellers gibt es keinen Weg zurück, und geht etwas schief, kann das Badge kaputt sein. Probier es zuerst nur mit einem. Bricht es ab, such das Badge neu und spiel noch einmal auf.
+
+Startet das Badge dreimal nicht richtig, zeigt es ein Tafflyn mit orangem Ring und wartet auf Firmware. Eine Taste kurz drücken startet es normal.
 
 ### Updates der App
 
@@ -2417,6 +2452,7 @@ Auf einer neuen Karte ist jedes Modul aus. Du entscheidest unter **System**, **M
 | Modul | Was es bringt | Mehr dazu |
 |---|---|---|
 | **Wetter** | jetzt, heute und die nächsten Tage, auch auf der Startseite | [auf den Tafflyns](#wetter-sonne-und-mond-auf-den-tafflyns) |
+| **Nachschlagen** | Rezepte, Musik, Hobbys und Wissen für deine Tafflyns | [Nachgeschlagen](#die-seite-tafflyns-auf-dem-raspberry-pi) |
 | **Zeitung**, **Himmel** | Schlagzeilen, Polarlicht und Satelliten in Tafflyns Welt | [Tafflyns Welt](#tafflyns-welt-auf-dem-raspberry-pi) |
 | **Flugzeuge** | wer gerade über dein Haus fliegt | [Flugzeuge](#flugzeuge-mit-tafflynos) |
 | **Musik**, **Kino** | eigene Seiten im Menü | [Musikanlage](#musikanlage-auf-dem-raspberry-pi), [Kino](#kino-auf-dem-raspberry-pi) |
@@ -2897,9 +2933,41 @@ Der D1 mini hat keinen brauchbaren Temperaturfühler, dort fehlt diese Kurve. Ze
 
 > Im Emulator mit einer nachgebauten Brücke geprüft, an echten Geräten noch nicht.
 
+### Die Seite Tafflyns auf dem Raspberry Pi
+
+Ab TafflynOS 0.5.59 gibt es im Menü den Punkt **Tafflyns**. Dort findest du Tagebuch, Lernkurve, Üben, Spielen und alles Nachgeschlagene, dazu den [Stammbaum](#stammbaum-auf-dem-raspberry-pi). Oben wählst du aus, um wen es geht. Die Tafflyns auf den Bildern sind erfunden.
+
+![Tagebuch von Mira mit Gedanken und ihrem Ursprung](bilder/tafflyns-seite/tagebuch.png)
+
+**Tagebuch und Lernkurve:** Legt sich ein Tafflyn schlafen, holt deine Basis das Blatt des Tages über die Funkbrücke und bewahrt es auf, bis zu 90 Tage je Tafflyn. Du kannst also auch lesen, wenn es schläft oder unterwegs ist. Was die Seiten zeigen, steht unter [Tagebuch](#8-tagebuch-gedächtnis).
+
+1. Fehlt ein Blatt, öffne **Blätter holen und speichern** und drück auf **Fehlende Blätter holen**.
+2. Lass das Tafflyn eingeschaltet und in der Nähe. Es hört nur etwa einmal in der Minute zu, viele Blätter dauern darum eine Weile.
+
+![Üben: Wörter und Künste](bilder/tafflyns-seite/ueben.png)
+
+**Üben und Spielen:** Hier geht dasselbe wie in der App, nur über Funk: Kunststücke rufen, Wörter lernen und Partien spielen. Die erste Antwort kann gut eine Minute dauern, danach geht es schnell. Dein Tafflyn muss dafür wach sein.
+
+![Vier in Reihe gegen Mira](bilder/tafflyns-seite/partie.png)
+
+**Nachgeschlagen:** Etwa alle zwei Stunden sucht deine Basis etwas heraus, worauf ein Tafflyn neugierig ist: Rezepte aus dem Kochbuch von Wikibooks, Musik, Hobbys, Nachrichten und Wissen aus Wikipedia. Es liest dir den Text beim Zeitunglesen vor. Auf der Seite stehen die letzten zwölf Funde mit Link zur Quelle.
+
+![Nachgeschlagene Texte mit Quelle](bilder/tafflyns-seite/nachgeschlagen.png)
+
+1. Ab Werk ist das aus. Öffne **Tafflyns**, **Nachgeschlagen** und drück auf **Einschalten**. Oder schalte unter **System**, **Module** das Modul **Nachschlagen** ein.
+2. Mit **Etwas für … suchen** geht es sofort, wenn das Tafflyn wach und in der Nähe ist.
+
+Sind auch **Zeitung** und **Wetter** an, kommen Nachrichten aus deinen Zeitungen und der Wetterbericht für deinen Ort dazu. Wikipedia und Wikibooks sehen die Internetadresse deines Anschlusses und dass eine Tafflyns-Basis fragt. Eine Wortliste hält Schlimmes fern, den Sinn eines Textes versteht sie nicht.
+
+<img src="bilder/tafflyns-seite/handy-tagebuch.png" width="260" alt="Tagebuch am Handy"> <img src="bilder/tafflyns-seite/handy-spielen.png" width="260" alt="Partie am Handy">
+
+> **Das brauchst du:** eine Funkbrücke mit der Firmware aus TafflynOS 0.5.59, sie aktualisiert sich von selbst. Bis dahin steht beim Tagebuch **Die Funkbrücke braucht zuerst ihr Update.** Tafflyns, die in der App wohnen, haben Tagebuch, Üben und Spielen dort auf ihrer Seite.
+>
+> Im Emulator mit einer nachgebauten Funkbrücke geprüft, an echten Geräten noch nicht.
+
 ### Stammbaum auf dem Raspberry Pi
 
-Ab TafflynOS 0.5.12 zeigt die Seite **Stammbaum**, woher deine Tafflyns kommen. Die Familie auf den Bildern ist erfunden.
+Den Stammbaum öffnest du ab TafflynOS 0.5.59 über **Tafflyns**, **Stammbaum**. Ab TafflynOS 0.5.12 zeigt die Seite **Stammbaum**, woher deine Tafflyns kommen. Die Familie auf den Bildern ist erfunden.
 
 ![Familie von Nuri mit Großeltern, Eltern, Geschwistern und Kindern](bilder/stammbaum/familie.png)
 

@@ -1,11 +1,8 @@
-0.5.56
-**Neu**
+0.5.57
+**Neu in Tafflyns Welt**
 
-- **APRS einrichten:** Trag dein Rufzeichen im Funkland unter „APRS“ ein und lass dir den Passcode dazu gleich dort erstellen. Einen vorhandenen Passcode kannst du weiterhin selbst eintragen. Du brauchst ein zugeteiltes Amateurfunk-Rufzeichen.
-- **Matrix-Uhr:** Im Menü gibt es einen Schalter für „Überraschungen“. Er erscheint, sobald die Uhr Firmware 1.22.0 oder neuer hat.
+- **Echter Schnee:** Schnee liegt nur noch, wenn es bei dir wirklich schneit. Dann ist die ganze Welt weiß, die Tafflyns bauen Schneemänner und ein Iglu und werfen Schneebälle. Dafür brauchst du das Modul Wetter.
+- **Mobile Eisbahn:** An manchen Winterwochenenden steht sie auf dem Freibad. Die Tafflyns laufen bis 20:30 Uhr Schlittschuh, dazu gibt es Kakao.
+- **Schneekanone:** Sie kommt nur noch an manchen Winterwochenenden auf die Wiese neben dem Hochhaus. Beides kannst du in der Vorschau unter „Feste“ jederzeit ansehen.
 
-**Behoben**
-
-- Wer sein APRS-Rufzeichen wechselte, behielt den alten Passcode, der dann nicht mehr passte.
-
-Geprüft im Browser, noch nicht auf einem echten Raspberry Pi und nicht an einem echten APRS-Server.
+Geprüft im Browser, noch nicht auf einem echten Raspberry Pi.

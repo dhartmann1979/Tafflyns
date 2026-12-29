@@ -3096,6 +3096,46 @@ WLAN, Name, Token und feste IP-Adresse bleiben. Die openHop-Webseite samt Passwo
 
 > Im Emulator mit einer nachgebauten openHop-Webseite geprüft, an einem echten openHop-Modem noch nicht.
 
+### Welche Boards als Funkmodem gehen
+
+Die Firmware baut auf MeshCore auf. Es gehen alle Boards von MeshCore, die WLAN haben, denn darüber spricht TafflynOS mit dem Modem. Boards mit nRF52, RP2040 oder STM32 (zum Beispiel RAK4631 und T-Echo) haben keins und gehen darum nicht.
+
+| Hersteller | Boards |
+|---|---|
+| **Heltec** | E290, T190, V3, V4, V2, CT62, E213, RC32, RC32 ohne Display, Wireless Tracker V2, V4 mit Erweiterung, V4 R8, V4 R8 mit Farbdisplay, V4 mit Farbdisplay, Wireless Paper, Wireless Tracker, Wireless Stick Lite V3 |
+| **LilyGO** | T3-S3 (SX1262), T3-S3 (SX1276), T-Beam 1W, T-Deck als Modem, T-ETH Elite, T-LoRa C6, T-LoRa V2.1-1.6, T-Beam S3 Supreme, T-Beam (SX1262), T-Beam (SX1276) |
+| **Elecrow ThinkNode** | M2, M5, M7, M9 |
+| **Seeed XIAO** | ESP32-C3, ESP32-C6, ESP32-S3, ESP32-S3 mit Wio-SX1262 |
+| **Andere** | Ebyte EoRa-S3, ESP32 mit Ebyte E22 (SX1262), ESP32 mit Ebyte E22 (SX1268), M5Stack Unit C6L, Mesh Adventurer (SX1262), Mesh Adventurer (SX1268), Meshimi, Meshnology W12, Nibble Screen Connect, Nibble Zero Connect, RAK3112, Station G2, Station G3, TENSTAR ESP32-C3 (SX1262), TENSTAR ESP32-C3 (SX1268), Waveshare ESP32-S3 (LR1121), WHY2025 Badge |
+
+1. Lade aus dem neuesten [TafflynOS-Release](https://github.com/dhartmann1979/Tafflyns/releases) die Datei `tafflynmesh-modem-<dein Board>-v….bin` ohne „update“ im Namen.
+2. Schraub die Antenne an, dann spiel die Datei per USB ab Adresse `0x0` auf.
+3. Das Modem öffnet ein WLAN. Name, Passwort und Adresse stehen auf seinem Display.
+4. Danach findet TafflynOS das Modem unter **Funkland**, **Modem** und hält seine Firmware aktuell.
+
+> Die meisten dieser Boards sind nur gebaut und nie auf echter Hardware gelaufen. Bei Boards mit mehreren Funkchips muss der Chip im Namen zu deinem passen.
+
+### Das Display am Funkmodem
+
+Ab Modem-Firmware 1.3.0 sieht das Display aus wie TafflynOS. Wie viel es zeigt, richtet sich nach Größe und Ausrichtung.
+
+![Farbdisplays quer und hochkant](bilder/funkmodem/displays-farbe.png)
+
+- **Oben:** Logo und Zustand. Grün heißt verbunden, gold heißt, das Modem sucht noch die Basis oder will eingerichtet werden.
+- **Mitte:** Name deiner Station, Nachbarn, heute weitergegebene Pakete, Sendezeit und Frequenz.
+- **Unten:** Systemmonitor mit Paketen je Minute, belegtem Kanal, WLAN-Empfang, Temperatur, Akku und freiem Speicher. Die Kurven zeigen die letzten zehn Minuten.
+
+![E-Ink und OLED](bilder/funkmodem/displays-eink-oled.png)
+
+- **Farbe und OLED** laufen live, jede Sekunde neu. Nach zehn Minuten geht das Display aus, die Taste weckt es.
+- **E-Ink** zeigt neue Zahlen alle zwei Minuten. Neue Post und ein neuer Zustand erscheinen nach wenigen Sekunden.
+- **Kleine Displays** wechseln alle acht Sekunden zwischen Lage und Systemmonitor. Mit der Taste blätterst du selbst.
+- **Taste lange drücken:** Das Modem öffnet wieder sein WLAN zum Einrichten.
+
+![Einschalten, Einrichten, Warten und neue Post](bilder/funkmodem/displays-situationen.png)
+
+> Am PC gezeichnet und geprüft, auf echten Displays noch nicht.
+
 ### Das Funkmodem im Browser
 
 Das LoRa-Modem hat eine eigene Seite mit Statistik, Verläufen und technischen Daten. Du brauchst dafür Modem-Firmware 1.2.0, TafflynOS spielt sie von selbst auf. Läuft auf deinem Modem noch 0.1.0, spiel die neue einmal über USB auf. Die Bilder zeigen erfundenen Funkverkehr.

@@ -330,6 +330,9 @@ static unsigned Nachtrag (const char *pChip, const uint8_t *&d)
 {
 	static u8 *s_p;
 	static const unsigned MAX = 0x18000;
+#if defined TAFFLYN_PI && RASPPI == 3
+	if (Zero () && !strcmp (pChip, "BCM43430A1")) pChip = "SYN43430A1";	// SYN43436S: meldet sich gleich, braucht aber seinen eigenen, so auch in Raspberry Pi OS
+#endif
 	CString F (ORT);
 	F.Append (pChip), F.Append (".hcd");
 	if (!s_p) s_p = new u8[MAX];			// bleibt: So große Blöcke gibt Circle nicht zurück
@@ -347,7 +350,8 @@ boolean NachtragNeu (void)
 const TDatei *Dateien (unsigned *pn)
 {
 	static const TDatei D[] = {			// RPi-Distro/bluez-firmware, Stand in aktualisieren.cpp und bauen.py
-		{"BCM43430A1", "c096ad4a5c3f06ed7d69eba246bf89ada9acba64a5b6f51b1e9c12f99bb1e1a7"},	// Zero W, 3B, Zero 2 W, Banana Pi
+		{"BCM43430A1", "c096ad4a5c3f06ed7d69eba246bf89ada9acba64a5b6f51b1e9c12f99bb1e1a7"},	// Zero W, 3B, Banana Pi
+		{"SYN43430A1", "55071227c94d86369d04f9aff3bbfd4197a78a53dc350295123e1a8b048bba8f"},	// Zero 2 W, je nach Baujahr
 		{"BCM43430B0", "338c2c6631131f516bfc7e64ef0872bd0402e1f98ef9d0c900eef0c814d90a25"},	// Zero 2 W, je nach Baujahr
 		{"BCM4345C0", "51c45e77ddad91a19e96dc8fb75295b2087c279940df2634b23baf71b6dea42c"},	// 3A+, 3B+, 4, 5
 		{"BCM4345C5", "fb9f4ec2df5301bd35f416384e103c012c5983024c49aa72fbbaf90177512caa"},	// manche 4
@@ -355,7 +359,7 @@ const TDatei *Dateien (unsigned *pn)
 #if (defined TAFFLYN_NATIV && !defined TAFFLYN_H616) || RASPPI == 1
 	*pn = 1;
 #elif RASPPI <= 3
-	*pn = 3;
+	*pn = 4;
 #else
 	*pn = 2;
 #endif
@@ -363,7 +367,7 @@ const TDatei *Dateien (unsigned *pn)
 	*pn = 0;				// seine Dateien nennt aktualisieren.cpp
 #endif
 	if (!Da ()) *pn = 0;
-	return D + (RASPPI >= 4 ? 2 : 0);
+	return D + (RASPPI >= 4 ? 3 : 0);
 }
 
 static void Merke (const char *p)

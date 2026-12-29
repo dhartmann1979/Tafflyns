@@ -4,8 +4,10 @@
 #include "monitor.h"
 #include "zustand.h"
 #include <circle/bcmpropertytags.h>
+#include <circle/gpiopin.h>
 #include <circle/machineinfo.h>
 #include <circle/netdevice.h>
+#include <circle/pwmoutput.h>
 #include <circle/logger.h>
 #include <circle/sched/scheduler.h>
 #include <circle/util.h>
@@ -29,6 +31,10 @@ static boolean Stelle (unsigned nMHz)
 	TPropertyTagSetClockRate T;
 	T.nClockId = CLOCK_ID_ARM, T.nRate = nMHz * 1000000, T.nSkipSettingTurbo = SKIP_SETTING_TURBO;
 	if (!Tags.GetTag (PROPTAG_SET_CLOCK_RATE, &T, sizeof T, 12)) return FALSE;
+#ifdef TAFFLYN_LINUX
+	s_nJetzt = Frage (PROPTAG_GET_CLOCK_RATE_MEASURED, CLOCK_ID_ARM) / 1000000;	// Allwinner kennt feste Stufen: Die nächste Last gilt für den echten Takt
+	if (s_nJetzt) return TRUE;
+#endif
 	s_nJetzt = nMHz;
 	return TRUE;
 }
@@ -52,11 +58,35 @@ void Starten (void)
 	CLogger::Get ()->Write ("takt", LogNotice, "Prozessor kann %u bis %u MHz", s_nKleinster, s_nGroesster);
 	if (s_nGroesster > s_nKleinster && s_nKleinster) Los ();
 }
+// Der Lüfter am eigenen Anschluss des Pi 5 (GPIO 45, umgekehrt), Stufen und Werte wie im Gerätebaum von Raspberry Pi
+#if RASPPI >= 5 && !defined TAFFLYN_LINUX && !defined TAFFLYN_EMULATOR
+static void Luefter (unsigned nGrad)
+{
+	static const struct { unsigned nAb, nWert; } S[] = {{0, 0}, {500, 75}, {600, 125}, {675, 175}, {750, 250}};
+	static const unsigned BEREICH = 2078;			// 50 MHz durch 2078 = 24 kHz, hört niemand
+	static CPWMOutput *s_p;
+	static unsigned s_n;
+	if (!s_p)
+	{
+		s_p = new CPWMOutput (GPIOClockSourceXOscillator, 1, BEREICH, TRUE, TRUE, 1);
+		if (!s_p->Start ()) return;
+		new CGPIOPin (45, GPIOModeAlternateFunction0);
+	}
+	unsigned n = s_n;
+	while (n < 4 && nGrad >= S[n + 1].nAb) n++;
+	while (n && nGrad + 50 < S[n].nAb) n--;			// erst fünf Grad darunter wieder leiser
+	if (n != s_n) s_p->Write (PWM_CHANNEL4, BEREICH * S[s_n = n].nWert / 255);
+}
+#else
+static inline void Luefter (unsigned) {}
+#endif
+
 // Wärme und Strom geben den Deckel vor. Er wandert in kleinen Schritten dorthin, wo der Pi gerade noch nicht zu warm wird:
 // So bleibt bei langer Arbeit so viel Leistung wie möglich, statt zwischen ganz schnell und ganz langsam zu springen.
 // Erst ab 80 Grad bremst die Firmware des Pi selbst, so weit kommt es nicht
 void Deckeln (unsigned nGrad, boolean bWenigStrom)
 {
+	Luefter (nGrad);
 	if (s_nGroesster <= s_nKleinster || !s_nKleinster) return;
 	unsigned nVon, nBis;
 	Grenzen (&nVon, &nBis);

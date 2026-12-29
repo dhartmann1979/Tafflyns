@@ -10,5 +10,9 @@ public:
 	boolean Initialize (void);
 	boolean Control (const char *pFormat, ...);	// kennt nur „country XX“
 	boolean CreateOpenNet (const char *pSSID, int nChannel, bool bHidden);
+#ifdef TAFFLYN_H616
+	boolean JoinOpenNet (const char *pSSID);
+	const CMACAddress *GetBSSID (void);
+#endif
 };
 #endif

@@ -8,6 +8,8 @@ int uwe_beginne (const unsigned char *mac);			// 1 = Firmware läuft
 int uwe_verbunden (void);
 int uwe_senden (const void *p, unsigned n);
 int uwe_lesen (void *p, unsigned n);				// 0 = nichts da
+int uwe_gast (const char *name, void (*pause) (unsigned));	// in ein offenes WLAN, wartet bis zu 15 Sekunden
+void uwe_router (unsigned char *mac);			// in wessen WLAN wir sind
 int uwe_blau (int an, const unsigned char *mac);		// Bluetooth, schaltet den Chip selbst ein. mac wie bei uwe_beginne
 int uwe_blau_senden (const void *p, unsigned n);		// ein HCI-Paket mit seinem ersten Byte (H4)
 unsigned uwe_blau_lesen (void *p, unsigned max);		// was da ist

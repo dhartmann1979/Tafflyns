@@ -36,12 +36,9 @@ tafflynos: $(OBJS) $(LIBS) $(KREIS) $(H3TEIL) h3/h3.ld
 	@$(CPP) $(ARCH) -nostartfiles -specs=nosys.specs -T h3/h3.ld -Wl,--gc-sections -Wl,--no-warn-rwx-segments -Wl,-Map=$@.map -o $@.elf $(H3TEIL) $(OBJS) $(KREIS) -Wl,--start-group $(LIBS) $(FUNKLIB) -lm -lc -lgcc -Wl,--end-group
 	@$(PREFIX)objcopy -O binary $@.elf $@
 	@wc -c $@
-# Der erste AP6212 hat die Ausgabe 0 des Chips, die Liste in Circle beginnt bei 1
 h3/o/ether4330.o: $(CIRCLE)/addon/wlan/ether4330.c
 	@mkdir -p h3/o
-	@sed '/{ 43430, 1,/i\	{ 43430, 0,	"brcmfmac43430a0-sdio.bin", "brcmfmac43430a0-sdio.txt", 0 },' $< > h3/o/ether4330.c
-	@grep -c 'brcmfmac43430a0-sdio.bin' h3/o/ether4330.c | grep -qx 1
-	@$(CC) $(CFLAGS) -std=gnu99 -I $(CIRCLE)/addon/wlan -w -c -o $@ h3/o/ether4330.c
+	@$(CC) $(CFLAGS) -std=gnu99 -I $(CIRCLE)/addon/wlan -w -c -o $@ $<
 # setjmp aus Circle: Die aus newlib speichert mehr, als der Platz im WLAN-Treiber hergibt
 h3/o/sprung.o: $(CIRCLE)/lib/setjmp.S
 	@mkdir -p h3/o

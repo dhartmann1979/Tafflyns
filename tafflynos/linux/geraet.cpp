@@ -2,6 +2,9 @@
 // Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Die Geräte von Circle, wenn darunter ein Linux-Kern läuft. Alles darüber (Aufgaben, Netzwerk, FAT) ist das unveränderte Circle
 #include "system.h"
+#ifdef TAFFLYN_H616
+#include "../h3/uwe.h"
+#endif
 #include <circle/types.h>
 #ifdef TAFFLYN_NATIV
 extern "C" void h3_geweckt (void);
@@ -175,6 +178,17 @@ boolean CBcm4343Device::Control (const char *pFormat, ...)
 	return !strncmp (T, "country ", 8) && lx_wlan_start ((const char *) T + 8);
 }
 boolean CBcm4343Device::CreateOpenNet (const char *pName, int nKanal, bool) { return lx_wlan_offen (pName, nKanal); }
+#ifdef TAFFLYN_H616
+boolean CBcm4343Device::JoinOpenNet (const char *pName) { return uwe_gast (pName, [] (unsigned n) { CScheduler::Get ()->MsSleep (n); }); }
+const CMACAddress *CBcm4343Device::GetBSSID (void)
+{
+	static CMACAddress A;
+	u8 MAC[6];
+	uwe_router (MAC);
+	A.Set (MAC);
+	return &A;
+}
+#endif
 boolean CWPASupplicant::Initialize (void)
 {
 	static char t[4096];

@@ -73,6 +73,7 @@ static void Setze4 (u8_ *p, u32_ w) { Setze2 (p, w), Setze2 (p + 2, w >> 16); }
 enum { BLOCK = 840, DIREKT = 0x0F, PAKET = 0x20, PUFFER = 39 * BLOCK };	// PUFFER: höchstens so viel auf einmal
 enum { R1 = SdAntwort | SdPruef };
 static u8_ *s_pEin, *s_pAus;		// je PUFFER
+static int s_bLangsam, s_bSchnell;	// s_bLangsam: 50 MHz ging auf dieser Platine schief, dann bleibt es bei 25. s_bSchnell: läuft gerade mit 50
 
 static int Reg (int nFunktion, u32_ nReg, int nWert)		// nWert < 0: lesen. -1 = Fehler
 {
@@ -134,7 +135,28 @@ static int Karte (void)			// wie jede SDIO-Karte
 	if (Reg (0, 2, 2) < 0) return 0;			// Funktion 1 an
 	const unsigned nSeit = Ms ();
 	while (!(Reg (0, 3, -1) & 2)) if (Ms () - nSeit > 1000) { Melde (LogSchlecht, "Der Funkchip schaltet nicht ein"); return 0; } else Pause (5);
-	return Reg (0, 0x110, BLOCK & 255) >= 0 && Reg (0, 0x111, BLOCK >> 8) >= 0;
+	if (Reg (0, 0x110, BLOCK & 255) < 0 || Reg (0, 0x111, BLOCK >> 8) < 0) return 0;
+	s_bSchnell = 0;
+	const int nGang = s_bLangsam ? -1 : Reg (0, 0x13, -1);	// kann er den schnellen Gang?
+	if (nGang < 0 || !(nGang & 1) || Reg (0, 0x13, 2) < 0) return 1;
+	s_bSchnell = 1;
+	if (!sd_takt (1, 50000000)) return 0;
+	h3_warte (1000);
+	for (int i = 0; i < 50; i++) if (Reg (0, 0x110, -1) != (BLOCK & 255) || Reg (0, 0x111, -1) != BLOCK >> 8) return 0;
+	return 1;
+}
+static void Gestolpert (void)			// eine Übertragung kam nicht heil an. Häuft sich das, geht es langsamer weiter
+{
+	static unsigned s_nMal, s_nAb;
+	Reg (0, 6, 1);
+	if (!s_bSchnell) return;
+	if (Ms () - s_nAb > 60000) s_nMal = 0, s_nAb = Ms ();
+	if (++s_nMal < 3) return;
+	Melde (LogSchlecht, "Die Leitung zum Funkchip macht Fehler, weiter mit 25 MHz");
+	s_bLangsam = 1, s_bSchnell = s_nMal = 0;
+	Reg (0, 0x13, 0);
+	sd_takt (1, 25000000);
+	h3_warte (1000);
 }
 
 // ---------------------------------------------------------------- Firmware laden. Danach will der Chip einmal wissen, ob ein Treiber für ihn spricht
@@ -185,7 +207,7 @@ static int Laden (void)
 	{
 		if (!Wort (0, STAND, &w)) { Melde (LogSchlecht, "Der Chip antwortet beim Start nicht mehr"); return 0; }
 		nLage = w;
-		if (w == LAEUFT) { Melde (LogGut, "Firmware laeuft, %u KB in %u ms", nAb / 1024, Ms () - t); return 1; }
+		if (w == LAEUFT) { Melde (LogGut, "Firmware laeuft, %u KB in %u ms, Leitung %u MHz", nAb / 1024, Ms () - t, s_bSchnell ? 50 : 25); return 1; }
 		if (w == WARTET)
 		{
 			w = 1 | 1 << 4 | 1 << 11 | 2 << 18;	// ein Puffer am Stück, 840 Bytes, Meldung über die Datenleitung
@@ -225,7 +247,9 @@ static int Ab (void)
 	for (int i = 0; i < 3; i++)
 	{
 		if (Schub (1, PAKET, 0, s_pAus, n)) return 1;
-		Reg (0, 6, 1);
+		const int bVorher = s_bSchnell;
+		Gestolpert ();
+		if (bVorher && !s_bSchnell) i = -1;		// langsamer geworden: neue Versuche
 		h3_warte (100);
 	}
 	Melde (LogSchlecht, "Senden an den Chip scheitert");
@@ -233,7 +257,7 @@ static int Ab (void)
 }
 
 // ---------------------------------------------------------------- Befehle. Der Chip nimmt immer nur einen, der nächste geht nach der Antwort hinaus
-enum { GET_INFO = 1, SET_REGDOM, OPEN, CLOSE, POWER_SAVE, SYNC_VERSION = 9, CONNECT, SCAN, DISCONNECT = 13, KEY, GET_STATION = 16, START_AP, SET_IE = 25, BA = 68, TX_DATA = 72, DOWNLOAD_INI = 76 };
+enum { GET_INFO = 1, SET_REGDOM, OPEN, CLOSE, POWER_SAVE, SYNC_VERSION = 9, CONNECT, SCAN, DISCONNECT = 13, KEY, GET_STATION = 16, START_AP, SET_IE = 25, BUENDELN = 40, BA = 68, TX_DATA = 72, DOWNLOAD_INI = 76 };
 struct TAntwort { volatile int nFertig; int nStatus; unsigned nKanal, n; u8_ Daten[300]; };	// nFertig: 1 = da, -1 = ausgeblieben
 struct TBefehl { u8_ nNr, nWer; u16_ n; u32_ nZeichen; unsigned nFrist; TAntwort *pAntwort; u8_ *p; };
 enum { PLAETZE = 16 };
@@ -267,6 +291,7 @@ static int Stelle (int nWer, int nNr, const void *p, unsigned n, TAntwort *pAntw
 	Naechster ();
 	return 1;
 }
+static int s_bBlau;
 static void Leeren (void)					// niemand soll auf einen Chip warten, der nicht mehr antwortet
 {
 	for (; s_nBefehle; s_nVorn = (s_nVorn + 1) % PLAETZE, s_nBefehle--)
@@ -276,6 +301,13 @@ static void Leeren (void)					// niemand soll auf einen Chip warten, der nicht m
 	}
 	s_bUnterwegs = 0;
 }
+static void Haengt (void)					// Wiederbeleben () startet ihn neu, wenn ihn das WLAN braucht
+{
+	if (!s_bLaeuft) return;
+	Melde (LogSchlecht, "Der Funkchip antwortet nicht mehr");
+	s_bLaeuft = s_bBlau = 0;
+	Leeren ();
+}
 static void Fertig (int nFertig, const u8_ *p, unsigned n)	// der vorderste ist beantwortet
 {
 	TBefehl B = s_Reihe[s_nVorn];
@@ -284,7 +316,7 @@ static void Fertig (int nFertig, const u8_ *p, unsigned n)	// der vorderste ist 
 	if (nFertig < 0)
 	{
 		Melde (LogSchlecht, "Befehl %u bleibt ohne Antwort", B.nNr);
-		if (++s_nStumm >= 5) s_bLaeuft = 0, Melde (LogSchlecht, "Der Funkchip antwortet nicht mehr");
+		s_nStumm++;
 	}
 	else s_nStumm = 0;
 	const int nStatus = nFertig > 0 ? (int8_t) p[8] : -99;
@@ -301,7 +333,7 @@ static void Fertig (int nFertig, const u8_ *p, unsigned n)	// der vorderste ist 
 		}
 		A->nFertig = nFertig;
 	}
-	if (!s_bLaeuft) Leeren ();
+	if (s_nStumm >= 5) Haengt ();
 	Naechster ();
 }
 static void Pumpe (void);
@@ -528,7 +560,7 @@ static int Auspacken (const u8_ *pKEK, const u8_ *p, unsigned n, u8_ *pAus)	// A
 	return 1;
 }
 
-static struct { u8_ bDa, nWer, MAC[6]; } s_Gegen[32];	// wen der Chip kennt. Die Nummer gehört in den Kopf jedes Pakets
+static struct { u8_ bDa, nWer, MAC[6], bBuendel, bGebuendelt, nPakete, nAbsagen; unsigned nGefragt; } s_Gegen[32];	// wen der Chip kennt. Die Nummer gehört in den Kopf jedes Pakets
 static int Gegenueber (const u8_ *pMAC)
 {
 	if (s_Lage == Zugang && pMAC[0] & 1) return 4;
@@ -568,6 +600,7 @@ static void Brief (unsigned nArt, unsigned nFassung, const u8_ *pDazu, unsigned 
 	if (!Kopf (b + 5, ArtBefehl, e, 14 + n)) { Melde (LogSchlecht, "Der Chip kennt den Router nicht"); return; }
 	Stelle (s_nWer, TX_DATA, b, 16 + 14 + n);
 }
+static void NeueSchluessel (void);
 static void Einsetzen (int bPaar, unsigned nNr, const u8_ *pKey, unsigned nKey, const u8_ *pFolge)
 {
 	u8_ b[1 + 26 + 32] = {0};
@@ -580,6 +613,7 @@ static void Einsetzen (int bPaar, unsigned nNr, const u8_ *pKey, unsigned nKey, 
 	memcpy (b + 27, pKey, nKey);
 	if (nKey == 32) memcpy (b + 27 + 16, pKey + 24, 8), memcpy (b + 27 + 24, pKey + 16, 8);
 	Stelle (s_nWer, KEY, b, 27 + nKey);
+	if (bPaar) NeueSchluessel ();
 }
 static void Eigenes (u8_ *p)				// Element RSN, 22 Bytes: das steht in der Anmeldung und noch einmal im zweiten Brief
 {
@@ -707,6 +741,34 @@ static void Uhrwerk (void)				// was nach einer Weile fällig ist
 // ---------------------------------------------------------------- Pakete ins Netz. Der Chip sagt, wie viele er noch nimmt
 enum { VORRAT = 64, GROESSE = 1536 };
 static u8_ *s_pVorrat;
+static TAntwort s_ABuendel;
+static int s_nBuendel, s_bBuendelGilt;		// s_nBuendel: für wen gerade gefragt wird, 0 = niemand
+static void Buendeln (void)			// Der Chip darf viele Pakete am Stück funken, wenn die Gegenseite zustimmt. Das fragt er erst auf Wunsch
+{
+	if (s_nBuendel)
+	{
+		if (!s_ABuendel.nFertig) return;
+		auto &G = s_Gegen[s_nBuendel];
+		if (s_bBuendelGilt)
+		{
+			G.bGebuendelt = s_ABuendel.nFertig > 0 && !s_ABuendel.nStatus && s_ABuendel.n && !s_ABuendel.Daten[0];
+			if (!G.bGebuendelt) G.nAbsagen++;
+		}
+		s_nBuendel = 0;
+	}
+	for (int g = 6; g < 32; g++)
+	{
+		auto &G = s_Gegen[g];
+		if (!G.bDa || !G.bBuendel || G.bGebuendelt || G.nPakete < 10 || G.nAbsagen >= 3 || (G.nGefragt && Ms () - G.nGefragt < 3000)) continue;
+		u8_ b[12] = {(u8_) g};
+		memcpy (b + 1, G.MAC, 6);
+		b[7] = 1;
+		Setze2 (b + 8, 1 << 1 | VORRAT << 6);	// sofort bestätigen, bis zu 64 Pakete
+		G.nGefragt = Ms ();
+		if (Stelle (G.nWer, BUENDELN, b, 12, &s_ABuendel)) s_nBuendel = g, s_bBuendelGilt = 1;
+		return;
+	}
+}
 static u16_ s_nLang[VORRAT];
 static unsigned s_nErster, s_nVoll, s_nStau, s_Frei[4];
 static int s_bZaehlt;				// 1 = der Chip teilt zu
@@ -724,6 +786,7 @@ static void Abschicken (void)
 			u8_ d[11];
 			s_nErster = (s_nErster + 1) % VORRAT, s_nVoll--;
 			if (!Kopf (d, ArtDaten, q, n)) continue;	// Gegenüber ist weg
+			if (d[6] < 32 && s_Gegen[d[6]].nPakete < 10) s_Gegen[d[6]].nPakete++;
 			d[7] = c;
 			if (s_bZaehlt) s_Frei[c]--;
 			u8_ *p = Dazu (DATEN, 3 + 11 + n);
@@ -753,9 +816,106 @@ int uwe_senden (const void *p, unsigned n)
 }
 
 // ---------------------------------------------------------------- Vom Chip
-static u8_ *s_pRing;
-static u16_ s_nRingLang[VORRAT];
-static unsigned s_nRingErster, s_nRingVoll;
+enum { LAGER = 320, FENSTER = 64, SITZUNGEN = 16, LUECKE = 100 };
+static u8_ *s_pLager;				// LAGER Pakete, verkettet: freie, fertige und solche, die noch auf ein früheres warten
+static u16_ s_nLagerLang[LAGER];
+static short s_nNach[LAGER], s_nFrei, s_nKopf, s_nEnde;
+static unsigned s_nBereit;
+// Gebündelte Pakete kommen durcheinander an, weil einzelne noch einmal gefunkt werden. Ordnen muss sie dieses Programm: je Gegenüber und
+// Dringlichkeit eine Sitzung mit einem Fenster von höchstens 64 Nummern. Fehlt eine Nummer länger als LUECKE, geht es ohne sie weiter
+struct TPlatz { u8_ bBelegt, bGanz, bGeheim; u16_ nFolge; short nErster, nLetzter; unsigned long long nPN; };
+struct TSitzung { u8_ bDa, nWer, nTid, bNeu; u16_ nAn, nBreite; unsigned nDrin, nSeit, nAlt; unsigned long long nPN; TPlatz Platz[FENSTER]; };
+static TSitzung s_Sitzung[SITZUNGEN];
+static unsigned s_nVerspaetet, s_nDoppelt;	// fürs Protokoll
+
+static void LagerLeer (void)
+{
+	for (int i = 0; i < LAGER; i++) s_nNach[i] = i + 1 < LAGER ? i + 1 : -1;
+	s_nFrei = 0, s_nKopf = s_nEnde = -1, s_nBereit = 0;
+	memset (s_Sitzung, 0, sizeof s_Sitzung);
+}
+static int Einlagern (const u8_ *p, unsigned n)	// -1 = voll
+{
+	const int i = s_nFrei;
+	if (i < 0) return -1;
+	s_nFrei = s_nNach[i], s_nNach[i] = -1;
+	memcpy (s_pLager + i * GROESSE, p, n), s_nLagerLang[i] = n;
+	return i;
+}
+static void Weg (int i) { while (i >= 0) { const int k = s_nNach[i]; s_nNach[i] = s_nFrei, s_nFrei = i, i = k; } }	// samt allen dahinter
+static void Bereit (int i)
+{
+	for (; i >= 0; i = s_nNach[i])
+	{
+		if (s_nEnde < 0) s_nKopf = i; else s_nNach[s_nEnde] = i;
+		s_nEnde = i, s_nBereit++;
+	}
+}
+static void Raeume (TSitzung &S, TPlatz &P)		// in der richtigen Reihenfolge weiterreichen. Die Nummer der Verschlüsselung muss dabei steigen
+{
+	if (P.nErster >= 0)
+	{
+		if (P.bGeheim && P.nPN <= S.nPN && !S.bNeu) Weg (P.nErster), s_nDoppelt++;
+		else
+		{
+			if (P.bGeheim) { if (P.nPN <= S.nPN) S.bNeu = 0; S.nPN = P.nPN; }
+			Bereit (P.nErster);
+		}
+	}
+	P.bBelegt = 0, S.nDrin--;
+}
+static void Weiter (TSitzung &S)
+{
+	for (TPlatz *P; (P = &S.Platz[S.nAn % FENSTER])->bBelegt && P->bGanz; S.nAn = (S.nAn + 1) & 4095) Raeume (S, *P);
+}
+static void Bis (TSitzung &S, unsigned nFolge)		// was davor fehlt, kommt nicht mehr
+{
+	for (unsigned n = (nFolge - S.nAn) & 4095, i = 0; i < n && i < FENSTER && S.nDrin; i++) if (TPlatz &P = S.Platz[(S.nAn + i) % FENSTER]; P.bBelegt) Raeume (S, P);
+	S.nAn = nFolge & 4095;
+}
+static void Ordne (TSitzung &S, unsigned nFolge, int bGanz, int bGeheim, unsigned long long nPN, int i)	// i < 0: diese Nummer bringt nichts
+{
+	const unsigned nVorher = S.nAn, nDrin = S.nDrin;
+	if (((nFolge - S.nAn) & 4095) >= 2048)
+	{
+		if (i < 0 || ++S.nAlt < 100) { Weg (i); return; }	// schon dagewesen
+		Bis (S, S.nAn + FENSTER);				// so viele? Dann zählt die Gegenseite neu
+		S.nAn = nFolge;
+	}
+	if (i >= 0) S.nAlt = 0;
+	if (((nFolge - S.nAn) & 4095) >= S.nBreite) Bis (S, nFolge - S.nBreite + 1), Weiter (S);
+	TPlatz &P = S.Platz[nFolge % FENSTER];
+	if (!P.bBelegt) P = {1, (u8_) bGanz, (u8_) bGeheim, (u16_) nFolge, (short) i, (short) i, nPN}, S.nDrin++;
+	else if (P.nFolge == nFolge && !P.bGanz && P.nPN == nPN)	// mehrere Pakete unter einer Nummer
+	{
+		P.bGanz = bGanz;
+		if (i >= 0) { if (P.nErster < 0) P.nErster = i; else s_nNach[P.nLetzter] = i; P.nLetzter = i; }
+	}
+	else Weg (i);
+	Weiter (S);
+	if (!nDrin || S.nAn != nVorher) S.nSeit = Ms ();
+}
+static TSitzung *Sitzung (unsigned nWer, unsigned nTid)
+{
+	for (auto &S : s_Sitzung) if (S.bDa && S.nWer == nWer && S.nTid == nTid) return &S;
+	return 0;
+}
+static void Beende (unsigned nWer, int nTid)		// nTid < 0: alle
+{
+	for (auto &S : s_Sitzung) if (S.bDa && S.nWer == nWer && (nTid < 0 || S.nTid == nTid)) Bis (S, S.nAn + FENSTER), S.bDa = 0;
+}
+static void NeueSchluessel (void) { for (auto &S : s_Sitzung) S.bNeu = 1; }	// ab jetzt zählt die Verschlüsselung wieder von vorn
+static void Nachsehen (void)
+{
+	const unsigned t = Ms ();
+	for (auto &S : s_Sitzung) if (S.bDa && S.nDrin && t - S.nSeit > LUECKE)
+	{
+		unsigned n = 0;
+		while (!S.Platz[(S.nAn + n) % FENSTER].bBelegt) n++;
+		Bis (S, S.nAn + n + 1), Weiter (S);
+		S.nSeit = t, s_nVerspaetet++;
+	}
+}
 static void Ereignis (const u8_ *p, unsigned n)
 {
 	const u8_ *d = p + 12;
@@ -768,13 +928,14 @@ static void Ereignis (const u8_ *p, unsigned n)
 		if (d[0] && d[0] != 2) { Melde (LogSchlecht, "Der Router lehnt ab: %u, %u", d[0], n > 2 ? d[2] : 0); s_nGescheitert++; Spaeter (3000); break; }
 		if (n >= 9) memcpy (s_Router, d + 1, 6), s_Fund.nKanal = d[7], s_nStaerke = (int8_t) d[8];
 		Lage (s_Heim[s_nZiel].bOffen ? Drin : Meldet);
-		if (s_Lage == Drin) Melde (LogGut, "Im offenen WLAN, Kanal %u, %d dBm", s_Fund.nKanal, s_nStaerke);
+		if (s_Lage == Drin) s_nGescheitert = 0, Melde (LogGut, "Im offenen WLAN, Kanal %u, %d dBm", s_Fund.nKanal, s_nStaerke);
 		break;
 	case 0x81:					// getrennt
 		if (s_Lage != Tritt && s_Lage != Meldet && s_Lage != Drin) break;
-		Melde (LogSchlecht, "WLAN getrennt, Grund %u%s", n >= 2 ? Zwei (d) : 0, s_Lage == Meldet && s_bPTK ? ". Stimmt das Passwort?" : "");
+		Melde (LogSchlecht, "WLAN getrennt, Grund %u (%u Luecken, %u doppelt)%s", n >= 2 ? Zwei (d) : 0, s_nVerspaetet, s_nDoppelt, s_Lage == Meldet && s_bPTK ? ". Stimmt das Passwort?" : "");
 		Spaeter (s_Lage == Drin ? 200 : 3000);
 		s_bPTK = 0, s_nVoll = 0;
+		for (auto &S : s_Sitzung) if (S.bDa) Beende (S.nWer, -1);
 		break;
 	case 0x82:					// Suche fertig
 		s_nSuche = 0;
@@ -811,21 +972,33 @@ static void Ereignis (const u8_ *p, unsigned n)
 	case 0xB3:
 		if (n >= 4) { if (d[0] | d[1] | d[2] | d[3]) Zuteilen (d); else memset (s_Frei, 0, sizeof s_Frei); }
 		break;
-	case 0xF3:					// gebündelte Pakete: ablehnen, denn die kämen durcheinander an
-		if (n >= 3 && d[0] == 0 && d[2] < 32 && s_Gegen[d[2]].bDa)
+	case 0xF3:					// gebündelte Pakete
+		if (n < 3 || d[2] >= 32) break;
+		if (d[0] == 0 && s_Gegen[d[2]].bDa)	// die Gegenseite möchte bündeln
 		{
+			TSitzung *S = 0;
+			Beende (d[2], d[1]);
+			if (n >= 8 && d[1] < 8 && Zwei (d + 6) && Zwei (d + 6) <= FENSTER) for (auto &X : s_Sitzung) if (!X.bDa) { S = &X; break; }
+			if (S) memset (S, 0, sizeof *S), S->bDa = 1, S->nWer = d[2], S->nTid = d[1], S->nAn = Zwei (d + 4) & 4095, S->nBreite = Zwei (d + 6);
 			u8_ b[9] = {1, d[1]};
 			memcpy (b + 2, s_Gegen[d[2]].MAC, 6);
-			Stelle (nWer, BA, b, 9);
+			b[8] = S != 0;
+			if (!Stelle (nWer, BA, b, 9) && S) S->bDa = 0;
 		}
+		if (d[0] == 2 || d[0] == 5) Beende (d[2], d[0] == 2 ? d[1] : -1);
+		if (d[0] == 4 && n >= 6) if (TSitzung *S = Sitzung (d[2], d[1])) Ordne (*S, Zwei (d + 4) & 4095, 1, 0, 0, -1);	// diese Nummer hat der Chip selbst verbraucht
+		if (d[0] == 6 && !d[1]) s_Gegen[d[2]].bGebuendelt = 0;	// unser Bündeln ist zu Ende, bei Bedarf fragen wir neu
 		break;
 	case 0xF5:
 		if (n < 9 || d[2] >= 32) break;
-		s_Gegen[d[2]].bDa = d[1] != 0, s_Gegen[d[2]].nWer = d[0];
+		Beende (d[2], -1);
+		if (s_nBuendel == d[2]) s_bBuendelGilt = 0;
+		memset (&s_Gegen[d[2]], 0, sizeof s_Gegen[0]);
+		s_Gegen[d[2]].bDa = d[1] != 0, s_Gegen[d[2]].nWer = d[0], s_Gegen[d[2]].bBuendel = n >= 10 && d[9];
 		memcpy (s_Gegen[d[2]].MAC, d + 3, 6);
 		break;
 	case 0xF6:
-		Melde (LogSchlecht, "Der Funkchip ist haengen geblieben");
+		Haengt ();
 		break;
 	}
 }
@@ -844,11 +1017,14 @@ static void Paket (unsigned nKanal, const u8_ *p, unsigned n)
 			const unsigned nAb = w >> 8 & 255, l = w >> 16;
 			if (l < 14 || l > 1600 || nAb + l > n) return;
 			const u8_ *e = p + nAb;
-			if (ZweiB (e + 12) == 0x888E) { Post (e, l); return; }
-			if (!memcmp (e + 6, s_MAC, 6) || (s_Lage != Drin && s_Lage != Zugang)) return;
-			if (s_nRingVoll == VORRAT || l > GROESSE) return;
-			const unsigned i = (s_nRingErster + s_nRingVoll++) % VORRAT;
-			memcpy (s_pRing + i * GROESSE, e, l), s_nRingLang[i] = l;
+			const unsigned nPlatz = Zwei (p + 10), nGeheim = p[23] & 15;
+			const u32_ v = Vier (p + 12);
+			TSitzung *S = v >> 13 & 1 && !(v >> 4 & 1) ? Sitzung (nPlatz >> 11, v >> 16 & 15) : 0;
+			const int bPost = ZweiB (e + 12) == 0x888E;
+			const int i = bPost || !memcmp (e + 6, s_MAC, 6) || (s_Lage != Drin && s_Lage != Zugang) || l > GROESSE ? -1 : Einlagern (e, l);
+			if (S) Ordne (*S, v >> 20, nPlatz >> 5 & 1, nGeheim == 1 || nGeheim == 2, Vier (p + 16) | (unsigned long long) Zwei (p + 20) << 32, i);
+			else Bereit (i);
+			if (bPost) Post (e, l);
 			return;
 		}
 		if (n < 12) return;
@@ -858,15 +1034,17 @@ static void Paket (unsigned nKanal, const u8_ *p, unsigned n)
 		else if (nArt == ArtBefehl && s_bUnterwegs && s_Reihe[s_nVorn].nNr == p[1] && s_Reihe[s_nVorn].nZeichen == Vier (p + 4)) Fertig (1, p, l);
 	}
 }
+static int s_bRest;				// der Chip hat noch mehr
 static void Holen (void)
 {
+	s_bRest = 0;
 	unsigned n = 2 * BLOCK;
 	for (int nMal = 0; nMal < 32; nMal++)
 	{
 		if (!Schub (0, PAKET, 0, s_pEin, n))
 		{
 			static unsigned s_nFehler;
-			Reg (0, 6, 1);
+			Gestolpert ();
 			if (s_nFehler++ < 20) Melde (LogSchlecht, "Holen von %u Bytes scheitert", n);
 			return;
 		}
@@ -884,6 +1062,7 @@ static void Holen (void)
 			i += 4 + ((l + 3) & ~3u);
 		}
 		if (!nMehr) return;
+		if (s_nBereit > LAGER / 2 && !s_bUnterwegs) { s_bRest = 1; return; }	// erst abholen lassen, der Chip hebt den Rest auf
 		n = nMehr > PUFFER ? PUFFER : (nMehr + 8 * ((nMehr >> 10) + 1) + 64 + BLOCK - 1) / BLOCK * BLOCK;	// der Chip hängt Köpfe und Längen an
 		if (n > PUFFER) n = PUFFER;
 	}
@@ -896,7 +1075,8 @@ static void Pumpe (void)
 	s_bDrin = 1;
 	for (int i = 0; i < 8; i++)
 	{
-		const int bRuf = sd_meldung (1, 0) >> 16 & 1;
+		if (s_nBereit > LAGER / 2 && !s_bUnterwegs) break;
+		const int bRuf = s_bRest || sd_meldung (1, 0) >> 16 & 1;
 		const unsigned t = Ms ();
 		if (!bRuf && t - s_nZuletzt < (s_bUnterwegs ? 100u : 1000u)) break;	// ab und zu auch ungerufen nachsehen
 		s_nZuletzt = t;
@@ -907,25 +1087,31 @@ static void Pumpe (void)
 	}
 	if (s_bUnterwegs && Ms () - s_nSeit > s_Reihe[s_nVorn].nFrist) Fertig (-1, 0, 0);
 	Uhrwerk ();
+	Nachsehen ();
 	Abschicken ();
+	if (s_Lage == Drin || s_Lage == Zugang) Buendeln ();
 	s_bDrin = 0;
 }
+static void Wiederbeleben (void);
 int uwe_lesen (void *p, unsigned n)
 {
+	if (s_bWLAN && !s_bLaeuft) Wiederbeleben ();
 	Pumpe ();
-	if (!s_nRingVoll) return 0;
-	const unsigned i = s_nRingErster, l = s_nRingLang[i];
-	s_nRingErster = (s_nRingErster + 1) % VORRAT, s_nRingVoll--;
-	if (l > n) return 0;
-	memcpy (p, s_pRing + i * GROESSE, l);
-	return l;
+	if (s_nKopf < 0) return 0;
+	const int i = s_nKopf;
+	const unsigned l = s_nLagerLang[i];
+	if ((s_nKopf = s_nNach[i]) < 0) s_nEnde = -1;
+	s_nNach[i] = -1, s_nBereit--;
+	if (l <= n) memcpy (p, s_pLager + i * GROESSE, l);
+	Weg (i);
+	return l <= n ? l : 0;
 }
 int uwe_verbunden (void) { return s_bLaeuft && (s_Lage == Drin || s_Lage == Zugang); }
 
 // ---------------------------------------------------------------- Bluetooth: ein Strom von HCI-Paketen (H4) über dieselbe Leitung. Vor dem ersten
 // will der Chip seine Einstellungen haben, auch die aus Textdateien des Herstellers. Darüber liegt module/bluetooth.cpp
 static int s_nOffen;					// 1 Station, 2 Zugangspunkt
-static int s_bBlau, s_bBlauBereit;			// s_bBlauBereit: hat die Einstellungen, gilt bis der Strom weg ist
+static int s_bBlauBereit;			// s_bBlauBereit: hat die Einstellungen, gilt bis der Strom weg ist
 static u8_ s_Blau[8192];				// Zweierpotenz
 static unsigned s_nBlauHin, s_nBlauAb;
 static void VomBlauen (const u8_ *p, unsigned n)
@@ -1066,13 +1252,22 @@ static void Schluss (void)
 static int Beginne (const unsigned char *pMAC)
 {
 	memcpy (s_MAC, pMAC, 6);
-	if (!s_pEin) s_pEin = (u8_ *) lx_neu (PUFFER), s_pAus = (u8_ *) lx_neu (PUFFER), s_pVorrat = (u8_ *) lx_neu (VORRAT * GROESSE), s_pRing = (u8_ *) lx_neu (VORRAT * GROESSE);
-	if (!s_pEin || !s_pAus || !s_pVorrat || !s_pRing) return 0;
-	Strom (1);
-	if (!Karte () || !Laden () || Reg (0, 4, 3) < 0) { Melde (LogSchlecht, "Der Funkchip bleibt aus"); Strom (0); return 0; }
+	if (!s_pEin) s_pEin = (u8_ *) lx_neu (PUFFER), s_pAus = (u8_ *) lx_neu (PUFFER), s_pVorrat = (u8_ *) lx_neu (VORRAT * GROESSE), s_pLager = (u8_ *) lx_neu (LAGER * GROESSE);
+	if (!s_pEin || !s_pAus || !s_pVorrat || !s_pLager) return 0;
+	int bDa = 0;
+	do
+	{
+		Strom (1);
+		bDa = Karte () && Laden () && Reg (0, 4, 3) >= 0;
+		if (bDa || !s_bSchnell) break;
+		Melde (LogSchlecht, "Mit 50 MHz geht es nicht, noch einmal mit 25");
+		s_bLangsam = 1, s_bSchnell = 0;
+	}
+	while (1);
+	if (!bDa) { Melde (LogSchlecht, "Der Funkchip bleibt aus"); Strom (0); return 0; }
 	Leeren ();
 	s_bLaeuft = 1, s_nStumm = 0;
-	s_nWer = s_nOffen = s_nSuche = 0, s_nVoll = s_nRingVoll = 0, Lage (Aus);
+	s_nWer = s_nOffen = s_nSuche = 0, s_nVoll = s_nBuendel = s_bRest = 0, LagerLeer (), Lage (Aus);
 	sd_wecker (1, 1);
 	static TAntwort s_A;
 	u8_ v[260] = {1};
@@ -1113,6 +1308,8 @@ static int Oeffne (int nArt)
 	if (s_nOffen) Frage (s_nWer, CLOSE, kAlt, 1);
 	s_nOffen = 0, Lage (Aus);
 	memset (s_Gegen, 0, sizeof s_Gegen);
+	s_bBuendelGilt = 0;
+	for (auto &S : s_Sitzung) if (S.bDa) Beende (S.nWer, -1);
 	static TAntwort s_A;
 	u8_ b[8] = {(u8_) nArt, 0};
 	memcpy (b + 2, s_MAC, 6);
@@ -1121,9 +1318,12 @@ static int Oeffne (int nArt)
 	h3_funk (1);
 	return 1;
 }
+static char s_Land[3], s_Offen[33];			// damit lief das WLAN, für einen neuen Anlauf
+static int s_nOffenKanal;
 extern "C" {
 int lx_wlan_start (const char *pLand)
 {
+	if (pLand != s_Land) strncpy (s_Land, pLand, 2);
 	u8_ b[8 + 32] = {0};
 	const int bUSA = !strncmp (pLand, "US", 2) || !strncmp (pLand, "CA", 2);
 	Setze4 (b, 1);						// eine Regel: nur 2,4 GHz
@@ -1155,7 +1355,7 @@ static int VonHex (const char *p, u8_ *pZiel, unsigned nMax)
 }
 int lx_wlan_heim (const char *t)
 {
-	s_nHeim = 0;
+	s_nHeim = 0, s_Offen[0] = 0;
 	THeim *H = 0;
 	while (*t)					// Zeilen wie bei wpa_supplicant
 	{
@@ -1197,6 +1397,8 @@ int lx_wlan_offen (const char *pName, int nKanal)		// Einrichtungs-WLAN: so meld
 {
 	const unsigned nName = strlen (pName);
 	if (!s_bLaeuft || nName > 32 || !Oeffne (2)) return 0;
+	if (pName != s_Offen) strcpy (s_Offen, pName);
+	s_nOffenKanal = nKanal;
 	u8_ b[2 + 160] = {0};
 	u8_ *p = b + 2;
 	p[0] = 0x80;
@@ -1228,4 +1430,38 @@ int lx_wlan_empfang (void)
 	if (!s_bGefragt) s_bGefragt = 1, Stelle (s_nWer, GET_STATION, 0, 0, &s_A);	// die Antwort gilt beim nächsten Mal
 	return s_nStaerke;
 }
+}
+// Der Chip hing: Strom weg, von vorn, und wieder dahin, wo das WLAN war. Läuft in der Aufgabe des Netzes, die sonst nur auf Pakete wartet
+static void Wiederbeleben (void)
+{
+	static int s_bDabei;
+	static unsigned s_nVersuche, s_nZuletzt;
+	const unsigned t = Ms ();
+	if (s_nVersuche && t - s_nZuletzt > 600000) s_nVersuche = 0;
+	if (s_bDabei || !s_Land[0] || (s_nVersuche && t - s_nZuletzt < (s_nVersuche < 5 ? 5000u << s_nVersuche : 160000u))) return;
+	s_bDabei = 1, s_nVersuche++, s_nZuletzt = t;
+	u8_ MAC[6];
+	memcpy (MAC, s_MAC, 6);
+	Melde (LogGut, "Starte den Funkchip neu, Versuch %u", s_nVersuche);
+	h3_funk (0), sd_wecker (1, 0);
+	if (Chip (MAC) && lx_wlan_start (s_Land))
+	{
+		if (s_Offen[0]) lx_wlan_offen (s_Offen, s_nOffenKanal);
+		else if (s_nHeim) s_nGescheitert = 0, Spaeter (0);
+	}
+	s_bWLAN = 1;					// auch wenn es nicht ging: später noch einmal
+	s_nZuletzt = Ms ();
+	s_bDabei = 0;
+}
+void uwe_router (unsigned char *pMAC) { memcpy (pMAC, s_Router, 6); }
+int uwe_gast (const char *pName, void (*pause) (unsigned))	// in ein offenes WLAN
+{
+	char t[80] = "network={\nkey_mgmt=NONE\nssid=";
+	unsigned n = strlen (t);
+	if (strlen (pName) > 20) return 0;
+	for (; *pName; pName++) t[n++] = "0123456789abcdef"[(u8_) *pName >> 4], t[n++] = "0123456789abcdef"[*pName & 15];
+	strcpy (t + n, "\n}\n");
+	if (!lx_wlan_heim (t)) return 0;
+	for (int i = 0; i < 150 && !lx_wlan_verbunden (); i++) pause (100);
+	return lx_wlan_verbunden ();
 }

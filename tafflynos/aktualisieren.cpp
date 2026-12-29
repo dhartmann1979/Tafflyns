@@ -478,14 +478,14 @@ static boolean BadgeDa (const char *pOrdner)
 	return bDa;
 }
 // Beim Hersteller des Rechners, fester Stand und feste Prüfsumme. Rund 200 KB, einmal je SD-Karte
-#define NACHTRAG "https://raw.githubusercontent.com/RPi-Distro/bluez-firmware/924fde7d1f0613d796e4512ac44ac33e4b91c4e3/debian/firmware/broadcom/"
+#define NACHTRAG "https://raw.githubusercontent.com/RPi-Distro/bluez-firmware/924fde7d1f0613d796e4512ac44ac33e4b91c4e3/debian/firmware/"
 boolean CAktualisierung::NachtraegeHolen (void)
 {
 	unsigned n;
 	for (const bluetoothchip::TDatei *D = bluetoothchip::Dateien (&n); n--; D++)
 	{
 		CString Pfad (SD "/firmware/"), Url (NACHTRAG);
-		Pfad.Append (D->pName), Pfad.Append (".hcd"), Url.Append (D->pName), Url.Append (".hcd");
+		Pfad.Append (D->pName), Pfad.Append (".hcd"), Url.Append (*D->pName == 'S' ? "synaptics/" : "broadcom/"), Url.Append (D->pName), Url.Append (".hcd");
 		if (!NachtragHolen (Pfad, Url, D->pSumme)) return FALSE;
 	}
 #ifdef TAFFLYN_H616	// WLAN und Bluetooth des Orange Pi Zero 2, 960 KB. Neue Karten haben es schon (linux/bauen.py)

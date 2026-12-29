@@ -452,7 +452,7 @@ Die Wesen gehören zur Gattung der **Tafflyns**. Die App trägt immer die Farbe 
 Beim ersten Start fragt die App, womit du anfangen möchtest. Wechseln kannst du jederzeit oben auf jeder Seite, verloren geht dabei nichts:
 
 - **App-Modus:** Dein Tafflyn lebt in der App oder auf einem Gerät am USB-Kabel.
-- **Basis-Modus:** Die App zeigt deine Basis, einen Raspberry Pi mit TafflynOS, mit allen Seiten und Funktionen: Übersicht, Tafflyns Welt, Funkland, Musik und System. [Mehr dazu](#der-basis-modus). Für die bisherige Basis mit ESP32 gibt es weiter **Andere Basen** und **HomeStation** in den **Einstellungen**.
+- **Basis-Modus:** Die App sucht deine Basis im Heimnetz und zeigt alle ihre Seiten, ob Raspberry Pi mit TafflynOS oder ESP32 mit TafflynOS Mini. [Mehr dazu](#der-basis-modus). Eine Basis mit ESP32 am USB-Kabel richtest du unter **Einstellungen → HomeStation** ein.
 
 Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du oben als Reiter: **Pflege** (Zustand, Charakter) · **Lernen** (Lernkurve, Köpfchen, Üben, Tagebuch) · **Freizeit** (Spielen, Stil, Hobbys) · **Welt** (Menschen, Freunde, Familie, Entdeckungen, Lebensraum) · **Draußen** (Tafflyns Welt, Himmel, Zeitung, Radio). Lange Seiten sind in Abschnitte geteilt, damit du kaum blättern musst. Am Handy blätterst du auch mit einem Wisch zur Seite durch die Reiter.
 
@@ -462,7 +462,7 @@ Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du
 |---|---|
 | **Name deines Tafflyns** | Schlaf und Tempo. Am PC auch Ton und Mikrofon, Bildschirm, Funk, Entwicklungstempo zum Ausprobieren, Übertragen und Zurücksetzen. Bei mehreren Tafflyns wählst du daneben, um wessen Einstellungen es geht |
 | **App** | Aussehen, mit oder ohne Basis, Ort und Internet, Updates, Über die App. Am PC auch Im Hintergrund, Bildschirmschoner, Bewegter Hintergrund und Berechtigungen, am Handy Ton und Mikrofon sowie Bescheid sagen und Besuch |
-| **Geräte und Technik** | Umziehen, Andere Basen, Protokoll. Am PC auch Flashen und HomeStation, am Handy die Uhr |
+| **Geräte und Technik** | Umziehen, Protokoll. Am PC auch Flashen und HomeStation, am Handy die Uhr |
 
 | | |
 |---|---|
@@ -543,11 +543,15 @@ Im Heimnetz weist sich die Basis gegenüber der App nicht aus. Darum lässt die 
 
 Oben bleibt der Umschalter **App-Modus | Basis-Modus**, darunter füllen die Seiten deiner Basis das Fenster. Es sind dieselben wie im Browser, mit allem, was die Basis kann.
 
-1. Tippe oben auf **Basis-Modus**. Die App findet deine Basis im Heimnetz von selbst.
-2. Gib beim ersten Mal das Passwort der Basis ein. Die App merkt sich danach nur ihren eigenen Zugang, nicht das Passwort.
-3. Der Knopf neben dem Umschalter öffnet die Einstellungen der App. Noch einmal tippen führt zurück zur Basis.
+1. Tippe oben auf **Basis-Modus**. Die App sucht im Heimnetz nach TafflynOS und nach Basen mit ESP32 zugleich und zeigt nur, was sie findet.
+2. Ist nur eine Basis da, geht es gleich dort hinein. Sind es mehrere, tippst du auf die gewünschte. Am PC öffnet eine Basis mit ESP32 ein eigenes Fenster, auf einen Klick und nie von selbst.
+3. Gib beim ersten Mal das Passwort der Basis ein. Die App merkt sich danach nur ihren eigenen Zugang, nicht das Passwort.
+4. Der Knopf neben dem Umschalter öffnet die Einstellungen der App. Noch einmal tippen führt zurück zur Basis.
 
-- **Mehrere Basen:** In den Einstellungen der App steht die Karte **Deine Basis**. Mit **Andere Basis** suchst du neu oder trägst eine Adresse ein.
+![Gefundene Basen im Basis-Modus](bilder/app/basen.png)
+
+- **Andere Basis:** In den Einstellungen der App steht unter **Mit oder ohne Basis** die Karte **Deine Basis**. **Andere Basis** führt zurück zur Liste und sucht neu.
+- **Eine Basis fehlt in der Liste?** Hat sie Strom, und ist sie im selben WLAN? Sonst hilft **Adresse eintragen**, zum Beispiel `192.168.178.40`. Sie steht in deinem Router und bei einer Basis mit ESP32 auch unter **HomeStation**. Was du einträgst, findet die App künftig mit.
 - **Noch keine Basis?** [Kapitel 22](#22-tafflynos-die-basis-auf-dem-raspberry-pi) führt dich von der leeren SD-Karte bis zur fertigen Basis.
 - **Bleibt das Bild am PC leer,** bietet die App nach ein paar Sekunden **Eigenes Fenster öffnen** an.
 
@@ -629,14 +633,6 @@ Ein Tafflyn aus der PC-App zieht per **USB-Kabel** auf ein Mainmodul um und lebt
 - Gerät und App brauchen beide **mindestens 0.10.0**. Ersetzen in einem Schritt geht erst mit einer neueren Version. Bricht es mit 0.10.0 am Gerät ab, wohnen beide in der App: Öffne am Gerät **Einziehen lassen** und übertrage das neue Tafflyn dann einzeln.
 
 > **Ehrlicher Stand:** am PC mit der echten Umzugs-Software geprüft, auch mit gestörtem Kabel. Mit einem echten Gerät ist es noch nicht gelaufen. Sichere vorher den Spielstand des Geräts (Seite **Flashen**).
-
-### Tafflyns auf deinen Geräten ansehen
-
-Der Punkt **Andere Basen** in den **Einstellungen** sucht die bisherigen Basen in deinem Heimnetz. Drücke auf **Tafflyns ansehen**, dann öffnet sich das Webinterface der Basis in einem eigenen Fenster: welche Tafflyns da sind, was sie gerade tun, denken und träumen ([Kapitel 18](#mitlesen-was-es-tut-denkt-und-träumt)). Beim ersten Mal fragt die Basis nach ihrem Passwort.
-
-![Andere Basen in der Tafflyns-App](bilder/app/zuhause.png)
-
-Findet die Suche deine Basis nicht, trage ihre Adresse ein, zum Beispiel `192.168.178.40`. Rechner und Basis müssen im selben Netz sein, von unterwegs geht es nicht.
 
 ### Den Namen finden
 
@@ -1547,7 +1543,7 @@ Auf der Seite **Basis** steht bei jedem Tafflyn, was es gerade macht, und als Sp
 - **Gedanken und Träume** kommen verschlüsselt und nur von Tafflyns, die mit der Basis [bekannt](#tafflyns-mit-der-basis-bekannt-machen) sind. Bei allen anderen siehst du, was sie tun und wie die Stimmung ist.
 - Die Basis merkt sich je Tafflyn die letzten zehn Momente, bis sie neu startet.
 
-Basis und Tafflyn brauchen dafür beide eine Version nach 0.9.0. Denselben Blick gibt es in der [Tafflyns-App](#tafflyns-auf-deinen-geräten-ansehen) und auf dem [Handy](#zu-hause-nachsehen).
+Basis und Tafflyn brauchen dafür beide eine Version nach 0.9.0. Denselben Blick gibt es in der [Tafflyns-App](#der-basis-modus) und auf dem [Handy](#zu-hause-nachsehen).
 
 > Am PC mit gestörtem Funk und im Emulator geprüft, zwischen echten Geräten noch nicht.
 
@@ -2057,15 +2053,15 @@ Wohnt es schon hier oder ist es von diesem Handy auf ein Gerät gezogen, gibt es
 Oben auf jeder Seite wechselst du zwischen beiden:
 
 - **App-Modus:** die Tafflyns, die hier auf dem Handy leben.
-- **Basis-Modus:** die Seiten deiner Basis mit TafflynOS, bildfüllend und mit allen Funktionen, siehe [Der Basis-Modus](#der-basis-modus). Deine Tafflyns vom Handy leben dabei weiter und sind dort zu Besuch.
+- **Basis-Modus:** die Seiten deiner Basis, ob TafflynOS oder ESP32, bildfüllend und mit allen Funktionen, siehe [Der Basis-Modus](#der-basis-modus). Deine Tafflyns vom Handy leben dabei weiter und sind dort zu Besuch.
 
 ![Basis-Modus auf dem Handy: Übersicht und Tafflyns Welt](bilder/handy/basis-modus.png)
 
 ### Zu Hause nachsehen
 
-Ist das Handy im selben WLAN wie deine Basis, zeigt dir bei einer Basis mit ESP32 der Punkt **Andere Basen** in den **Einstellungen**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Die App sucht die Basis selbst und öffnet ihr Webinterface ([Kapitel 18](#18-webinterface-der-basis)), beim ersten Mal mit dem Passwort der Basis. Gibt es mehrere, suchst du dir eine aus. Lange drücken nimmt eine Basis aus der Liste.
+Ist das Handy im selben WLAN wie deine Basis, siehst du im **Basis-Modus**, welche Tafflyns dort sind und was sie gerade tun, denken und träumen. Das geht mit TafflynOS und mit einer Basis auf dem ESP32. Findet die App mehrere, suchst du dir eine aus. Beim ersten Mal fragt die Basis nach ihrem Passwort.
 
-<img src="bilder/handy/basis.png" width="260">
+<img src="bilder/handy/basen.png" width="260" alt="Gefundene Basen auf dem Handy">
 
 Von unterwegs geht das nicht: Die Basis ist nur im Heimnetz erreichbar. Spielstände sichern geht nur am PC.
 
@@ -2130,7 +2126,7 @@ Schritte, Puls und Training brauchen **Android 14** und kommen aus **Health Conn
 
 Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte) lebt ein eigenes Tafflyn. Du brütest dort ein Ei aus, fütterst, spielst und pflegst. Es läuft immer in echter Zeit. Ein Tafflyn vom Handy oder von einem Gerät kann noch nicht aufs Badge umziehen.
 
-> **Ehrlicher Stand:** Frühere Fassungen der Firmware liefen auf einem echten Badge, Fassung 2.3 ist nur am PC geprüft. Wie lange der Akku hält, ist noch nicht gemessen.
+> **Ehrlicher Stand:** Fassung 2.4 läuft auf einem echten Badge. Beim ersten Öffnen der Statistik startet es noch neu, danach öffnet sie sich. Wie lange der Akku hält, ist noch nicht gemessen.
 
 > **Wer die Firmware bekommt:** Sie liegt jedem Release verschlüsselt bei (`Tafflyns-Badge-BG02-v….tbf`). Öffnen kann sie nur eine Tafflyns-App, die den Schlüssel schon hat. Öffentlich gibt es ihn nicht. In der Firmware stecken Bibliotheken des Chipherstellers JieLi (Zhuhai Jieli Technology). Die Rechte daran liegen bei JieLi, unsere Nutzungsbedingungen gelten dafür nicht.
 
@@ -2148,6 +2144,10 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 
 ![Statistik und Einstellungen](bilder/kapsel/badge-2.png)
 ![Neues Ei, Wärmen und Schlüpfen](bilder/kapsel/badge-3.png)
+
+**Monitor:** Dieser Menüpunkt zeigt, wie es deinen Tafflyns in der Handy-App und auf der Basis geht. Tippe links oder rechts, um zu blättern, und in die Mitte, um zurückzugehen. Den Stand schickt die App, wenn sie sich mit dem Badge verbindet. Unten steht, wie alt er ist.
+
+![Monitor und Update-Anzeige](bilder/kapsel/badge-6.png)
 
 Steckt es am Ladekabel, bleibt der Bildschirm gedimmt an und zeigt den Ladestand. Antippen weckt es. Schlüpft oder wächst dein Tafflyn in dieser Zeit, siehst du den Film nach dem Antippen.
 

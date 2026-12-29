@@ -2359,6 +2359,24 @@ Auf einer neuen Karte ist jedes Modul aus. Du entscheidest unter **System**, **M
 
 Manche Module brauchen ein anderes, etwa **Ansagen** das Modul **Sprache**. Dann steht dort **Wartet auf Sprache**. Schaltest du ein Modul aus, bleiben seine Einstellungen erhalten.
 
+**Eigene Reihenfolge:** Was du einschaltest, steht oben unter **Deine Module**, alles Übrige darunter unter **Weitere Module**. Das geht ab TafflynOS 0.5.51.
+
+1. Drück rechts oben auf **Anordnen**.
+2. Zieh jedes Modul an seinen Platz, am Handy am Griff rechts in der Karte. Mit der Tastatur wählst du den Griff und nimmst die Pfeiltasten.
+3. Drück auf **Fertig**. **Zurücksetzen** stellt die Reihenfolge wieder her, mit der TafflynOS kommt.
+
+![Module anordnen: Radio wandert nach vorn](bilder/tafflynos/module-anordnen.png)
+
+Schneller geht es mit einem Rechtsklick oder langem Drücken auf ein Modul, dort steht zum Beispiel **An den Anfang**. Die Reihenfolge liegt auf der Basis und gilt für alle deine Geräte.
+
+**Karten unter „Ansehen“:** Dort liegen Wetter, Feste und Märkte, Flugzeuge, Zeitung und Radio nebeneinander.
+
+- **Automatisch sortieren** verteilt die Karten so auf die Spalten, dass wenig Platz leer bleibt. So kommt TafflynOS von Haus aus.
+- **Anordnen** klappt die Karten klein zusammen. Zieh sie an ihren Platz, auch in eine leere Spalte, und drück auf **Fertig**. Damit schaltet sich das automatische Sortieren aus. Schaltest du es wieder ein, vergisst die Basis deine Anordnung.
+- Am Handy liegen alle Karten untereinander. Diese Reihenfolge merkt sich die Basis extra, die am PC bleibt, wie sie ist. **Automatisch sortieren** findest du dort nach einem Druck auf **Anordnen**.
+
+![Karten anordnen: Radio wandert in die erste Spalte](bilder/tafflynos/module-karten.png)
+
 ### Alles gleich halten: App, Geräte und TafflynOS Mini
 
 TafflynOS ist die Sammelstelle. Ab TafflynOS 0.5.49 und Tafflyns 1.19.0 liegt dort der letzte Stand jedes Tafflyns, gleich ob es auf einem Gerät oder in der App lebt. Den Überblick findest du unter **System**, **Abgleich**.
@@ -2386,6 +2404,19 @@ Den Standort übernimmt die App nur, wenn dort Ort und Internet eingeschaltet si
 ![Die Anfrage auf TafflynOS Mini, hier mit erfundenen Werten](bilder/tafflynos/abgleich-mini.png)
 
 Bis zu vier Mini-Basen gehen. Hatten beide Seiten schon Zeitungen, kommen sie beim ersten Mal zusammen, höchstens drei. Trennen kannst du auf beiden Seiten mit **Entfernen**. Was schon gesichert ist, bleibt.
+
+**Ein zweites TafflynOS verbinden** (ab TafflynOS 0.5.50), zum Beispiel im Ferienhaus. Ab Werk ist das aus.
+
+1. Öffne auf der ersten Basis **System**, **Abgleich** und drück unter **Andere Basen** auf **Code erzeugen**.
+2. Öffne dieselbe Seite auf der zweiten Basis, gib den Code ein und drück auf **Verbinden**.
+3. Stehen beide im selben Heimnetz, war das alles. Sie finden sich nach kurzer Zeit von selbst.
+4. Steht eine woanders, wähle auf **beiden** unter **Auf Entfernung** denselben MQTT-Server: den aus dem Funkland oder einen eigenen. Dann **Speichern**.
+
+![Zwei verbundene Basen, hier mit erfundenen Namen](bilder/tafflynos/andere-basen.png)
+
+Danach liegen die Stände aller Tafflyns auf beiden Basen, und die Zeitungen sind gleich. Wohnen bleibt jedes Tafflyn, wo es ist. Der MQTT-Server sieht nur Verschlüsseltes. Den Standort schicken sich die Basen nur im Heimnetz, nie über den Server.
+
+Der Code ist der Schlüssel zu deinen Tafflyns, gib ihn nur auf deinen eigenen Basen ein. Bis zu neun Basen können denselben Code haben. Mit **Abgleich beenden** steigt eine Basis aus, was schon gesichert ist, bleibt dort liegen.
 
 ### In der Galaxie leuchten
 

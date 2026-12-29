@@ -55,18 +55,6 @@ Siegelschluessel freundSchluessel(const std::array<uint8_t, 32>& geheim, const s
 }
 }  // namespace
 
-std::string postwegCode(uint32_t modul, const std::array<uint8_t, 32>& k) {
-  std::vector<uint8_t> d;
-  for (int i = 24; i >= 0; i -= 8) d.push_back(static_cast<uint8_t>(modul >> i));
-  d.insert(d.end(), k.begin(), k.end());
-  Sha256 h;
-  uint8_t p[32];
-  h.update(d.data(), d.size());
-  h.final(p);
-  d.insert(d.end(), p, p + 4);
-  return codeText(kPostwegCode, d);
-}
-
 uint32_t PostFreund::pruefzahl() const {
   uint8_t h[32];
   hmacSha256(k.data(), k.size(), reinterpret_cast<const uint8_t*>("pruefzahl"), 9, h);

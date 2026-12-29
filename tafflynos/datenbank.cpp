@@ -23,6 +23,7 @@
 #define STIMMEN_MAX (12u << 20)			// so viel darf gesprochene Sprache belegen
 static const char Von[] = "datenbank";
 
+#ifndef TAFFLYN_PC
 // Was SQLite aus string.h braucht und Circle nicht hat
 extern "C"
 {
@@ -30,6 +31,7 @@ char *strrchr (const char *p, int c) { const char *r = 0; do if (*p == (char) c)
 size_t strspn (const char *p, const char *q) { size_t n = 0; while (p[n] && strchr (q, p[n])) n++; return n; }
 size_t strcspn (const char *p, const char *q) { size_t n = 0; while (p[n] && !strchr (q, p[n])) n++; return n; }
 }
+#endif
 
 namespace datenbank
 {
@@ -108,7 +110,9 @@ extern "C" int sqlite3_os_end (void) { return SQLITE_OK; }
 typedef void TRuf (void *);
 static void __attribute__ ((noipa)) AufStapel (TRuf *f, void *p, u8 *pOben)
 {
-#if AARCH == 64
+#ifdef TAFFLYN_PC			// daten/pruefen_datenbank.cpp
+	(void) pOben, f (p);
+#elif AARCH == 64
 	register u64 x0 asm ("x0") = (u64) p;
 	register u64 x1 asm ("x1") = (u64) f;
 	register u64 x2 asm ("x2") = (u64) pOben;
@@ -138,6 +142,12 @@ void Auf (void (*f) (void *), void *p) { Mach ([&] { (*f) (p); }); }
 
 // ---------------------------------------------------------------- Kleine Helfer. Nur auf dem eigenen Stapel aufrufen
 static boolean Los (const char *pSql) { const int r = sqlite3_exec (s_p, pSql, 0, 0, 0); if (r != SQLITE_OK) CLogger::Get ()->Write (Von, LogWarning, "%s (%d)", sqlite3_errmsg (s_p), r); return r == SQLITE_OK; }
+static boolean Fest (void)		// COMMIT. Klappt es nicht (Karte voll), darf die Klammer nicht offen bleiben, sonst wird nie wieder etwas gespeichert
+{
+	if (Los ("COMMIT")) return TRUE;
+	if (!sqlite3_get_autocommit (s_p)) Los ("ROLLBACK");
+	return FALSE;
+}
 struct Satz		// ein vorbereiteter Befehl. ? der Reihe nach füllen
 {
 	sqlite3_stmt *p; int n;
@@ -265,10 +275,14 @@ boolean VerlaufSchreiben (const char *pQuelle, const TMinute *p, unsigned n)
 {
 	boolean b = TRUE;
 	Mach ([&] {
-		Los ("BEGIN");
+		const boolean bAllein = !s_nTiefe;	// sonst schließt Sammeln die Klammer
+		if (bAllein) Los ("BEGIN");
+		{
 		Satz s ("INSERT OR REPLACE INTO verlauf VALUES(?,?,?,?,?,?,?,?)");
 		for (unsigned i = 0; i < n && s.p; i++) { s.n = 0; s.t (pQuelle).i (p[i].nZeit); for (int w : p[i].w) s.i (w); b = s.fertig () && b; sqlite3_reset (s.p); }
-		b = Los ("COMMIT") && b;
+		b = b && s.p;
+		}
+		if (bAllein) b = Fest () && b;
 	});
 	return b;
 }
@@ -300,7 +314,7 @@ unsigned LiedLesen (const char *pPfad, u32 nGroesse, void *pZiel, unsigned nMax)
 	return n;
 }
 boolean LiedSchreiben (const char *pPfad, u32 nGroesse, const void *p, unsigned n) { boolean b = FALSE; Mach ([&] { Satz s ("INSERT OR REPLACE INTO lied VALUES(?,?,?)"); b = s.t (pPfad).i (nGroesse).b (p, n).fertig (); }); return b; }
-void Sammeln (boolean bBeginn) { Mach ([&] { if (bBeginn) { if (!s_nTiefe++) Los ("BEGIN"); } else if (s_nTiefe && !--s_nTiefe) Los ("COMMIT"); }); }
+void Sammeln (boolean bBeginn) { Mach ([&] { if (bBeginn) { if (!s_nTiefe++) Los ("BEGIN"); } else if (s_nTiefe && !--s_nTiefe) Fest (); }); }
 
 // ---------------------------------------------------------------- Alte Dateien übernehmen
 // Eine Datei gewinnt, wenn sie neu ist oder sich geändert hat. So kann man auch weiter eine wlan.conf von Hand auf die Karte legen
@@ -394,25 +408,73 @@ static void Tag (CString *pZiel, u32 t)
 	while (nTag >= CTimer::GetDaysOfMonth (nMonat - 1, nJahr)) nTag -= CTimer::GetDaysOfMonth (nMonat++ - 1, nJahr);
 	pZiel->Format ("%04u-%02u-%02u", nJahr, nMonat, nTag + 1);
 }
-// Alles außer Protokoll und Zwischenspeichern, als eigene kleine Datenbank
-u8 *Abzug (unsigned *pLaenge)
+// Die ganze Datenbank braucht gleich etwas, das in keiner Klammer von Sammeln stehen darf
+static void Klammern (void) { for (unsigned i = 0; s_nTiefe && i < 600; i++) CScheduler::Get ()->MsSleep (100); }
+// Alles außer Protokoll und Zwischenspeichern, als eigene kleine Datenbank im Speicher. Danach sqlite3_free
+static u8 *Abzug (unsigned *pLaenge)
 {
 	u8 *z = 0;
+	Klammern ();
 	Mach ([&] {
-		if (!Los ("ATTACH ':memory:' AS k")) return;
+		// Der Platz wird vorher geschätzt: Müsste er wachsen, stünde alles für einen Moment doppelt da
+		const s64 nPlatz = (Zahl ("SELECT total(length(inhalt)+length(name)+64)FROM ablage") + Zahl ("SELECT count(*)FROM verlauf") * 48) * 5 / 4 + 0x20000;
 		sqlite3_int64 n = 0;
-		u8 *p = 0;
-		if (Los (TABELLEN ("k.") "INSERT INTO k.ablage SELECT*FROM main.ablage WHERE name<>'sicherung/einspielen.tfp';INSERT INTO k.verlauf SELECT*FROM main.verlauf;PRAGMA k.user_version=1;")) p = sqlite3_serialize (s_p, "k", &n, 0);
-		Los ("DETACH k");
+		if (!Los ("ATTACH ':memory:' AS k")) return;
+		s_bPause = TRUE;
+		u8 *p = nPlatz < 64 << 20 ? (u8 *) sqlite3_malloc64 (nPlatz) : 0;
+		if (p && sqlite3_deserialize (s_p, "k", p, 0, nPlatz, SQLITE_DESERIALIZE_RESIZEABLE) != SQLITE_OK) sqlite3_free (p), p = 0;
 		if (p)
 		{
-			const size_t nPlatz = packen::platz (n);
-			z = new u8[nPlatz];
-			if (z && !(*pLaenge = packen::gz (p, n, z, nPlatz))) delete [] z, z = 0;
-			sqlite3_free (p);
+			const boolean b = Los (TABELLEN ("k.") "INSERT INTO k.ablage SELECT*FROM main.ablage WHERE name<>'sicherung/einspielen.tfp';INSERT INTO k.verlauf SELECT*FROM main.verlauf;PRAGMA k.user_version=1;");
+			z = sqlite3_serialize (s_p, "k", &n, SQLITE_SERIALIZE_NOCOPY);
+			if (z && (!b || n > 64 << 20)) sqlite3_free (z), z = 0;		// mehr nimmt Annehmen nicht zurück
 		}
+		s_bPause = FALSE;
+		Los ("DETACH k");
+		*pLaenge = n;
 	});
 	return z;
+}
+// Der Verlauf eines Jahres hätte je Quelle eine halbe Million Zeilen. Der Monitor zeigt ältere Tage ohnehin nur in groben Schritten (CMonitor::Verlauf):
+// Nach zwei Tagen genügt ein Wert je zehn Minuten, nach acht Tagen einer je Stunde. Ein Tag nach dem anderen, damit niemand lange wartet
+static void Verdichten (void)
+{
+	const u32 nHeute = CTimer::Get ()->GetUniversalTime () / 86400 * 86400;
+	static const struct { unsigned nTage, nSchritt; } Stufe[] = {{8, 3600}, {2, 600}};
+	unsigned nTage = 0;
+	for (char Quelle[40] = "";;)
+	{
+		boolean bDa = FALSE;
+		Mach ([&] { Satz s ("SELECT min(quelle)FROM verlauf WHERE quelle>?"); if (s.t (Quelle).zeile ()) { const char *q = (const char *) sqlite3_column_text (s.p, 0); if ((bDa = q && strlen (q) < sizeof Quelle)) strcpy (Quelle, q); } });
+		if (!bDa) break;
+		for (const auto &S : Stufe)
+		{
+			const u32 nBis = nHeute - S.nTage * 86400;
+			for (u32 nAb = 0; nAb < nBis;)
+			{
+				boolean bGut = FALSE;
+				Klammern ();
+				Mach ([&] {
+					{
+						Satz s ("SELECT min(zeit)FROM verlauf WHERE quelle=? AND zeit>=? AND zeit<? AND zeit%?<>0");
+						if (!s.t (Quelle).i (nAb).i (nBis).i (S.nSchritt).zeile () || !s.z ()) return;
+						nAb = s.z () / 86400 * 86400;
+					}
+					if (!Los ("BEGIN")) return;
+					{
+						Satz a ("INSERT OR REPLACE INTO verlauf SELECT quelle,zeit/?1*?1,CAST(round(avg(w0))AS INTEGER),max(w1),CAST(round(avg(w2))AS INTEGER),CAST(round(avg(w3))AS INTEGER),CAST(round(avg(w4))AS INTEGER),CAST(round(avg(w5))AS INTEGER)FROM verlauf WHERE quelle=?2 AND zeit>=?3 AND zeit<?3+86400 GROUP BY zeit/?1");
+						Satz b ("DELETE FROM verlauf WHERE quelle=?2 AND zeit>=?3 AND zeit<?3+86400 AND zeit%?1<>0");
+						bGut = a.i (S.nSchritt).t (Quelle).i (nAb).fertig () && b.i (S.nSchritt).t (Quelle).i (nAb).fertig ();
+					}
+					if (bGut) bGut = Fest (); else Los ("ROLLBACK");
+				});
+				if (!bGut) break;
+				nAb += 86400, nTage++;
+				CScheduler::Get ()->MsSleep (10);
+			}
+		}
+	}
+	if (nTage > 4) CLogger::Get ()->Write (Von, LogNotice, "Verlauf verdichtet, %u Tage", nTage);
 }
 static boolean Rohschreiben (const char *pPfad, const void *p, unsigned n)
 {
@@ -423,7 +485,7 @@ static boolean Rohschreiben (const char *pPfad, const void *p, unsigned n)
 	if (f_open (&F, Neu, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) return FALSE;
 	boolean b = f_write (&F, p, n, &k) == FR_OK && k == n;
 	b = f_close (&F) == FR_OK && b;
-	if (!b) return FALSE;
+	if (!b) return f_unlink (Neu), FALSE;		// die halbe Datei nähme sonst der vollen Karte noch mehr Platz
 	f_unlink (pPfad);
 	return f_rename (Neu, pPfad) == FR_OK;
 }
@@ -443,18 +505,33 @@ boolean Sichern (void)
 {
 	const u32 t = CTimer::Get ()->GetUniversalTime ();
 	unsigned n = 0;
+	if (t > 1780000000) Verdichten ();
 	u8 *p = Abzug (&n);
 	CString T;
 	Tag (&T, t);
 	f_mkdir (LAGER);
-	const boolean b = p && Rohschreiben (SicherungPfad (T), p, n);
-	delete [] p;
+	const CString Fertig (SicherungPfad (T)), Neu (LAGER "/tafflynos.neu");
+	struct TZiel { FIL F; unsigned n; } *Z = new TZiel;
+	Z->n = 0;
+	boolean b = p && f_open (&Z->F, Neu, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK;
+	if (b)		// gepackt wird in Stücken gleich auf die Karte, dazwischen kommen die anderen dran
+	{
+		b = packen::gz (p, n, [] (void *q, const uint8_t *s, size_t l) { TZiel *z = (TZiel *) q; UINT k = 0; const bool g = f_write (&z->F, s, l, &k) == FR_OK && k == l; z->n += l; CScheduler::Get ()->Yield (); return g; }, Z);
+		b = f_close (&Z->F) == FR_OK && b;
+		if (b) f_unlink (Fertig), b = f_rename (Neu, Fertig) == FR_OK;
+		if (!b) f_unlink (Neu);
+	}
+	n = Z->n;
+	delete Z;
+	sqlite3_free (p);
 	s_bSicherungFehler = !b;
 	if (!b) return FALSE;
 	s_nSicherung = t, s_nSicherungKB = (n + 1023) / 1024;
 	char Tage[32][11];
 	const unsigned k = Sicherungen (Tage, 31);
-	for (unsigned i = 7; i < k; i++) f_unlink (SicherungPfad (Tage[i]));	// die letzten sieben bleiben
+	unsigned nGut = 0;
+	for (unsigned i = 0; i < k; i++) if (strcmp (Tage[i], T) <= 0 && ++nGut > 7) f_unlink (SicherungPfad (Tage[i]));	// die letzten sieben bleiben
+	for (unsigned i = 0; i < k && nGut >= 7; i++) if (strcmp (Tage[i], T) > 0) f_unlink (SicherungPfad (Tage[i]));	// aus der Zukunft: Da ging die Uhr falsch
 	return TRUE;
 }
 // Prüft einen gepackten Abzug und legt ihn für den nächsten Start bereit
@@ -545,13 +622,13 @@ boolean Oeffnen (void)
 	Mach ([&] {
 		Los ("BEGIN");
 		JedeAlte (3, [&] (const char *n) { if (!Uebernehmen (n, &nNeu)) CLogger::Get ()->Write (Von, LogWarning, "%s nicht uebernommen", n); });
-		Los ("COMMIT");
+		Fest ();
 	});
 	PflegeLesen ();
 	CLogger::Get ()->Write (Von, LogNotice, "SQLite " SQLITE_VERSION ", %u KB, %u alte Dateien uebernommen", (unsigned) (f_stat (DATEI, &I) == FR_OK ? I.fsize / 1024 : 0), nNeu);
 	return TRUE;
 }
-void Schliessen (void) { if (s_p) Mach ([] { while (s_nTiefe) s_nTiefe = 0, Los ("COMMIT"); sqlite3_close (s_p); s_p = 0; }); }
+void Schliessen (void) { if (s_p) Mach ([] { while (s_nTiefe) s_nTiefe = 0, Fest (); sqlite3_close (s_p); s_p = 0; }); }
 
 // ---------------------------------------------------------------- Pflege
 static unsigned KB (void) { FILINFO I; return f_stat (DATEI, &I) == FR_OK ? I.fsize / 1024 : 0; }
@@ -562,6 +639,8 @@ static void Pflegen (void)
 	s_bLaeuft = TRUE;
 	const unsigned nVorher = KB ();
 	int r = 0;
+	if (CTimer::Get ()->GetUniversalTime () > 1780000000) Verdichten ();
+	Klammern ();
 	Mach ([&] {
 		s_bPause = TRUE;
 		const u32 t = CTimer::Get ()->GetUniversalTime ();
@@ -617,7 +696,7 @@ public:
 			Tag (&T, t);
 			const unsigned n = Sicherungen (Tage, 7);
 			static unsigned nVersuch;
-			if ((!n || (t % 86400 >= 7200 && strcmp (Tage[0], T) < 0)) && (!nVersuch || nUp - nVersuch > 3600)) nVersuch = nUp, Sichern ();
+			if ((!n || (t % 86400 >= 7200 && f_stat (SicherungPfad (T), 0) != FR_OK)) && (!nVersuch || nUp - nVersuch > 3600)) nVersuch = nUp, Sichern ();
 			const u32 o = Wetter::ortszeit (t);
 			if (s_Pflege.bAn && (o / 86400 + 3) % 7 == s_Pflege.nTag && o % 86400 / 3600 == s_Pflege.nStunde && t - s_Pflege.nZuletzt > 86400) Pflegen ();
 		}

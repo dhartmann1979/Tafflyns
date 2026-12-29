@@ -25,36 +25,37 @@ OPTIMIZE = -O2
 EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/post/*.o mesh/o/post/*.d mesh/o/libbear.a
 include $(if $(LINUX),linux,$(CIRCLEHOME))/Rules.mk
 web.o: matrixuhr.h postseite.h kinoseite.h stammbaumseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h
-musikseite.h: musik.html
-	@printf 'static const char kMusikseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-postseite.h: post.html
-	@printf 'static const char kPostseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-kinoseite.h: kino.html
-	@printf 'static const char kKinoseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-weltseite.h: welt.html
-	@printf 'static const char kWeltseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-systemseite.h: einstellungen.html
-	@printf 'static const char kSystemseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-stammbaumseite.h: stammbaum.html
-	@printf 'static const char kStammbaum[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-monitorseite.h: monitor.html
-	@printf 'static const char kMonitorseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-modulseite.h: module.html
-	@printf 'static const char kModulseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-sprachseite.h: sprache.html
-	@printf 'static const char kSprachseite[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-senderbildseite.h: senderbild.js
-	@printf 'static const char kSenderbild[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-anmelden.h: anmelden.js gamepad.js
-	@printf 'static const char kAnmelden[] = R"SEITE(' > $@; cat $^ >> $@; printf ')SEITE";\n' >> $@
-matrixuhr.h: matrixuhr.js
-	@printf 'static const char kMatrixuhr[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-funkkarte.h: funkkarte.js
-	@printf 'static const char kFunkkarte[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-funkland.h: funkland.html
-	@printf 'static const char kFunkland[] = R"SEITE(' > $@; cat $< >> $@; printf ')SEITE";\n' >> $@
-seite.h: seite.html assistent.js assistent.css
-	@printf 'static const char kSeite[] = R"SEITE(' > $@; sed -e '/^{{assistent.js}}$$/{r assistent.js' -e 'd}' -e '/^{{assistent.css}}$$/{r assistent.css' -e 'd}' $< >> $@; printf ')SEITE";\n' >> $@
+# Die Seiten liegen gepackt im Kernel, siehe einbetten.py
+musikseite.h: musik.html einbetten.py
+	@python3 einbetten.py kMusikseite $@ musik.html
+postseite.h: post.html einbetten.py
+	@python3 einbetten.py kPostseite $@ post.html
+kinoseite.h: kino.html einbetten.py
+	@python3 einbetten.py kKinoseite $@ kino.html
+weltseite.h: welt.html einbetten.py
+	@python3 einbetten.py kWeltseite $@ welt.html
+systemseite.h: einstellungen.html einbetten.py
+	@python3 einbetten.py kSystemseite $@ einstellungen.html
+stammbaumseite.h: stammbaum.html einbetten.py
+	@python3 einbetten.py kStammbaum $@ stammbaum.html
+monitorseite.h: monitor.html einbetten.py
+	@python3 einbetten.py kMonitorseite $@ monitor.html
+modulseite.h: module.html einbetten.py
+	@python3 einbetten.py kModulseite $@ module.html
+sprachseite.h: sprache.html einbetten.py
+	@python3 einbetten.py kSprachseite $@ sprache.html
+senderbildseite.h: senderbild.js einbetten.py
+	@python3 einbetten.py kSenderbild $@ senderbild.js
+anmelden.h: anmelden.js gamepad.js einbetten.py
+	@python3 einbetten.py kAnmelden $@ anmelden.js gamepad.js
+matrixuhr.h: matrixuhr.js einbetten.py
+	@python3 einbetten.py kMatrixuhr $@ matrixuhr.js
+funkkarte.h: funkkarte.js einbetten.py
+	@python3 einbetten.py kFunkkarte $@ funkkarte.js
+funkland.h: funkland.html einbetten.py
+	@python3 einbetten.py kFunkland $@ funkland.html
+seite.h: seite.html assistent.js assistent.css einbetten.py
+	@python3 einbetten.py kSeite $@ seite.html
 tafflynbesuch.o: $(KERN)/src/besuch.cpp
 	@echo "  CPP   $@"
 	@$(CPP) $(CPPFLAGS) -c -o $@ $<
@@ -68,7 +69,7 @@ tafflyneinzug.o: $(KERN)/src/einzug.cpp
 	@echo "  CPP   $@"
 	@$(CPP) $(CPPFLAGS) -c -o $@ $<
 # TafflynMesh kommt ohne Circle aus und sieht darum auch dessen Kopfdateien nicht
-MESHFLAGS = -MMD -fno-math-errno $(ARCH) -O2 -ffunction-sections -fno-stack-protector -U_FORTIFY_SOURCE -DRP2040_PLATFORM  -U_GNU_SOURCE -D_DEFAULT_SOURCE -Dstrtoul=mesh_strtoul
+MESHFLAGS = -MMD -fno-math-errno $(ARCH) -O2 -ffunction-sections -fdata-sections -fno-stack-protector -U_FORTIFY_SOURCE -DRP2040_PLATFORM  -U_GNU_SOURCE -D_DEFAULT_SOURCE -Dstrtoul=mesh_strtoul
 MESHINC = -I $(KERN)/include -I module -I sprache -I modem/quelle -I $(BEARSSL)/inc -I mesh/ohne -I mesh/ardu -I mesh -I $(MESHCORE)/src -I $(MESHCORE)/examples/simple_repeater -I $(MESHCORE)/lib/ed25519 -I $(CRYPTO)
 vpath %.cpp mesh sprache module mesh/ohne $(MESHCORE)/src $(MESHCORE)/src/helpers $(MESHCORE)/examples/simple_repeater $(CRYPTO)
 vpath %.c $(MESHCORE)/lib/ed25519

@@ -117,13 +117,15 @@ bool jaGilt(const Paket& p, const Schluessel& s);
 // Eine Sitzung nach dem Koppeln. Jede Seite hat ihre eigene Zählung
 class Sitzung {
  public:
-  void setze(const Schluessel& s, bool basis) { s_ = s; basis_ = basis; offen_ = false; }
-  bool offen() const { return offen_; }
-  void schliesse() { offen_ = false; }
+  void setze(const Schluessel& s, bool basis) { *this = Sitzung(); s_ = s; basis_ = basis; }
+  bool offen() const { return lauf_.offen; }
+  void schliesse() { lauf_.offen = neu_.offen = false; }
   // Basis: gruss() senden, Willkommen in empfangen() geben. zufall: 16 frische Zufallsbytes
   size_t gruss(uint8_t* ziel, const uint8_t von[6], const uint8_t zufall[16]);
-  // Brücke: beantwortet einen Gruss, Ziel kPaketMax. 0 = Prüfsumme falsch
-  size_t willkommen(uint8_t* ziel, const uint8_t von[6], const Paket& gruss, const uint8_t zufall[16]);
+  // Brücke: beantwortet einen Gruss, Ziel kPaketMax. 0 = Prüfsumme falsch. Derselbe Gruss noch einmal bekommt dieselbe Antwort.
+  // Läuft schon eine Sitzung, gilt sie weiter, bis das erste echte Paket der neuen kommt: UDP verdoppelt Pakete, und jemand im
+  // WLAN könnte einen alten Gruss wieder einspielen. still: Die alte Sitzung schweigt, die neue gilt sofort
+  size_t willkommen(uint8_t* ziel, const uint8_t von[6], const Paket& gruss, const uint8_t zufall[16], bool still = false);
   bool nimmWillkommen(const Paket& p);
   size_t sende(uint8_t* ziel, const uint8_t von[6], Inhalt i, const void* daten, size_t n);  // 0 = zu lang oder zu
   // Ein Geheimnis auf dem Weg von der Brücke zur Basis unlesbar machen, höchstens eines je Tafflyn und Sitzung. Zweimal = zurück
@@ -135,13 +137,18 @@ class Sitzung {
   bool empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i, const uint8_t*& daten, size_t& n);
 
  private:
-  void oeffne(const uint8_t a[16], const uint8_t b[16]);
-  void mac(uint8_t aus[kMac], const uint8_t* p, size_t n, bool vonBasis) const;
-  Schluessel s_{}, frisch_{};
-  uint8_t zufall_[16] = {};
-  uint32_t raus_ = 0, rein_ = 0;
-  uint32_t fenster_ = 0;  // UDP vertauscht Pakete: die letzten 32 Zähler, jeder gilt einmal
-  bool basis_ = false, offen_ = false;
+  struct Lauf {
+    Schluessel k{};
+    uint32_t raus = 0, rein = 0;
+    uint32_t fenster = 0;  // UDP vertauscht Pakete: die letzten 32 Zähler, jeder gilt einmal
+    bool offen = false;
+  };
+  void oeffne(Lauf& l, const uint8_t a[16], const uint8_t b[16]) const;
+  static void mac(uint8_t aus[kMac], const Lauf& l, const uint8_t* p, size_t n, bool vonBasis);
+  Schluessel s_{};
+  Lauf lauf_, neu_;                          // neu_: begrüßt, aber noch nichts daraus gehört (nur Brücke)
+  uint8_t zufall_[16] = {}, antwort_[16] = {};  // Basis: Gruss unterwegs. Brücke: letzter Gruss und was sie darauf geantwortet hat
+  bool basis_ = false;
 };
 
 }  // namespace tafflyn::draht

@@ -10,6 +10,8 @@ enum Befehl : uint16_t { Aushandeln, Sitzung, Abmelden, Baum, BaumWeg, Oeffnen, 
 enum Befehl1 : uint8_t { Zu1 = 4, Lesen1 = 0x2E, Trans1 = 0x32, SucheZu1 = 0x34, Aushandeln1 = 0x72, Sitzung1 = 0x73, Baum1 = 0x75, Oeffnen1 = 0xA2 };
 constexpr uint32_t kMehr = 0xC0000016, kWartet = 0x103, kEnde = 0xC0000011, kKeineMehr = 0x80000006, kKopf = 64, kKopf1 = 32, kNichts = 0xC000000F, kVerboten = 0xC0000022;
 
+// Immer 32 Bit: Auf 64-Bit-Kernen läuft plattform::ms() weiter als ein gemerktes uint32_t. Nach 49,7 Tagen wäre sonst jede Frist sofort um
+uint32_t jetzt() { return static_cast<uint32_t>(plattform::ms()); }
 void s16(uint8_t* p, uint32_t v) { p[0] = static_cast<uint8_t>(v), p[1] = static_cast<uint8_t>(v >> 8); }
 void s32(uint8_t* p, uint32_t v) { s16(p, v), s16(p + 2, v >> 16); }
 void s64(uint8_t* p, uint64_t v) { s32(p, static_cast<uint32_t>(v)), s32(p + 4, static_cast<uint32_t>(v >> 32)); }
@@ -263,7 +265,7 @@ bool Smb::genau(uint8_t* z, uint32_t n, uint32_t ab, uint32_t frist) {
   while (n) {
     const int k = netz_.lies(z, static_cast<int>(n));
     if (k > 0) { z += k, n -= static_cast<uint32_t>(k); continue; }
-    if (!netz_.verbunden() || plattform::ms() - ab > frist) return false;
+    if (!netz_.verbunden() || jetzt() - ab > frist) return false;
     plattform::warte(1);
   }
   return true;
@@ -275,8 +277,8 @@ bool Smb::tausche(uint32_t n, uint32_t* status, uint32_t frist) {
   if (!p_) p_ = new uint8_t[kPlatz];
   s_[0] = 0, s_[1] = static_cast<uint8_t>(n >> 16), s_[2] = static_cast<uint8_t>(n >> 8), s_[3] = static_cast<uint8_t>(n);
   if (signiert_) unterschreibe(s_ + 4, n);
-  const uint32_t ab = static_cast<uint32_t>(plattform::ms());
-  while (!netz_.schreibe(s_, static_cast<int>(n + 4))) { if (!netz_.verbunden() || plattform::ms() - ab > frist) { netz_.trenne(), baum_ = 0; return scheitere(Lage::Netz); } plattform::warte(5); }
+  const uint32_t ab = jetzt();
+  while (!netz_.schreibe(s_, static_cast<int>(n + 4))) { if (!netz_.verbunden() || jetzt() - ab > frist) { netz_.trenne(), baum_ = 0; return scheitere(Lage::Netz); } plattform::warte(5); }
   if (!empfange(status, ab, frist)) return false;
   ++nr_;
   return true;
@@ -346,8 +348,8 @@ bool Smb::zwei(const SmbZiel& z, uint16_t port, bool* stumm) {
   static const uint16_t kann[] = {0x0202, 0x0210, 0x0300, 0x0302};
   s16(b, 36), s16(b + 2, 4), s16(b + 4, 1), plattform::zufall(b + 12, 16);
   for (int i = 0; i < 4; ++i) s16(b + 36 + 2 * i, kann[i]);
-  const uint32_t los = static_cast<uint32_t>(plattform::ms());
-  if (!ruf(44, &st, 8000)) return *stumm = plattform::ms() - los > 8000, weg(Lage::Alt);  // manche legen bei fremden Fassungen einfach auf, andere schweigen
+  const uint32_t los = jetzt();
+  if (!ruf(44, &st, 8000)) return *stumm = jetzt() - los > 8000, weg(Lage::Alt);  // manche legen bei fremden Fassungen einfach auf, andere schweigen
   if (st || n_ < kKopf + 64) return weg(Lage::Alt);
   dialekt_ = static_cast<uint16_t>(l16(p_ + kKopf + 4)), lesen_ = l32(p_ + kKopf + 32);
   if (dialekt_ < 0x0202 || dialekt_ > 0x0302) return weg(Lage::Alt);
@@ -379,18 +381,17 @@ bool Smb::einsReihum(const SmbZiel& z, uint16_t port) {
     const uint8_t a = i < 0 ? zuerst : static_cast<uint8_t>(i);
     if ((i >= 0 && a == zuerst) || (a == static_cast<uint8_t>(Art::Alt) && !z.cifs && *z.passwort)) continue;
     if (a == static_cast<uint8_t>(Art::Neu) && blank) continue;  // das war gerade eben schon so
-    const uint32_t ab = static_cast<uint32_t>(plattform::ms());
-    if (eins(z, port, static_cast<Art>(a))) return snprintf(s_alt, sizeof s_alt, "%s", z.host), s_altSeit = static_cast<uint32_t>(plattform::ms()), s_altArt = a, true;
+    const uint32_t ab = jetzt();
+    if (eins(z, port, static_cast<Art>(a))) return snprintf(s_alt, sizeof s_alt, "%s", z.host), s_altSeit = jetzt(), s_altArt = a, true;
     blank = !(faehig_ >> 31);
     if (lage_ == Lage::Anmeldung) lage_ = Lage::Uralt;
-    else if (!z.cifs || (lage_ != Lage::Netz && lage_ != Lage::Kaputt) || plattform::ms() - ab > 3000) return false;  // manche legen bei fremder Anmeldung einfach auf
+    else if (!z.cifs || (lage_ != Lage::Netz && lage_ != Lage::Kaputt) || jetzt() - ab > 3000) return false;  // manche legen bei fremder Anmeldung einfach auf
   }
   if (lage_ == Lage::Uralt && z.cifs) lage_ = Lage::Anmeldung;  // alles probiert, dann stimmt das Passwort nicht
   return false;
 }
 
 bool Smb::verbinde(const SmbZiel& z, uint16_t port) {
-  const auto jetzt = [] { return static_cast<uint32_t>(plattform::ms()); };
   const auto gut = [&](bool a) { alt_ = a; return true; };
   const bool bekannt = !strcmp(s_alt, z.host) && jetzt() - s_altSeit < 3600000u;
   const auto fremd = [&] { return lage_ == Lage::Alt || lage_ == Lage::Netz; };
@@ -475,7 +476,7 @@ bool Smb::eins(const SmbZiel& z, uint16_t port, Art art) {
       ++q;
     }
     uint8_t k[4];
-    if (!netz_.schreibe(s_, 72) || !genau(k, 4, static_cast<uint32_t>(plattform::ms()), 5000)) return weg(Lage::Netz);
+    if (!netz_.schreibe(s_, 72) || !genau(k, 4, jetzt(), 5000)) return weg(Lage::Netz);
     if (k[0] != 0x82) return weg(Lage::Alt);
   }
   eins_ = true, antwortLen_ = 0, zeichen_ = art == Art::Brief ? 0xC801 : 0xC001;  // Unicode, neue Fehlernummern, NTLMSSP, lange Namen
@@ -552,7 +553,7 @@ bool Smb::Liste::suche(const char* pfad) {
   }
   n += 14;
   s16(w, n), s16(w + 4, 10), s16(w + 6, 16384), s16(w + 18, n), s16(w + 20, 68), s16(w + 24, 68 + n), w[26] = 1, w[28] = pfad ? 1 : 2;
-  const uint32_t ab = static_cast<uint32_t>(plattform::ms());
+  const uint32_t ab = jetzt();
   if (!s_.ruf1(68 + n, &st)) return false;
   n_ = ab_ = 0;
   if (st == kKeineMehr || st == kNichts) { sucht_ = false, ende_ = true, s_.lage_ = Lage::Gut; return pfad; }

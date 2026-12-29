@@ -57,6 +57,7 @@ private:
 	unsigned m_nNr;				// zählt Antworten, damit die Seite Neues erkennt
 	s16 *m_pTon;				// die Aufnahme, 16 kHz
 	unsigned m_nTon;
+	u8 *Ansage (void);
 	u8 *m_pAnsage;				// die letzte Antwort als WAV
 	size_t m_nAnsage;
 	char m_Pfad[24];			// unter diesem geheimen Namen holt der Sonos sie ab

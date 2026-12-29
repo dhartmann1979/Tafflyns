@@ -149,7 +149,14 @@ class Tafflynmesh : public MyMesh {
   uint16_t behalten = 30;      // Tage, danach fällt eine stille Station von selbst weg. 0 = nie
   uint16_t antworten = 0;      // auf die letzte Suche
 
-  uint32_t sekunden() const { return static_cast<uint32_t>(millis() / 1000); }
+  // Seit dem Start. millis() läuft auf 32-Bit-Kernen nach 49,7 Tagen über: Die Sekunden zählen trotzdem weiter, sonst gälte jede Station als uralt und flöge hinaus
+  static uint32_t sekunden() {
+    static uint32_t alt = 0, rest = 0, s = 0;
+    const uint32_t ms = static_cast<uint32_t>(millis()), d = ms - alt;
+    alt = ms, rest += d;
+    if (rest >= 1000) s += rest / 1000, rest %= 1000;
+    return s;
+  }
   uint32_t alter(uint32_t wann) const { return sekunden() - wann; }
   // Wer zu einer kurzen Kennung aus einem Weg gehört. Nur Repeater und Räume geben weiter. -1: niemand oder mehrere
   int werIst(const uint8_t* k, uint8_t g) const {
@@ -597,18 +604,19 @@ struct Text {
     const DateTime d(u);
     f("%04d-%02d-%02dT%02d:%02d:%02d+00:00", d.year(), d.month(), d.day(), d.hour(), d.minute(), d.second());
   }
-  void hex(const uint8_t* d, size_t l) { for (; l; --l) f("%02X", *d++); }
+  void c(char x) { if (n + 1 < max) z[n++] = x, z[n] = 0; else gut = false; }
+  void hex(const uint8_t* d, size_t l) { static const char h[] = "0123456789ABCDEF"; for (; l; --l, ++d) c(h[*d >> 4]), c(h[*d & 15]); }
   void base64(const char* s) {  // Fassung für Adressen, ohne Auffüllen
     static const char z64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     uint32_t v = 0;
     int bits = 0;
-    for (; *s; ++s) for (v = v << 8 | static_cast<uint8_t>(*s), bits += 8; bits >= 6; bits -= 6) f("%c", z64[v >> (bits - 6) & 63]);
-    if (bits) f("%c", z64[v << (6 - bits) & 63]);
+    for (; *s; ++s) for (v = v << 8 | static_cast<uint8_t>(*s), bits += 8; bits >= 6; bits -= 6) c(z64[v >> (bits - 6) & 63]);
+    if (bits) c(z64[v << (6 - bits) & 63]);
   }
   void wort(const char* s) {  // Namen kommen von Fremden über Funk
-    f("\"");
-    for (; *s; ++s) { const uint8_t c = static_cast<uint8_t>(*s); if (c < 32 || c == '"' || c == '\\' || c == '<' || c == 127) f("\\u%04x", c); else f("%c", c); }
-    f("\"");
+    c('"');
+    for (; *s; ++s) { const uint8_t b = static_cast<uint8_t>(*s); if (b < 32 || b == '"' || b == '\\' || b == '<' || b == 127) f("\\u%04x", b); else c(*s); }
+    c('"');
   }
 };
 

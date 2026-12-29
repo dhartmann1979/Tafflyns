@@ -83,7 +83,7 @@ boolean DateiSchreiben (const char *pPfad, const void *pDaten, unsigned n)
 	if (f_open (&Datei, Neu, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) return FALSE;
 	boolean bGut = f_write (&Datei, pDaten, n, &nDa) == FR_OK && nDa == n;
 	bGut = f_close (&Datei) == FR_OK && bGut;
-	if (!bGut) return FALSE;
+	if (!bGut) { f_unlink (Neu); return FALSE; }	// Karte voll: Die halbe Datei naehme nur noch mehr Platz weg
 	f_unlink (pPfad);
 	return f_rename (Neu, pPfad) == FR_OK;
 }

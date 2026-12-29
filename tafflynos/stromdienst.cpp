@@ -55,11 +55,13 @@ void CStromDienst::Tun (void)
 }
 void CStromDienst::Run (void)
 {
-	static char t[YouTube::kMax * 330];
+	const unsigned MAX = YouTube::kMax * 330;
+	char *t = new char[MAX];
 	t[DateiLesen (SPOTIFY, t, 2000)] = 0;
 	m_Spotify.lade (t);
-	t[DateiLesen (YOUTUBE, t, sizeof t - 1)] = 0;
+	t[DateiLesen (YOUTUBE, t, MAX - 1)] = 0;
 	m_YouTube.lade (t);
+	delete [] t;
 	m_nLage = Frei;
 	unsigned nSchau = 0;
 	while (1)

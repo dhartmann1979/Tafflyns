@@ -125,7 +125,8 @@ static unsigned Felder (char *z, char **f, unsigned nMax)
 }
 void CModulDienst::Laden (void)
 {
-	static char t[14000];
+	const unsigned MAX = 14000;
+	char *const t = new char[MAX];
 	char *f[4];
 	t[DateiLesen (GALAXIE, t, 600)] = 0;
 	m_Galaxie.lies (t);
@@ -138,7 +139,7 @@ void CModulDienst::Laden (void)
 		strcpy (o.name, f[0]), strcpy (o.land, f[1]), strcpy (o.breite, f[2]), strcpy (o.laenge, f[3]);
 	t[DateiLesen (ORDNER "/abgleich.txt", t, 40)] = 0;
 	if (Felder (t, f, 2) == 2) m_nOrtSeit = strtoul (f[0], 0, 10), m_nZeitungSeit = strtoul (f[1], 0, 10);
-	t[DateiLesen (ORDNER "/sender.txt", t, sizeof t - 1)] = 0;
+	t[DateiLesen (ORDNER "/sender.txt", t, MAX - 1)] = 0;
 	for (char *z = t, *pNaechste; *z && m_Radio.n < Radio::kSender; z = pNaechste)
 	{
 		pNaechste = strchr (z, '\n');
@@ -156,6 +157,7 @@ void CModulDienst::Laden (void)
 		if (senderbild::taugt (g[4])) strcpy (s.kam, g[4]);
 		s.stand = *g[5] >= '0' && *g[5] <= '3' ? *g[5] - '0' : 0;
 	}
+	delete [] t;
 }
 // zeitung.txt: je Zeile eine Adresse
 boolean CModulDienst::ZeitungSichern (void)
@@ -356,14 +358,16 @@ void CModulDienst::Run (void)
 {
 	Laden ();
 	{
-		static char z[Zeitung::kQuellen * Zeitung::kUrl + 1];
+		const unsigned MAX = Zeitung::kQuellen * Zeitung::kUrl + 1 > 4096 ? Zeitung::kQuellen * Zeitung::kUrl + 1 : 4096;
+		char *const z = new char[MAX];
 		char Url[Zeitung::kUrl];
-		z[DateiLesen (ORDNER "/zeitung.txt", z, sizeof z - 1)] = 0;
+		z[DateiLesen (ORDNER "/zeitung.txt", z, MAX - 1)] = 0;
 		for (char *p = z, *e; (e = strchr (p, '\n')); p = e + 1) if (*e = 0, Zeitung::adresse (p, Url, sizeof Url)) m_Zeitung.neu (Url);
-		static char g[4096];
-		g[DateiLesen (GEFUNDEN, g, sizeof g - 1)] = 0;
+		char *const g = z;
+		g[DateiLesen (GEFUNDEN, g, 4095)] = 0;
 		for (char *p = g, *e; (e = strchr (p, '\n')); p = e + 1)
 			if (*e = 0, TRUE) for (int i = 0; i < m_Zeitung.n; i++) if (!strcmp (m_Zeitung.quelle[i].url, p)) m_Zeitung.quelle[i].gefunden = TRUE;
+		delete [] z;
 	}
 	new CRadioDienst (this);
 	unsigned nWetter = 0, nSuche = 0, nBild = 0;

@@ -1,12 +1,22 @@
-0.5.57
-**Neu in Tafflyns Welt**
+0.5.58
+**Weniger Speicher, weniger Fehler**
 
-- **Echter Schnee:** Schnee liegt nur noch, wenn es bei dir wirklich schneit. Dann ist die ganze Welt weiß, die Tafflyns bauen Schneemänner und ein Iglu und werfen Schneebälle. Dafür brauchst du das Modul Wetter.
-- **Mobile Eisbahn:** An manchen Winterwochenenden steht sie auf dem Freibad. Die Tafflyns laufen bis 20:30 Uhr Schlittschuh, dazu gibt es Kakao.
-- **Schneekanone:** Sie kommt nur noch an manchen Winterwochenenden auf die Wiese neben dem Hochhaus. Beides kannst du in der Vorschau unter „Feste“ jederzeit ansehen.
+- **Läuft dauerhaft:** TafflynOS gibt großen Speicher jetzt wieder frei. Vorher lief er über Tage langsam voll, vor allem durch die Suche nach Updates und die nächtliche Sicherung.
+- **Nach 49 Tagen ohne Neustart** bleiben die NAS und die gelernten Stationen im TafflynMesh erhalten.
+- **Kleiner und schneller:** Das Programm ist je nach Raspberry Pi 17 bis 25 % kleiner. Seiten laden mit gut einem Drittel der Daten.
+- **Nächtliche Sicherung:** Sie braucht nur noch wenig Speicher. Ältere Verläufe werden zusammengefasst: nach 2 Tagen ein Wert je 10 Minuten, nach 8 Tagen einer je Stunde.
 
-**Matrix-Uhr**
+**Funkbrücke**
 
-- Neue Firmware für die Uhr kommt jetzt von selbst per Funk aus dem Firmware-Archiv. Vorher muss sie einmal per USB auf Tafflyns 1.23.0 gebracht werden.
+- Sie verliert bei vollem WLAN keine Tafflyns mehr im Bericht, versteht sich nach einem doppelten Gruß sofort wieder mit TafflynOS und ist nach einem Neustart des Routers schneller zurück.
+- Beim runden Board fragt TafflynOS beim Koppeln jetzt nach der Zahl auf seinem Display, wie bei den anderen mit Display.
 
-Geprüft im Browser und im Emulator, noch nicht auf einem echten Raspberry Pi und nicht mit einer echten Matrix-Uhr.
+**Funkmodem, Firmware 1.3.1**
+
+- Die Vorschau des Farbdisplays geht nicht mehr verloren, das Display bleibt aus, bis du es einschaltest, und lange Namen mit Umlauten fehlen nicht mehr auf der Webseite.
+
+**Tafflyns Welt**
+
+- Sie startet mit weniger als halb so viel Speicher, und vor Festen stehen keine zwei Tafflyns mehr auf demselben Platz.
+
+Geprüft am PC und im Emulator, noch nicht auf einem echten Raspberry Pi, einer echten Funkbrücke oder einem echten Modem.

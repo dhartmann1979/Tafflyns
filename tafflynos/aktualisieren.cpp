@@ -234,10 +234,7 @@ void CAktualisierung::Run (void)
 		nLetzt = nUp;
 		nStunde = nJetzt;
 		if (m_Lage != OhneProbe) m_Lage = Sucht;
-		m_p = new char[MAX + 1];
-		const boolean bDa = m_p && Pruefen ();
-		delete [] m_p;
-		m_p = 0;
+		const boolean bDa = Pruefen ();
 		if (bDa) nFehl = 0, m_nGeprueft = pT->GetUptime (); else nFehl++;
 		if (m_Lage == Sucht || m_Lage == Laedt) m_Lage = bDa ? Wartet : Fehler;
 	}
@@ -306,16 +303,25 @@ static boolean Echt (const u8 *pSumme, const char *pUnterschrift)
 
 boolean CAktualisierung::Pruefen (void)
 {
-	if (Holen (UPDATE_KANAL, 20000) != 200 || m_n > 40) return FALSE;
-	while (m_n && (u8) m_p[m_n - 1] <= ' ') m_p[--m_n] = 0;
-	const unsigned v = Version (m_p);
+	char Kanal[256];		// die 8 MB für den Kernel erst, wenn es wirklich einen neuen gibt
+	m_p = Kanal, m_nMax = sizeof Kanal - 1;
+	const boolean bDa = Holen (UPDATE_KANAL, 20000) == 200 && m_n <= 40;
+	m_p = 0, m_nMax = MAX;
+	if (!bDa) return FALSE;
+	while (m_n && (u8) Kanal[m_n - 1] <= ' ') m_n--;
+	Kanal[m_n] = 0;
+	const unsigned v = Version (Kanal);
 	if (!v) return TRUE;
 	m_nNeueste = v;
 	if (v <= Version (TAFFLYN_VERSION)) return m_Lage = m_Lage == OhneProbe && s_Stand.v < v ? OhneProbe : Wartet, TRUE;
 	if (v == s_Stand.v && (s_Stand.mal >= 3 || m_Lage == OhneProbe)) return m_Lage = s_Stand.lief ? Fehler : OhneProbe, TRUE;
 	CString Neu;
 	VersionText (&Neu, v);
-	return Einspielen (Neu, v);
+	m_p = new char[MAX + 1];
+	const boolean bGut = m_p && Einspielen (Neu, v);
+	delete [] m_p;
+	m_p = 0;
+	return bGut;
 }
 
 boolean CAktualisierung::Summen (const char *pOrt, const char *pListe)

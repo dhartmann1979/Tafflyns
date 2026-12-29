@@ -31,6 +31,20 @@ uint16_t pruefsumme(uint16_t c, const uint8_t* d, size_t n) {
 static uint8_t* lege(uint8_t* z, uint32_t v, int n) { while (n--) *z++ = static_cast<uint8_t>(v), v >>= 8; return z; }
 static uint32_t hole(const uint8_t* p, int n) { uint32_t v = 0; while (n--) v = v << 8 | p[n]; return v; }
 
+// Name in ein festes Feld: Steuerzeichen fallen weg, ein halber Umlaut am Ende auch
+static uint16_t name(char* z, size_t max, const uint8_t* p, uint16_t i, uint16_t n) {
+  size_t l = 0;
+  bool voll = false;
+  for (; i < n && p[i]; ++i) {
+    if (p[i] < 32 || voll) continue;
+    if (l + 1 < max) { z[l++] = static_cast<char>(p[i]); continue; }
+    voll = true;
+    if ((p[i] & 0xC0) == 0x80) while (l && (z[--l] & 0xC0) == 0x80) {}
+  }
+  z[l] = 0;
+  return i < n ? static_cast<uint16_t>(i + 1) : i;
+}
+
 bool Modem::antworte(Sitzung& s, uint8_t c, const void* p, uint16_t n) {
   if (!s.an_ || n > 261) return false;
   uint8_t b[268] = {0xAA, c, static_cast<uint8_t>(n), static_cast<uint8_t>(n >> 8)};
@@ -135,9 +149,7 @@ void Modem::befehl(Sitzung& s, uint8_t c, const uint8_t* p, uint16_t n, uint32_t
     case GET_BOOST: b[0] = f_.verstaerkt(); antworte(s, BOOST, b, 1); return;
     case SET_AGC: case GET_AGC: case SET_FEM: case STANDBY: fehler(s, F_KANN_NICHT); return;
     case SET_NAME: {
-      size_t i = 0;
-      for (; i < n && i < sizeof lage_.name - 1; ++i) lage_.name[i] = p[i] < 32 ? ' ' : static_cast<char>(p[i]);
-      lage_.name[i] = 0;
+      name(lage_.name, sizeof lage_.name, p, 0, n);
       b[0] = 0; antworte(s, NAME_OK, b, 1);
       return;
     }
@@ -206,22 +218,13 @@ void Modem::befehl(Sitzung& s, uint8_t c, const uint8_t* p, uint16_t n, uint32_t
 // 1 | Nachbarn (2) | heute weitergegeben (4) | Sendezeit in Promille (2) | Name
 // 2 | was (1) | Stationen (1) | Empfang in dBm (2) | von | 0 | an
 void Modem::anzeige(Sitzung& s, const uint8_t* p, uint16_t n) {
-  auto text = [&](uint16_t& i, char* ziel, size_t max) {
-    size_t l = 0;
-    for (; i < n && p[i]; ++i) if (l + 1 < max && p[i] >= 32) ziel[l++] = static_cast<char>(p[i]);
-    ziel[l] = 0;
-    if (i < n) ++i;
-  };
   if (n >= 9 && p[0] == 1) {
     lage_.nachbarn = static_cast<uint16_t>(hole(p + 1, 2)), lage_.heute = hole(p + 3, 4), lage_.promille = static_cast<uint16_t>(hole(p + 7, 2));
     lage_.da = true;
-    uint16_t i = 9;
-    if (n > 9) text(i, lage_.name, sizeof lage_.name);
+    if (n > 9) name(lage_.name, sizeof lage_.name, p, 9, n);
   } else if (n >= 5 && p[0] == 2 && p[1] >= 1 && p[1] <= 3) {
     ereignis_.was = static_cast<Was>(p[1]), ereignis_.stationen = p[2], ereignis_.rssi = static_cast<int16_t>(hole(p + 3, 2));
-    uint16_t i = 5;
-    text(i, ereignis_.von, sizeof ereignis_.von);
-    text(i, ereignis_.an, sizeof ereignis_.an);
+    name(ereignis_.an, sizeof ereignis_.an, p, name(ereignis_.von, sizeof ereignis_.von, p, 5, n), n);
     ++ereignis_.nr;
   } else {
     return fehler(s, F_WERT);

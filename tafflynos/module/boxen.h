@@ -4,7 +4,7 @@
 #pragma once
 #include "wetter.h"
 
-struct Box { enum { kSonos, kGoogle, kDlna, kHaus, kEcho }; char ip[24] = "", id[72] = "", name[48] = "", chef[72] = ""; char typ = kSonos; int laut = -1; bool stumm = false; int bass = 99, hoehen = 99; bool fuelle = false; char marke[40] = "", sender[64] = ""; uint32_t senderAb = 0; bool ruft = false; };  // 99: noch nicht gelesen. marke: Hersteller und Modell. sender: den haben wir dort gestartet, senderAb: wann. ruft: unterbricht für Ansagen selbst
+struct Box { enum { kSonos, kGoogle, kDlna, kHaus, kEcho }; Box() {} char ip[24] = "", id[72] = "", name[48] = "", chef[72] = ""; char typ = kSonos; int laut = -1; bool stumm = false; int bass = 99, hoehen = 99; bool fuelle = false; char marke[40] = "", sender[64] = ""; uint32_t senderAb = 0; bool ruft = false; };  // Box() {}: sonst lägen die festen Felder voll ausgeschrieben im Kernel, 50 KB. 99: noch nicht gelesen. marke: Hersteller und Modell. sender: den haben wir dort gestartet, senderAb: wann. ruft: unterbricht für Ansagen selbst
    // ip: mit Port. chef: wer die Gruppe führt
 struct BoxStand {
   enum class Lage : uint8_t { Unbekannt, Aus, Pause, Laedt, Spielt } lage = Lage::Unbekannt;

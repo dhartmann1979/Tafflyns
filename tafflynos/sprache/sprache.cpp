@@ -91,13 +91,16 @@ static size_t nach64(char* z, const uint8_t* d, size_t n) {
 }
 // Liest eine JSON-Zeichenkette mit Base64 ab p und schreibt die Byte nach z. z darf vor p im selben Puffer liegen
 static size_t von64(uint8_t* z, const char* p) {
+  uint8_t wert[256];  // 1 bis 64, 0 = gehört nicht dazu. Eine Antwort hat schnell eine Million Zeichen
+  memset(wert, 0, sizeof wert);
+  for (uint8_t i = 0; i < 64; ++i) wert[static_cast<uint8_t>(k64[i])] = static_cast<uint8_t>(i + 1);
   uint32_t v = 0;
   int bits = 0;
   size_t m = 0;
   for (; *p && *p != '"' && *p != '='; ++p) {
-    const char* q = strchr(k64, *p);
-    if (!q) continue;
-    v = v << 6 | static_cast<uint32_t>(q - k64), bits += 6;
+    const uint8_t w = wert[static_cast<uint8_t>(*p)];
+    if (!w) continue;
+    v = v << 6 | (w - 1u), bits += 6;
     if (bits >= 8) bits -= 8, z[m++] = static_cast<uint8_t>(v >> bits);
   }
   return m;
@@ -175,6 +178,7 @@ bool Sprache::hoereMit(const Dienst& wer, const int16_t* d, size_t n, unsigned h
   lage = Lage::Versteht;
   *text = 0;
   if (!wer.da()) return snprintf(fehler_, sizeof fehler_, "Es ist kein Gehör eingetragen."), lage = Lage::Fehler, false;
+  if (!n) return lage = Lage::Ruhe, true;  // nichts aufgenommen, also nichts verstanden
   uint8_t w[44];
   wavKopf(w, n * 2, hz);
   const bool space_ = wer.space();

@@ -460,8 +460,8 @@ int CMusikDienst::Welcher (const char *pId) const
 }
 void CMusikDienst::Eintragen (const Box *p, int n, char nTyp)
 {
-	static Box B[Fremde];
-	static BoxStand S[Fremde];
+	Box *B = new Box[Fremde];
+	BoxStand *S = new BoxStand[Fremde];
 	int k = 0;
 	for (int i = 0; i < m_nFremd; i++) if (m_Fremd[i].typ != nTyp) B[k] = m_Fremd[i], S[k++] = m_FremdStand[i];
 	for (int i = 0; i < n && k < Fremde; i++)
@@ -475,6 +475,7 @@ void CMusikDienst::Eintragen (const Box *p, int n, char nTyp)
 	}
 	for (int i = 0; i < k; i++) m_Fremd[i] = B[i], m_FremdStand[i] = S[i];
 	m_nFremd = k;
+	delete [] B, delete [] S;
 }
 boolean CMusikDienst::SuchenGoogle (const char *pHand)
 {

@@ -105,7 +105,7 @@ uint32_t FilmLeser::hole(const char* quelle, uint32_t n) {
 
 bool FilmLeser::film(const char* o, const Stueck& f, bool allein, const char* plakat) {
   static const char* const nfo[] = {".nfo", nullptr}, * const bilder[] = {"-poster.jpg", "-poster.jpeg", "-poster.png", ".jpg", ".jpeg", ".png", "-cover.jpg", "-cover.png", "-thumb.jpg", "-thumb.png", nullptr};
-  static char pfad[1100], quelle[700], p[900], t[65537];
+  static char pfad[1100], quelle[700], p[900], kurz[500];
   static Filmname n;
   static Filmblatt b;
   static Filmbau bau;
@@ -131,12 +131,15 @@ bool FilmLeser::film(const char* o, const Stueck& f, bool allein, const char* pl
   if (da) return true;
 
   b = Filmblatt(), bau = Filmbau();
-  if (text.name && text.groesse && text.groesse < sizeof t) {
+  if (text.name && text.groesse && text.groesse <= 65536) {
+    char* const t = new char[text.groesse + 1];
+    if (!t) return true;
     snprintf(p, sizeof p, "%s%s%s", o, *o ? "/" : "", text.name);
     if (ganz(p, reinterpret_cast<uint8_t*>(t), static_cast<uint32_t>(text.groesse))) {
       for (size_t i = 0; i < text.groesse; ++i) if (!t[i]) t[i] = ' ';
       t[text.groesse] = 0, filmblatt(t, text.groesse, &b);
-    } else if (s_.lage() == Smb::Lage::Netz) return false;
+    } else if (s_.lage() == Smb::Lage::Netz) { delete[] t; return false; }
+    delete[] t;
   }
   if (!voll(p, sizeof p, pfad)) return true;
   SmbRolle q(s_);
@@ -162,14 +165,14 @@ bool FilmLeser::film(const char* o, const Stueck& f, bool allein, const char* pl
       kopiere(p, sizeof p, o);
       const bool in = staffelordner(blatt(p));
       if (in) { if (char* s = const_cast<char*>(letztes(p, '/'))) *s = 0; else *p = 0; }
-      snprintf(t, 500, "%s.x", blatt(p)), on = Filmname(), filmname(t, &on);  // „Die Bande (2019)“
+      snprintf(kurz, sizeof kurz, "%s.x", blatt(p)), on = Filmname(), filmname(kurz, &on);  // „Die Bande (2019)“
       if (*p && (in || !n.serie[0] || gleich(on.titel, n.serie))) strcpy(sammlung, on.titel);
       else strcpy(sammlung, n.serie[0] ? n.serie : "Serie");
     }
   } else if (b.art == Filmblatt::Film || bau.dauer >= 2700 || (!bau.dauer && f.groesse >= 300000000)) {
     kopiere(titel, sizeof titel, b.titel[0] ? b.titel : n.titel);
     if (!b.titel[0] && allein && *o) {  // Der Ordner „Zwölf Laternen (2021)“ ist verlässlicher als „zwlf-x264-rip“
-      snprintf(t, 500, "%s.x", blatt(o)), on = Filmname(), filmname(t, &on);
+      snprintf(kurz, sizeof kurz, "%s.x", blatt(o)), on = Filmname(), filmname(kurz, &on);
       if (on.jahr && on.staffel < 0) { strcpy(titel, on.titel); if (!e.jahr) e.jahr = on.jahr; }
     }
     e.titel = titel;

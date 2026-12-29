@@ -147,7 +147,7 @@ bool NasLeser::laufe(const SmbZiel& z, uint16_t port) {
   bool gut = false;
   if (!s_.verbinde(z, port)) return s_.meldung(fehler_, sizeof fehler_), false;
   db([&] { gut = v_.beginne(); });
-  if (!gut || !offen_.dazu("")) return snprintf(fehler_, sizeof fehler_, "Das Verzeichnis lässt sich nicht öffnen."), false;
+  if (!gut || !offen_.dazu("")) return snprintf(fehler_, sizeof fehler_, "Das Verzeichnis lässt sich nicht öffnen."), s_.trenne(), false;
   unsigned long zuletzt = plattform::ms();
   for (int fehl = 0; offen_.n && !halt;) {
     size_t a = offen_.n - 1;

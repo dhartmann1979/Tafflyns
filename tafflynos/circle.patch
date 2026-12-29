@@ -547,6 +547,77 @@ index 2e118ef..59fa1c7 100644
  
  	/// \brief Get status of the DMA transfer, to be called in the completion routine
  	/// \return Has the transfer been successful?
+diff --git a/include/circle/heapallocator.h b/include/circle/heapallocator.h
+index e82cb51..40d39ad 100644
+--- a/include/circle/heapallocator.h
++++ b/include/circle/heapallocator.h
+@@ -40,6 +40,8 @@ ASSERT_STATIC (DATA_CACHE_LINE_LENGTH_MAX >= 16);
+ 
+ #define HEAP_BLOCK_MAX_BUCKETS	20
+ 
++#define HEAP_LARGE_MASK		((size_t) 0xFFFF)	// TafflynOS: Raster der Blöcke über der größten Bucket-Größe
++
+ struct THeapBlockHeader
+ {
+ 	u32			 nMagic;
+@@ -95,8 +97,7 @@ public:
+ 	void *ReAllocate (void *pBlock, size_t nSize);
+ 
+ 	/// \param pBlock Memory block to be freed
+-	/// \note Memory space of blocks, which are bigger than the largest bucket size,\n
+-	///	  cannot be returned to a free list and is lost.
++	/// \note Blocks, which are bigger than the largest bucket size, are joined with free neighbours (TafflynOS)
+ 	void Free (void *pBlock);
+ 
+ #ifdef HEAP_DEBUG
+@@ -108,6 +109,10 @@ private:
+ 	void *DoReAllocate (void *pBlock, size_t nSize);
+ 	void DoFree (void *pBlock);
+ 
++	THeapBlockHeader *TakeLarge (size_t nSize);	// TafflynOS
++	void GiveLarge (THeapBlockHeader *pBlock);
++	void MoveToLarge (size_t nNeeded);
++
+ 	friend void *KasanAllocateHook (CHeapAllocator& rHeapAllocator, size_t nSize);
+ 	friend void *KasanReAllocateHook (CHeapAllocator& rHeapAllocator, void *pBlock, ssize_t nSize);
+ 	friend void KasanFreeHook (CHeapAllocator& rHeapAllocator, void *pBlock);
+@@ -116,6 +121,7 @@ private:
+ 	u8		*m_pNext;
+ 	u8		*m_pLimit;
+ 	size_t	 	 m_nReserve;
++	THeapBlockHeader *m_pLargeList;
+ 	THeapBlockBucket m_Bucket[HEAP_BLOCK_MAX_BUCKETS+1];
+ 	CSpinLock	 m_SpinLock;
+ 
+diff --git a/include/circle/net/http.h b/include/circle/net/http.h
+index 28a3779..de12605 100644
+--- a/include/circle/net/http.h
++++ b/include/circle/net/http.h
+@@ -42,6 +42,7 @@ enum THTTPRequestMethod
+ enum THTTPStatus
+ {
+ 	HTTPOK			  = 200,
++	HTTPNotModified		  = 304,	// TafflynOS
+ 	HTTPBadRequest		  = 400,
+ 	HTTPNotFound		  = 404,
+ 	HTTPRequestTimeout	  = 408,
+diff --git a/include/circle/net/httpdaemon.h b/include/circle/net/httpdaemon.h
+index f41b62e..a43809b 100644
+--- a/include/circle/net/httpdaemon.h
++++ b/include/circle/net/httpdaemon.h
+@@ -65,6 +65,12 @@ protected:
+ 				      const u8	 **ppData,	// returns pointer to part data
+ 				      unsigned	  *pLength);	// returns part data length
+ 
++	// TafflynOS: Seiten gepackt und nur dann schicken, wenn der Browser sie nicht schon hat
++	boolean m_bAcceptGzip;			// der Browser nimmt gzip
++	u32 m_nIfNoneMatch;			// Kennung, die der Browser schon hat (0: keine)
++	u32 m_nEntityTag;			// GetContent() setzt sie: Kennung des Inhalts (0: keine)
++	boolean m_bContentGzip;			// GetContent() setzt es: der Inhalt ist gepackt
++
+ private:
+ 	void Listener (void);			// accepts incoming connections and creates worker task
+ 	void Worker (void);			// processes a connection
 diff --git a/include/circle/net/netconnection.h b/include/circle/net/netconnection.h
 index 98852cd..af203a2 100644
 --- a/include/circle/net/netconnection.h
@@ -620,7 +691,7 @@ index 74f6ad0..6b49765 100644
  	CSpinLock m_SpinLock;
  
 diff --git a/include/circle/sysconfig.h b/include/circle/sysconfig.h
-index 566e6eb..10524a7 100644
+index 566e6eb..a9b4576 100644
 --- a/include/circle/sysconfig.h
 +++ b/include/circle/sysconfig.h
 @@ -35,7 +35,7 @@
@@ -632,6 +703,15 @@ index 566e6eb..10524a7 100644
  #endif
  
  // KERNEL_STACK_SIZE is the size of the stack set on startup for the
+@@ -85,7 +85,7 @@
+ // multiple of 64. Up to 20 sizes can be defined.
+ 
+ #ifndef HEAP_BLOCK_BUCKET_SIZES
+-#define HEAP_BLOCK_BUCKET_SIZES	0x40,0x400,0x1000,0x4000,0x10000,0x40000,0x80000
++#define HEAP_BLOCK_BUCKET_SIZES	0x40,0x80,0x100,0x200,0x400,0x800,0x1000,0x2000,0x4000,0x8000,0x10000,0x20000,0x40000,0x80000	// TafflynOS: feiner, vorher belegten 65 Byte gleich 1024
+ #endif
+ 
+ ///////////////////////////////////////////////////////////////////////
 @@ -273,7 +273,7 @@
  // MAX_TASKS is the maximum number of tasks in the system.
  
@@ -665,11 +745,243 @@ index af6fb21..fd7c597 100644
  boolean CDMAChannel::GetStatus (void)
  {
  #if RASPPI >= 4
+diff --git a/lib/heapallocator.cpp b/lib/heapallocator.cpp
+index f1f9383..a1716e0 100644
+--- a/lib/heapallocator.cpp
++++ b/lib/heapallocator.cpp
+@@ -28,7 +28,8 @@ CHeapAllocator::CHeapAllocator (const char *pHeapName)
+ :	m_pHeapName (pHeapName),
+ 	m_pNext (0),
+ 	m_pLimit (0),
+-	m_nReserve (0)
++	m_nReserve (0),
++	m_pLargeList (0)
+ {
+ 	memset (m_Bucket, 0, sizeof m_Bucket);
+ 
+@@ -57,7 +58,14 @@ void CHeapAllocator::Setup (uintptr nBase, size_t nSize, size_t nReserve)
+ 
+ size_t CHeapAllocator::GetFreeSpace (void) const
+ {
+-	return m_pLimit - m_pNext;
++	size_t nResult = m_pLimit - m_pNext;
++
++	for (const THeapBlockHeader *p = m_pLargeList; p != 0; p = p->pNext)	// TafflynOS
++	{
++		nResult += p->nSize;
++	}
++
++	return nResult;
+ }
+ 
+ void *CHeapAllocator::Allocate (size_t nSize)
+@@ -96,8 +104,26 @@ void *CHeapAllocator::DoAllocate (size_t nSize)
+ 		}
+ 	}
+ 
++	// TafflynOS: Circle gab Blöcke über der größten Bucket-Größe nie wieder her. Sie kommen jetzt in eine Liste
++	if (pBucket->nSize == 0)
++	{
++		if (nSize > 0xF0000000U)
++		{
++			m_SpinLock.Release ();
++
++			return 0;
++		}
++
++		nSize = ((sizeof (THeapBlockHeader) + nSize + HEAP_LARGE_MASK) & ~HEAP_LARGE_MASK) - sizeof (THeapBlockHeader);
++	}
++
+ 	THeapBlockHeader *pBlockHeader;
+-	if (   pBucket->nSize > 0
++	if (   pBucket->nSize == 0
++	    && (pBlockHeader = TakeLarge (nSize)) != 0)
++	{
++		assert (pBlockHeader->nMagic == HEAP_BLOCK_FREE_MAGIC);
++	}
++	else if (   pBucket->nSize > 0
+ 	    && (pBlockHeader = pBucket->pFreeList) != 0)
+ 	{
+ 		assert (pBlockHeader->nMagic == HEAP_BLOCK_FREE_MAGIC);
+@@ -105,10 +131,16 @@ void *CHeapAllocator::DoAllocate (size_t nSize)
+ 	}
+ 	else
+ 	{
++		const size_t nNeeded = (sizeof (THeapBlockHeader) + nSize + HEAP_BLOCK_ALIGN-1) & ~HEAP_ALIGN_MASK;
++		if (nNeeded > (size_t) (m_pLimit - m_pNext) || (size_t) (m_pLimit - m_pNext) - nNeeded < m_nReserve)
++		{
++			MoveToLarge (nNeeded + m_nReserve);	// TafflynOS: vorn ist alles vergeben, dann dort weiter, wo Großes frei wurde
++		}
++
+ 		pBlockHeader = (THeapBlockHeader *) m_pNext;
+ 
+ 		u8 *pNextBlock = m_pNext;
+-		pNextBlock += (sizeof (THeapBlockHeader) + nSize + HEAP_BLOCK_ALIGN-1) & ~HEAP_ALIGN_MASK;
++		pNextBlock += nNeeded;
+ 
+ 		if (   pNextBlock <= m_pNext			// may have wrapped
+ 		    || pNextBlock > m_pLimit-m_nReserve)
+@@ -237,12 +269,127 @@ void CHeapAllocator::DoFree (void *pBlock)
+ 		}
+ 	}
+ 
+-#ifdef HEAP_DEBUG
+-	CLogger::Get ()->Write (m_pHeapName, LogDebug, "Trying to free large block (size %u)",
+-				pBlockHeader->nSize);
++	m_SpinLock.Acquire ();
+ 
+-	pBlockHeader->nMagic = 0;
+-#endif
++	GiveLarge (pBlockHeader);
++
++	m_SpinLock.Release ();
++}
++
++// TafflynOS: Freie große Blöcke, nach Adresse geordnet. Nachbarn wachsen wieder zusammen, was am Ende liegt, geht an den Rest zurück.
++// Ihre Länge samt Kopf ist immer ein Vielfaches von HEAP_LARGE_MASK+1
++
++#define LARGE_LENGTH(p)		(sizeof (THeapBlockHeader) + (size_t) (p)->nSize)
++
++THeapBlockHeader *CHeapAllocator::TakeLarge (size_t nSize)
++{
++	THeapBlockHeader **ppBest = 0;
++	for (THeapBlockHeader **pp = &m_pLargeList; *pp != 0; pp = &(*pp)->pNext)
++	{
++		if ((*pp)->nSize >= nSize && (ppBest == 0 || (*pp)->nSize < (*ppBest)->nSize))
++		{
++			ppBest = pp;
++		}
++	}
++
++	if (ppBest == 0)
++	{
++		return 0;
++	}
++
++	THeapBlockHeader *pBlock = *ppBest;
++	if (pBlock->nSize > nSize)
++	{
++		THeapBlockHeader *pRest = (THeapBlockHeader *) ((u8 *) pBlock + sizeof (THeapBlockHeader) + nSize);
++		pRest->nMagic = HEAP_BLOCK_FREE_MAGIC;
++		pRest->nSize = (u32) (pBlock->nSize - nSize - sizeof (THeapBlockHeader));
++		pRest->pNext = pBlock->pNext;
++		pBlock->nSize = (u32) nSize;
++		*ppBest = pRest;
++	}
++	else
++	{
++		*ppBest = pBlock->pNext;
++	}
++
++	return pBlock;
++}
++
++void CHeapAllocator::GiveLarge (THeapBlockHeader *pBlock)
++{
++	THeapBlockHeader *pPrev = 0;
++	THeapBlockHeader **pp = &m_pLargeList;
++	while (*pp != 0 && *pp < pBlock)
++	{
++		pPrev = *pp;
++		pp = &pPrev->pNext;
++	}
++
++	pBlock->pNext = *pp;
++	*pp = pBlock;
++
++	THeapBlockHeader *pNext = pBlock->pNext;
++	if (   pNext != 0
++	    && (u8 *) pBlock + LARGE_LENGTH (pBlock) == (u8 *) pNext
++	    && LARGE_LENGTH (pBlock) + LARGE_LENGTH (pNext) < 0xF0000000U)
++	{
++		pBlock->nSize += (u32) LARGE_LENGTH (pNext);
++		pBlock->pNext = pNext->pNext;
++	}
++
++	if (   pPrev != 0
++	    && (u8 *) pPrev + LARGE_LENGTH (pPrev) == (u8 *) pBlock
++	    && LARGE_LENGTH (pPrev) + LARGE_LENGTH (pBlock) < 0xF0000000U)
++	{
++		pPrev->nSize += (u32) LARGE_LENGTH (pBlock);
++		pPrev->pNext = pBlock->pNext;
++		pBlock = pPrev;
++	}
++
++	if ((u8 *) pBlock + LARGE_LENGTH (pBlock) == m_pNext)
++	{
++		for (pp = &m_pLargeList; *pp != pBlock; pp = &(*pp)->pNext)
++		{
++			// just search
++		}
++
++		*pp = pBlock->pNext;
++		m_pNext = (u8 *) pBlock;
++	}
++}
++
++void CHeapAllocator::MoveToLarge (size_t nNeeded)
++{
++	THeapBlockHeader **ppBest = 0;
++	for (THeapBlockHeader **pp = &m_pLargeList; *pp != 0; pp = &(*pp)->pNext)
++	{
++		if (LARGE_LENGTH (*pp) >= nNeeded && (ppBest == 0 || (*pp)->nSize < (*ppBest)->nSize))
++		{
++			ppBest = pp;
++		}
++	}
++
++	if (ppBest == 0)
++	{
++		return;
++	}
++
++	THeapBlockHeader *pBlock = *ppBest;
++	*ppBest = pBlock->pNext;
++
++	u8 *pRest = m_pNext;
++	const size_t nRest = (size_t) (m_pLimit - m_pNext) & ~HEAP_LARGE_MASK;
++
++	m_pNext = (u8 *) pBlock;
++	m_pLimit = m_pNext + LARGE_LENGTH (pBlock);
++
++	if (nRest > 0 && nRest < 0xF0000000U)
++	{
++		THeapBlockHeader *pHeader = (THeapBlockHeader *) pRest;
++		pHeader->nMagic = HEAP_BLOCK_FREE_MAGIC;
++		pHeader->nSize = (u32) (nRest - sizeof (THeapBlockHeader));
++		GiveLarge (pHeader);
++	}
+ }
+ 
+ #ifdef HEAP_DEBUG
 diff --git a/lib/net/httpdaemon.cpp b/lib/net/httpdaemon.cpp
-index e9a5a45..5d50694 100644
+index e9a5a45..0a88e0c 100644
 --- a/lib/net/httpdaemon.cpp
 +++ b/lib/net/httpdaemon.cpp
-@@ -204,6 +204,7 @@ void CHTTPDaemon::Worker (void)
+@@ -49,7 +49,9 @@ CHTTPDaemon::CHTTPDaemon (CNetSubSystem *pNetSubSystem, CSocket *pSocket,
+ 	m_nPort (nPort),
+ 	m_nMaxMultipartSize (nMaxMultipartSize),
+ 	m_nTimeoutSeconds (nTimeoutSeconds),
+-	m_pContentBuffer (0)
++	m_pContentBuffer (0),
++	m_pMultipartBuffer (0),			// TafflynOS: beide blieben unbestimmt
++	m_pMultipartPointer (0)
+ {
+ 	s_nInstanceCount++;
+ 
+@@ -76,7 +78,10 @@ CHTTPDaemon::~CHTTPDaemon (void)
+ {
+ 	assert (m_pSocket == 0);
+ 
+-	delete m_pContentBuffer;
++	delete [] m_pMultipartBuffer;		// TafflynOS: blieb nach jedem abgebrochenen Hochladen liegen
++	m_pMultipartBuffer = 0;
++
++	delete [] m_pContentBuffer;
+ 	m_pContentBuffer = 0;
+ 
+ 	m_pNetSubSystem = 0;
+@@ -204,6 +209,7 @@ void CHTTPDaemon::Worker (void)
  		m_pMultipartBuffer = 0;
  	}
  
@@ -677,7 +989,7 @@ index e9a5a45..5d50694 100644
  	if (Status != HTTPOK)
  	{
  		switch (Status)
-@@ -218,6 +219,8 @@ void CHTTPDaemon::Worker (void)
+@@ -218,6 +224,8 @@ void CHTTPDaemon::Worker (void)
  		default:			pStatusMsg = "Unknown Error";			break;
  		}
  
@@ -686,20 +998,103 @@ index e9a5a45..5d50694 100644
  		CString ErrorPage;
  		ErrorPage.Format ("<!DOCTYPE html>\n"
  				  "<html>\n"
-@@ -234,6 +237,7 @@ void CHTTPDaemon::Worker (void)
+@@ -234,6 +242,15 @@ void CHTTPDaemon::Worker (void)
  		assert (m_pContentBuffer != 0);
  		memcpy (m_pContentBuffer, (const char *) ErrorPage, nContentLength);
  		pContentType = "text/html";	// may has been changed by GetContent()
 +		}
++	}
++
++	const boolean bUnveraendert = Status == HTTPOK && m_nEntityTag != 0 && m_nEntityTag == m_nIfNoneMatch;
++	if (bUnveraendert)
++	{
++		Status = HTTPNotModified;
++		pStatusMsg = "Not Modified";
++		nContentLength = 0;
  	}
  
  	// write access log
-@@ -546,14 +550,14 @@ THTTPStatus CHTTPDaemon::ParseHeaderField (char *pLine)
+@@ -250,13 +267,29 @@ void CHTTPDaemon::Worker (void)
+ 	WriteAccessLog (ClientIP, m_RequestMethod, m_RequestURI, Status, nContentLength);
+ 
+ 	// send HTTP response header
++	CString Extra;
++	if (m_nEntityTag != 0 && (Status == HTTPOK || bUnveraendert))
++	{
++		Extra.Format ("ETag: W/\"%08x\"\r\nCache-Control: no-cache\r\nVary: Accept-Encoding\r\n", m_nEntityTag);
++	}
++	if (Status == HTTPOK && m_bContentGzip)
++	{
++		Extra.Append ("Content-Encoding: gzip\r\n");
++	}
++	if (!bUnveraendert)
++	{
++		CString Length;
++		Length.Format ("Content-Length: %u\r\n", nContentLength);
++		Extra.Append (Length);
++	}
++
+ 	CString Header;
+ 	Header.Format ("HTTP/1.1 %u %s\r\n"
+ 		       "Server: " SERVER "\r\n"
+ 		       "Content-Type: %s\r\n"
+-		       "Content-Length: %u\r\n"
++		       "%s"
+ 		       "Connection: close\r\n"
+-		       "\r\n", Status, pStatusMsg, pContentType, nContentLength);
++		       "\r\n", Status, pStatusMsg, pContentType, (const char *) Extra);
+ 
+ 	if (m_pSocket->Send ((const char *) Header, Header.GetLength (), MSG_DONTWAIT) < 0)
+ 	{
+@@ -303,6 +336,11 @@ THTTPStatus CHTTPDaemon::ParseRequest (void)
+ 	m_MultipartBoundary[0] = '\0';
+ 	m_nMultipartContentLength = 0;
+ 	m_pMultipartBuffer = 0;
++	m_pMultipartPointer = 0;
++	m_bAcceptGzip = FALSE;
++	m_nIfNoneMatch = 0;
++	m_nEntityTag = 0;
++	m_bContentGzip = FALSE;
+ 
+ 	char Buffer[FRAME_BUFFER_SIZE];
+ 	char Line[HTTP_MAX_REQUEST_LINE+1];
+@@ -458,6 +496,11 @@ THTTPStatus CHTTPDaemon::ParseRequest (void)
+ 
+ 	// check for parameters
+ 	const char *pParams = strchr (m_RequestURI, '?');
++	if (  (pParams != 0 ? (size_t) (pParams-m_RequestURI) : strlen (m_RequestURI)) > HTTP_MAX_PATH		// TafflynOS: lief sonst über
++	    || (pParams != 0 && strlen (pParams+1) > HTTP_MAX_PARAMS))
++	{
++		return HTTPRequestURITooLong;
++	}
+ 	if (pParams != 0)
+ 	{
+ 		strncpy (m_RequestPath, m_RequestURI, pParams-m_RequestURI);
+@@ -546,14 +589,33 @@ THTTPStatus CHTTPDaemon::ParseHeaderField (char *pLine)
  		return HTTPBadRequest;
  	}
  
 -	if (strcmp (pToken, "Content-Type") == 0)
-+	if (strcasecmp (pToken, "Content-Type") == 0)	// RFC 9110: Groß und klein zählen hier nicht, manche Programme schicken alles klein
++	if (strcasecmp (pToken, "Accept-Encoding") == 0)	// TafflynOS
++	{
++		const char *pGzip = strstr (pSavePtr, "gzip");
++		m_bAcceptGzip = pGzip != 0 && strncmp (pGzip+4, ";q=0", 4) != 0;
++	}
++	else if (strcasecmp (pToken, "If-None-Match") == 0)
++	{
++		const char *p = strchr (pSavePtr, '"');
++		u32 nTag = 0;
++		unsigned i = 0;
++		for (; p != 0 && i < 8; i++)
++		{
++			const char c = *++p;
++			const int n = c >= '0' && c <= '9' ? c-'0' : c >= 'a' && c <= 'f' ? c-'a'+10 : -1;
++			if (n < 0) break;
++			nTag = nTag << 4 | n;
++		}
++		if (i == 8 && p[1] == '"') m_nIfNoneMatch = nTag;
++	}
++	else if (strcasecmp (pToken, "Content-Type") == 0)	// RFC 9110: Groß und klein zählen hier nicht, manche Programme schicken alles klein
  	{
  		if ((pToken = strtok_r (0, " ;", &pSavePtr)) == 0)
  		{
@@ -711,7 +1106,7 @@ index e9a5a45..5d50694 100644
  		{
  			m_bRequestFormDataAvailable = TRUE;
  		}
-@@ -572,7 +576,7 @@ THTTPStatus CHTTPDaemon::ParseHeaderField (char *pLine)
+@@ -572,7 +634,7 @@ THTTPStatus CHTTPDaemon::ParseHeaderField (char *pLine)
  			strcpy (m_MultipartBoundary, pToken);
  		}
  	}
@@ -1380,3 +1775,209 @@ index 700105b..52eea7d 100644
  	if (m_pCurrent == pNext)
  	{
  		return;
+diff --git a/lib/string.cpp b/lib/string.cpp
+index 2c82440..7561f17 100644
+--- a/lib/string.cpp
++++ b/lib/string.cpp
+@@ -36,12 +36,15 @@
+ 
+ CString::CString (void)
+ :	m_pBuffer (0),
+-	m_nSize (0)
++	m_nSize (0),
++	m_pInPtr (0)
+ {
+ }
+ 
+ CString::CString (const char *pString)
+ {
++	m_pInPtr = 0;
++
+ 	m_nSize = strlen (pString)+1;
+ 
+ 	m_pBuffer = new char[m_nSize];
+@@ -51,6 +54,8 @@ CString::CString (const char *pString)
+ 
+ CString::CString (const CString &rString)
+ {
++	m_pInPtr = 0;
++
+ 	m_nSize = strlen (rString)+1;
+ 
+ 	m_pBuffer = new char[m_nSize];
+@@ -62,9 +67,11 @@ CString::CString (CString &&rrString)
+ {
+ 	m_nSize = rrString.m_nSize;
+ 	m_pBuffer = rrString.m_pBuffer;
++	m_pInPtr = rrString.m_pInPtr;
+ 
+ 	rrString.m_nSize = 0;
+ 	rrString.m_pBuffer = nullptr;
++	rrString.m_pInPtr = nullptr;
+ }
+ 
+ CString::~CString (void)
+@@ -85,7 +92,7 @@ CString::operator const char *(void) const
+ 
+ const char *CString::operator = (const char *pString)
+ {
+-	delete [] m_pBuffer;
++	char *pOld = m_pBuffer;
+ 
+ 	m_nSize = strlen (pString)+1;
+ 
+@@ -93,31 +100,35 @@ const char *CString::operator = (const char *pString)
+ 
+ 	strcpy (m_pBuffer, pString);
+ 
++	delete [] pOld;			// TafflynOS: erst jetzt, pString darf darin liegen
++	m_pInPtr = 0;
++
+ 	return m_pBuffer;
+ }
+ 
+ CString &CString::operator = (const CString &rString)
+ {
+-	delete [] m_pBuffer;
+-
+-	m_nSize = strlen (rString)+1;
+-
+-	m_pBuffer = new char[m_nSize];
+-
+-	strcpy (m_pBuffer, rString);
++	*this = (const char *) rString;	// TafflynOS
+ 
+ 	return *this;
+ }
+ 
+ CString &CString::operator = (CString &&rrString)
+ {
++	if (this == &rrString)
++	{
++		return *this;
++	}
++
+ 	delete [] m_pBuffer;
+ 
+ 	m_nSize = rrString.m_nSize;
+ 	m_pBuffer = rrString.m_pBuffer;
++	m_pInPtr = rrString.m_pInPtr;
+ 
+ 	rrString.m_nSize = 0;
+ 	rrString.m_pBuffer = nullptr;
++	rrString.m_pInPtr = nullptr;
+ 
+ 	return *this;
+ }
+@@ -159,7 +170,8 @@ size_t CString::GetLength (void) const
+ 		return 0;
+ 	}
+ 	
+-	return strlen (m_pBuffer);
++	// TafflynOS: Nach Append zeigt m_pInPtr auf das Ende
++	return m_pInPtr != 0 ? m_pInPtr - m_pBuffer : strlen (m_pBuffer);
+ }
+ void CString::Append (const char chChar)
+ {
+@@ -171,35 +183,41 @@ void CString::Append (const char chChar)
+ }
+ void CString::Append (const char *pString)
+ {
+-	m_nSize = 1;		// for terminating '\0'
+-	if (m_pBuffer != 0)
++	// TafflynOS: Der Platz wächst auf Vorrat, das Ende ist bekannt. Vorher wurde bei jedem Anhängen alles umkopiert und mehrmals durchgezählt
++	const size_t nOld = m_pBuffer != 0 ? GetLength () : 0;
++	const size_t nAdd = strlen (pString);
++
++	if (m_pBuffer == 0 || nOld + nAdd + 1 > m_nSize)
+ 	{
+-		m_nSize += strlen (m_pBuffer);
+-	}
+-	m_nSize += strlen (pString);
++		size_t nSize = nOld + nAdd + 1;
++		if (m_pBuffer != 0 && nSize < 0x80000)
++		{
++			nSize += nSize / 2 + 16;
++		}
+ 
+-	char *pBuffer = new char[m_nSize];
++		char *pBuffer = new char[nSize];
+ 
+-	if (m_pBuffer != 0)
+-	{
+-		strcpy (pBuffer, m_pBuffer);
+-		delete [] m_pBuffer;
++		memcpy (pBuffer, m_pBuffer != 0 ? m_pBuffer : "", nOld);
++		memcpy (pBuffer + nOld, pString, nAdd);
++
++		delete [] m_pBuffer;		// erst jetzt, pString darf darin liegen
++		m_pBuffer = pBuffer;
++		m_nSize = nSize;
+ 	}
+ 	else
+ 	{
+-		*pBuffer = '\0';
++		memmove (m_pBuffer + nOld, pString, nAdd);
+ 	}
+ 
+-	strcat (pBuffer, pString);
+-
+-	m_pBuffer = pBuffer;
++	m_pInPtr = m_pBuffer + nOld + nAdd;
++	*m_pInPtr = '\0';
+ }
+ 
+ int CString::Compare (const char *pString) const
+ {
+ 	if (m_pBuffer == 0)
+ 	{
+-		return *pString == '\0';
++		return *pString == '\0' ? 0 : -1;
+ 	}
+ 
+ 	return strcmp (m_pBuffer, pString);
+@@ -229,6 +247,8 @@ int CString::Find (char chChar) const
+ 
+ void CString::TrimRight (const char *pTargets)
+ {
++	m_pInPtr = 0;
++
+ 	if (m_pBuffer)
+ 	{
+ 		for (int i = (int) strlen (m_pBuffer)-1; i >= 0; i--)
+@@ -292,6 +312,7 @@ int CString::Replace (const char *pOld, const char *pNew)
+ 	PutString (pReader);
+ 
+ 	*m_pInPtr = '\0';
++	m_pInPtr = 0;
+ 
+ 	return nResult;
+ }
+@@ -308,7 +329,7 @@ void CString::Format (const char *pFormat, ...)
+ 
+ void CString::FormatV (const char *pFormat, va_list Args)
+ {
+-	delete [] m_pBuffer;
++	char *pOld = m_pBuffer;		// TafflynOS: erst am Ende frei, die Argumente dürfen darin liegen
+ 
+ 	m_nSize = FORMAT_RESERVE;
+ 	m_pBuffer = new char[m_nSize];
+@@ -643,6 +664,9 @@ void CString::FormatV (const char *pFormat, va_list Args)
+ 	}
+ 
+ 	*m_pInPtr = '\0';
++	m_pInPtr = 0;
++
++	delete [] pOld;
+ }
+ 
+ void CString::PutChar (char chChar, size_t nCount)
+@@ -680,7 +704,7 @@ void CString::ReserveSpace (size_t nSpace)
+ 		return;
+ 	}
+ 	
+-	nNewSize += FORMAT_RESERVE;
++	nNewSize += FORMAT_RESERVE + (nNewSize < 0x60000 ? nNewSize / 4 : 0);
+ 	char *pNewBuffer = new char[nNewSize];
+ 		
+ 	*m_pInPtr = '\0';

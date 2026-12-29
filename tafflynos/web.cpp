@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "web.h"
+// Eine Seite, wie einbetten.py sie in den Kernel legt: gepackt (Deflate ohne Kopf), dazu Länge und Prüfsumme des Textes. nMarke: Stelle für die Marke, -1 = keine
+struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "aktualisieren.h"
 #include "anmeldung.h"
 #include "anmelden.h"
@@ -30,6 +32,7 @@
 #include "musikdienst.h"
 #include "speicher.h"
 #include "stammbaum.h"
+#include "daten/packen.h"
 #include "chronik.h"
 #include "stammbaumseite.h"
 #include "postseite.h"
@@ -90,25 +93,47 @@ static boolean Zugelassen (const char *m)
 }
 static boolean MarkeStimmt (const char *pForm) { char m[33]; return Feld (pForm, "marke", m, sizeof m) && Zugelassen (m); }
 
-// Seite mit der Marke darin: Jede Änderung muss sie nennen. Im Heimnetz bleibt sie leer, dort gilt der Zugang aus der Anmeldung
-static THTTPStatus Seite (const char *pSeite, unsigned n, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
+const char CWeb::s_Ohne[1] = "";
+static const char Html[] = "text/html; charset=utf-8", Skript[] = "text/javascript; charset=utf-8";
+
+// Schickt eine Seite aus dem Kernel, wenn der Browser sie nicht schon hat. pVor: Text davor, nur bei Skripten. Beim Einrichten kommt die Marke
+// hinein, die jede Änderung nennen muss. Im Heimnetz fehlt sie, dort gilt der Zugang aus der Anmeldung
+THTTPStatus CWeb::Seite (const TSeite &S, u8 *pZiel, unsigned *pLaenge, const char **ppArt, const char *pVor)
 {
-	const char *pStelle = strstr (pSeite, "{MARKE}");
-	if (!pStelle)
+	const unsigned nVor = strlen (pVor), nMarke = g_Zustand.bEinrichten && S.nMarke >= 0 ? 32 : 0, nAlle = nVor + S.nText + nMarke;
+	u8 *z = pZiel;
+	*ppArt = pVor == s_Ohne ? Html : Skript;
+	if (m_bAcceptGzip && !nMarke && nVor < 65536)	// Kopf, pVor ungepackt, dann der fertige Strom
 	{
-		if (n > *pLaenge) return HTTPInternalServerError;
-		memcpy (pZiel, pSeite, *pLaenge = n);
-		*ppArt = "text/html; charset=utf-8";
+		static const u8 kKopf[10] = {0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 0xFF};
+		if (nVor + S.n + 23 > *pLaenge) return HTTPInternalServerError;
+		memcpy (z, kKopf, 10), z += 10;
+		if (nVor) *z++ = 0, *z++ = nVor, *z++ = nVor >> 8, *z++ = ~nVor, *z++ = ~nVor >> 8, memcpy (z, pVor, nVor), z += nVor;
+		memcpy (z, S.p, S.n), z += S.n;
+		const u32 c = nVor ? packen::crcDahinter (packen::crc ((const u8 *) pVor, nVor), S.nPruef, S.nText) : S.nPruef;
+		for (unsigned i = 0; i < 4; i++) *z++ = c >> 8 * i;
+		for (unsigned i = 0; i < 4; i++) *z++ = nAlle >> 8 * i;
+		if (!g_Zustand.bEinrichten) m_nEntityTag = c ? c : 1;
+		m_bContentGzip = TRUE;
+		*pLaenge = z - pZiel;
 		return HTTPOK;
 	}
-	const unsigned a = pStelle - pSeite;
-	const unsigned m = g_Zustand.bEinrichten ? 32 : 0;
-	if (n + m > *pLaenge) return HTTPInternalServerError;
-	memcpy (pZiel, pSeite, a);
-	memcpy (pZiel + a, g_Zustand.Marke, m);
-	memcpy (pZiel + a + m, pStelle + 7, n - a - 7);
-	*pLaenge = n - 7 + m;
-	*ppArt = "text/html; charset=utf-8";
+	if (nAlle > *pLaenge) return HTTPInternalServerError;
+	memcpy (z, pVor, nVor), z += nVor;
+	if (!packen::strom (S.p, S.n, z, S.nText)) return HTTPInternalServerError;
+	if (nMarke) memmove (z + S.nMarke + 32, z + S.nMarke, S.nText - S.nMarke), memcpy (z + S.nMarke, g_Zustand.Marke, 32);
+	*pLaenge = nAlle;
+	if (!g_Zustand.bEinrichten) Kennen (pZiel, nAlle);
+	return HTTPOK;
+}
+// Damit der Browser nicht noch einmal holt, was er schon hat. Im Einrichtungs-WLAN nie: Dort heißt jede Adresse gleich
+void CWeb::Kennen (const u8 *p, unsigned n) { const u32 c = packen::crc (p, n); m_nEntityTag = c ? c : 1; }
+// Von der SD-Karte, ganz
+THTTPStatus CWeb::Datei (const char *pDatei, const char *pArt, u8 *pZiel, unsigned *pLaenge, const char **ppArt)
+{
+	if (!(*pLaenge = DateiLesen (pDatei, pZiel, *pLaenge))) return HTTPNotFound;
+	if (!g_Zustand.bEinrichten) Kennen (pZiel, *pLaenge);
+	*ppArt = pArt;
 	return HTTPOK;
 }
 
@@ -447,24 +472,41 @@ const char *CWeb::Stueck (const char *const *pFelder, unsigned nFelder, char (*t
 }
 static unsigned Zahl (const char *q) { unsigned n = 0; while (*q >= '0' && *q <= '9' && n < 400000000) n = n * 10 + *q++ - '0'; return n; }
 
+// Was über mehrere Anfragen ankommt. Reißt der Browser ab, gibt es den Speicher nach zwei Minuten zurück, vorher blieben bis zu 32 MB liegen
+struct Sammler
+{
+	u8 *p;
+	unsigned nGesamt, nDa, nZeit;
+	void Weg (void) { delete [] p; p = 0; }
+	// FALSE: Das Stück schließt nicht an das vorige an
+	boolean Weiter (unsigned nG, unsigned nAb, unsigned nHoechstens)
+	{
+		nZeit = CTimer::Get ()->GetUptime ();
+		if (!nAb) { Weg (); nDa = 0, nGesamt = nG, p = nG && nG <= nHoechstens ? new u8[nG + 1] : 0; }
+		return p && nAb == nDa && nG == nGesamt;
+	}
+	boolean Dazu (const u8 *q, unsigned n) { if (n > nGesamt - nDa) return FALSE; memcpy (p + nDa, q, n); nDa += n; return TRUE; }
+};
+static Sammler s_aSammler[3], &s_Sicherung = s_aSammler[0], &s_Stand = s_aSammler[1], &s_Heimat = s_aSammler[2];
+static void SammlerAufraeumen (void)
+{
+	const unsigned nJetzt = CTimer::Get ()->GetUptime ();
+	for (Sammler &S : s_aSammler) if (S.p && nJetzt - S.nZeit > 120) S.Weg ();
+}
+
 const char *CWeb::Sicherungsteil (void)
 {
 	static const char *const F[] = {"marke", "passwort", "gesamt", "ab"};
 	char t[4][140];
 	const u8 *p;
 	unsigned n;
-	static u8 *s_p;
-	static unsigned s_nGesamt, s_nDa;
 	const char *pFehler = Stueck (F, 4, t, &p, &n);
 	if (*pFehler) return pFehler;
-	const unsigned nGesamt = Zahl (t[2]), nAb = Zahl (t[3]);
-	if (!nAb) { delete [] s_p; s_nDa = 0, s_nGesamt = nGesamt, s_p = nGesamt <= 32u << 20 ? new u8[nGesamt + 1] : 0; }
-	if (!s_p || nAb != s_nDa || nGesamt != s_nGesamt || n > nGesamt - nAb) return "Diese Datei passt nicht. Versuch es noch einmal.";
-	memcpy (s_p + nAb, p, n);
-	if ((s_nDa += n) < s_nGesamt) return "";
-	pFehler = sicherung::Annehmen (t[1], s_p, s_nGesamt);
-	delete [] s_p;
-	s_p = 0;
+	Sammler &S = s_Sicherung;
+	if (!S.Weiter (Zahl (t[2]), Zahl (t[3]), 32u << 20) || !S.Dazu (p, n)) return "Diese Datei passt nicht. Versuch es noch einmal.";
+	if (S.nDa < S.nGesamt) return "";
+	pFehler = sicherung::Annehmen (t[1], S.p, S.nGesamt);
+	S.Weg ();
 	return pFehler;
 }
 
@@ -475,14 +517,11 @@ const char *CWeb::Standteil (void)
 	char t[3][140];
 	const u8 *p;
 	unsigned n;
-	static u8 *s_p;
-	static unsigned s_nGesamt, s_nDa;
 	const char *pFehler = Stueck (F, 3, t, &p, &n);
 	if (*pFehler) return pFehler;
 	if (g_Zustand.bEinrichten) return "Das geht gerade nicht.";
-	const unsigned nGesamt = Zahl (t[1]), nAb = Zahl (t[2]);
-	if (!nAb) { delete [] s_p; s_nDa = 0, s_nGesamt = nGesamt, s_p = nGesamt && nGesamt <= 200u << 10 ? new u8[nGesamt] : 0; }
-	if (!s_p || nAb != s_nDa || nGesamt != s_nGesamt) return "Der Stand ist nicht ganz angekommen.";
+	Sammler &S = s_Stand;
+	if (!S.Weiter (Zahl (t[1]), Zahl (t[2]), 200u << 10)) return "Der Stand ist nicht ganz angekommen.";
 	unsigned nWort = 0, nBits = 0;
 	for (; n && *p != '='; p++, n--)
 	{
@@ -491,13 +530,12 @@ const char *CWeb::Standteil (void)
 		if (v < 0) return "Der Stand kam nicht heil an.";
 		nWort = nWort << 6 | v;
 		if ((nBits += 6) < 8) continue;
-		if (s_nDa == s_nGesamt) return "Der Stand kam nicht heil an.";
-		s_p[s_nDa++] = (u8) (nWort >> (nBits -= 8));
+		if (S.nDa == S.nGesamt) return "Der Stand kam nicht heil an.";
+		S.p[S.nDa++] = (u8) (nWort >> (nBits -= 8));
 	}
-	if (s_nDa < s_nGesamt) return "";
-	pFehler = lager::Nimm (s_p, s_nGesamt, 0, TRUE);
-	delete [] s_p;
-	s_p = 0;
+	if (S.nDa < S.nGesamt) return "";
+	pFehler = lager::Nimm (S.p, S.nGesamt, 0, TRUE);
+	S.Weg ();
 	return pFehler;
 }
 
@@ -512,18 +550,13 @@ const char *CWeb::Heimatteil (void)
 	char t[3][140];
 	const u8 *p;
 	unsigned n;
-	static u8 *s_p;
-	static unsigned s_nGesamt, s_nDa;
 	const char *pFehler = Stueck (F, 3, t, &p, &n);
 	if (*pFehler) return pFehler;
-	const unsigned nGesamt = Zahl (t[1]), nAb = Zahl (t[2]);
-	if (!nAb) { delete [] s_p; s_nDa = 0, s_nGesamt = nGesamt, s_p = nGesamt && nGesamt <= 2u << 20 ? new u8[nGesamt] : 0; }
-	if (!s_p || nAb != s_nDa || nGesamt != s_nGesamt || n > nGesamt - nAb) return "Die Landschaft ist nicht ganz angekommen. Versuch es noch einmal.";
-	memcpy (s_p + nAb, p, n);
-	if ((s_nDa += n) < s_nGesamt) return "";
-	const boolean bGut = s_nGesamt > 6 && !memcmp (s_p, "{\"v\":1", 6) && s_p[s_nGesamt - 1] == '}' && DateiSchreiben (HEIMAT, s_p, s_nGesamt);
-	delete [] s_p;
-	s_p = 0;
+	Sammler &S = s_Heimat;
+	if (!S.Weiter (Zahl (t[1]), Zahl (t[2]), 2u << 20) || !S.Dazu (p, n)) return "Die Landschaft ist nicht ganz angekommen. Versuch es noch einmal.";
+	if (S.nDa < S.nGesamt) return "";
+	const boolean bGut = S.nGesamt > 6 && !memcmp (S.p, "{\"v\":1", 6) && S.p[S.nGesamt - 1] == '}' && DateiSchreiben (HEIMAT, S.p, S.nGesamt);
+	S.Weg ();
 	return bGut ? "" : "Die SD-Karte nimmt nichts an.";
 }
 const char *CWeb::UhrTeil (void)
@@ -582,6 +615,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 {
 	static const char Json[] = "application/json; charset=utf-8";
 	g_Zustand.nLetzterBesuch = CTimer::Get ()->GetUptime ();
+	SammlerAufraeumen ();
 	if (!strcmp (pPfad, "/api/uhr") && !g_Zustand.bEinrichten)
 	{
 		CString A;
@@ -620,35 +654,15 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		A.Append ("}");
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
-	if (!strcmp (pPfad, "/senderbild.js"))
-	{
-		memcpy (pZiel, kSenderbild, *pLaenge = sizeof kSenderbild - 1);
-		*ppArt = "text/javascript; charset=utf-8";
-		return HTTPOK;
-	}
-	if (!strcmp (pPfad, "/funkkarte.js"))
-	{
-		memcpy (pZiel, kFunkkarte, *pLaenge = sizeof kFunkkarte - 1);
-		*ppArt = "text/javascript; charset=utf-8";
-		return HTTPOK;
-	}
-	if (!strcmp (pPfad, "/matrixuhr.js"))
-	{
-		memcpy (pZiel, kMatrixuhr, *pLaenge = sizeof kMatrixuhr - 1);
-		*ppArt = "text/javascript; charset=utf-8";
-		return HTTPOK;
-	}
+	if (!strcmp (pPfad, "/senderbild.js")) return Seite (kSenderbild, pZiel, pLaenge, ppArt, "");
+	if (!strcmp (pPfad, "/funkkarte.js")) return Seite (kFunkkarte, pZiel, pLaenge, ppArt, "");
+	if (!strcmp (pPfad, "/matrixuhr.js")) return Seite (kMatrixuhr, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/anmelden.js"))
 	{
 		CString K;
 		if (!g_Zustand.bEinrichten) modul::Kopf (&K); else K = "const MODUL={};\n";
 		if (!g_Zustand.bEinrichten) K.Append (einstellung::WeltGemalt () ? "window.BASISSTIL='gemalt';\n" : "window.BASISSTIL='frueher';\n");	// vor himmel.js, dort fällt die Wahl
-		const unsigned k = K.GetLength ();
-		memcpy (pZiel, (const char *) K, k);
-		memcpy (pZiel + k, kAnmelden, *pLaenge = sizeof kAnmelden - 1);
-		*pLaenge += k;
-		*ppArt = "text/javascript; charset=utf-8";
-		return HTTPOK;
+		return Seite (kAnmelden, pZiel, pLaenge, ppArt, K);
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
@@ -681,9 +695,9 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 			CSprachDienst::Get ()->Json (&A, Feld (pParams, "suche", Suche, sizeof Suche));
 			return Antwort (A, pZiel, pLaenge, ppArt, Json);
 		}
-		if (!strcmp (pPfad, "/sprache") && modul::An (modul::Sprache)) return Seite (kSprachseite, sizeof kSprachseite - 1, pZiel, pLaenge, ppArt);
+		if (!strcmp (pPfad, "/sprache") && modul::An (modul::Sprache)) return Seite (kSprachseite, pZiel, pLaenge, ppArt);
 	}
-	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/einstellungen")) return Seite (kSystemseite, sizeof kSystemseite - 1, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/einstellungen")) return Seite (kSystemseite, pZiel, pLaenge, ppArt);
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/protokoll"))
 	{
 		char Davor[2] = "";
@@ -735,7 +749,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	if (CMonitor *pMo = CMonitor::Get ())
 	{
-		if (!strcmp (pPfad, "/monitor")) return Seite (kMonitorseite, sizeof kMonitorseite - 1, pZiel, pLaenge, ppArt);
+		if (!strcmp (pPfad, "/monitor")) return Seite (kMonitorseite, pZiel, pLaenge, ppArt);
 		const boolean bTag = !strcmp (pPfad, "/monitor-tag");
 		const boolean bBruecke = !strcmp (pPfad, "/monitor-bruecke");
 		if (bTag || bBruecke || !strcmp (pPfad, "/monitor-stand"))
@@ -751,7 +765,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 			return HTTPOK;
 		}
 	}
-	if (CModulDienst::Get () && !strcmp (pPfad, "/module")) return Seite (kModulseite, sizeof kModulseite - 1, pZiel, pLaenge, ppArt);
+	if (CModulDienst::Get () && !strcmp (pPfad, "/module")) return Seite (kModulseite, pZiel, pLaenge, ppArt);
 	if (CModulDienst::Get () && !strcmp (pPfad, "/galaxie-stand"))
 	{
 		char t[800];
@@ -843,8 +857,8 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		*ppArt = "application/octet-stream";
 		return HTTPOK;
 	}
-	if (pM && !strcmp (pPfad, "/funkland")) return Seite (kFunkland, sizeof kFunkland - 1, pZiel, pLaenge, ppArt);
-	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/musik")) return Seite (kMusikseite, sizeof kMusikseite - 1, pZiel, pLaenge, ppArt);
+	if (pM && !strcmp (pPfad, "/funkland")) return Seite (kFunkland, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/musik")) return Seite (kMusikseite, pZiel, pLaenge, ppArt);
 	const boolean bListe = !strcmp (pPfad, "/musik-liste");
 	if (!g_Zustand.bEinrichten && !strncmp (pPfad, "/musik-", 7))
 	{
@@ -858,7 +872,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		*ppArt = Json;
 		return HTTPOK;
 	}
-	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/kino")) return Seite (kKinoseite, sizeof kKinoseite - 1, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/kino")) return Seite (kKinoseite, pZiel, pLaenge, ppArt);
 	if (!g_Zustand.bEinrichten && !strncmp (pPfad, "/kino-", 6))
 	{
 		CKinoDienst *pD = CKinoDienst::Get ();
@@ -902,20 +916,15 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		return HTTPOK;
 	}
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt-heimat")) return Dateistueck (HEIMAT, pParams, pZiel, pLaenge, ppArt);
-	if (!strcmp (pPfad, "/himmel.js"))	// Sterne, Mond, Planeten und Satelliten, gehört zu Tafflyns Welt
-	{
-		if (!(*pLaenge = DateiLesen ("SD:/wesen/himmel.js", pZiel, *pLaenge))) return HTTPNotFound;
-		*ppArt = "text/javascript; charset=utf-8";
-		return HTTPOK;
-	}
+	if (!strcmp (pPfad, "/himmel.js")) return Datei ("SD:/wesen/himmel.js", Skript, pZiel, pLaenge, ppArt);	// Sterne, Mond, Planeten und Satelliten, gehört zu Tafflyns Welt
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt"))
 	{
-		const unsigned n = DateiLesen (WELT, pZiel, *pLaenge);
-		if (n) return *pLaenge = n, *ppArt = "text/html; charset=utf-8", HTTPOK;
+		unsigned n = *pLaenge;
+		if (Datei (WELT, Html, pZiel, &n, ppArt) == HTTPOK) return *pLaenge = n, HTTPOK;
+		return Seite (kWeltseite, pZiel, pLaenge, ppArt);
 	}
-	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/welt")) return Seite (kWeltseite, sizeof kWeltseite - 1, pZiel, pLaenge, ppArt);
-	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/stammbaum")) return Seite (kStammbaum, sizeof kStammbaum - 1, pZiel, pLaenge, ppArt);
-	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/post")) return Seite (kPostseite, sizeof kPostseite - 1, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/stammbaum")) return Seite (kStammbaum, pZiel, pLaenge, ppArt);
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/post")) return Seite (kPostseite, pZiel, pLaenge, ppArt);
 	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/stammbaum-stand"))	// Zeilen, siehe stammbaum.h
 	{
 		char Ab[8] = "";
@@ -930,27 +939,12 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		chronik::Json (&A);
 		return Antwort (A, pZiel, pLaenge, ppArt, Json);
 	}
-	if (!strcmp (pPfad, "/kapsel.js"))	// das Display der Tafflyns zum Bedienen, gehört zu Tafflyns Welt
-	{
-		if (!(*pLaenge = DateiLesen ("SD:/wesen/kapsel.js", pZiel, *pLaenge))) return HTTPNotFound;
-		*ppArt = "text/javascript; charset=utf-8";
-		return HTTPOK;
-	}
-	if (!strcmp (pPfad, "/wesen.js"))
-	{
-		if (!(*pLaenge = DateiLesen ("SD:/wesen/wesen.js", pZiel, *pLaenge))) return HTTPNotFound;
-		*ppArt = "text/javascript; charset=utf-8";
-		return HTTPOK;
-	}
+	if (!strcmp (pPfad, "/kapsel.js")) return Datei ("SD:/wesen/kapsel.js", Skript, pZiel, pLaenge, ppArt);	// das Display der Tafflyns zum Bedienen, gehört zu Tafflyns Welt
+	if (!strcmp (pPfad, "/wesen.js")) return Datei ("SD:/wesen/wesen.js", Skript, pZiel, pLaenge, ppArt);
 	if (!strcmp (pPfad, "/figuren.wasm")) return Dateistueck ("SD:/wesen/figuren.wasm", pParams, pZiel, pLaenge, ppArt);
-	if (!strcmp (pPfad, "/wesen.svg"))
-	{
-		if (!(*pLaenge = DateiLesen ("SD:/wesen/basis.svg", pZiel, *pLaenge))) return HTTPNotFound;
-		*ppArt = "image/svg+xml";
-		return HTTPOK;
-	}
+	if (!strcmp (pPfad, "/wesen.svg")) return Datei ("SD:/wesen/basis.svg", "image/svg+xml", pZiel, pLaenge, ppArt);
 	if (g_Zustand.bEinrichten) CLogger::Get ()->Write ("web", LogNotice, "Seite %.60s", pPfad);
 	// Im Einrichtungs-WLAN jede Adresse beantworten: So merkt das Handy, dass es sich anmelden soll
 	if (!g_Zustand.bEinrichten && strcmp (pPfad, "/") && strcmp (pPfad, "/index.html")) return HTTPNotFound;
-	return Seite (kSeite, sizeof kSeite - 1, pZiel, pLaenge, ppArt);
+	return Seite (kSeite, pZiel, pLaenge, ppArt);
 }

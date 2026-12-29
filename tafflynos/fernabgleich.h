@@ -52,7 +52,7 @@ private:
 	u32 m_ID;
 	char m_Code[25], m_Name[33];
 	u8 m_nServer;
-	boolean m_bNeu, m_bServerNeu;
+	boolean m_bNeu, m_bServerNeu, m_bDrin = FALSE;	// drin: Die andere Aufgabe arbeitet gerade mit m_pFern
 	struct TWo { u32 nID, nIP; } m_Wo[Fern::kBasen];	// im Heimnetz, so geht nicht alles an alle
 	unsigned m_nWo;
 	u8 *m_pStand;				// was gerade jemand holt

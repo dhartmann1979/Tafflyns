@@ -269,7 +269,7 @@ private:
 CSprachDienst::CSprachDienst (CNetSubSystem *pNetz, CInterruptSystem *pInterrupt)
 :	CTask (0x20000), m_pNetz (pNetz), m_pInterrupt (pInterrupt), m_Leitung (pNetz), m_pS (new Sprache (m_Leitung, new char[PUFFER], PUFFER)),
 	m_GoogleCode (), m_bGoogle (FALSE), m_pGast (0), m_bMikro (FALSE), m_bMikroStumm (FALSE), m_bMikroAufgabe (FALSE), m_bMikroDa (FALSE), m_bLaut (TRUE), m_bNeu (FALSE), m_bTon (FALSE), m_bSuche (FALSE), m_Hoer (Taub), m_nHorchtBis (0),
-	m_Frage (), m_Antwort (), m_nNr (0), m_pTon (0), m_nTon (0), m_pAnsage (new u8[ANSAGE_MAX]), m_nAnsage (0), m_Pfad (), m_nGelernt (0), m_nSonos (0), m_Mikro {0, 0, 1, 450}, m_nMikroArt (0)
+	m_Frage (), m_Antwort (), m_nNr (0), m_pTon (0), m_nTon (0), m_pAnsage (0), m_nAnsage (0), m_Pfad (), m_nGelernt (0), m_nSonos (0), m_Mikro {0, 0, 1, 450}, m_nMikroArt (0)
 {
 	SetName ("sprache");
 }
@@ -277,8 +277,9 @@ CSprachDienst::CSprachDienst (CNetSubSystem *pNetz, CInterruptSystem *pInterrupt
 // Je Zeile „Teil<Tab>Adresse<Tab>Modell<Tab>Schlüssel“
 void CSprachDienst::Laden (void)
 {
-	static char t[6000];
-	t[DateiLesen (ORDNER "/wahl.txt", t, sizeof t - 1)] = 0;
+	const unsigned MAX = 6000;
+	char *const t = new char[MAX];
+	t[DateiLesen (ORDNER "/wahl.txt", t, MAX - 1)] = 0;
 	for (char *z = t, *pNaechste; *z; z = pNaechste)
 	{
 		pNaechste = strchr (z, '\n');
@@ -289,6 +290,7 @@ void CSprachDienst::Laden (void)
 		for (char *p = z; *p && n < 4; p++) if (*p == '\t') *p = 0, f[n++] = p + 1;
 		if (n == 4) Setzen (f[0], f[1], f[2], f[3]);
 	}
+	delete [] t;
 	if (DateiLesen (ORDNER "/name.bin", m_Name, sizeof m_Name) == sizeof m_Name) m_nGelernt = Ohr::kMuster;
 	m_pS->wesen[DateiLesen (SD "/wesen/stimme.txt", m_pS->wesen, sizeof m_pS->wesen - 1)] = 0;
 }
@@ -472,6 +474,9 @@ const char *CSprachDienst::Fragen (const char *pText, boolean bLaut)
 	return "";
 }
 
+// 3 MB erst, wenn wirklich jemand spricht. Danach bleiben sie, ein Lautsprecher holt vielleicht noch daraus
+u8 *CSprachDienst::Ansage (void) { return m_pAnsage ? m_pAnsage : m_pAnsage = new u8[ANSAGE_MAX]; }
+
 void CSprachDienst::Bearbeiten (void)
 {
 	const boolean bTon = m_bTon;
@@ -496,7 +501,7 @@ void CSprachDienst::Bearbeiten (void)
 	{
 		m_Pfad[0] = 0;
 		size_t n = 0;
-		if (Stimme (m_Antwort, m_pAnsage, ANSAGE_MAX, &n))
+		if (Stimme (m_Antwort, Ansage (), ANSAGE_MAX, &n))
 		{
 			u8 z[8];
 			ZufallsBytes (z, sizeof z);
@@ -519,6 +524,7 @@ void CSprachDienst::Bearbeiten (void)
 boolean CSprachDienst::Stimme (const char *pText, u8 *pZiel, size_t nMax, size_t *pLaenge)
 {
 	struct TKopf { char Art[4]; u32 nBytes; u8 Pruef[32]; } K;
+	if (!pZiel) return FALSE;
 	const Dienst &d = m_pS->wahl.sprechen;
 	tafflyn::Sha256 S;
 	S.update (d.url, strlen (d.url) + 1);
@@ -571,7 +577,7 @@ void CSprachDienst::GastBearbeiten (void)
 	strcpy (m_Antwort, a);
 	m_nNr++;
 	size_t nWav = 0;
-	if (m_pS->wahl.sprechen.da () && Stimme (a, m_pAnsage, ANSAGE_MAX, &nWav))
+	if (m_pS->wahl.sprechen.da () && Stimme (a, Ansage (), ANSAGE_MAX, &nWav))
 	{
 		static s16 *pSprache = new s16[SPRACHE_MAX];
 		g->Antwort (pSprache, wavNach16k (m_pAnsage, nWav, pSprache, SPRACHE_MAX), bGut, a);

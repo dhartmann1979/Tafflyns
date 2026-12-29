@@ -213,7 +213,10 @@ void CFernabgleich::sende (uint8_t nWege, const uint8_t *p, size_t n)
 void CFernabgleich::Gekommen (void *pWer, const char *, const uint8_t *p, size_t n)
 {
 	CFernabgleich *q = (CFernabgleich *) pWer;
-	if (q->m_pFern) q->m_pFern->empfang (Fern::Server, p, n, Ms (), plattform::uhrzeit ());
+	if (!q->m_pFern) return;
+	q->m_bDrin = TRUE;		// Speichern gibt zwischendurch ab, Neu() darf ihn solange nicht wegwerfen
+	q->m_pFern->empfang (Fern::Server, p, n, Ms (), plattform::uhrzeit ());
+	q->m_bDrin = FALSE;
 }
 void CFernabgleich::Neu (void)
 {
@@ -287,7 +290,7 @@ void CFernabgleich::Run (void)
 		CIPAddress IP;
 		u16 nPort;
 		int n;
-		if (m_bNeu) Neu ();
+		if (m_bNeu && !m_bDrin) Neu ();
 		while ((n = m_pSocket->ReceiveFrom (p, sizeof p, MSG_DONTWAIT, &IP, &nPort)) > 0)
 		{
 			if (!m_pFern || n < 24) continue;

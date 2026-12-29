@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Die Post auf der Hauptbasis (docs/40-post.md): Freunde, Briefe, Versiegeln, Teilen, Quittungen. Der Funk dazwischen
-// (Poststelle oder openHop) sieht nur Zufallsbytes. Plattformunabhängig und ohne eigene Sperre.
+// (TafflynMesh) sieht nur Zufallsbytes. Plattformunabhängig und ohne eigene Sperre.
 #pragma once
 
 #include <functional>
@@ -14,11 +14,7 @@ namespace tafflyn {
 
 constexpr size_t kPostText = 480;
 constexpr const char* kFreundCode = "TF1";                 // Karte zum Austauschen: nichts Geheimes
-constexpr const char* kPostwegCode = "TP1";                // Koppeln ohne ESP-NOW: enthält den Schlüssel
 constexpr const char* kFunkPost = "TP1:";
-
-// Der Code, mit dem sich ein openHop-Plugin koppelt. Die Prüfsumme geht hier nur über ID und Schlüssel
-std::string postwegCode(uint32_t modul, const std::array<uint8_t, 32>& k);
 
 struct PostFreund {
   std::array<uint8_t, 32> pub{};                           // die andere Hauptbasis

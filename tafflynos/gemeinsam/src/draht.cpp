@@ -135,14 +135,14 @@ bool jaGilt(const Paket& p, const Schluessel& s) {
   return p.art == Art::Ja && p.n == kMac && gleichKonstant(p.daten, soll, kMac);
 }
 
-void Sitzung::oeffne(const uint8_t a[16], const uint8_t b[16]) {
+void Sitzung::oeffne(Lauf& l, const uint8_t a[16], const uint8_t b[16]) const {
+  l = Lauf();
   HmacSha256 h(s_.k, 32);
   h.update("sitzung", 7);
   h.update(a, 16);
   h.update(b, 16);
-  h.final(frisch_.k);
-  raus_ = rein_ = fenster_ = 0;
-  offen_ = true;
+  h.final(l.k.k);
+  l.offen = true;
 }
 
 size_t Sitzung::gruss(uint8_t* z, const uint8_t von[6], const uint8_t zufall[16]) {
@@ -157,7 +157,7 @@ size_t Sitzung::gruss(uint8_t* z, const uint8_t von[6], const uint8_t zufall[16]
   return baue(z, Art::Gruss, von, d, sizeof d);
 }
 
-size_t Sitzung::willkommen(uint8_t* z, const uint8_t von[6], const Paket& g, const uint8_t zufall[16]) {
+size_t Sitzung::willkommen(uint8_t* z, const uint8_t von[6], const Paket& g, const uint8_t zufall[16], bool still) {
   if (g.art != Art::Gruss || g.n != 16 + kMac) return 0;
   uint8_t d[16 + kMac], h[32];
   HmacSha256 m(s_.k, 32);
@@ -165,14 +165,21 @@ size_t Sitzung::willkommen(uint8_t* z, const uint8_t von[6], const Paket& g, con
   m.update(g.daten, 16);
   m.final(h);
   if (!gleichKonstant(h, g.daten + 16, kMac)) return 0;
-  memcpy(d, zufall, 16);
+  uint8_t oder = 0;
+  for (uint8_t b : antwort_) oder |= b;
+  if (!oder || memcmp(zufall_, g.daten, 16)) {
+    memcpy(zufall_, g.daten, 16);
+    memcpy(antwort_, zufall, 16);
+    oeffne(lauf_.offen && !still ? neu_ : lauf_, zufall_, antwort_);
+    if (still) neu_.offen = false;
+  }
+  memcpy(d, antwort_, 16);
   HmacSha256 w(s_.k, 32);
   w.update("willkommen", 10);
   w.update(g.daten, 16);
-  w.update(zufall, 16);
+  w.update(antwort_, 16);
   w.final(h);
   memcpy(d + 16, h, kMac);
-  oeffne(g.daten, zufall);
   return baue(z, Art::Willkommen, von, d, sizeof d);
 }
 
@@ -187,15 +194,15 @@ bool Sitzung::nimmWillkommen(const Paket& p) {
   w.update(p.daten, 16);
   w.final(h);
   if (!gleichKonstant(h, p.daten + 16, kMac)) return false;
-  oeffne(zufall_, p.daten);
+  oeffne(lauf_, zufall_, p.daten);
   memset(zufall_, 0, sizeof zufall_);
   return true;
 }
 
-void Sitzung::mac(uint8_t aus[kMac], const uint8_t* p, size_t n, bool vonBasis) const {
+void Sitzung::mac(uint8_t aus[kMac], const Lauf& l, const uint8_t* p, size_t n, bool vonBasis) {
   uint8_t h[32];
   const uint8_t richtung = vonBasis;  // sonst ließe sich ein Paket zurückspiegeln
-  HmacSha256 m(frisch_.k, 32);
+  HmacSha256 m(l.k.k, 32);
   m.update(&richtung, 1);
   m.update(p, n);
   m.final(h);
@@ -203,19 +210,19 @@ void Sitzung::mac(uint8_t aus[kMac], const uint8_t* p, size_t n, bool vonBasis) 
 }
 
 size_t Sitzung::sende(uint8_t* z, const uint8_t von[6], Inhalt i, const void* daten, size_t n) {
-  if (!offen_ || n > kInhaltMax || raus_ == 0xFFFFFFFFu) return 0;
+  if (!lauf_.offen || n > kInhaltMax || lauf_.raus == 0xFFFFFFFFu) return 0;
   baue(z, Art::Daten, von);
-  u32(z + kKopf, ++raus_);
+  u32(z + kKopf, ++lauf_.raus);
   z[kKopf + 4] = static_cast<uint8_t>(i);
   if (n) memcpy(z + kDatenKopf, daten, n);
-  mac(z + kDatenKopf + n, z, kDatenKopf + n, basis_);
+  mac(z + kDatenKopf + n, lauf_, z, kDatenKopf + n, basis_);
   return kDatenKopf + n + kMac;
 }
 
 void Sitzung::verhuelle(uint8_t d[32], uint32_t tafflyn) const {
   uint8_t h[32], id[4];
   u32(id, tafflyn);
-  HmacSha256 m(frisch_.k, 32);
+  HmacSha256 m(lauf_.k.k, 32);
   m.update("huelle", 6);
   m.update(id, 4);
   m.final(h);
@@ -228,7 +235,7 @@ void Sitzung::schleier(uint8_t* f, size_t n) const {
     const size_t k = (i - kFernKopf) % 32;
     if (!k) {
       u32(block, static_cast<uint32_t>(i - kFernKopf) / 32);
-      HmacSha256 m(frisch_.k, 32);
+      HmacSha256 m(lauf_.k.k, 32);
       m.update("schleier", 8);
       m.update(f, kFernKopf);  // Kennung, Nummer, Lage, Stelle
       m.update(block, 4);
@@ -239,20 +246,29 @@ void Sitzung::schleier(uint8_t* f, size_t n) const {
 }
 
 bool Sitzung::empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i, const uint8_t*& daten, size_t& n) {
-  if (!offen_ || p.art != Art::Daten || len < kDatenKopf + kMac) return false;
-  uint8_t soll[kMac];
-  mac(soll, roh, len - kMac, !basis_);
-  if (!gleichKonstant(soll, roh + len - kMac, kMac)) return false;
+  if (p.art != Art::Daten || len < kDatenKopf + kMac) return false;
+  auto echt = [&](const Lauf& l) {
+    uint8_t soll[kMac];
+    if (!l.offen) return false;
+    mac(soll, l, roh, len - kMac, !basis_);
+    return gleichKonstant(soll, roh + len - kMac, kMac);
+  };
+  if (!echt(lauf_)) {
+    if (!echt(neu_)) return false;
+    lauf_ = neu_;  // die Basis benutzt die neue Sitzung, die alte ist vorbei
+    neu_.offen = false;
+  }
+  Lauf& l = lauf_;
   const uint32_t z = u32(roh + kKopf);
-  if (z > rein_) {
-    const uint32_t weiter = z - rein_;
-    fenster_ = weiter >= 32 ? 0 : fenster_ << weiter;
-    fenster_ |= 1;
-    rein_ = z;
+  if (z > l.rein) {
+    const uint32_t weiter = z - l.rein;
+    l.fenster = weiter >= 32 ? 0 : l.fenster << weiter;
+    l.fenster |= 1;
+    l.rein = z;
   } else {
-    const uint32_t alt = rein_ - z;
-    if (!z || alt >= 32 || fenster_ >> alt & 1) return false;
-    fenster_ |= 1u << alt;
+    const uint32_t alt = l.rein - z;
+    if (!z || alt >= 32 || l.fenster >> alt & 1) return false;
+    l.fenster |= 1u << alt;
   }
   i = static_cast<Inhalt>(roh[kKopf + 4]);
   daten = roh + kDatenKopf;

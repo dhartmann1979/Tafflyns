@@ -33,6 +33,8 @@ def circle(modell):
         los("patch", "-s", "-p1", "-i", HIER / "circle.patch", cwd=c)
         (c / "patch.txt").write_text(hashlib.sha256((HIER / "circle.patch").read_bytes()).hexdigest())
     los("./configure", "-r", modell, "-p", VORSATZ[modell], "-f", cwd=c, stdout=subprocess.DEVNULL)
+    with open(c / "Config.mk", "a") as f:  # was niemand aufruft, bleibt draußen
+        f.write("GC_SECTIONS = 1\n")
     for d in "lib lib/net lib/sched lib/usb lib/input lib/sound lib/fs addon/fatfs addon/SDCard addon/wlan addon/wlan/hostap/wpa_supplicant".split():
         extra = ["-f", "Makefile.circle"] if d.endswith("wpa_supplicant") else []
         los("make", "-s", f"-j{os.environ.get('KERNE', os.cpu_count())}", "-C", c / d, *extra, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -43,7 +45,7 @@ def kernel(modell):
     los("make", "-s", "clean", c, cwd=HIER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for f in "seite funkland sprachseite modulseite monitorseite systemseite weltseite musikseite kinoseite stammbaumseite postseite anmelden funkkarte matrixuhr".split():
         (HIER / f"{f}.h").unlink(missing_ok=True)
-    los("make", "-s", c, cwd=HIER, stdout=subprocess.DEVNULL)
+    los("make", "-s", f"-j{os.environ.get('KERNE', os.cpu_count())}", c, cwd=HIER, stdout=subprocess.DEVNULL)
     # Circle hält für das Programm 8 MB frei (circle.patch) und merkt nicht, wenn es größer wird
     symbole = subprocess.run([VORSATZ[modell] + "nm", HIER / MODELLE[modell].replace(".img", ".elf")], check=True, capture_output=True, text=True).stdout
     ende = int(re.search(r"^([0-9a-f]+) \w _end$", symbole, re.M)[1], 16) - (0x8000 if modell == "1" else 0x80000)

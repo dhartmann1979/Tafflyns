@@ -50,7 +50,7 @@ void CFunkRadio::Laden (void)			// an oder aus, dann die Adresse
 	if (t[0] != '0' && t[0] != '1') return;
 	m_bAn = t[0] == '1';
 	if (char *e = strchr (t, '\n')) *e = 0;
-	if (t[1] == ' ') strcpy (m_Url, t + 2);
+	if (t[1] == ' ') kopiere (m_Url, sizeof m_Url, t + 2);
 }
 boolean CFunkRadio::Sichern (void)
 {

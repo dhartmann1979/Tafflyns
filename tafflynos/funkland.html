@@ -112,11 +112,11 @@ $('drehen').hidden=!da||!m.anzeige;if(!da||!m.anzeige){$('schirm').hidden=true;$
 if(!ab.besitz){ab.besitz=1;$('owner').value=D.owner||'';$('omail').value=D.mail||''}if(!ab.funk){ab.funk=1;$('name').value=m.name;$('dbm').value=m.dbm;const p=[m.khz/1000,m.bandbreite/1000,m.sf,m.cr].join();const o=[...$('profil').options].find(o=>o.value==p);$('profil').value=o?p:'';$('eigen').hidden=!!o;$('werteigen').value=p}}
 // Farbbild, gepackt wie in modem/quelle/vorschau.h
 function entpacke(d,i,z){let o=0;const p=()=>{const f=d[i]|d[i+1]<<8;z[o]=(f>>11)*255/31;z[o+1]=(f>>5&63)*255/63;z[o+2]=(f&31)*255/31;z[o+3]=255;o+=4};while(i<d.length&&o<z.length){const n=d[i++];if(n>127)for(let k=n-126;k--;)p();else for(let k=n;k--;i+=2)p();if(n<128)p();i+=2}return o==z.length}
-async function schirm(){if($('modem').hidden||!S?.mesh?.anzeige||S.mesh.modem!='bereit')return;try{const r=await fetch('/mesh-schirm');if(!r.ok)return;const b=new Uint8Array(await r.arrayBuffer());if(b.length<6)return;const w=b[0]|b[1]<<8,h=b[2]|b[3]<<8,ink=b[4]&1,bunt=b[4]&8,d=b[4]>>1&3,z=w+7>>3,k=$('schirm');
+async function schirm(){if(document.hidden||$('modem').hidden||!S?.mesh?.anzeige||S.mesh.modem!='bereit')return;try{const r=await fetch('/mesh-schirm');if(!r.ok)return;const b=new Uint8Array(await r.arrayBuffer());if(b.length<6)return;const w=b[0]|b[1]<<8,h=b[2]|b[3]<<8,ink=b[4]&1,bunt=b[4]&8,d=b[4]>>1&3,z=w+7>>3,k=$('schirm');
 document.querySelectorAll('[data-dreh]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.dreh==d));$('schirm').title=(ink?'E-Ink':bunt?'Farbe':'OLED')+', '+(d&1?h+' × '+w:w+' × '+h);const s=b.join()+$('rahmen').clientWidth+'x'+$('rahmen').clientHeight;if(s==schirmAlt)return;schirmAlt=s;const q=k.getContext('2d'),p=new ImageData(w,h);if(bunt){if(!entpacke(b,5,p.data))return}else for(let y=0;y<h;y++)for(let x=0;x<w;x++){const an=b[5+y*z+(x>>3)]&128>>(x&7),f=ink?(an?[38,30,44]:[240,236,226]):(an?[191,230,255]:[5,7,13]);p.data.set([...f,255],(y*w+x)*4)}k.width=w;k.height=h;q.putImageData(p,0,0);
 const R=$('rahmen'),f=Math.min((R.clientWidth-34)/w,(R.clientHeight-34)/h,w<=128?4:2.5),m=Math.max(.4,f>1?Math.floor(f*4)/4:f);k.style.width=w*m+'px';k.style.height=h*m+'px';$('geraet').classList.toggle('dunkel',!ink);k.hidden=false;$('mfigur').hidden=true}catch{}}
 let zug=0,ST=null;async function holStat(){try{ST=await(await fetch('/mesh-statistik')).json();linkkarte();window.karteStand?.()}catch{}}
-async function hol(){try{const r=await fetch('/mesh',{signal:AbortSignal.timeout(6000)});male(await r.json());window.karteStand?.();$('weg').hidden=true;if(++zug%4==1)holStat()}catch(x){$('weg').hidden=false}}
+async function hol(){if(document.hidden)return;try{const r=await fetch('/mesh',{signal:AbortSignal.timeout(6000)});male(await r.json());window.karteStand?.();$('weg').hidden=true;if(++zug%4==1)holStat()}catch(x){$('weg').hidden=false}}
 function seite(){const s=['funkland','nachbarn','wege','modem','observer','aprs','regeln'].includes(location.hash.slice(1))?location.hash.slice(1):'funkland';document.querySelectorAll('.seite').forEach(d=>d.hidden=d.id!=s);document.querySelectorAll('.app nav a').forEach(a=>a.getAttribute('href')=='#'+s?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));schirm();tippWeg();stliste();scrollTo(0,0)}
 document.addEventListener('click',async v=>{const b=v.target.closest('button');if(!b)return;const q=b.dataset;
 if(q.teil){document.querySelectorAll('[data-teil]').forEach(k=>{k.setAttribute('aria-pressed',k==b);$(k.dataset.teil).hidden=k!=b});return}
@@ -241,7 +241,7 @@ let letztes=0;const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 fetch('/wesen.svg').then(r=>r.ok?r.text():'').then(t=>{if(t.startsWith('<svg'))$('figur').innerHTML=$('mfigur').innerHTML=t}).catch(()=>{});
 {const s=document.createElement('script');s.src='/wesen.js';document.body.append(s)}
 addEventListener('hashchange',seite);if(location.hash=='#luecke')location.hash='modem',setTimeout(()=>document.querySelector('[data-teil=t-mqtt]').click());
-merke();seite();hol();setInterval(hol,2500);setInterval(schirm,2500);
+merke();seite();hol();setInterval(hol,2500);setInterval(schirm,2500);document.addEventListener('visibilitychange',()=>{hol();schirm()});
 
 // ---------------------------------------------------------------- Ping und Kontextmenü
 let PI=null;const kopiere=t=>navigator.clipboard?.writeText(t).catch(()=>{}),kannPing=n=>n.fremd||n.art==2||n.art==3,stfind=id=>stationen(S.mesh).find(q=>q.id.toUpperCase()==id.toUpperCase()),zahlSt=h=>h.length?weit(h.length/2):'direkt';

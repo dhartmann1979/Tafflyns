@@ -176,7 +176,7 @@ int Http::ruf(const char* art, const char* url, const char* kopf, const Teil* t,
   }
   size_t lang = 0;
   for (int i = 0; i < teile; ++i) lang += t[i].n;
-  static char k[2600];
+  char k[2600];
   h = url + (s ? 8 : 7);
   int n = snprintf(k, sizeof k, "%s %s HTTP/1.1\r\nHost: %.*s\r\nUser-Agent: TafflynOS/" TAFFLYN_VERSION "\r\nConnection: close\r\nAccept-Encoding: identity\r\n%s", art, *pfad ? pfad : "/", static_cast<int>(hl), h, kopf);
   if (n > 0 && n < static_cast<int>(sizeof k) && (teile || !strcmp(art, "POST"))) n += snprintf(k + n, sizeof k - static_cast<size_t>(n), "Content-Length: %u\r\n", static_cast<unsigned>(lang));

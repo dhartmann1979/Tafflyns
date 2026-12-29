@@ -164,7 +164,7 @@ static int sekunden(const char* t) {  // „0:03:21“
   int v = 0, teil = 0, k = 0;
   if (*t < '0' || *t > '9') return 0;
   for (;; ++t) {
-    if (*t >= '0' && *t <= '9') teil = teil * 10 + *t - '0';
+    if (*t >= '0' && *t <= '9') teil = teil < 100000 ? teil * 10 + *t - '0' : teil;
     else { v = v * 60 + teil, teil = 0, ++k; if (*t != ':' || k > 3) return v; }
   }
 }

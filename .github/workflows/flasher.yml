@@ -107,6 +107,7 @@ jobs:
         with: { pattern: flasher-*, path: release, merge-multiple: true }
       - if: steps.auftrag.outputs.probe == ''
         run: |
+          # Ohne --target zeigt der Tag auf main: Hat sich ein Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab
           read -r version _ < flasher.txt
           (cd release && sha256sum -- * > SHA256SUMS.txt && ls -l)
           printf '%s\n' "![Tafflyns Flasher](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/bilder/marke/flasher.png)" "" \
@@ -119,4 +120,4 @@ jobs:
             "| macOS | \`.dmg\`. Beim ersten Start in den Systemeinstellungen unter „Datenschutz & Sicherheit“ erlauben |" \
             "| Linux | \`.deb\`, \`.rpm\` oder \`.AppImage\` |" "" \
             "**Bisher nur unter Linux am PC geprüft**, mit nachgebauten Karten. Mit echter SD-Karte, echtem Board und unter Windows und macOS noch nicht. Nimm zuerst eine Karte ohne wichtige Daten und mach bei Boards vorher eine Sicherung." > text.md
-          gh release create "flasher-v$version" release/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "Tafflyns Flasher $version" --notes-file text.md
+          gh release create "flasher-v$version" release/* -R "$GITHUB_REPOSITORY" --latest=false --title "Tafflyns Flasher $version" --notes-file text.md

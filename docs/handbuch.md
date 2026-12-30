@@ -2293,6 +2293,26 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 | Eine Taste 3 Sekunden halten | Bluetooth-Seite an und aus |
 | Beide Tasten 8 Sekunden halten | Sichern und neu starten |
 
+**Statusring (ab Firmware 4.0):** Oben in der Mitte sitzt die Uhr, ihre Ziffern rollen beim Wechsel. Rundherum stehen im Uhrzeigersinn Akku, Hygiene, Hunger, Laune und Energie. Beim Ei ist rechts der Akku und links der Weg bis zum Schlupf. Beim Laden füllt sich der ganze Ring, unten steht der Ladestand. Auf den übrigen Seiten zeigt der Ring nur den Akku.
+
+**Himmel (ab Firmware 4.0):** Hinter deinem Tafflyn siehst du Tag und Nacht, Sonne, Mond, Wetter und Jahreszeit. Ort und Wetter schickt die Handy-App mit, unter **Einstellungen → Himmel und Hintergrund**. Lieber dunkel? In der App unter **Uhr & Badges → Badge verbinden** den **Hintergrund** auf **dunkel** stellen. Beim Laden und in den Spielen bleibt es immer dunkel.
+
+**Spiele (ab Firmware 4.0 sieben):**
+
+| Spiel | So geht es |
+|---|---|
+| Ballspiel | Tippen, wenn der Ball im grünen Feld ist |
+| Fangen | Finger auf dem Bildschirm nach links und rechts ziehen oder die Tasten halten. Leckeres fangen, Blitzen ausweichen |
+| Hüpfen | Tippen oder eine Taste drücken, dein Tafflyn springt über das Hindernis. Drei Herzen |
+| Echo | Farben merken und in derselben Reihenfolge antippen. Jede Runde wird es eine mehr |
+| Schnick-Schnack-Schnuck | Schere, Stein oder Papier antippen. Wer zuerst zwei Punkte hat, gewinnt |
+| Drei in Reihe | Abwechselnd ein Feld belegen |
+| Raten | In welcher Hand steckt das Leckerli? |
+
+Mit den Tasten geht jedes Spiel auch: Taste 1 wählt weiter, Taste 2 nimmt. Jedes Spiel macht gute Laune und ein bisschen müde.
+
+![Spiele auf dem Badge](bilder/kapsel/badge-spiele.png)
+
 ![Statistik und Einstellungen](bilder/kapsel/badge-2.png)
 ![Neustarten, Ausschalten und Akku-Warnung](bilder/kapsel/badge-7.png)
 
@@ -2321,6 +2341,10 @@ Steckt es am Ladekabel, bleibt der Bildschirm gedimmt an und zeigt den Ladestand
 **Mit dem Handy verbinden:** Öffne in der Handy-App (Android) **Einstellungen → Uhr & Badges → Badge verbinden**. Tippe das Badge an, damit sein Bildschirm leuchtet, dann in der App auf **Badge suchen**. Die App stellt die Uhr von selbst. Wie lange der Bildschirm an bleibt, Helligkeit und Ton stellst du dort ein, es gilt sofort.
 
 ![Suchen, einstellen, aktualisieren und zum ersten Mal aufspielen](bilder/kapsel/badge-app.png)
+
+**Neue Firmware:** Ab Tafflyns 1.34.0 sieht die Handy-App einmal am Tag auf GitHub nach, ob es eine neue Badge-Firmware oder eine neue App für deine Uhr gibt, und meldet sich dann. Selbst nachsehen kannst du unter **Einstellungen → Updates** mit **Nach Updates suchen** oder auf der Seite des Badges. Hast du mehrere Badges, steht der Hinweis da, bis alle die neue Firmware haben.
+
+<img src="bilder/kapsel/badge-update.png" width="300">
 
 **Firmware aufspielen:** Das Badge vorher ganz laden, in SuperBand trennen und aus den Bluetooth-Einstellungen des Handys entfernen. Dann **Aufspielen** oder **Aktualisieren** antippen. Lass die App offen und das Badge daneben liegen, es startet zwischendurch neu. Zur Firmware des Herstellers gibt es keinen Weg zurück, und geht etwas schief, kann das Badge kaputt sein. Probier es zuerst nur mit einem. Bricht es ab, such das Badge neu und spiel noch einmal auf.
 

@@ -17,6 +17,9 @@ else
     grep -aoE '[A-Za-z0-9_./-]{1,120}\.ts\([0-9]+,[0-9]+\)' "$protokoll"
     grep -aoE 'error(\[E[0-9]{4}\]| TS[0-9]{4}| code E[A-Z0-9]+)' "$protokoll"
     grep -aoE 'No space left on device|Could not resolve host|Connection (refused|reset|timed out)|(429|502|503|504) [A-Z][a-z]+ ?[A-Za-z]*|toomanyrequests|Permission denied|command not found|undefined reference|Killed|failed to bundle project|failed to run linuxdeploy|failed to run light|Unable to locate package' "$protokoll"
+    # Gradle erklärt seine Fehler selbst, das ist kein Quellcode. Von Kotlin und Java nur die Meldung ohne die Zeile dazu
+    grep -aA7 'What went wrong' "$protokoll" | grep -avE '^--$|^$' | cut -c1-200
+    grep -aoE '^(e: |ERROR: |.*\.java:[0-9]+: error: ).{1,200}' "$protokoll"
   } | sort | uniq -c | sort -rn | head -40
   echo "Ausgabe: $(wc -l <"$protokoll") Zeilen, aus Rücksicht auf den Quellcode nicht gezeigt."
 fi

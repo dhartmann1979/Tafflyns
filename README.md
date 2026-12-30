@@ -25,7 +25,7 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 | **[Tafflyns Flasher](docs/flasher.md)** | Für Linux, Windows und macOS: Firmware per USB auf Boards und TafflynOS auf SD-Karten, mit eigenem Release (`flasher-v…`) |
 | **Tafflyns-App für Android** | Ab Android 10: dein Tafflyn zieht aufs Handy und wieder zurück. Dateiname: `Tafflyns_…_android.apk` mit der Versionsnummer. Hast du schon eine ältere Version, installiere sie einmal von Hand darüber, ohne die alte zu löschen |
 | **Tafflyn auf der Uhr** | Redmi Watch 6: `Tafflyn-Uhr-v….rpk`, [so geht es](docs/handbuch.md#auf-der-uhr) |
-| **Tafflyn auf dem runden Badge** | Badge BG02: `Tafflyns-Badge-BG02-v….tbf`, verschlüsselt, [was das heißt](docs/handbuch.md#rundes-badge). Enthält Bibliotheken von JieLi, die Rechte daran liegen bei JieLi |
+| **Tafflyn auf dem runden Badge** | Badge BG02: `Tafflyns-Badge-BG02-v….ufw`, die Apps holen sie von selbst, [so geht es](docs/handbuch.md#rundes-badge). Enthält Bibliotheken von JieLi, die Rechte daran liegen bei JieLi |
 | **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Der Tafflyns Flasher lädt die richtige von selbst |
 | **Firmware für Funkmodems** | `tafflynmesh-modem-….bin` für sechs Heltec-Boards, in jedem Release. TafflynOS hält deine Modems damit von selbst aktuell |
 | **Druckdateien** | `Tafflyns-Druckdateien-v….zip`: alle Gehäuse als STL |

@@ -2314,7 +2314,7 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 
 > **Ehrlicher Stand:** Wie lange der Akku hält, ist noch nicht gemessen. Die Reise ist nur mit einem nachgebildeten Badge geprüft.
 
-> **Wer die Firmware bekommt:** Sie liegt jedem Release verschlüsselt bei (`Tafflyns-Badge-BG02-v….tbf`). Öffnen kann sie nur eine Tafflyns-App, die den Schlüssel schon hat. Öffentlich gibt es ihn nicht. In der Firmware stecken Bibliotheken des Chipherstellers JieLi (Zhuhai Jieli Technology). Die Rechte daran liegen bei JieLi, unsere Nutzungsbedingungen gelten dafür nicht.
+> **Woher die Firmware kommt:** Handy-App, TafflynOS und TafflynOS Mini holen sie beim Aufspielen direkt aus dem neuesten Release auf GitHub (`Tafflyns-Badge-BG02-v….ufw`) und prüfen, ob sie unversehrt ist. So bekommst du immer die neueste. Ohne Internet geht es nicht. Einen Schlüssel brauchst du ab Tafflyns 1.43.0 und TafflynOS 0.5.83 nicht mehr. In der Firmware stecken Bibliotheken des Chipherstellers JieLi (Zhuhai Jieli Technology). Die Rechte daran liegen bei JieLi, unsere Nutzungsbedingungen gelten dafür nicht.
 
 <br clear="right">
 
@@ -2414,7 +2414,7 @@ Startet das Badge dreimal nicht richtig, zeigt es ein Tafflyn mit orangem Ring u
 
 Ruht das Badge ohne Ladekabel, zeigt die Basis seinen letzten Stand und wie alt er ist. Tippe es an oder steck es ans Ladekabel, dann kommt ein neuer. In Tafflyns Welt erscheint es noch nicht.
 
-- **Firmware aufspielen** braucht einmal den Schlüssel: Wähle unter **System → Badges** deine Test-App (`Tafflyns-Badge-Test-….apk`) aus. Der Schlüssel bleibt danach auf der SD-Karte deiner Basis.
+- **Firmware aufspielen** braucht Internet: Die Basis holt sie dafür jedes Mal frisch von GitHub. Bis TafflynOS 0.5.82 brauchte es dazu noch einen Schlüssel.
 - **Auf der Startseite** steht es ab Badge-Firmware 3.3.
 - **Neustarten & Ausschalten** geht unter **System → Badges** ab Badge-Firmware 3.3. Wieder einschalten kannst du es nur mit der Taste am Badge.
 - Ab TafflynOS 0.5.64 funkt der Raspberry Pi oder Banana Pi **mit seinem eigenen Bluetooth**. Leg das Badge also neben ihn, nicht neben die Funkbrücke. Der Orange Pi Zero 2 kann es ab 0.5.65, auch am Netzwerkkabel. Auf einer echten Platine ist das noch nicht geprüft.

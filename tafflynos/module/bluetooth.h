@@ -35,6 +35,7 @@ class Bluetooth {
   bool laeuft() const { return laeuft_; }
   const char* chip() const { return chip_; }
   bool zusatzGeladen() const { return zusatz_; }
+  char startart() const { return char('a' + art_); }
   void takt();                                              // oft rufen
   bool suche(bool an);
 
@@ -42,10 +43,12 @@ class Bluetooth {
   // Alles Folgende wartet. weiter() == false bricht ab
   bool (*weiter)() = nullptr;
   bool verbinde(const uint8_t adresse[6], uint8_t typ, unsigned ms);
+  void langePakete();                                       // erst wenn alles steht: Manche Gegenstelle verschluckt sich sonst
   void trenne();
   bool verbunden() const { return griff_ != kKein; }
   bool willKoppeln() const { return willKoppeln_; }
   bool koppeln();
+  const char* fehler() const { return fehler_; }            // woran verbinde(), koppeln() oder die letzte Frage scheiterte
 
   static constexpr int kStumm = -1000;                      // keine Antwort oder getrennt
   // 0 = gut, > 0 = Fehler des Badges (ATT)
@@ -79,7 +82,7 @@ class Bluetooth {
   int frage(const uint8_t* p, unsigned n, uint8_t erwartet);  // Antwort in att_
   bool smp(uint8_t art, unsigned ms);
   bool warte(uint32_t ab, unsigned ms);
-  void getrennt() { griff_ = kKein, unterwegs_ = 0, l2n_ = 0; }
+  void getrennt() { griff_ = kKein, unterwegs_ = 0, l2n_ = 0, werteOffen_ = false; }
 
   Bluetoothumwelt u_;
   Ohr& ohr_;
@@ -109,5 +112,7 @@ class Bluetooth {
   unsigned nAtt_ = 0, nSmp_ = 0, mtu_ = 23;
   uint8_t attFrage_ = 0;
   uint8_t neueWerte_[8];                                    // gewünschte Verbindungswerte, übernimmt takt()
-  bool neueWerteDa_ = false;
+  bool neueWerteDa_ = false, werteOffen_ = false;
+  uint8_t trennGrund_ = 0;
+  char fehler_[56] = "";
 };

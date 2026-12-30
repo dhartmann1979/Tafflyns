@@ -30,6 +30,20 @@ class Badgeruf : Badgedraht {
     unsigned sn;
   };
 
+  // Was die Basis dem Badge mitbringt. Welche Firmware was versteht, weiß erzaehle()
+  static constexpr unsigned kHimmel = 22, kGaeste = 8, kBild = 64;  // Himmel::kBytes, KAPSEL_FERN_MAX, KAPSEL_AUSSEHEN_MAX
+  struct Gast { char name[25]; bool schlaeft; uint8_t bild[kBild], n; };
+  struct Infos {
+    uint8_t himmel[kHimmel];
+    bool himmelDa;
+    uint8_t art;                                            // 1 = TafflynOS, 2 = TafflynOS Mini
+    char name[25];
+    Gast gast[kGaeste];
+    unsigned gaeste;
+  };
+  // So oft sieht die Basis von selbst nach: am Ladekabel öfter, dort ist das Badge immer zu erreichen
+  static constexpr unsigned kSchauAllein = 900, kSchauKabel = 300;
+
   explicit Badgeruf(const Badgeumwelt& u, uint8_t lauf = 0) : u_(u) { w_.lauf = lauf; }
   uint8_t lauf() const { return w_.lauf; }                  // damit der nächste Badgeruf weiterzählt: Dieselbe Nummer hält der Funk für denselben Wunsch
   void empfangen(const uint8_t* d, unsigned n);             // vom Funk, darf jederzeit kommen
@@ -46,6 +60,7 @@ class Badgeruf : Badgedraht {
   const char* stelle(uint32_t unix, int viertel);           // Uhr, Zeitzone in Viertelstunden
   const char* lies(Stand& s);
   const char* stelleEin(const Stand& s);                    // fein, anzeige, hell, ton, dimm, bt
+  const char* erzaehle(const Infos& i, const Stand& s);     // Wetter ab 4.0, Basis und ihre Tafflyns ab 4.5
   const char* tu(uint8_t art, uint8_t wert, bool* ging);    // KAPSEL_E_MAHLZEIT … KAPSEL_E_MEDIZIN, 8 = Licht aus, 9 = Licht an
   const char* strom(bool neustart, bool* ging);              // „a“ ab Fassung 2.7: neu starten oder ausschalten. Danach ist die Verbindung weg
   void ruhe();                                              // trennen und Bluetooth aus

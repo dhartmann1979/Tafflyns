@@ -11,6 +11,7 @@ class Badgefunk : Bluetooth::Ohr {
   void empfangen(const uint8_t* d, unsigned n);             // vom Badgeruf
   void lauf();                                              // einmal nachsehen und den Wunsch erfüllen, immer wieder rufen
   const Bluetooth& chip() const { return bt_; }
+  const char* befund() const { return befund_; }            // woran das letzte Verbinden scheiterte, je Anlauf
   bool ruht() const { return !neu_ && w_.was == tafflyn::badge::Was::Aus; }
   void neustart() { if (ruht()) bt_.aus(); }                // beim nächsten Wunsch frisch einschalten
 
@@ -41,4 +42,5 @@ class Badgefunk : Bluetooth::Ohr {
   uint8_t puffer_[4096];                                    // vom Badge, wartet auf Platz im Fenster: Länge, Bytes
   unsigned nPuffer_ = 0;
   bool ueber_ = false;
+  char befund_[240] = "";
 };

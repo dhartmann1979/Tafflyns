@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "badgefunk.h"
 
+#include <stdio.h>
 #include <string.h>
 
 using namespace tafflyn::badge;
@@ -156,14 +157,21 @@ void Badgefunk::lauf() {
   }
   stand(Lauf::Verbindet);
   Grund g = Grund::KeineVerbindung;
-  for (int mal = 0; mal < 3 && gilt(); ++mal) {
+  *befund_ = 0;
+  // Ein schneller Abriss gleich nach dem Kontakt ist bei Bluetooth normal, darum mehrere Anläufe
+  const uint32_t seit = u_.ms();
+  for (int mal = 0; mal < 6 && gilt() && (mal < 2 || u_.ms() - seit < 40000); ++mal) {
     if (mal) { bt_.trenne(); for (const uint32_t ab = u_.ms(); gilt() && u_.ms() - ab < 1500; u_.schlaf(20)) bt_.takt(); }
-    if (g = oeffne(w); g == Grund::Keiner || g == Grund::FalscherDienst) break;
+    if (g = oeffne(w); g == Grund::Keiner) break;
+    const size_t k = strlen(befund_);
+    snprintf(befund_ + k, sizeof befund_ - k, "%s%d: %s", k ? " | " : "", mal + 1, g == Grund::FalscherDienst ? "Dienst fehlt" : bt_.fehler());
+    if (g == Grund::FalscherDienst) break;
   }
   if (g != Grund::Keiner) {
     if (gilt()) stand(Lauf::Gescheitert, g);
     return bt_.trenne();
   }
+  bt_.langePakete();
   stand(Lauf::Verbunden);
   reiche();
   bt_.trenne();

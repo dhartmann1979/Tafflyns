@@ -6,6 +6,8 @@
 #include "module/badgefunk.h"
 #include "module/badgeruf.h"
 #include "module/wetter.h"
+#include "moduldienst.h"
+#include "uhrdienst.h"
 #include "updateliste.h"
 #include "zustand.h"
 #include <circle/logger.h>
@@ -20,7 +22,7 @@ namespace badgedienst
 {
 static const char Von[] = "badge";
 static const unsigned PLATZ = 0x130000, OFFEN = 20;	// größte Datei. So viele Sekunden nach der letzten Abfrage geht Bluetooth aus
-static const unsigned SCHAU = 60, SCHAU_ALLEIN = 900, SUCHT_FERN = 50;	// Sekunden: so oft nach den Badges sehen, mit offener Startseite und ohne. So lange für einen Auftrag suchen
+static const unsigned SCHAU = 60, SUCHT_FERN = 50;	// Sekunden: so oft nach den Badges sehen, mit offener Startseite (sonst SchauPause). So lange für einen Auftrag suchen
 enum TLage { Ruhe, Sucht, Verbindet, Verbunden, SpieltEsAuf };	// kennt badge.js
 enum TAuftrag { Nichts, Suchen, Verbinden, Aufspielen, Einstellen, Trennen, Neustart, Aus };
 
@@ -72,7 +74,7 @@ public:
 	char m_Fehler[640] = "";
 	Badgeruf::Stand m_Stand = {};
 	boolean m_bStand = FALSE;
-	unsigned m_nGefragt = 0, m_nGelesen = 0, m_nDatei = 0;	// Sekunden seit dem Start. m_nDatei: So lang ist die Firmware in m_pDatei
+	unsigned m_nGefragt = 0, m_nGelesen = 0, m_nErzaehlt = 0, m_nDatei = 0;	// Sekunden seit dem Start. m_nDatei: So lang ist die Firmware in m_pDatei
 	u8 *m_pDatei = 0;
 	CString m_Fassung;			// die neueste auf GitHub, leer = noch nicht nachgesehen
 
@@ -96,6 +98,8 @@ private:
 	void Lesen (void);
 	const char *Oeffnen (const Badgeruf::Fund *f);
 	void Merken (void);
+	void Erzaehlen (void);
+	unsigned SchauPause (void) const;
 	void Schauen (void);
 	void Fernauftrag (TFern &F);
 	static Badgeumwelt Umwelt (void)
@@ -113,6 +117,12 @@ void CBadge::Sag (const char *pFehler, const char *pGut)
 	{
 		CString T;
 		T.Format ("%s Befund: %s", pFehler, bluetoothchip::Befund ());
+		strncpy (m_Fehler, T, sizeof m_Fehler - 1);
+	}
+	else if (*pFehler && s_pFunk && *s_pFunk->befund ())		// ebenso, woran das Verbinden scheiterte
+	{
+		CString T;
+		T.Format ("%s Befund: %s%s, Start %c, %s", pFehler, s_pFunk->chip ().chip (), s_pFunk->chip ().zusatzGeladen () ? "" : " ohne Nachtrag", s_pFunk->chip ().startart (), s_pFunk->befund ());
 		strncpy (m_Fehler, T, sizeof m_Fehler - 1);
 	}
 	m_pGut = *pFehler ? "" : pGut;
@@ -151,8 +161,39 @@ const char *CBadge::Oeffnen (const Badgeruf::Fund *f)
 	if (!*pF && nUhr > 1780000000) pF = m_Ruf.stelle (nUhr, (int) (Wetter::ortszeit (nUhr) - nUhr) / 900);
 	if (!*pF) Lesen (), pF = m_bStand ? "" : m_Fehler;
 	m_Lage = m_bStand ? Verbunden : Ruhe;
-	if (!m_bStand) m_Ruf.ruhe ();
+	if (m_bStand) Erzaehlen (); else m_Ruf.ruhe ();
 	return pF;
+}
+// Wetter und die Tafflyns, die gerade bei dieser Basis sind. Reißt es dabei ab, merkt es der nächste Blick
+void CBadge::Erzaehlen (void)
+{
+	m_nErzaehlt = CTimer::Get ()->GetUptime ();
+	Badgeruf::Infos *I = new Badgeruf::Infos ();
+	TUhrWesen *W = new TUhrWesen[Badgeruf::kGaeste];
+	if (I && W)
+	{
+		static_assert (Badgeruf::kHimmel == tafflyn::Himmel::kBytes);
+		I->himmelDa = CModulDienst::Get () && CModulDienst::Get ()->Himmel (I->himmel);
+		I->art = 1, strcpy (I->name, "TafflynOS");
+		const unsigned n = CBruecke::Get () ? CBruecke::Get ()->FuerUhr (W, Badgeruf::kGaeste) : 0;
+		for (unsigned i = 0; i < n; i++)
+		{
+			if (!W[i].nBild) continue;	// ein Ei, oder sein Aussehen ist noch nicht da
+			Badgeruf::Gast &G = I->gast[I->gaeste++];
+			strcpy (G.name, W[i].Name), G.schlaeft = W[i].bSchlaeft;
+			memcpy (G.bild, W[i].Bild, G.n = W[i].nBild);
+		}
+		m_Ruf.erzaehle (*I, m_Stand);
+	}
+	delete [] W;
+	delete I;
+}
+unsigned CBadge::SchauPause (void) const
+{
+	const u32 nUhr = CTimer::Get ()->GetUniversalTime ();
+	for (unsigned i = 0; i < m_Buch.nZahl; i++)
+		if (m_Buch.B[i].nLaedt && nUhr - m_Buch.B[i].nZeit < 2 * Badgeruf::kSchauAllein) return Badgeruf::kSchauKabel;
+	return Badgeruf::kSchauAllein;
 }
 // Nach jedem Lesen: Die Startseite zeigt, was hier steht, auch wenn das Badge längst dunkel ist
 void CBadge::Merken (void)
@@ -254,12 +295,13 @@ void CBadge::Run (void)
 			if (m_Lage != Verbunden)
 			{
 				const boolean bOffen = m_nSeite && t - m_nSeite < OFFEN;
-				if (m_Buch.nZahl && t > 60 && (!m_nGefragt || t - m_nGefragt > OFFEN) && t - m_nGeschaut > (bOffen ? SCHAU : SCHAU_ALLEIN) && s_pFunk) Schauen ();
+				if (m_Buch.nZahl && t > 60 && (!m_nGefragt || t - m_nGefragt > OFFEN) && t - m_nGeschaut > (bOffen ? SCHAU : SchauPause ()) && s_pFunk) Schauen ();
 				continue;
 			}
 			if (t - m_nGefragt > OFFEN && t > m_nHalten) { m_Ruf.ruhe (), m_Lage = Ruhe; continue; }
 			if (!m_Ruf.verbunden ()) { Sag ("Das Badge ist weg. Meist ist nur sein Bildschirm ausgegangen: antippen und neu verbinden."); m_Ruf.ruhe (), m_Lage = Ruhe; continue; }
 			if (t - m_nGelesen >= 4) Lesen ();
+			if (t - m_nErzaehlt >= Badgeruf::kSchauKabel) Erzaehlen ();
 			continue;
 		}
 		Sag ("");

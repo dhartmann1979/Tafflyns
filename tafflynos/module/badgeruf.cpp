@@ -255,6 +255,39 @@ const char* Badgeruf::stelleEin(const Stand& s) {
   const int k = frage(p, s.fein ? 7 : 5, a, sizeof a, 2);
   return k > 0 ? "" : k ? kAbgerissen : kStumm;
 }
+// Bleibt eine Antwort aus, ist das kein Fehler für den Menschen: Beim nächsten Mal kommt alles noch einmal. Nur ein Abriss zählt
+const char* Badgeruf::erzaehle(const Infos& i, const Stand& s) {
+  uint8_t p[16 + sizeof(Gast::name) + kBild], a[kMeldung];
+  if (!s.einstellbar || strcmp(s.fassung, "4.0") < 0) return "";
+  if (i.himmelDa) {
+    p[0] = 'h', p[1] = 1, p[2] = 255;                       // 255: Den Schalter „Hintergrund“ lässt die Basis in Ruhe
+    memcpy(p + 3, i.himmel, kHimmel);
+    if (frage(p, 3 + kHimmel, a, sizeof a, 2) < 0) return kAbgerissen;
+  }
+  if (strcmp(s.fassung, "4.5") < 0) return "";              // davor löschte „m“ die Tafflyns aus der App
+  // Bis zum nächsten Nachsehen und etwas darüber zeigt das Badge, dass eine Basis da ist
+  size_t n = strnlen(i.name, sizeof i.name - 1);
+  p[0] = 'b', p[1] = 1, p[2] = i.art, p[3] = uint8_t((s.laedt ? kSchauKabel : kSchauAllein) / 60 + 3), p[4] = uint8_t(n);
+  memcpy(p + 5, i.name, n);
+  if (frage(p, unsigned(5 + n), a, sizeof a, 2) < 0) return kAbgerissen;
+  // m, Fassung 2 (ersetzt nur die der Basis), Platz, wie viele, Basis, schläft, sechs Bedürfnisse und Gesundheit (255 = unbekannt), Minuten her, Name, Aussehen
+  const unsigned alle = i.gaeste < kGaeste ? i.gaeste : kGaeste;
+  for (unsigned k = 0; k < (alle ? alle : 1); ++k) {
+    p[0] = 'm', p[1] = 2, p[2] = uint8_t(k), p[3] = uint8_t(alle);
+    unsigned l = 4;
+    if (alle) {
+      const Gast& g = i.gast[k];
+      const char* name = *g.name ? g.name : "Tafflyn";
+      n = strnlen(name, sizeof g.name - 1);
+      const unsigned bild = g.n < kBild ? g.n : kBild;
+      p[4] = 1, p[5] = g.schlaeft, memset(p + 6, 255, 7), p[13] = p[14] = 0, p[15] = uint8_t(n);
+      memcpy(p + 16, name, n), memcpy(p + 16 + n, g.bild, bild);
+      l = unsigned(16 + n + bild);
+    }
+    if (frage(p, l, a, sizeof a, 2) < 0) return kAbgerissen;
+  }
+  return "";
+}
 const char* Badgeruf::tu(uint8_t art, uint8_t wert, bool* ging) {
   if (!auftrag_) u_.zufall(&auftrag_, 1);                   // sonst hielte das Badge nach unserem Neustart den ersten für den letzten
   if (!++auftrag_) ++auftrag_;

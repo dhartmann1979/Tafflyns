@@ -40,11 +40,11 @@ void Bluetooth::takt() {
     memmove(ein_, ein_ + i, nEin_ -= i);
     if (!k) break;
   }
-  if (neueWerteDa_ && !op_ && verbunden()) {
+  if (neueWerteDa_ && !op_ && !werteOffen_ && verbunden()) {
     uint8_t p[14] = {};
     setze(p, griff_), memcpy(p + 2, neueWerte_, 8);
     neueWerteDa_ = false;
-    sendeBefehl(0x2013, p, sizeof p);
+    werteOffen_ = sendeBefehl(0x2013, p, sizeof p);
   }
 }
 bool Bluetooth::sendeBefehl(uint16_t op, const uint8_t* p, unsigned n) {
@@ -55,6 +55,9 @@ bool Bluetooth::sendeBefehl(uint16_t op, const uint8_t* p, unsigned n) {
   return u_.schreibe(z, 4 + n);
 }
 int Bluetooth::befehl(uint16_t op, const uint8_t* p, unsigned n, unsigned ms) {
+  // Der Chip nimmt nur einen Befehl auf einmal. Den für die neuen Werte schickt takt(), ohne zu warten
+  for (const uint32_t ab = u_.ms(); werteOffen_ && u_.ms() - ab < 1000; u_.schlaf(1)) takt();
+  werteOffen_ = false;
   op_ = letzter_ = op, status_ = letzterStatus_ = -1, nAntwort_ = 0;
   if (!sendeBefehl(op, p, n)) return op_ = 0, -1;
   // Hält eine andere Aufgabe alles auf, ist die Zeit um, ohne dass wir nachgesehen haben. Darum zählen auch die Blicke
@@ -157,7 +160,7 @@ void Bluetooth::ereignis(const uint8_t* p, unsigned n) {
   const uint8_t* d = p + 2;
   n -= 2;
   switch (p[0]) {
-    case 0x05: if (n >= 3 && !d[0] && wort(d + 1) == griff_) getrennt(); break;
+    case 0x05: if (n >= 3 && !d[0] && wort(d + 1) == griff_) trennGrund_ = d[3 < n ? 3 : 0], getrennt(); break;
     case 0x08: if (n >= 4 && wort(d + 1) == griff_) sicher_ = d[0] ? d[0] : d[3] ? 0 : 0xFF; break;
     case 0x0E:
       if (n < 4 || !op_ || wort(d + 1) != op_) break;
@@ -165,7 +168,11 @@ void Bluetooth::ereignis(const uint8_t* p, unsigned n) {
       memcpy(antwort_, d + 4, nAntwort_);
       status_ = d[3];
       break;
-    case 0x0F: if (n >= 4 && op_ && wort(d + 2) == op_) status_ = d[0]; break;
+    case 0x0F:
+      if (n < 4) break;
+      if (wort(d + 2) == 0x2013) werteOffen_ = false;
+      if (op_ && wort(d + 2) == op_) status_ = d[0];
+      break;
     case 0x13:
       for (unsigned i = 0; i < d[0] && n >= 1 + 4 * (i + 1); ++i) {
         const unsigned k = wort(d + 3 + 4 * i);
@@ -213,24 +220,27 @@ bool Bluetooth::warte(uint32_t ab, unsigned ms) {
 }
 bool Bluetooth::verbinde(const uint8_t adresse[6], uint8_t typ, unsigned ms) {
   suche(false);
-  // 15 bis 20 ms: zügig, und das WLAN kommt dazwischen auch dran
-  uint8_t p[25] = {96, 0, 48, 0, 0, uint8_t(typ & 1), 0, 0, 0, 0, 0, 0, 1, 12, 0, 16, 0, 0, 0, 0xF4, 1, 0, 0, 0, 0};
+  // Durchgehend horchen und 30 bis 50 ms Abstand, wie Handys und Linux beim Verbinden. Schneller wünscht es sich das Badge danach selbst
+  uint8_t p[25] = {96, 0, 96, 0, 0, uint8_t(typ & 1), 0, 0, 0, 0, 0, 0, 1, 24, 0, 40, 0, 0, 0, 0xF4, 1, 0, 0, 0, 0};
   dreh(fremde_, adresse), fremdTyp_ = typ & 1;
   memcpy(p + 6, fremde_, 6);
-  verbindet_ = -1, mtu_ = 23, willKoppeln_ = neueWerteDa_ = false, nSmp_ = nAtt_ = 0;
-  if (befehl(0x200D, p, sizeof p)) return false;
+  verbindet_ = -1, mtu_ = 23, willKoppeln_ = neueWerteDa_ = false, nSmp_ = nAtt_ = 0, trennGrund_ = 0, *fehler_ = 0;
+  if (befehl(0x200D, p, sizeof p)) return snprintf(fehler_, sizeof fehler_, "200D %02X", unsigned(letzterStatus_) & 255), false;
   for (const uint32_t ab = u_.ms(); verbindet_ < 0;) {
     if (warte(ab, ms)) continue;
+    snprintf(fehler_, sizeof fehler_, "kein Kontakt in %u s", unsigned(u_.ms() - ab) / 1000);
     befehl(0x200E);                                         // der Ausgang kommt trotzdem noch, vielleicht sogar ein guter
     for (const uint32_t um = u_.ms(); verbindet_ < 0 && u_.ms() - um < 1000; u_.schlaf(2)) takt();
     if (verbunden()) trenne();
     return false;
   }
-  if (verbindet_) return false;
+  if (verbindet_) snprintf(fehler_, sizeof fehler_, "Kontakt %02X", unsigned(verbindet_) & 255);
+  return !verbindet_ && verbunden();
+}
+void Bluetooth::langePakete() {
   uint8_t lang[6];
   setze(lang, griff_), setze(lang + 2, 251), setze(lang + 4, 2120);
-  befehl(0x2022, lang, 6);
-  return verbunden();
+  if (verbunden()) befehl(0x2022, lang, 6);
 }
 void Bluetooth::trenne() {
   for (int mal = 0; mal < 3 && verbunden(); ++mal) {
@@ -315,9 +325,14 @@ int Bluetooth::frage(const uint8_t* p, unsigned n, uint8_t erwartet) {
   nAtt_ = 0, attFrage_ = p[0];
   int r = kStumm;
   if (sicherL2cap(kAtt, p, n))
-    for (const uint32_t ab = u_.ms(); verbunden() && !nAtt_ && warte(ab, 15000);) {}
+    for (const uint32_t ab = u_.ms(); verbunden() && !nAtt_ && warte(ab, 15000);)
+      if (willKoppeln_) koppeln();                          // Bittet es erst jetzt darum, antwortet es vielleicht vorher nicht
   if (nAtt_ && att_[0] == erwartet) r = 0;
   if (nAtt_ >= 5 && att_[0] == 1) r = att_[4] ? att_[4] : 0xFF;
+  if (r && r != kNichtGefunden) {
+    const int k = r == kStumm ? snprintf(fehler_, sizeof fehler_, "Frage %02X stumm", p[0]) : snprintf(fehler_, sizeof fehler_, "Frage %02X Fehler %02X", p[0], unsigned(r));
+    if (!verbunden()) snprintf(fehler_ + k, sizeof fehler_ - unsigned(k), ", getrennt %02X", trennGrund_);
+  }
   attFrage_ = 0;
   return r;
 }
@@ -327,7 +342,27 @@ int Bluetooth::mtuAushandeln() {
   if (!r && nAtt_ >= 3) { const unsigned m = wort(att_ + 1); mtu_ = m < 23 ? 23 : m < kMtu ? m : kMtu; }
   return r;
 }
+// Wie Handys und Linux alle Dienste durchgehen. Gezielt danach fragen (06) können kleine Geräte nicht immer
 int Bluetooth::dienst(uint16_t uuid, uint16_t& ab, uint16_t& bis) {
+  for (uint16_t von = 1;;) {
+    uint8_t p[7] = {0x10, 0, 0, 0xFF, 0xFF, 0x00, 0x28};
+    setze(p + 1, von);
+    ab = bis = 0;
+    if (const int r = frage(p, 7, 0x11)) {
+      if (r == kNichtGefunden) return 0;
+      if (r == kStumm) return r;
+      break;
+    }
+    const unsigned je = nAtt_ > 1 ? att_[1] : 0;
+    if (je < 6 || nAtt_ < 2 + je) break;
+    uint16_t letzter = 0;
+    for (unsigned i = 2; i + je <= nAtt_; i += je) {
+      letzter = wort(att_ + i + 2);
+      if (je == 6 && wort(att_ + i + 4) == uuid) return ab = wort(att_ + i), bis = letzter, 0;
+    }
+    if (letzter < von || letzter == 0xFFFF) return 0;
+    von = uint16_t(letzter + 1);
+  }
   uint8_t p[9] = {6, 1, 0, 0xFF, 0xFF, 0x00, 0x28};
   setze(p + 7, uuid);
   ab = bis = 0;
@@ -417,6 +452,7 @@ bool Bluetooth::koppeln() {
   static const uint8_t preq[7] = {1, 3, 0, 0, 16, 0, 0};    // keine Tasten, nichts merken
   uint8_t pres[7], mrand[16], srand[16], ihrs[16], z[17], c[16];
   willKoppeln_ = false, nSmp_ = 0, sicher_ = -1;
+  snprintf(fehler_, sizeof fehler_, "Koppeln");
   if (!sicherL2cap(kSmp, preq, 7) || !smp(2, 10000)) return false;
   memcpy(pres, smp_, 7);
   if (pres[4] < 16) return false;

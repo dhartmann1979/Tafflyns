@@ -236,6 +236,11 @@ const char* Badgeruf::lies(Stand& s) {
   int k = frage(e, 2, a, sizeof a, 2);
   if (k < 0) return kAbgerissen;
   einstellungen(s, a, k);
+  if (s.einstellbar && strcmp(s.fassung, "4.3") >= 0) {
+    static const uint8_t neu[2] = {'e', 2};
+    if ((k = frage(neu, 2, a, sizeof a, 2)) < 0) return kAbgerissen;
+    if (k == 7 && a[1] == 2) s.fein = true, s.anzeige = a[2], s.hell = a[3], s.ton = a[4], s.dimm = a[5], s.bt = a[6];
+  }
   if (!s.einstellbar || strcmp(s.fassung, "2.6") < 0) return "";
   k = frage(wie, 2, a, sizeof a, 2);
   if (k <= 0) return k ? kAbgerissen : kStumm;
@@ -244,10 +249,10 @@ const char* Badgeruf::lies(Stand& s) {
   memcpy(s.s, a + 2, s.sn = unsigned(k) - 2);
   return "";
 }
-const char* Badgeruf::stelleEin(uint8_t anzeige, uint8_t hell, uint8_t ton) {
-  const uint8_t p[5] = {'e', 1, anzeige, hell, ton};
+const char* Badgeruf::stelleEin(const Stand& s) {
+  const uint8_t p[7] = {'e', uint8_t(s.fein ? 2 : 1), s.anzeige, s.hell, s.ton, s.dimm, s.bt};
   uint8_t a[kMeldung];
-  const int k = frage(p, 5, a, sizeof a, 2);
+  const int k = frage(p, s.fein ? 7 : 5, a, sizeof a, 2);
   return k > 0 ? "" : k ? kAbgerissen : kStumm;
 }
 const char* Badgeruf::tu(uint8_t art, uint8_t wert, bool* ging) {

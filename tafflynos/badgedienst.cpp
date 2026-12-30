@@ -70,7 +70,7 @@ public:
 	Badgeruf m_Ruf;
 	TLage m_Lage = Ruhe;
 	volatile TAuftrag m_Auftrag = Nichts;
-	u8 m_Wert[3] = {}, m_Adresse[6] = {};
+	u8 m_Wert[4] = {}, m_Adresse[6] = {};
 	const char *m_pText = "", *m_pGut = "";
 	char m_Fehler[640] = "";
 	Badgeruf::Stand m_Stand = {};
@@ -325,7 +325,11 @@ void CBadge::Run (void)
 			break; }
 		case Einstellen:
 			if (m_Lage != Verbunden) { Sag ("Verbinde dich zuerst mit dem Badge."); break; }
-			Sag (m_Ruf.stelleEin (m_Wert[0], m_Wert[1], m_Wert[2]), "Eingestellt.");
+			{
+				Badgeruf::Stand S = m_Stand;
+				S.anzeige = m_Wert[0], S.hell = m_Wert[1], S.ton = m_Wert[2], S.dimm = m_Wert[3];
+				Sag (m_Ruf.stelleEin (S), "Eingestellt.");
+			}
 			if (m_Ruf.verbunden () && !*m_Fehler) Lesen ();
 			break;
 		case Neustart:
@@ -400,7 +404,8 @@ void Json (CString *pZiel)
 		if (B.m_bStand && B.m_Lage == Verbunden)
 		{
 			const Badgeruf::Stand &S = B.m_Stand;
-			T.Format (",\"stand\":{\"fassung\":\"%s\",\"wahl\":[%u,%u,%u],\"akku\":%u,\"laedt\":%u,\"liest\":%s}", S.fassung, S.anzeige, S.hell, S.ton, S.akku, S.laedt, S.lesbar ? "true" : "false");
+			const char Dimm[] = {',', (char) ('0' + S.dimm % 10), 0};
+			T.Format (",\"stand\":{\"fassung\":\"%s\",\"wahl\":[%u,%u,%u%s],\"akku\":%u,\"laedt\":%u,\"liest\":%s}", S.fassung, S.anzeige, S.hell, S.ton, S.fein ? Dimm : "", S.akku, S.laedt, S.lesbar ? "true" : "false");
 			pZiel->Append (T);
 		}
 	}
@@ -585,8 +590,9 @@ const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
 	}
 	else if (!strcmp (pWas, "einstellen"))
 	{
-		static const char *const F[] = {"anzeige", "hell", "ton"};
-		for (unsigned i = 0; i < 3; i++) { if (!pFeld (pForm, F[i], t, sizeof t) || atoi (t) < 0 || atoi (t) > 4) return Nicht; B.m_Wert[i] = atoi (t); }
+		static const char *const F[] = {"anzeige", "hell", "ton", "dimm"};
+		const bool bFein = B.m_bStand && B.m_Stand.fein;		// ab Firmware 4.3
+		for (unsigned i = 0; i < (bFein ? 4 : 3); i++) { if (!pFeld (pForm, F[i], t, sizeof t) || atoi (t) < 0 || atoi (t) > (bFein && (i == 1 || i == 2) ? 8 : 4)) return Nicht; B.m_Wert[i] = atoi (t); }
 		A = Einstellen;
 	}
 	else return Nicht;

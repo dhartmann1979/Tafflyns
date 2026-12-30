@@ -1,8 +1,8 @@
-0.5.80
-**Eindeutige Badge-Namen und neuer Ladering**
+0.5.81
+**Feinere Einstellungen für das runde Badge**
 
-- **TafflynOS: Jedes runde Badge hat seinen eigenen Namen.** Unter System, Badges steht beim Suchen zum Beispiel „Tafflyn-3FC6“, hinten die letzten vier Zeichen seiner Bluetooth-Adresse. Ab Badge-Firmware 4.2 heißt es auch bei Bluetooth so. Selbst vergebene Namen bleiben.
-- **TafflynOS: Beim Aufspielen kommt zuerst das richtige Badge dran**, auch wenn mehrere auf ihre Firmware warten.
-- **TafflynOS: Der Statusring ist gleichmäßiger.** Blasen, Balken und Notch haben überall denselben Abstand, und beim Laden läuft der Ring unten um die Prozentzahl herum.
+- **TafflynOS: Neue Badge-Einstellungen.** Unter System, Badges stellst du ab Badge-Firmware 4.3 Helligkeit und Lautsprecher von 0 bis 100 % in Schritten zu 12,5 % ein und die Bildschirmzeit von 15 Sekunden bis 2 Minuten.
+- **TafflynOS: Dimmen, wenn niemand tippt.** Aus oder nach 15, 30, 45 Sekunden oder 1 Minute.
+- **Bluetooth am Badge:** Im Menü des Badges gibt es jetzt einen Schalter dafür. Ist Bluetooth aus, erreicht TafflynOS das Badge nicht. Wieder einschalten kannst du es am Badge.
 
-Geprüft am PC, an echter Hardware noch nicht.
+Badges mit älterer Firmware stellst du ein wie bisher. Geprüft am PC, an echter Hardware noch nicht.

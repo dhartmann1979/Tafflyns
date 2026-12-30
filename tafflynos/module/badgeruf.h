@@ -23,6 +23,8 @@ class Badgeruf : Badgedraht {
   struct Stand {
     bool einstellbar, lesbar;                               // „e“ ab Fassung 2.1, „s“ und „p“ ab 2.6
     uint8_t anzeige, hell, ton, akku, laedt;
+    bool fein;                                              // ab 4.3 („e“ 2): Bildschirmzeit 15 bis 120 s, Helligkeit und Lautsprecher in Stufen zu 12,5 %, dazu dimm
+    uint8_t dimm, bt;                                       // aus, 15, 30, 45, 60 s; Bluetooth
     char fassung[4];
     uint8_t s[kStandMax];                                   // Paket „s“ ab Byte 2, wie es kam
     unsigned sn;
@@ -43,7 +45,7 @@ class Badgeruf : Badgedraht {
   bool verbunden() const { return l_.stand == tafflyn::badge::Stand::Verbunden && l_.lauf == w_.lauf; }
   const char* stelle(uint32_t unix, int viertel);           // Uhr, Zeitzone in Viertelstunden
   const char* lies(Stand& s);
-  const char* stelleEin(uint8_t anzeige, uint8_t hell, uint8_t ton);
+  const char* stelleEin(const Stand& s);                    // fein, anzeige, hell, ton, dimm, bt
   const char* tu(uint8_t art, uint8_t wert, bool* ging);    // KAPSEL_E_MAHLZEIT … KAPSEL_E_MEDIZIN, 8 = Licht aus, 9 = Licht an
   const char* strom(bool neustart, bool* ging);              // „a“ ab Fassung 2.7: neu starten oder ausschalten. Danach ist die Verbindung weg
   void ruhe();                                              // trennen und Bluetooth aus

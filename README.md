@@ -21,11 +21,12 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 
 | Was | Für |
 |---|---|
-| **Tafflyns-App** | Für Linux, Windows und macOS: Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
+| **Tafflyns-App** | Für Linux, Windows und macOS: Tafflyns am PC ausprobieren und Geräte einrichten |
+| **[Tafflyns Flasher](docs/flasher.md)** | Für Linux, Windows und macOS: Firmware per USB auf Boards und TafflynOS auf SD-Karten, mit eigenem Release (`flasher-v…`) |
 | **Tafflyns-App für Android** | Ab Android 10: dein Tafflyn zieht aufs Handy und wieder zurück. Dateiname: `Tafflyns_…_android.apk` mit der Versionsnummer. Hast du schon eine ältere Version, installiere sie einmal von Hand darüber, ohne die alte zu löschen |
 | **Tafflyn auf der Uhr** | Redmi Watch 6: `Tafflyn-Uhr-v….rpk`, [so geht es](docs/handbuch.md#auf-der-uhr) |
 | **Tafflyn auf dem runden Badge** | Badge BG02: `Tafflyns-Badge-BG02-v….tbf`, verschlüsselt, [was das heißt](docs/handbuch.md#rundes-badge). Enthält Bibliotheken von JieLi, die Rechte daran liegen bei JieLi |
-| **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Die Tafflyns-App lädt die richtige von selbst |
+| **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Der Tafflyns Flasher lädt die richtige von selbst |
 | **Firmware für Funkmodems** | `tafflynmesh-modem-….bin` für sechs Heltec-Boards, in jedem Release. TafflynOS hält deine Modems damit von selbst aktuell |
 | **Druckdateien** | `Tafflyns-Druckdateien-v….zip`: alle Gehäuse als STL |
 | **[TafflynOS](https://github.com/dhartmann1979/Tafflyns/tree/main/tafflynos)** | Die Basis auf dem Raspberry Pi, mit eigenen Releases (`tafflynos-v…`): Abbild für die SD-Karte und Firmware der Funkbrücke. [So richtest du sie ein](docs/handbuch.md#22-tafflynos-die-basis-auf-dem-raspberry-pi). Freie Software |
@@ -51,6 +52,7 @@ Die Apps für PC und Android finden neue Versionen selbst und prüfen jede Datei
 ## Anleitungen
 
 - **[Handbuch](docs/handbuch.md):** alles vom ersten Ei bis zum Umzug aufs Handy, mit Bildern
+- **[Tafflyns Flasher](docs/flasher.md):** Firmware aufspielen und SD-Karten schreiben, Schritt für Schritt mit Bildern
 - **[Die Geschichte der Tafflyns (PDF)](docs/tafflyns-geschichte.pdf):** wie sie entstanden sind, was schon läuft und was noch kommt, Stand 24.12.2026
 - **[Bauanleitung](docs/bauanleitung.md):** jedes Gerät Schritt für Schritt, mit Verdrahtung, Firmware und Zusammenbau
 - **[Bestellliste](docs/bestellliste.md):** welche Teile du brauchst und was sie kosten

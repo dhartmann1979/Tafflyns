@@ -332,7 +332,8 @@ jobs:
         with: { name: kern, path: quelle/companion/app/public/kern }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { pattern: board-*, path: teile }
-      - name: Firmware in die App legen
+      - name: Firmware in die App legen   # nur bis 1.40.0, danach macht das der Tafflyns Flasher
+        if: hashFiles('quelle/companion/app/src-tauri/firmware/LIESMICH.md') != ''
         env:
           BOARDS: ${{ needs.start.outputs.boards }}
         run: $(command -v python3 || command -v python) -I .github/skripte/boards.py teile quelle/companion/app/src-tauri/firmware
@@ -391,7 +392,8 @@ jobs:
         with: { name: kern, path: quelle/companion/app/public/kern }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { pattern: board-*, path: teile }
-      - name: Firmware in die App legen
+      - name: Firmware in die App legen   # nur bis 1.40.0, danach macht das der Tafflyns Flasher
+        if: hashFiles('quelle/companion/app/src-tauri/firmware/LIESMICH.md') != ''
         env:
           BOARDS: ${{ needs.start.outputs.boards }}
         run: $(command -v python3 || command -v python) -I .github/skripte/boards.py teile quelle/companion/app/src-tauri/firmware

@@ -80,7 +80,8 @@ jobs:
           path: teile
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
-      - name: Firmware in die App legen
+      - name: Firmware in die App legen   # nur bis 1.40.0, danach macht das der Tafflyns Flasher
+        if: hashFiles('quelle/companion/app/src-tauri/firmware/LIESMICH.md') != ''
         env:
           BOARDS: ${{ needs.auftrag.outputs.boards }}
         run: python3 -I .github/skripte/boards.py teile quelle/companion/app/src-tauri/firmware

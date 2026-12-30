@@ -8,6 +8,7 @@ Die [Nutzungsbedingungen](LICENSE) von Tafflyns gelten nicht für die folgenden 
 | Matrix-Uhr (`tafflyns-matrixuhr-…`) | Arduino-Kern 3.1.2 für den ESP8266 (LGPL 2.1 oder neuer) mit BearSSL, lwIP, Newlib und Espressif-SDK; in der Seite zum Aufspielen esptool-js, esp-flasher-stub und pako | [matrixuhr.txt](lizenzen/matrixuhr.txt) |
 | Tafflyns-Badge (`Tafflyns-Badge-BG02-….tbf`) | Baukasten und Bibliotheken des Chipherstellers JieLi (Zhuhai Jieli Technology) für den AC707N: Bluetooth, Update, Bildschirm, Ton; Schrift DejaVu Sans | Alle Rechte an den Teilen von JieLi liegen bei JieLi, unsere Nutzungsbedingungen gelten dafür nicht |
 | Tafflyns-App | Tauri und weitere Rust-Pakete, Lucide-Symbole, Schriften Fredoka und Figtree, Emscripten-Laufzeit; außerdem die Firmware | [companion-app.txt](lizenzen/companion-app.txt), [firmware.txt](lizenzen/firmware.txt) |
+| Tafflyns Flasher | Tauri, espflash und weitere Rust-Pakete, Lucide-Symbole, Schriften Fredoka und Figtree | [flasher.txt](lizenzen/flasher.txt) |
 | Handy-App | ZXing core, LLVM libc++, Schriften Fredoka, Figtree und DejaVu Sans | [handy-app.txt](lizenzen/handy-app.txt), [firmware.txt](lizenzen/firmware.txt) |
 
 ## Arduino-Kern in der Matrix-Uhr austauschen

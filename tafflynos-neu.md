@@ -1,7 +1,7 @@
-0.5.76
-**Changelog zu jedem Update**
+0.5.77
+**Statusring überall und das echte Menü in der Fernsteuerung**
 
-- **Was ist neu?** Unter System → Updates steht bei jedem Gerät, was seine neue Fassung bringt: zuerst bis zu drei Punkte, die dieses Gerät betreffen, darunter auf Wunsch alle. Wartet ein Update, ist die Box schon offen. Überspringt ein Gerät mehrere Fassungen, stehen alle dazwischen dabei. Ist es aktuell, klappst du die Neuerungen seiner jetzigen Fassung auf.
-- **Kommt von selbst:** TafflynOS holt die Texte jede Stunde von GitHub, wenn „Von selbst aktualisieren“ an ist, und immer bei „Jetzt nachsehen“. Danach sind sie auch ohne Internet da.
+- **TafflynOS: Statusring um jedes runde Display.** Auf der Startseite siehst du Uhr, Akku, Hygiene, Hunger, Laune und Energie wie am runden Gerät und am Badge. Jedes Zeichen sitzt in einer kleinen Blase am Anfang seines schmalen Balkens. Eier zeigen Akku und Schlupf. Der Akku ist beim Laden gold, sonst grün, orange oder rot. Grau heißt: noch nicht bekannt.
+- **TafflynOS: das Menü ist das deines Geräts.** Ein Tafflyn auf dem runden Gerät zeigt dessen Menü, eins auf dem Badge das Menü des Badges, mit denselben Zeichen am selben Platz. Was nur am Gerät selbst geht, ist matt. T-Deck, T-Embed und Tafflyns aus der App bekommen das runde Menü.
 
 Geprüft am PC, an echter Hardware noch nicht.

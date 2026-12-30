@@ -707,7 +707,7 @@ Erlauben oder einer Anleitung (z. B. unter Linux `sudo usermod -aG dialout $USER
 
 **Updates** sucht die App selbst in den GitHub-Releases. Unter Linux ersetzt sich das AppImage selbst, `.deb`
 und `.rpm` öffnen sich in der Paketverwaltung. Jede Datei wird vorher gegen ihre Prüfsumme geprüft, Pakete ohne
-Prüfsumme lehnt die App ab. Ein GitHub-Konto brauchst du dafür nicht. Hattest du bis v0.8.0 einen GitHub-Token
+Prüfsumme lehnt die App ab. Was eine neue Version bringt, steht darunter unter **Was ist neu in …?**. Ein GitHub-Konto brauchst du dafür nicht. Hattest du bis v0.8.0 einen GitHub-Token
 eingetragen, löscht die App ihn. Du kannst ihn auch [bei GitHub entfernen](https://github.com/settings/personal-access-tokens).
 
 ## 15. Geräte ohne neue Firmware
@@ -1840,9 +1840,9 @@ Alle zehn Minuten kommt ein Wert dazu. Der Verlauf übersteht Neustart und Abstu
 - **Module im WLAN** laden sie selbst von GitHub. **Module ohne WLAN** bekommen sie per ESP-NOW über die Basis. Beide fragen nicht nach.
 - **Die Basis** lädt ihr eigenes Update und startet kurz neu.
 
-Unter **System → Updates** siehst du, wer welche Version hat, wer ein Update bekommen kann und wie weit es gerade ist. Oben steht, wann die Basis nachgesehen hat und wann sie es wieder tut.
+Unter **System → Updates** siehst du, wer welche Version hat, wer ein Update bekommen kann und wie weit es gerade ist. Oben steht, wann die Basis nachgesehen hat und wann sie es wieder tut. Unter jedem Gerät sagt **Was ist neu in …?**, was die Version bringt. Den Text holt dein Browser von GitHub, ohne Internet fehlt er.
 
-<img src="bilder/webinterface/updates.png" width="460" alt="Übersicht der Updates in den Einstellungen der Basis">
+<img src="bilder/webinterface/updates.png" width="760" alt="Übersicht der Updates in den Einstellungen der Basis">
 
 Die Basis legt nichts bei sich ab, sie reicht die Firmware direkt aus dem Internet weiter. Reißt die Verbindung kurz ab, geht es an derselben Stelle weiter.
 
@@ -2371,11 +2371,11 @@ Geprüft ist das am PC mit einem nachgebildeten Badge, noch nicht mit einem echt
 
 ### Updates der App
 
-Die App sieht täglich nach, lädt neue Versionen im WLAN, prüft sie und übergibt sie Android. Beim ersten Mal musst du die Installation bestätigen, danach geht es ab Android 12 meist ohne Nachfrage.
+Die App sieht täglich nach, lädt neue Versionen im WLAN, prüft sie und übergibt sie Android. Beim ersten Mal musst du die Installation bestätigen, danach geht es ab Android 12 meist ohne Nachfrage. Was eine neue Version bringt, steht auf der Seite **Updates** unter **Was ist neu in …?**, ebenso bei der Uhren-App und beim Badge.
 
 Ein GitHub-Konto brauchst du dafür nicht. Hattest du bis 0.8.0 einen Lese-Schlüssel hinterlegt, löscht die App ihn.
 
-<img src="bilder/handy/updates.png" width="260">
+<img src="bilder/handy/updates.png" width="760" alt="Was ist neu auf den Seiten Updates, Uhr und Tafflyns-Badge">
 
 > **Ab 2027** verlangt Android auch für Apps außerhalb des Play Stores einen bestätigten Entwickler. Ohne Bestätigung musst du Installationen auf dem Handy einmalig in einem erweiterten Ablauf mit einem Tag Wartezeit freigeben ([Google dazu](https://developer.android.com/developer-verification/guides/faq)).
 
@@ -2902,6 +2902,8 @@ Einen Befehl bekommt immer zuerst Home Assistant. Erst wenn es nichts damit anfa
 **Deine Geräte:** Unter **System**, **Updates** steht jedes Gerät, das seine Firmware von der Basis bekommt: die Basis selbst, Funkbrücke, TafflynOS Mini, Tafflyns, Funkmodems, Matrix-Uhr und Badge. Es ist gleich, ob es sie über Internet, WLAN, ESP-NOW oder Bluetooth holt, der Weg steht dabei. Du siehst die laufende Fassung, was bereitliegt, und Messwerte wie Akku, Auslastung, Temperatur, freien Arbeitsspeicher und Empfang. Bekommt ein Gerät gerade Firmware, rückt es nach oben und zeigt einen Ladebalken. Auf Geräten, die du anstoßen kannst, steht **Jetzt aktualisieren**.
 
 ![Liste aller Geräte mit Fassung, Messwerten und Ladebalken](bilder/tafflynos/updates-liste.png)
+
+**Was ist neu?** Unter jedem Gerät steht, was seine Fassung bringt. Wartet ein Update oder läuft es gerade, ist die Box offen, sonst öffnest du sie mit einem Tipp. Oben steht, was dieses Gerät betrifft, unter **Alle … Punkte** der ganze Rest. Hast du Versionen übersprungen, sind deren Änderungen dabei.
 
 - Nicht jedes Gerät misst alles. Was es nicht kennt, fehlt in seiner Zeile.
 - Die Werte der Tafflyns holt die Basis nur, solange die Seite offen ist, eins nach dem anderen. Bis alle da sind, dauert es ein paar Minuten.

@@ -489,8 +489,8 @@ jobs:
           # Die Funkmodems gehören in jedes Release
           cp teile/modem/tafflynmesh-modem-*.bin release/
           cp teile/matrixuhr/tafflyns-matrixuhr-* release/
-          # Rundes Badge: liegt fertig und verschlüsselt im Quellcode
-          for f in quelle/firmware/kapsel/badge/Tafflyns-Badge-BG02-v*.tbf; do if [ -e "$f" ]; then cp "$f" release/; fi; done
+          # Rundes Badge: liegt fertig im Quellcode, die .tbf daneben ist für Apps vor 1.43.0
+          for f in quelle/firmware/kapsel/badge/Tafflyns-Badge-BG02-v*.{ufw,tbf}; do if [ -e "$f" ]; then cp "$f" release/; fi; done
           ls "release/tafflyns-matrixuhr-esp8266-v$VERSION"{,-update}.bin "release/tafflyns-matrixuhr-"{neulinken-v$VERSION.zip,flasher-v$VERSION.html} >/dev/null
           # Mit Version im Namen. Unter dem alten Namen suchen Apps bis 1.30.0 und die Website, und ein älterer Quellcode baut nur ihn
           APK="release/Tafflyns_${VERSION}_android.apk"

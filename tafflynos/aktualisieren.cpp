@@ -177,12 +177,13 @@ boolean CAktualisierung::Probe (void) { return s_bProbe; }
 void CAktualisierung::Lebt (void) { s_nLebt = CTimer::Get ()->GetUptime (); }
 
 CAktualisierung::CAktualisierung (CNetSubSystem *pNetz)
-:	CTask (0x20000), m_Leitung (pNetz), m_Http (m_Leitung), m_p (0), m_n (0), m_bSofort (FALSE), m_bZurueck (FALSE), m_bRaeumen (FALSE), m_Lage (Wartet), m_nGeprueft (0), m_nNeueste (0), m_nMax (MAX), m_Vorrat (Fehlt), m_nVoll (0), m_nNr (0), m_nVon (0), m_bKern (FALSE)
+:	CTask (0x20000), m_Leitung (pNetz), m_Http (m_Leitung), m_p (0), m_n (0), m_bSofort (FALSE), m_bZurueck (FALSE), m_bRaeumen (FALSE), m_Lage (Wartet), m_nGeprueft (0), m_nNeueste (0), m_nMax (MAX), m_Vorrat (Fehlt), m_nVoll (0), m_nNr (0), m_nVon (0), m_bKern (FALSE), m_Badge (BadgeRuht), m_pBadge (0), m_nBadge (0), m_nBadgeMax (0), m_pBadgeFehler ("")
 {
 	SetName (Von);
 }
 void CAktualisierung::Starten (CNetSubSystem *pNetz) { if (!s_pIch) s_pIch = new CAktualisierung (pNetz); }
 
+static const char KEIN_NETZ[] = "Ohne Internet geht es nicht: Die Firmware kommt direkt von GitHub, und das ist gerade nicht erreichbar.";
 void CAktualisierung::Run (void)
 {
 	CScheduler *pS = CScheduler::Get ();
@@ -232,6 +233,16 @@ void CAktualisierung::Run (void)
 	{
 		pS->Sleep (1);
 		const unsigned nUp = pT->GetUptime (), nUhr = plattform::uhrzeit (), nHer = nUp - nLetzt;
+		if (m_Badge == BadgeWill || (m_Badge == BadgeSucht && nUhr))	// ein Mensch wartet darauf
+		{
+			const boolean bWill = m_Badge == BadgeWill;
+			if (bWill) m_Badge = BadgeLaedt;
+			m_pBadgeFehler = nUhr ? "Der Speicher reicht nicht." : KEIN_NETZ;
+			const boolean bGut = nUhr && MitPuffer (&CAktualisierung::BadgeAuftrag);
+			if (bWill) m_Badge = bGut ? BadgeDa : BadgeFehlt;
+			else if (m_Badge == BadgeSucht) m_Badge = BadgeRuht;
+			continue;
+		}
 		if (g_Zustand.bNeustart || s_bProbe || badgedienst::SpieltAuf ()) continue;	// ein Badge braucht seine Firmware ohne Unterbrechung
 		if (m_bZurueck) { Zurueckgehen (); continue; }
 		if (m_bRaeumen) m_bRaeumen = FALSE, Aufraeumen (FALSE);
@@ -503,9 +514,8 @@ static boolean Gewollt (const char *pName)	// alle Firmware für Brücken und Mo
 	for (const char *p = pName; *p; p++) if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '-' || *p == '_' || *p == '.')) return FALSE;
 	return ((!strncmp (pName, "tafflyns-", 9) || !strncmp (pName, "tafflynmesh-", 12)) && (Endet (pName, ".bin") || Endet (pName, ".uf2") || Endet (pName, ".hex"))) || Endet (pName, "-welt.html") || Endet (pName, "-lernen.js") || Endet (pName, "-lernen.css") || Endet (pName, "-lernen.wasm") || Endet (pName, "-figuren.wasm") || Endet (pName, "-kapsel.js") || Endet (pName, "-himmel.js");
 }
-static boolean FuerGeraete (const char *pName)	// aus dem Release der Geräte: alles außer Funkbrücken und Modems, die kommen mit TafflynOS
+static boolean FuerGeraete (const char *pName)	// aus dem Release der Geräte: alles außer Funkbrücken und Modems, die kommen mit TafflynOS, und der Firmware fürs Badge (BadgeHolen)
 {
-	if (!strncmp (pName, "Tafflyns-Badge-BG02-v", 21) && Endet (pName, ".tbf") && strlen (pName) == 28 && !strchr (pName, '/')) return TRUE;	// rundes Badge, verschlüsselt (badgedienst.cpp)
 	return Gewollt (pName) && !strncmp (pName, "tafflyns-", 9) && Endet (pName, ".bin") && strncmp (pName, "tafflyns-funkbruecke-", 21);
 }
 static boolean Knapp (const char *pName)	// ist die Karte klein oder noch nicht erweitert: Modems nur für die verbreiteten Boards
@@ -547,16 +557,63 @@ boolean CAktualisierung::VorratHolen (void)
 	if (bGut) DateiSchreiben (F, "ja\n", 3);
 	return bGut;
 }
-static boolean BadgeDa (const char *pOrdner)
+// ---------------------------------------------------------------- Firmware fürs runde Badge
+#define BADGE "Tafflyns-Badge-BG02-v"
+char CAktualisierung::s_BadgeFassung[4] = "";
+
+boolean CAktualisierung::BadgeZeile (char *pDatei, unsigned nMax, u8 *pSoll)
 {
-	DIR D;
-	FILINFO I;
-	boolean bDa = FALSE;
-	if (f_opendir (&D, pOrdner) != FR_OK) return FALSE;
-	while (!bDa && f_readdir (&D, &I) == FR_OK && I.fname[0]) bDa = !strncmp (I.fname, "Tafflyns-Badge-BG02-v", 21);
-	f_closedir (&D);
-	return bDa;
+	const unsigned l = sizeof BADGE - 1;
+	m_p[m_n] = 0;
+	for (const char *z = m_p; z; z = strchr (z, '\n') ? strchr (z, '\n') + 1 : 0)
+	{
+		if (strnlen (z, 66 + l + 7) < 66 + l + 7 || strncmp (z + 66, BADGE, l)) continue;
+		const char *f = z + 66 + l;		// 4.4.ufw
+		if (f[0] < '0' || f[0] > '9' || f[1] != '.' || f[2] < '0' || f[2] > '9' || strncmp (f + 3, ".ufw", 4) || (u8) f[7] > ' ' || l + 8 > nMax || !AusHex (z, pSoll, 32)) continue;
+		memcpy (pDatei, z + 66, l + 7), pDatei[l + 7] = 0;
+		memcpy (s_BadgeFassung, f, 3), s_BadgeFassung[3] = 0;
+		return TRUE;
+	}
+	return FALSE;
 }
+boolean CAktualisierung::BadgeAuftrag (void)
+{
+	const TLage Lage = m_Lage;
+	const boolean bEcht = Summen (UPDATE_TAFFLYNS "/latest/download"), bUnecht = m_Lage == Unecht;
+	m_Lage = Lage;					// betrifft nicht TafflynOS selbst
+	char Datei[40];
+	u8 Soll[32], s[32];
+	if (!bEcht) return m_pBadgeFehler = bUnecht ? "Die Prüfsummen von GitHub sind nicht echt unterschrieben. Ich spiele nichts auf." : KEIN_NETZ, FALSE;
+	if (!BadgeZeile (Datei, sizeof Datei, Soll)) return m_pBadgeFehler = "Im neuesten Release auf GitHub liegt keine Firmware für das Badge.", FALSE;
+	if (m_Badge != BadgeLaedt) return TRUE;
+	CString Url (UPDATE_TAFFLYNS "/latest/download/");
+	Url.Append (Datei);
+	m_n = 0;
+	if (Holen (Url, 300000) != 200) return m_pBadgeFehler = "Die Firmware kam nicht vollständig an. Versuch es gleich noch einmal.", FALSE;
+	Summe (m_p, m_n, s);
+	if (memcmp (s, Soll, 32)) return m_pBadgeFehler = "Die Firmware ist beschädigt angekommen. Versuch es gleich noch einmal.", FALSE;
+	if (m_n < 500000 || m_n > m_nBadgeMax) return m_pBadgeFehler = "Das ist keine Firmware fürs Badge.", FALSE;
+	memcpy (m_pBadge, m_p, m_n), m_nBadge = m_n;
+	return TRUE;
+}
+const char *CAktualisierung::BadgeHolen (u8 *pZiel, unsigned nMax, unsigned *pn)
+{
+	CAktualisierung *p = s_pIch;
+	if (!p) return KEIN_NETZ;
+	p->m_pBadge = pZiel, p->m_nBadgeMax = nMax, p->m_Badge = BadgeWill;
+	while (p->m_Badge == BadgeWill || p->m_Badge == BadgeLaedt) CScheduler::Get ()->MsSleep (100);
+	const boolean bGut = p->m_Badge == BadgeDa;
+	p->m_Badge = BadgeRuht, p->m_pBadge = 0;
+	*pn = bGut ? p->m_nBadge : 0;
+	return bGut ? "" : p->m_pBadgeFehler;
+}
+int CAktualisierung::BadgeProzent (void)
+{
+	if (!s_pIch || (s_pIch->m_Badge != BadgeWill && s_pIch->m_Badge != BadgeLaedt)) return -1;
+	const size_t nVon = s_pIch->m_Http.laenge, n = s_pIch->m_n;
+	return s_pIch->m_Badge == BadgeWill || nVon < 100000 || n > nVon ? 0 : (int) ((u64) n * 100 / nVon);
+}
+
 // Beim Hersteller des Rechners, fester Stand und feste Prüfsumme. Rund 200 KB, einmal je SD-Karte
 #define NACHTRAG "https://raw.githubusercontent.com/RPi-Distro/bluez-firmware/924fde7d1f0613d796e4512ac44ac33e4b91c4e3/debian/firmware/"
 boolean CAktualisierung::NachtraegeHolen (void)
@@ -608,6 +665,9 @@ boolean CAktualisierung::TafflynsHolen (void)
 	if (!bEcht) return FALSE;
 	// Die Nummer steht in den Dateinamen und ist damit unterschrieben
 	m_p[m_n] = 0;
+	char Badge[40];
+	u8 Soll[32];
+	BadgeZeile (Badge, sizeof Badge, Soll);		// merkt sich nebenbei, welche Firmware es fürs Badge gibt
 	char Nummer[12] = "";
 	static const char Such[] = "  tafflyns-ota-v";
 	if (const char *p = strstr (m_p, Such))
@@ -623,7 +683,7 @@ boolean CAktualisierung::TafflynsHolen (void)
 	Ordner.Append (Nummer), Ort.Append (Nummer);
 	F = Ordner, F.Append ("/fertig.txt");
 	FILINFO I;
-	if (f_stat (F, &I) == FR_OK && (BadgeDa (Ordner) || !strstr (m_p, "  Tafflyns-Badge-BG02-v"))) return TRUE;	// vor 0.5.61 kam die Firmware fürs Badge nicht mit
+	if (f_stat (F, &I) == FR_OK) return TRUE;
 	if (f_stat (Ordner, &I) != FR_OK)
 	{	// rund 65 MB, und TafflynOS braucht seine 60 MB weiter
 		for (unsigned nBleibt = 2; nBleibt-- && !Platz (140); ) TafflynsRaeumen (nBleibt);
@@ -783,7 +843,7 @@ boolean CAktualisierung::Laden (const char *pOrdner, const char *pOrt, boolean (
 		pNaechste = strchr (z, '\n');
 		if (pNaechste) *pNaechste++ = 0; else pNaechste = z + strlen (z);
 		u8 Soll[32], s[32];
-		if (m_bZurueck || ((Will != Gewollt || !bEigen) && m_bSofort)) { bGut = FALSE; break; }	// der Mensch wartet
+		if (m_bZurueck || m_Badge == BadgeWill || ((Will != Gewollt || !bEigen) && m_bSofort)) { bGut = FALSE; break; }	// der Mensch wartet
 		if (strlen (z) < 67 || !AusHex (z, Soll, 32) || !Will (z + 66)) continue;
 		m_nNr++;
 		CString Pfad (pOrdner), Url (pOrt);

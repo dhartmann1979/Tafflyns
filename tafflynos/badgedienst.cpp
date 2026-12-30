@@ -3,7 +3,6 @@
 #include "aktualisieren.h"
 #include "bluetoothchip.h"
 #include "bruecke.h"
-#include "module/badgedatei.h"
 #include "module/badgefunk.h"
 #include "module/badgeruf.h"
 #include "module/wetter.h"
@@ -16,9 +15,7 @@
 #include <circle/util.h>
 #include <fatfs/ff.h>
 
-#define SCHLUESSEL "SD:/badge.schluessel"	// gibt der Mensch auf der Seite ein, liegt nur hier: Was unter module/ steht, käme in die Sicherungen (datenbank.cpp)
 #define BADGES "SD:/module/badges"	// unsere Badges mit ihrem letzten Stand, darf in Datenbank und Sicherungen
-#define NAME "Tafflyns-Badge-BG02-v"
 namespace badgedienst
 {
 static const char Von[] = "badge";
@@ -74,10 +71,10 @@ public:
 	const char *m_pText = "", *m_pGut = "";
 	char m_Fehler[640] = "";
 	Badgeruf::Stand m_Stand = {};
-	boolean m_bStand = FALSE, m_bSchluessel = FALSE;
-	unsigned m_nGefragt = 0, m_nGelesen = 0, m_nDatei = 0;	// Sekunden seit dem Start. m_nDatei: Firmware liegt entschlüsselt in m_pDatei
+	boolean m_bStand = FALSE;
+	unsigned m_nGefragt = 0, m_nGelesen = 0, m_nDatei = 0;	// Sekunden seit dem Start. m_nDatei: So lang ist die Firmware in m_pDatei
 	u8 *m_pDatei = 0;
-	CString m_Fassung, m_Pfad;			// Firmware im Vorrat, leer = keine
+	CString m_Fassung;			// die neueste auf GitHub, leer = noch nicht nachgesehen
 
 	TBuch m_Buch = {MAGISCH, 0, {}};
 	unsigned m_nSeite = 0, m_nGeschaut = 0, m_nHalten = 0, m_nGesichert = 0, m_nFern = 0, m_nEile = 0;	// Sekunden: Startseite zuletzt offen, zuletzt nachgesehen, Verbindung halten bis
@@ -127,39 +124,14 @@ const Badgeruf::Fund *CBadge::Gemeint (void) const
 	for (unsigned n = m_Ruf.funde (f); n--; f++) if (!memcmp (f->adresse, m_Adresse, 6)) return f;
 	return 0;
 }
-void CBadge::Nachsehen (void)
-{
-	CString Ordner, Fassung;
-	DIR D;
-	FILINFO I;
-	m_Fassung = m_Pfad = "";
-	u8 k[badgedatei::kSchluesselMax];
-	const unsigned n = DateiLesen (SCHLUESSEL, k, sizeof k);
-	m_bSchluessel = n && badgedatei::schluesselGut (k, n);
-	memset (k, 0, sizeof k);
-	if (!CAktualisierung::GeraeteOrdner (&Ordner, &Fassung) || f_opendir (&D, Ordner) != FR_OK) return;
-	while (f_readdir (&D, &I) == FR_OK && I.fname[0])
-	{
-		const char *f = I.fname + sizeof NAME - 1;
-		if (strncmp (I.fname, NAME, sizeof NAME - 1) || strcmp (f + 3, ".tbf") || f[1] != '.' || (*m_Fassung && strcmp (f, m_Fassung) < 0)) continue;
-		const char v[4] = {f[0], f[1], f[2], 0};
-		m_Fassung = v, m_Pfad = Ordner, m_Pfad.Append ("/"), m_Pfad.Append (I.fname);
-	}
-	f_closedir (&D);
-}
+void CBadge::Nachsehen (void) { m_Fassung = CAktualisierung::BadgeFassung (); }
 const char *CBadge::DateiHolen (void)
 {
-	Nachsehen ();
-	if (!*m_Pfad) return "Die Firmware für das Badge liegt noch nicht auf der SD-Karte. TafflynOS holt sie in den nächsten Stunden von selbst.";
 	if (!m_pDatei) m_pDatei = new u8[PLATZ];
 	if (!m_pDatei) return "Der Speicher reicht nicht.";
-	const unsigned n = DateiLesen (m_Pfad, m_pDatei, PLATZ);
-	u8 k[badgedatei::kSchluesselMax];
-	const unsigned nk = DateiLesen (SCHLUESSEL, k, sizeof k);
-	if (!nk) return "Es fehlt noch der Schlüssel für die Firmware.";
-	m_nDatei = n ? badgedatei::oeffne (m_pDatei, n, k, nk) : 0;
-	memset (k, 0, sizeof k);
-	return m_nDatei ? "" : "Schlüssel und Firmware passen nicht zusammen. Nimm den Schlüssel noch einmal aus der App.";
+	const char *pF = CAktualisierung::BadgeHolen (m_pDatei, PLATZ, &m_nDatei);
+	Nachsehen ();
+	return pF;
 }
 void CBadge::Lesen (void)
 {
@@ -253,7 +225,9 @@ void CBadge::Run (void)
 			TFern *F = 0;
 			for (TFern &x : m_Fern) if (x.nNr && !x.bFertig && (!F || x.nNr < F->nNr)) F = &x;
 			if (F) m_nEilig = F->nID;
-			if (updateliste::Offen () && t - m_nArchiv > 60) m_nArchiv = t, Nachsehen ();	// seit dem letzten Mal kann Neues gekommen sein
+			if (strcmp (m_Fassung, CAktualisierung::BadgeFassung ())) Nachsehen ();
+			// Wer hinsieht, soll die neueste Firmware auf GitHub sehen. Sonst kommt sie alle sechs Stunden mit der der Geräte
+			if ((updateliste::Offen () || (m_nGefragt && t - m_nGefragt < OFFEN)) && (!m_nArchiv || t - m_nArchiv > (*m_Fassung ? 1800u : 60u))) m_nArchiv = t, CAktualisierung::BadgeSuchen ();
 			// Höchstens alle zehn Minuten auf die SD-Karte, Neues sofort
 			if (m_bBuchNeu && (!m_nGesichert || t - m_nGesichert > 600)) m_bBuchNeu = FALSE, m_nGesichert = t, DateiSchreiben (BADGES, &m_Buch, sizeof m_Buch);
 			if (m_nEilig)
@@ -294,7 +268,6 @@ void CBadge::Run (void)
 		{
 		case Suchen:
 			m_Lage = Sucht;
-			Nachsehen ();
 			Sag (m_Ruf.suche (8));
 			m_Ruf.ruhe ();
 			m_Lage = Ruhe;
@@ -307,15 +280,17 @@ void CBadge::Run (void)
 			break; }
 		case Aufspielen: {
 			m_Lage = SpieltEsAuf, m_PechText[0] = 0;
-			if (!f && Kennt (m_Adresse)) m_Ruf.suche (8), f = Gemeint ();	// aus der Update-Liste
-			const char *pF = f ? DateiHolen () : "Das Badge ruht oder ist zu weit weg. Tippe es an oder steck es ans Ladekabel, dicht bei der Basis.";
+			// Erst laden, dann suchen: WLAN und Bluetooth teilen sich eine Antenne
+			m_Ruf.ruhe ();
+			const char *pF = DateiHolen ();
+			if (!*pF) pF = m_Ruf.suche (40, m_Adresse), f = Gemeint ();	// inzwischen ist sein Bildschirm vielleicht aus
+			if (!*pF && !f) pF = "Das Badge ruht oder ist zu weit weg. Tippe es an oder steck es ans Ladekabel, dicht bei der Basis.";
 			if (!*pF)
 			{
 				CLogger::Get ()->Write (Von, LogNotice, "Firmware %s wird aufgespielt", (const char *) m_Fassung);
 				const unsigned nAb = t;
-				pF = m_Ruf.spiele (*f, m_pDatei + badgedatei::kKopf, m_nDatei);
+				pF = m_Ruf.spiele (*f, m_pDatei, m_nDatei);
 				if (!*pF) CLogger::Get ()->Write (Von, LogNotice, "Aufgespielt in %u s", CTimer::Get ()->GetUptime () - nAb);
-				memset (m_pDatei, 0, PLATZ);
 			}
 			delete [] m_pDatei, m_pDatei = 0, m_nDatei = 0;		// 1,2 MB, nur beim Aufspielen
 			if (*pF) memcpy (m_Pech, m_Adresse, 6), strncpy (m_PechText, pF, sizeof m_PechText - 1);
@@ -377,9 +352,10 @@ void Json (CString *pZiel)
 		B.m_nGefragt = CTimer::Get ()->GetUptime ();
 		const boolean bNeu = B.m_Auftrag == Suchen || B.m_Auftrag == Verbinden || B.m_Auftrag == Aufspielen;	// noch nicht begonnen
 		const TLage L = !bNeu || B.m_Lage != Ruhe ? B.m_Lage : B.m_Auftrag == Suchen ? Sucht : B.m_Auftrag == Verbinden ? Verbindet : SpieltEsAuf;
+		const int nLaden = CAktualisierung::BadgeProzent ();
 		CString T;
-		T.Format ("\"lage\":%u,\"schritt\":%u,\"prozent\":%u,\"tut\":%s,\"bruecke\":%s,\"schluessel\":%s,\"firmware\":\"%s\",\"an\":\"", (unsigned) L, B.m_Ruf.schritt (), B.m_Ruf.prozent (),
-			B.m_Auftrag ? "true" : "false", s_pFunk ? "true" : "false", B.m_bSchluessel ? "true" : "false", (const char *) B.m_Fassung);
+		T.Format ("\"lage\":%u,\"schritt\":%u,\"prozent\":%u,\"tut\":%s,\"bruecke\":%s,\"laden\":%u,\"firmware\":\"%s\",\"an\":\"", (unsigned) L, B.m_Ruf.schritt (), B.m_Ruf.prozent (),
+			B.m_Auftrag ? "true" : "false", s_pFunk ? "true" : "false", nLaden < 0 ? 0 : nLaden ? (unsigned) nLaden : 1, (const char *) B.m_Fassung);
 		pZiel->Append (T);
 		Hex (pZiel, B.m_Adresse, 6);
 		pZiel->Append ("\",\"fehler\":"), JsonText (pZiel, B.m_Fehler);
@@ -431,8 +407,7 @@ void UpdateJson (CString *pZiel)
 		if (K.nZeit > 1780000000) E.nVor = Her (K);
 		E.bDa = bDran || (E.nVor >= 0 && E.nVor < 1200);	// von selbst sieht die Basis jede Viertelstunde nach
 		if (K.nAkku <= 100) E.nAkku = K.nAkku, E.bLaedtAkku = K.nLaedt && E.nVor < 300;
-		if (*B.m_Fassung && strcmp (K.Fassung, B.m_Fassung) < 0) E.Neu = B.m_Fassung, E.Lage = Bereit, E.bKnopf = B.m_bSchluessel && !SpieltAuf ();
-		if (E.Lage == Bereit && !B.m_bSchluessel) E.Text = "Dafür fehlt noch der Schlüssel aus der App, siehe Badges.";
+		if (*B.m_Fassung && strcmp (K.Fassung, B.m_Fassung) < 0) E.Neu = B.m_Fassung, E.Lage = Bereit, E.bKnopf = !SpieltAuf ();
 		if (E.Lage == Bereit && B.m_PechText[0] && !memcmp (B.m_Pech, K.Adresse, 6)) E.Lage = Fehler, E.Text = B.m_PechText;
 		if (bDran)
 		{
@@ -522,22 +497,6 @@ static boolean AusHex (const char *p, u8 *pZiel, unsigned nMax, unsigned *pn)
 	}
 	return *pn = l / 2, TRUE;
 }
-static unsigned AusBase64 (const char *p, u8 *pZiel, unsigned nMax)
-{
-	u32 w = 0;
-	unsigned n = 0, b = 0;
-	for (; *p; p++)
-	{
-		const char c = *p;
-		const int v = c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52 : c == '-' ? 62 : c == '_' ? 63 : -1;
-		if (v < 0) return 0;
-		w = w << 6 | v, b += 6;
-		if (b < 8) continue;
-		if (n == nMax) return 0;
-		pZiel[n++] = w >> (b -= 8);
-	}
-	return n;
-}
 const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
 {
 	static const char Nicht[] = "Das geht gerade nicht.";
@@ -545,16 +504,6 @@ const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
 	CBadge &B = *s_p;
 	char t[16];
 	unsigned n;
-	if (!strcmp (pWas, "schluessel"))
-	{
-		static char h[badgedatei::kSchluesselMax * 4 / 3 + 4];	// base64url: Als Hex passte er nicht in eine Anfrage von 2 KB
-		static u8 k[badgedatei::kSchluesselMax];
-		const boolean bGut = pFeld (pForm, "schluessel", h, sizeof h) && (n = AusBase64 (h, k, sizeof k)) && badgedatei::schluesselGut (k, n);
-		const char *pF = !bGut ? "In dieser Datei steckt kein passender Schlüssel." : DateiSchreiben (SCHLUESSEL, k, n) ? "" : "Die SD-Karte nimmt nichts an.";
-		memset (h, 0, sizeof h), memset (k, 0, sizeof k);
-		if (!*pF) B.m_bSchluessel = TRUE;
-		return pF;
-	}
 	if (!strcmp (pWas, "name") || !strcmp (pWas, "vergessen"))
 	{
 		u8 a[6];

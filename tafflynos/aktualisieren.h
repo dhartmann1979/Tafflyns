@@ -36,6 +36,11 @@ public:
 	boolean Gescheitert (void) const { return m_Lage == Fehler || m_Lage == Unecht; }
 	const char *Neueste (CString *pText) const;	// leer = diese hier ist die neueste
 	static boolean GeraeteOrdner (CString *pOrdner, CString *pFassung);	// neueste Firmware der Geräte, die ganz auf der SD-Karte liegt
+	// Firmware fürs runde Badge, immer frisch aus dem neuesten Release, nie von der SD-Karte. Für badgedienst.cpp
+	static void BadgeSuchen (void) { if (s_pIch && s_pIch->m_Badge == BadgeRuht) s_pIch->m_Badge = BadgeSucht; }	// nur nachsehen, welche es gibt
+	static const char *BadgeHolen (u8 *pZiel, unsigned nMax, unsigned *pn);	// wartet, bis sie da und geprüft ist. Rückgabe: Fehler oder ""
+	static int BadgeProzent (void);		// so viel ist geladen, -1 = lädt gerade nicht
+	static const char *BadgeFassung (void) { return s_BadgeFassung; }	// etwa 4.4, leer = noch nicht nachgesehen
 	static boolean ArchivDatei (const char *pName, CString *pPfad);	// aus dem Archiv dieser Fassung, Unterschrift und Prüfsumme stimmen
 	static const char Texte[];			// Changelog für die Update-Seite, Datei auf der SD-Karte. Fehlt, bis das erste Mal nachgesehen ist
 	static void VorratJson (CString *pZiel);	// was auf der SD-Karte liegt, neueste Fassung zuerst
@@ -53,6 +58,8 @@ private:
 	boolean VorratHolen (void);			// Firmware und Welt zu dieser Fassung auf die SD-Karte
 	boolean NachtraegeHolen (void);			// für den Bluetooth-Teil des Funkchips, siehe bluetoothchip.h
 	boolean NachtragHolen (const char *pPfad, const char *pUrl, const char *pSumme);
+	boolean BadgeAuftrag (void);
+	boolean BadgeZeile (char *pDatei, unsigned nMax, u8 *pSoll);	// Name und Prüfsumme aus der Liste in m_p
 	boolean TafflynsHolen (void);			// dasselbe für die Tafflyn-Geräte und TafflynOS Mini, die ein eigenes Release haben
 	boolean ArchivHolen (void);			// die Vorversion dazu, wenn sie fehlt
 	boolean ArchivTeil (boolean bGeraete);
@@ -78,6 +85,12 @@ private:
 	CString m_Ordner;				// Anzeige: Datei m_nNr von m_nVon für diesen Ordner, m_nVon 0 = lädt gerade nichts
 	unsigned m_nNr, m_nVon;
 	volatile boolean m_bKern;
+	enum TBadge { BadgeRuht, BadgeSucht, BadgeWill, BadgeLaedt, BadgeDa, BadgeFehlt };
+	volatile TBadge m_Badge;
+	u8 *m_pBadge;					// dorthin, m_nBadgeMax Bytes
+	unsigned m_nBadge, m_nBadgeMax;
+	const char *m_pBadgeFehler;
+	static char s_BadgeFassung[4];
 	static CAktualisierung *s_pIch;
 };
 

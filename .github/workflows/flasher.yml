@@ -28,7 +28,7 @@ jobs:
         include:
           - { name: Linux, os: ubuntu-22.04 }
           - { name: Windows, os: windows-latest }
-          - { name: macOS, os: macos-15-intel, ziele: "aarch64-apple-darwin x86_64-apple-darwin", args: "--target universal-apple-darwin" }
+          - { name: macOS, os: macos-latest, ziele: "aarch64-apple-darwin x86_64-apple-darwin", args: "--target universal-apple-darwin" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions: { contents: read }

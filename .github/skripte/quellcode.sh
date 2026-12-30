@@ -16,7 +16,13 @@ tiefe="--depth 1"; holen=$STAND
 if [ "$STAND" = freigegeben ]; then tiefe=--no-tags; holen=main; fi
 rm -rf quelle
 git init -q quelle
-if ! git -C quelle fetch -q $tiefe git@github.com:dhartmann1979/diy-alf.git "$holen" >/dev/null 2>&1; then
+# Auf den macOS-Maschinen bricht die Verbindung manchmal ab, darum bis zu drei Versuche
+da=
+for pause in 0 10 30; do
+  sleep "$pause"
+  if git -C quelle fetch -q $tiefe git@github.com:dhartmann1979/diy-alf.git "$holen" >/dev/null 2>&1; then da=1; break; fi
+done
+if [ -z "$da" ]; then
   echo "::error::Der Quellcode ließ sich nicht holen. Stimmen Leseschlüssel und Stand?"; exit 1
 fi
 ziel=FETCH_HEAD

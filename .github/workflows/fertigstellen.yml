@@ -114,6 +114,10 @@ jobs:
           python3 -I .github/skripte/pruefen.py release
           bash .github/skripte/summen.sh
           ls -l release
+      # Vor der Firmware: Die Mini-Basis holt genau diese Datei im Browser von main
+      - name: Tafflyns Welt für TafflynOS Mini bereitlegen
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python3 -I .github/skripte/welt.py
       - name: Release anlegen
         id: release
         env:

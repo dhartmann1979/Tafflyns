@@ -83,6 +83,9 @@ jobs:
           ANGEFORDERT: ${{ github.event_name == 'push' && !inputs.probe && 'ja' || '' }}
           PROBE: ${{ inputs.probe && 'ja' || '' }}
         run: bash .github/skripte/version.sh
+      - name: Passt Tafflyns Welt zur Oberfläche von TafflynOS Mini?
+        if: steps.v.outputs.bauen == 'ja'
+        run: python3 -I .github/skripte/welt.py --nur-pruefen
       - id: b
         run: echo "boards=$(python3 -I -c 'import json; print(json.dumps([b["id"] for b in json.load(open("quelle/firmware/boards/boards.json"))["boards"]]))')" >> "$GITHUB_OUTPUT"
       - id: d
@@ -512,6 +515,11 @@ jobs:
           for f in '*-setup.exe' '*.msi' '*.AppImage' '*.deb' '*.rpm'; do compgen -G "release/$f" >/dev/null || { echo "::error::Es fehlt $f"; exit 1; }; done
           $LEISE "Seiten zusammenstellen" python3 quelle/tools/oeffentlich/erzeugen.py --bau --stl
           echo "Alles gebaut und geprüft, nichts veröffentlicht."
+      # Vor der Firmware: Die Mini-Basis holt genau diese Datei im Browser von main
+      - name: Tafflyns Welt für TafflynOS Mini bereitlegen
+        if: ${{ !inputs.probe }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python3 -I .github/skripte/welt.py
       - name: Release anlegen
         if: ${{ !inputs.probe }}
         id: release

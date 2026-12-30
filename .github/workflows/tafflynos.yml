@@ -161,7 +161,11 @@ jobs:
             echo "$VERSION" > tafflynos-kanal2.txt
             # Ältere als 0.5.0 lesen kanal.txt und nehmen keinen Kernel über 2 MB an: Sie gehen immer zuerst auf 0.5.0
             echo "0.5.0" > tafflynos-kanal.txt
-            git add tafflynos-kanal.txt tafflynos-kanal2.txt
+            # Changelog für die Update-Seiten, aus tafflynos-neu.md. Fehlt etwas, bleibt nur der Text dort alt
+            if [ -f quelle/tools/oeffentlich/changelog_liste.py ]; then
+              python3 -I quelle/tools/oeffentlich/changelog_liste.py "$PWD" --tafflynos "$VERSION" || echo "::warning::aenderungen.json ist nicht ergänzt"
+            fi
+            git add tafflynos-kanal.txt tafflynos-kanal2.txt aenderungen.json
             if git diff --cached --quiet; then exit 0; fi
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "TafflynOS $VERSION"
             if git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main; then exit 0; fi

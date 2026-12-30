@@ -170,7 +170,11 @@ jobs:
         run: |
           git fetch -q origin main && git checkout -q -B main FETCH_HEAD
           $LEISE "Seiten zusammenstellen" python3 quelle/tools/oeffentlich/erzeugen.py --bau --stl --nach "$PWD"
-          git add README.md LICENSE THIRD_PARTY.md lizenzen docs druck
+          # Changelog für die Update-Seiten von TafflynOS, Mini und App. Fehlt etwas, bleibt nur der Text dort alt
+          if [ -f quelle/tools/oeffentlich/changelog_liste.py ]; then
+            python3 -I quelle/tools/oeffentlich/changelog_liste.py "$PWD" --tafflyns "${TAG#v}" || echo "::warning::aenderungen.json ist nicht ergänzt"
+          fi
+          git add README.md LICENSE THIRD_PARTY.md lizenzen docs druck aenderungen.json
           if git diff --cached --quiet; then echo "Schon aktuell"; exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Handbuch zu Tafflyns $TAG"
           git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main

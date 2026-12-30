@@ -1389,6 +1389,10 @@ Ab 1.24.0 sind Farben, Zeichen, Knöpfe und das Menü am Handy dieselben wie in 
 - **Himmel, Zeitung und Flugzeuge** haben ihre eigenen Seiten im Menü. Bis 1.25.0 standen sie in Kürze auch hier. Amtliche Warnungen findest du unter **Zeitung**.
 - **Die schmale Leiste am unteren Rand** gibt es auf jeder Seite. Links stehen vier Werte der Basis in kleinen Displays: Prozessor, Temperatur, freier Speicher und Funkpakete. Ihre Kurven laufen live mit und zeigen die letzte Minute, rund drei Sekunden versetzt. Steht dort **–**, antwortet die Basis gerade nicht. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
+**Benachrichtigungen in der Kopfzeile (ab 1.38.0):** Neben dem Schriftzug erscheinen kleine Zeichen, wenn eine Warnung, eine Anfrage, neue Post oder ein Update da ist. Sonst ist dort nichts. Sie funktionieren [wie in TafflynOS](#benachrichtigungen-in-der-kopfzeile).
+
+![Kopfzeile von TafflynOS Mini mit offenem Hinweis auf ein Update](bilder/webinterface/mini-benachrichtigungen.png)
+
 Die Aufteilung gibt es ab Version 1.17.0. **Ab 1.25.1 ordnen sich die Kästen selbst:** Sie richten sich danach, wie groß dein Fenster ist und wie viele Tafflyns da sind. Ein oder zwei Tafflyns bekommen große Displays, bei vielen rücken sie enger zusammen. Reicht der Platz nicht, scrollst du nach unten. Auch auf anderen Seiten wie **Post** verteilen sich die Kästen auf die ganze Breite.
 
 <img src="bilder/webinterface/start-handy.png" width="260" alt="Startseite am Handy"> <img src="bilder/webinterface/start-hell.png" width="560" alt="Startseite in hellen Farben">
@@ -2745,6 +2749,23 @@ War das Board bisher selbst eine Basis, lade vorher im Webinterface unter **Sich
 **Licht aus sieht man auch auf der Basis:** Ist bei einem Tafflyn das Licht aus, wird sein rundes Display auf der Startseite genauso dunkel wie am Gerät. Unter **Pflegen** steht **Licht an** oder **Licht aus**, je nachdem, was ein Tipp tut. Das geht mit TafflynOS ab 0.5.30. Hat dein Tafflyn noch eine Version vor 1.12.0, stimmt die Anzeige nur, solange du sein Display groß geöffnet hast.
 
 ![Juno schläft, das Licht ist aus: Das Display auf der Startseite ist dunkel](bilder/tafflynos/licht-aus.png)
+
+### Benachrichtigungen in der Kopfzeile
+
+![Kopfzeile von TafflynOS mit vier Zeichen, daneben offen: Akku von Juno ist fast leer](bilder/tafflynos/benachrichtigungen.png)
+
+Liegt etwas an, stehen ab TafflynOS 0.5.79 neben dem Schriftzug kleine Zeichen. Liegt nichts an, ist dort auch nichts.
+
+| Zeichen | Bedeutung |
+|---|---|
+| **Dreieck** | Wetterwarnung, leerer Akku oder die Funkbrücke ist weg |
+| **Glocke** | Jemand möchte dich kennenlernen, mitmachen oder umziehen |
+| **Brief** | neue Post |
+| **Pfeil nach unten** | Ein Update liegt bereit |
+
+Fahr mit der Maus auf ein Zeichen, dann siehst du, wie viele es sind und worum es geht. Ein Klick bringt dich hin. Am Handy tippst du das Zeichen an und dann die Zeile.
+
+Die Zeichen verschwinden von selbst, sobald es erledigt ist: der Brief gelesen, die Anfrage beantwortet, das Tafflyn am Ladekabel. Ein Gerät, das gerade nicht in Reichweite ist, meldet kein Update.
 
 ### Alle Einstellungen in einer Liste
 

@@ -2318,6 +2318,8 @@ Schritte, Puls und Training brauchen **Android 14** und kommen aus **Health Conn
 
 Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte) lebt ein eigenes Tafflyn. Du brütest dort ein Ei aus, fütterst, spielst und pflegst. Es läuft immer in echter Zeit. Ab Tafflyns 1.27.0 zieht auch ein Tafflyn aus der Handy-App aufs Badge und wieder zurück, samt allem, was es dort erlebt hat.
 
+**Mehrere Badges:** Ab Badge-Firmware 4.2 hat jedes seinen eigenen Bluetooth-Namen, zum Beispiel „Tafflyn-3FC6“. So siehst du beim Suchen und Aufspielen, welches du vor dir hast. Aktualisiere zuerst die Handy-App, dann das Badge.
+
 **Reise aufs Badge:** In der App **Einstellungen → Uhr & Badges → Badge verbinden**, am Badge im Menü den **Koffer** öffnen. Beim ersten Mal zeigen beide dieselbe Zahl: in der App bestätigen, am Badge mit der unteren Taste. Dann aussuchen, wer mitdarf. Zurück geht es mit **nach Hause holen**. Ein Tafflyn wohnt immer nur an einem Ort. Geht das Badge verloren, kommt es aus dem gepackten Koffer auf dem Handy zurück, so wie am Tag der Abreise.
 
 ![Zahl vergleichen, aussuchen, unterwegs](bilder/kapsel/badge-koffer-1.png)
@@ -2358,6 +2360,11 @@ Ab Firmware 4.1 ist der Ring schmaler und liegt ganz außen an der Kante, die Ze
 | Raten | In welcher Hand steckt das Leckerli? |
 
 Mit den Tasten geht jedes Spiel auch: Taste 1 wählt weiter, Taste 2 nimmt. Jedes Spiel macht gute Laune und ein bisschen müde.
+
+**Treffen (ab Firmware 4.2):** Liegen zwei wache Badges nebeneinander, steht oben zum Beispiel „Lumi ist da“, und im Menü erscheint **Treffen**. Dort schickst du dein Tafflyn zu Besuch oder startest ein Ballspiel, bei dem der Ball von einem Badge aufs andere fliegt. Das andere Badge wird vorher gefragt. Dein Tafflyn bleibt dabei immer auf deinem Badge gespeichert. Mit echten Badges ist das noch nicht geprüft.
+
+![Lumi ist da, Menü, Treffen, Anfrage](bilder/kapsel/badge-treffen-1.png)
+![Besuch, unterwegs, Ballspiel](bilder/kapsel/badge-treffen-2.png)
 
 ![Spiele auf dem Badge](bilder/kapsel/badge-spiele.png)
 

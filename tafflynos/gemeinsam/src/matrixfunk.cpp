@@ -40,6 +40,23 @@ bool UhrEinstellung::lies(const uint8_t* p) {
   return true;
 }
 
+void UhrMehr::packe(uint8_t* p) const {
+  for (int i = 0; i < 3; ++i) p[i] = static_cast<uint8_t>(wechsel >> 8 * i), p[3 + i] = static_cast<uint8_t>(spass >> 8 * i);
+  p[6] = static_cast<uint8_t>(oft | wetter << 2 | (wetterUhr ? 16 : 0) | (stunde ? 32 : 0) | (morgen ? 64 : 0));
+  p[7] = static_cast<uint8_t>(zeit | sekunden << 2 | tempo << 4 | warnung << 6);
+  p[8] = static_cast<uint8_t>(laeufe | warnAlle << 3 | laufschrift << 5), p[9] = static_cast<uint8_t>(nachtHell | anderes << 4 | (warnNachts ? 64 : 0));
+}
+bool UhrMehr::lies(const uint8_t* p) {
+  UhrMehr x;
+  x.wechsel = u32(p) & kAlle, x.spass = u32(p + 2) >> 8;
+  x.oft = p[6] & 3, x.wetter = p[6] >> 2 & 3, x.wetterUhr = p[6] & 16, x.stunde = p[6] & 32, x.morgen = p[6] & 64;
+  x.zeit = p[7] & 3, x.sekunden = p[7] >> 2 & 3, x.tempo = p[7] >> 4 & 3, x.warnung = p[7] >> 6;
+  x.laeufe = p[8] & 7, x.warnAlle = p[8] >> 3 & 3, x.laufschrift = p[8] >> 5 & 3, x.nachtHell = p[9] & 15, x.anderes = p[9] >> 4 & 3, x.warnNachts = p[9] & 64;
+  if (!x.gueltig()) return false;
+  *this = x;
+  return true;
+}
+
 void Gruppenschluessel::setze(const char* passwort) {
   memcpy(s_, "DIY-ALF/", 8);
   const size_t n = strnlen(passwort, sizeof s_ - 8);
@@ -75,13 +92,16 @@ size_t baue(uint8_t* ziel, const UhrStand& s, uint16_t nr, const Gruppenschluess
   p[13] = static_cast<uint8_t>(f);
   memcpy(p + 14, s.fw, f);
   w16(p + 14 + f, s.frei), w32(p + 16 + f, s.laufzeit);
-  return fertig(ziel, kMatrixStand, s.uhr, s.basis, nr, 20 + f, g);
+  if (s.e.neu) s.e.mehr.packe(p + 20 + f);
+  return fertig(ziel, kMatrixStand, s.uhr, s.basis, nr, 20 + f + (s.e.neu ? UhrMehr::kBytes : 0), g);
 }
 size_t baue(uint8_t* ziel, const UhrSetze& s, uint16_t nr, const Gruppenschluessel& g) {
   uint8_t* p = ziel + kPaketKopf;
   w32(p, s.frage), s.e.packe(p + 4);
   p[9] = s.blinken;
-  return fertig(ziel, kMatrixSetze, s.basis, s.uhr, nr, 10, g);
+  p[10] = s.zeig;
+  if (s.e.neu) s.e.mehr.packe(p + 11);
+  return fertig(ziel, kMatrixSetze, s.basis, s.uhr, nr, s.e.neu ? 11 + UhrMehr::kBytes : 11, g);
 }
 bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrStand& s) {
   if (!meins(d, n, kMatrixStand) || !g.echt(d, n)) return false;
@@ -93,6 +113,7 @@ bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrStand& s) {
   x.basis = u32(p), x.frage = u32(p + 4);
   for (size_t i = 0; i < p[13]; ++i) x.fw[i] = p[14 + i] >= 0x20 && p[14 + i] < 0x7F ? static_cast<char>(p[14 + i]) : '?';
   if (l >= 20u + p[13]) x.frei = u16(p + 14 + p[13]), x.laufzeit = u32(p + 16 + p[13]);
+  if (l >= 20u + p[13] + UhrMehr::kBytes) x.e.neu = x.e.mehr.lies(p + 20 + p[13]);
   s = x;
   return true;
 }
@@ -102,8 +123,66 @@ bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrSetze& s) {
   UhrSetze x;
   if (!x.e.lies(p + 4)) return false;
   x.basis = u32(d + 8), x.uhr = u32(d + 20), x.frage = u32(p), x.blinken = p[9] & 1;
+  if (d[24] >= 11) x.zeig = p[10];
+  if (d[24] >= 11 + UhrMehr::kBytes) x.e.neu = x.e.mehr.lies(p + 11);
   s = x;
   return true;
+}
+
+// ---------------------------------------------------------------- Warnungen
+
+void UhrWarnung::setze(const char* t) {
+  if (!strncmp(t, "Amtliche ", 9)) t += 9;
+  size_t n = strnlen(t, kText + 1);
+  if (n > kText) {
+    n = kText;
+    while (n && t[n] != ' ') --n;
+    if (!n) for (n = kText; n && (t[n] & 0xC0) == 0x80;) --n;
+  }
+  memcpy(text, t, n);
+  text[n] = 0;
+}
+bool UhrWarnung::operator==(const UhrWarnung& a) const { return stufe == a.stufe && ab == a.ab && bis == a.bis && !strcmp(text, a.text); }
+
+size_t baue(uint8_t* ziel, const UhrWarnungen& w, uint16_t nr, const Gruppenschluessel& g) {
+  uint8_t* p = ziel + kPaketKopf;
+  const size_t n = w.n < UhrWarnungen::kMax ? w.n : UhrWarnungen::kMax, platz = kMatrixTeilPaket - kPaketKopf - kPaketMac - 5;
+  w32(p, w.stand), p[4] = static_cast<uint8_t>(n);
+  p += 5;
+  for (size_t i = 0; i < n; ++i) {
+    const UhrWarnung& x = w.w[i];
+    size_t l = strnlen(x.text, UhrWarnung::kText);
+    if (const size_t darf = platz / n - 10; l > darf) for (l = darf; l && x.text[l] != ' ';) --l;
+    p[0] = x.stufe, w32(p + 1, x.ab), w32(p + 5, x.bis), p[9] = static_cast<uint8_t>(l);
+    memcpy(p + 10, x.text, l);
+    p += 10 + l;
+  }
+  return fertig(ziel, kMatrixWarnung, w.basis, 0, nr, static_cast<size_t>(p - ziel) - kPaketKopf, g);
+}
+bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrWarnungen& w) {
+  if (!meins(d, n, kMatrixWarnung) || !g.echt(d, n) || d[24] < 5) return false;
+  const uint8_t *p = d + kPaketKopf, *ende = p + d[24];
+  UhrWarnungen x;
+  x.basis = u32(d + 8), x.stand = u32(p), x.n = p[4];
+  if (x.n > UhrWarnungen::kMax) return false;
+  p += 5;
+  for (size_t i = 0; i < x.n; ++i) {
+    if (ende - p < 10 || p[9] > UhrWarnung::kText || ende - p < 10 + p[9]) return false;
+    x.w[i].stufe = p[0], x.w[i].ab = u32(p + 1), x.w[i].bis = u32(p + 5);
+    memcpy(x.w[i].text, p + 10, p[9]);
+    x.w[i].text[p[9]] = 0;
+    p += 10 + p[9];
+  }
+  w = x;
+  return true;
+}
+void MatrixUhren::warnungen(const UhrWarnung* w, size_t n, uint32_t jetzt) {
+  if (!jetzt) return;
+  if (n > UhrWarnungen::kMax) n = UhrWarnungen::kMax;
+  bool gleich = warn_.stand && n == warn_.n;
+  for (size_t i = 0; gleich && i < n; ++i) gleich = w[i] == warn_.w[i];
+  if (!gleich) { for (size_t i = 0; i < n; ++i) warn_.w[i] = w[i]; warn_.n = n, warnNeu_ = true; }
+  warn_.stand = jetzt, warnFrisch_ = true;
 }
 
 size_t baue(uint8_t* ziel, const UhrAngebot& a, uint16_t nr, const Gruppenschluessel& g) {
@@ -279,13 +358,13 @@ bool MatrixUhren::paket(const uint8_t* d, size_t n, uint32_t ms) {
   }
   anders |= !u->da(ms);
   if (uhrVersion(s.fw) < neue() && prozent(*u, ms) < 0) u->bietet = 1;
-  if (u->gesendet && s.frage != u->frage) u->blinken = false;  // angekommen
+  if (u->gesendet && s.frage != u->frage) u->blinken = false, u->zeig = 0;  // angekommen
   u->gehoert = true, u->ms = ms, u->frage = s.frage, u->frei = s.frei, u->laufzeit = s.laufzeit;
   if (strcmp(u->fw, s.fw)) memcpy(u->fw, s.fw, sizeof u->fw), anders = merken = true;
-  if (!(u->ist == s.e)) u->ist = s.e, anders = merken = true;
+  if (!(u->ist == s.e) || u->ist.neu != s.e.neu) u->ist = s.e, anders = merken = true;
   if (!u->offen) u->soll = s.e;             // an der Uhr selbst geändert
   else if (u->soll == s.e) u->offen = false, anders = merken = true;
-  if (!u->offen && !u->blinken) u->versuche = 0, u->gesendet = 0;
+  if (!u->offen && !u->blinken && !u->zeig) u->versuche = 0, u->gesendet = 0;
   if (anders) ++fassung_;
   sichern_ |= merken;
   return true;
@@ -294,6 +373,8 @@ bool MatrixUhren::paket(const uint8_t* d, size_t n, uint32_t ms) {
 size_t MatrixUhren::tick(uint32_t ms, uint8_t* ziel) {
   for (size_t i = 0; i < n_; ++i) {
     Uhr& u = u_[i];
+    // Sonst gälte eine ausgesteckte Uhr nach 49 Tagen kurz wieder als da: Die Millisekunden laufen über
+    if (constexpr int32_t kLange = 20 * 86400000; u.gehoert && static_cast<int32_t>(ms - u.ms) > kLange) u.ms = ms - kLange;
     if (u.holtMs && prozent(u, ms) < 0) u.holtMs = 0, u.fehlt = u.doppelt = 0, ++fassung_;
     if (u.bietet) {
       u.bietet = 0;
@@ -303,14 +384,21 @@ size_t MatrixUhren::tick(uint32_t ms, uint8_t* ziel) {
         return baue(ziel, a, ++nr_, schluessel);
       }
     }
-    if (!(u.offen || u.blinken) || !u.da(ms)) continue;
+    if (!(u.offen || u.blinken || u.zeig) || !u.da(ms)) continue;
     if (u.gesendet && ms - u.gesendet < (u.versuche < 10 ? kNochmal : kSelten)) continue;
-    if (u.versuche >= 10) u.blinken = false;  // wer jetzt noch blinkt, sucht keiner mehr
-    if (!u.offen && !u.blinken) continue;
+    if (u.versuche >= 10) u.blinken = false, u.zeig = 0;  // wer jetzt noch blinkt, sucht keiner mehr
+    if (!u.offen && !u.blinken && !u.zeig) continue;
     u.gesendet = ms ? ms : 1, ++u.versuche;
     UhrSetze s;
-    s.basis = ich_, s.uhr = u.id, s.frage = u.frage, s.e = u.soll, s.blinken = u.blinken;
+    s.basis = ich_, s.uhr = u.id, s.frage = u.frage, s.e = u.soll, s.blinken = u.blinken, s.zeig = u.zeig;
     return baue(ziel, s, ++nr_, schluessel);
+  }
+  if (warnFrisch_ && ich_ && (warnNeu_ || ms - warnMs_ >= kWarnAlle)) {
+    bool eine = false;
+    for (size_t i = 0; i < n_; ++i) eine |= u_[i].ist.neu && u_[i].da(ms);
+    if (!eine) return 0;
+    warnNeu_ = warnFrisch_ = false, warnMs_ = ms, warn_.basis = ich_;
+    return baue(ziel, warn_, ++nr_, schluessel);
   }
   return 0;
 }
@@ -351,7 +439,7 @@ size_t MatrixUhren::teil(uint8_t* ziel, Lies lies, void* wer, uint32_t ms) {
 bool MatrixUhren::setze(uint32_t id, const UhrEinstellung& e) {
   Uhr* u = such(id);
   if (!u || !e.gueltig()) return false;
-  if (u->soll == e) return true;
+  if (u->soll == e && u->soll.neu == e.neu) return true;
   u->soll = e, u->offen = !(u->ist == e), u->versuche = 0, u->gesendet = 0;
   ++fassung_, sichern_ = true;
   return true;
@@ -360,6 +448,12 @@ bool MatrixUhren::finde(uint32_t id, uint32_t ms) {
   Uhr* u = such(id);
   if (!u || !u->da(ms)) return false;
   u->blinken = true, u->versuche = 0, u->gesendet = 0;
+  return true;
+}
+bool MatrixUhren::zeige(uint32_t id, uint8_t was, uint32_t ms) {
+  Uhr* u = such(id);
+  if (!u || !was || !u->da(ms) || !u->ist.neu) return false;
+  u->zeig = was, u->versuche = 0, u->gesendet = 0;
   return true;
 }
 bool MatrixUhren::entferne(uint32_t id) {
@@ -375,15 +469,29 @@ size_t MatrixUhren::packe(uint8_t* ziel) const {
   for (size_t i = 0; i < n_; ++i) {
     const Uhr& u = u_[i];
     w32(p, u.id), memcpy(p + 4, u.fw, kFw), u.ist.packe(p + 20), u.soll.packe(p + 25), p[30] = u.offen;
-    p += kBytes / kMax;
+    p += kSatz;
+  }
+  // Ältere Fassungen überspringen Sätze mit der Kennung 0. Nach einem Schritt zurück bleibt so alles andere erhalten
+  for (size_t i = 0; i < n_; ++i) {
+    const Uhr& u = u_[i];
+    if (!u.ist.neu && !u.soll.neu) continue;
+    memset(p, 0, kSatz);
+    w32(p + 4, u.id), p[8] = static_cast<uint8_t>(u.ist.neu | u.soll.neu << 1), u.ist.mehr.packe(p + 9), u.soll.mehr.packe(p + 9 + UhrMehr::kBytes);
+    p += kSatz;
   }
   return static_cast<size_t>(p - ziel);
 }
 void MatrixUhren::lade(const uint8_t* p, size_t n) {
   n_ = 0;
-  for (; n >= kBytes / kMax && n_ < kMax; p += kBytes / kMax, n -= kBytes / kMax) {
+  for (; n >= kSatz; p += kSatz, n -= kSatz) {
     Uhr u;
     u.id = u32(p);
+    if (Uhr* v = u.id ? nullptr : such(u32(p + 4))) {
+      v->ist.neu = v->ist.mehr.lies(p + 9) && p[8] & 1;
+      v->soll.neu = v->soll.mehr.lies(p + 9 + UhrMehr::kBytes) && p[8] & 2;
+      continue;
+    }
+    if (n_ == kMax) continue;
     if (!u.id || such(u.id) || !u.ist.lies(p + 20) || !u.soll.lies(p + 25)) continue;
     memcpy(u.fw, p + 4, kFw);
     u.fw[kFw - 1] = 0;

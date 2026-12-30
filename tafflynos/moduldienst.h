@@ -7,6 +7,7 @@
 #include "module/radio.h"
 #include "module/tresor.h"
 #include "module/umgebung.h"
+#include "module/warnung.h"
 #include "module/zeitung.h"
 
 typedef boolean TFeld (const char *pForm, const char *pName, char *pZiel, unsigned nMax);
@@ -48,6 +49,7 @@ public:
 	const Galaxie &DieGalaxie (void) const { return m_Galaxie; }
 	unsigned FlugJson (char *pZiel, unsigned nMax);				// merkt sich, dass jemand hinsieht: Nur dann wird geholt
 	const Umgebung &DieUmgebung (void) const { return m_Umgebung; }		// Märkte und Feste rund um den Ort
+	int Warnungsliste (tafflyn::UhrWarnung *pZiel, int nMax) const;		// für die LED-Matrix-Uhr. -1 = unbekannt
 	unsigned Himmel (u8 *pZiel) const;					// für die Tafflyns, tafflyn::Himmel::packe. 0 = nichts da
 
 private:
@@ -73,6 +75,7 @@ private:
 	Http m_HttpNetz, m_HttpHeim;
 	char *m_pNetzPuffer, *m_pHeimPuffer;
 	Wetter m_Wetter;
+	Warnungen m_Warnungen;
 	Radio m_Radio;
 	boolean m_bWetterNeu;
 	Zeitung m_Zeitung;

@@ -19,7 +19,9 @@ long random(long bis) { uint32_t v; plattform::zufall(reinterpret_cast<uint8_t*>
 long random(long von, long bis) { return bis > von ? von + random(bis - von) : von; }
 void randomSeed(unsigned long) {}
 char* ltoa(long v, char* z, int b) { snprintf(z, 24, b == 16 ? "%lx" : "%ld", v); return z; }
+#ifndef __NEWLIB__
 char* itoa(int v, char* z, int b) { return ltoa(v, z, b); }
+#endif
 
 void LocationProvider::sendSentence(const char*) {}  // kein GPS
 
@@ -78,7 +80,7 @@ static Uhr s_uhr;
 static Zufall s_zufall;
 static ArduinoMillis s_ms;
 TafflynBoard board;
-ModemFunk radio_driver;
+Funktreiber radio_driver;
 SensorManager sensors;
 mesh::RTCClock& rtc_clock = s_uhr;
 float TafflynBoard::getMCUTemperature() { return plattform::grad(); }
@@ -98,6 +100,11 @@ struct Gehoert { uint32_t wann; uint8_t d[255], n, art, inhalt, hash[MAX_HASH_SI
 struct Strecke { uint8_t a[4], b[4], ga, gb; uint32_t wann; uint16_t mal; bool mqtt; int16_t rssi; int8_t snr; uint8_t fehl; };
 static_assert(sizeof(Strecke) == 24, "sonst vergisst ein Update alle Stationen");
 constexpr uint8_t kFehl = 6;
+#ifdef ESP_PLATFORM
+constexpr uint32_t kSichern = 3600;  // Sekunden. Der eingebaute Flash verschleißt, eine Speicherkarte weniger
+#else
+constexpr uint32_t kSichern = 300;
+#endif
 struct Stunde { uint16_t rein, raus, hin, her, promille; int8_t rauschen; };
 struct Verlauf { uint16_t stunde[24]; int16_t rssi[24]; int8_t snr[24]; uint8_t n; };  // n: so oft gemessen, höchstens 24
 constexpr int kStrecken = 500;
@@ -514,7 +521,7 @@ class Tafflynmesh : public MyMesh {
       sk[s++] = sk[i];
     }
     const int weg = nbN - n;
-    if (weg || s != skN) anders = true, gesichert = sekunden() - 300;  // gleich sichern
+    if (weg || s != skN) anders = true, gesichert = sekunden() - kSichern;  // gleich sichern
     nbN = n, skN = s;
     return weg;
   }
@@ -529,7 +536,7 @@ class Tafflynmesh : public MyMesh {
   static constexpr size_t kMaxDatei = sizeof(Kopf) + kNachbarn * (sizeof(Nachbar) + sizeof(Verlauf)) + kStrecken * sizeof(Strecke) + 4 + kNachbarn * sizeof(Weg);
   void merke() {
     const uint32_t jetzt = plattform::uhrzeit();
-    if (!anders || !jetzt || alter(gesichert) < 300) return;
+    if (!anders || !jetzt || alter(gesichert) < kSichern) return;
     gesichert = sekunden();
     uint8_t* const d = new uint8_t[kMaxDatei];
     if (!d) return;
@@ -709,7 +716,7 @@ bool sende(const uint8_t* d, int n) {
 Funkwerte funkwerte() {
   if (!s_m) return {};
   const NodePrefs& p = *s_m->getNodePrefs();
-  return {radio_driver.bereit(), static_cast<uint32_t>(lroundf(p.freq * 1000) * 1000), static_cast<uint32_t>(lroundf(p.bw * 1000)), p.sf, p.cr};
+  return {radio_driver.bereit(), static_cast<uint32_t>(lroundf(p.freq * 1000) * 1000), static_cast<uint32_t>(lroundf(p.bw * 1000)), p.sf, p.cr, p.tx_power_dbm, !p.disable_fwd};
 }
 bool suche() { return s_m && s_m->suche(); }
 const char* ping(const char* kennung, int weg, int mal) {
@@ -760,7 +767,7 @@ const char* name() { return s_m ? s_m->getNodeName() : ""; }
 void drehe(uint8_t v) { radio_driver.drehe(v & 3); }
 size_t schirm(uint8_t* z, size_t max) {
   radio_driver.holeSchirm();
-  const ModemFunk::Schirm& s = radio_driver.schirm();
+  const Funktreiber::Schirm& s = radio_driver.schirm();
   const size_t n = s.n;
   if (!s.mal || !radio_driver.bereit() || n + 5 > max) return 0;
   z[0] = static_cast<uint8_t>(s.w), z[1] = static_cast<uint8_t>(s.w >> 8), z[2] = static_cast<uint8_t>(s.h), z[3] = static_cast<uint8_t>(s.h >> 8), z[4] = s.art;
@@ -805,7 +812,7 @@ size_t statistik(char* ziel, size_t max) {
   return t.gut ? t.n : 0;
 }
 
-size_t json(char* ziel, size_t max) {
+size_t json(char* ziel, size_t max, int hoechstens) {
   Text t{ziel, max};
   if (!s_m) return 0;
   const NodePrefs& p = *s_m->getNodePrefs();
@@ -816,14 +823,21 @@ size_t json(char* ziel, size_t max) {
   t.f(",\"anzeige\":%s", radio_driver.kannAnzeige() ? "true" : "false");
   t.f(",\"meshcore\":\"%s\",\"id\":\"%s\",\"name\":", s_m->getFirmwareVer(), id);
   t.wort(s_m->getNodeName());
-  t.f(",\"khz\":%ld,\"bandbreite\":%ld,\"sf\":%u,\"cr\":%u,\"dbm\":%d,\"weitergeben\":%s,\"heute\":%lu,\"promille\":%lu,\"rauschen\":%d,\"empfangen\":%lu,\"gesendet\":%lu,\"akku\":%u,\"grad\":%d,\"seit\":%lu,\"suche\":%ld,\"antworten\":%u,\"nachbarn\":[",
+  t.f(",\"khz\":%ld,\"bandbreite\":%ld,\"sf\":%u,\"cr\":%u,\"dbm\":%d,\"weitergeben\":%s,\"heute\":%lu,\"promille\":%lu,\"rauschen\":%d,\"empfangen\":%lu,\"gesendet\":%lu,\"akku\":%u,\"grad\":%d,\"seit\":%lu,\"suche\":%ld,\"antworten\":%u,\"stationen\":%d,\"nachbarn\":[",
       lroundf(p.freq * 1000), lroundf(p.bw * 1000), p.sf, p.cr, p.tx_power_dbm, p.disable_fwd ? "false" : "true", static_cast<unsigned long>(s_m->heute), static_cast<unsigned long>(s_m->promille()),
       radio_driver.getNoiseFloor(), static_cast<unsigned long>(radio_driver.getPacketsRecv()), static_cast<unsigned long>(radio_driver.getPacketsSent()), radio_driver.akkuMv(), static_cast<int>(plattform::grad()), static_cast<unsigned long>(s_m->sekunden()),
-      s_m->sucheMarke ? static_cast<long>(s_m->alter(s_m->sucheAb)) : -1L, s_m->antworten);
+      s_m->sucheMarke ? static_cast<long>(s_m->alter(s_m->sucheAb)) : -1L, s_m->antworten, s_m->nbN);
+  bool komma = false;
   for (int i = 0; i < s_m->nbN; ++i) {
     const Nachbar& q = s_m->nb[i];
+    if (s_m->nbN > hoechstens) {
+      int juenger = 0;
+      for (int k = 0; k < s_m->nbN; ++k) { const uint32_t a = s_m->alter(s_m->nb[k].gehoert), b = s_m->alter(q.gehoert); juenger += a < b || (a == b && k < i); }
+      if (juenger >= hoechstens) continue;
+    }
     mesh::Utils::toHex(id, q.id, 6);
-    t.f("%s{\"id\":\"%s\",\"name\":", i ? "," : "", id);
+    t.f("%s{\"id\":\"%s\",\"name\":", komma ? "," : "", id);
+    komma = true;
     t.wort(q.name);
     t.f(",\"art\":%u,\"stationen\":%u,\"rssi\":%d,\"snr\":%d,\"mqtt\":%s,\"her\":%lu", q.art, q.stationen, q.rssi, q.snr, q.mqtt ? "true" : "false", static_cast<unsigned long>(s_m->sekunden() - q.gehoert));
     if (q.mal) t.f(",\"mal\":%lu", static_cast<unsigned long>(q.mal));
@@ -836,17 +850,21 @@ size_t json(char* ziel, size_t max) {
   }
   // Direkt gehört, aber noch namenlos: Sie stehen als Letzte im Weg eines Pakets
   t.f("],\"fremde\":[");
-  bool komma = false;
-  for (int i = 0; i < s_m->skN; ++i) {
+  komma = false;
+  for (int i = 0, noch = hoechstens; i < s_m->skN && noch > 0; ++i) {
     const Strecke& q = s_m->sk[i];
     if (q.gb || !q.ga || q.ga > 3 || q.mqtt || !q.rssi || s_m->werIst(q.a, q.ga) >= 0) continue;
     mesh::Utils::toHex(id, q.a, q.ga);
     t.f("%s{\"id\":\"%s\",\"her\":%lu,\"mal\":%u,\"rssi\":%d,\"snr\":%d}", komma ? "," : "", id, static_cast<unsigned long>(s_m->alter(q.wann)), q.mal, q.rssi, q.snr);
-    komma = true;
+    komma = true, --noch;
   }
+#ifdef TAFFLYN_LORAFUNK  // TafflynOS Mini zeigt es nirgends, also verlässt es das Gerät auch nicht
+  t.f("],\"verkehr\":[");
+#else
   t.f("],\"passwort\":");
   t.wort(p.password);
   t.f(",\"verkehr\":[");
+#endif
   const uint32_t n = s_m->zlNr < kZeilen ? s_m->zlNr : kZeilen;
   for (uint32_t i = 0; i < n; ++i) {
     const Zeile& z = s_m->zl[(s_m->zlNr - 1 - i) % kZeilen];
@@ -867,10 +885,18 @@ Station station(int i) {
   memcpy(z.id, q.id, 6), snprintf(z.name, sizeof z.name, "%s", q.name);
   z.art = q.art, z.stationen = q.stationen, z.nah = q.nah && s_m->alter(q.nahAb) < 86400, z.mqtt = q.mqtt, z.ort = q.ort && (q.lat || q.lon);
   if (q.lat > 90000000 || q.lat < -90000000 || q.lon > 180000000 || q.lon < -180000000) z.ort = false;
-  z.rssi = q.nahRssi, z.snr = q.nahSnr, z.lat = q.lat, z.lon = q.lon, z.her = s_m->alter(q.gehoert);
+  z.rssi = q.nahRssi, z.snr = q.nahSnr, z.lat = q.lat, z.lon = q.lon, z.her = s_m->alter(q.gehoert), z.nahHer = q.nah ? s_m->alter(q.nahAb) : 0;
   return z;
 }
-Ich ich() { return s_m ? Ich{s_m->frisch(), s_m->promille(), radio_driver.akkuMv() < 65535 ? radio_driver.akkuMv() : 0u} : Ich{}; }
+int wege() { return s_m ? s_m->skN : 0; }
+Weg2 weg(int i) {
+  const Strecke& q = s_m->sk[i];
+  Weg2 z = {};
+  mesh::Utils::toHex(z.a, q.a, q.ga), mesh::Utils::toHex(z.b, q.b, q.gb);
+  z.rssi = q.rssi, z.snr = q.snr, z.mal = q.mal, z.her = s_m->alter(q.wann), z.mqtt = q.mqtt;
+  return z;
+}
+Ich ich() { return s_m ? Ich{s_m->frisch(), s_m->promille(), radio_driver.akkuMv() < 65535 ? radio_driver.akkuMv() : 0u, s_m->heute} : Ich{}; }
 Tag tag(uint32_t unix) { const DateTime d(unix); return {static_cast<unsigned>(d.day()), static_cast<unsigned>(d.hour()), static_cast<unsigned>(d.minute())}; }
 uint32_t sendedauer(int n) { return radio_driver.getEstAirtimeFor(n); }
 uint32_t pakete() { return s_m ? s_m->ghNr : 0; }

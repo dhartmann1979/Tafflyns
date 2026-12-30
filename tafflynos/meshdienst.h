@@ -82,6 +82,7 @@ public:
 	const char *FunklandSetzen (const char *pOwner, const char *pMail, unsigned nTage);	// "" = gut. Ohne Besitzer: leer. 0 Tage: stille Stationen bleiben
 	boolean AprsSetzen (Aprs::Wahl w);			// Leeres Passcode-Feld „*“: der alte bleibt
 	boolean OrtSetzen (boolean bDa, int nLat, int nLon, boolean bZeigen);	// Millionstel Grad. bZeigen: grob im eigenen Hallo
+	boolean Ort (int *pLat, int *pLon) const { return m_Aprs.ort ? *pLat = m_Aprs.lat, *pLon = m_Aprs.lon, TRUE : FALSE; }	// nur fürs Heimnetz
 	const Aprs *AprsStand (void) const { return m_pAprs ? &m_pAprs->Stand () : 0; }
 	boolean Fertig (modul::TModul m) const { if (m == modul::Aprs) return m_Aprs.ruf[0] != 0; boolean b = FALSE; for (const auto &w : m_Wahl) b |= w.ziel.host[0] != 0; return m == modul::Mesh ? m_IP[0] != 0 : m == modul::Luecke ? m_Modul.ziel.host[0] != 0 : b; }
 	void Json (CString *pZiel);	// Einstellungen und gefundene Modems

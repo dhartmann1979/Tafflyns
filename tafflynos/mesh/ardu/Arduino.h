@@ -21,7 +21,9 @@ long random(long bis);
 long random(long von, long bis);
 void randomSeed(unsigned long);
 char* ltoa(long v, char* z, int basis);
+#ifndef __NEWLIB__  // dort gibt es das schon
 char* itoa(int v, char* z, int basis);
+#endif
 template <class A, class B, class C> inline A constrain(A v, B a, C b) { return v < a ? static_cast<A>(a) : v > b ? static_cast<A>(b) : v; }
 #ifndef TAFFLYN_STD_MINMAX
 template <class A, class B> constexpr auto min(A a, B b) -> decltype(a < b ? a : b) { return a < b ? a : b; }

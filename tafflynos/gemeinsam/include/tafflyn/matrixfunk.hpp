@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 #include "tafflyn/crypto.hpp"
+#include "tafflyn/uhrwarnung.hpp"
 
 namespace tafflyn {
 
@@ -16,23 +17,59 @@ constexpr uint8_t kMatrixSetze = 0x76;      // Basis an Uhr
 constexpr uint8_t kMatrixAngebot = 0x77;    // Basis an Uhr: Es gibt neue Firmware
 constexpr uint8_t kMatrixHole = 0x79;       // Uhr an Basis: Diese Teile fehlen (0x78 gehört den Sicherungen)
 constexpr uint8_t kMatrixTeil = 0x7A;       // Basis an Uhr
-constexpr size_t kMatrixPaket = 80;         // länger ist keines außer kMatrixTeil
+constexpr uint8_t kMatrixWarnung = 0x7B;    // Basis an alle ihre Uhren: Wetterwarnungen
+constexpr size_t kMatrixPaket = 80;         // länger sind nur kMatrixTeil und kMatrixWarnung
 constexpr size_t kMatrixTeilPaket = 250;
 constexpr size_t kPaketKopf = 25, kPaketMac = 8;
 
 enum UhrZeigt : uint8_t { kZeigtDatum = 1, kZeigtWetter = 2, kZeigtHunger = 4, kZeigtPost = 8, kZeigtBesuch = 16, kZeigtEi = 32, kZeigtAlles = 63 };
 
+// Ab Uhr-Firmware 1.32.0. Ältere Fassungen auf beiden Seiten kennen das nicht, siehe UhrEinstellung::neu
+struct UhrMehr {
+  static constexpr size_t kBytes = 10;
+  static constexpr uint32_t kAlle = 0xFFFFFF;
+  uint32_t wechsel = kAlle;                 // ein Bit je Übergang, 0 = harter Wechsel. Unbekannte Bits bleiben gesetzt: Neues ist gleich dabei
+  uint32_t spass = kAlle;                   // ein Bit je Überraschung
+  uint8_t oft = 1;                          // Überraschungen: 0 selten, 1 ab und zu, 2 oft, 3 ständig
+  uint8_t wetter = 2;                       // großes Wetter: 0 nie, 1 unter den Überraschungen, 2 auch im Wechsel
+  bool wetterUhr = true;                    // Regen, Schnee und Blitze rund um die Uhrzeit
+  bool stunde = true;                       // Kuckuck zur vollen Stunde
+  bool morgen = true;                       // Vorhersage für morgen im Wechsel
+  uint8_t zeit = 1;                         // so lange steht die Uhrzeit: 0 5, 1 10, 2 20, 3 30 Sekunden
+  uint8_t sekunden = 0;                     // 0 keine, 1 der Doppelpunkt blinkt, 2 eine Linie wächst
+  uint8_t tempo = 1;                        // Übergänge: 0 langsam, 1 normal, 2 schnell
+  uint8_t warnung = 2;                      // Laufschrift ab dieser Stufe: 0 nie, 1 jede, 2 markantes Wetter, 3 nur Unwetter
+  uint8_t laeufe = 3;                       // so oft läuft eine Warnung hintereinander durch, 1 bis 5
+  uint8_t warnAlle = 1;                     // und das alle: 0 15, 1 30, 2 60, 3 180 Minuten
+  uint8_t laufschrift = 1;                  // 0 langsam, 1 normal, 2 schnell
+  uint8_t anderes = 1;                      // so lange stehen Datum, Wetter und so weiter: 0 3, 1 5, 2 8, 3 12 Sekunden
+  uint8_t nachtHell = 0;                    // 0..15
+  bool warnNachts = true;                   // bei Unwetter auch in der Nacht
+  bool gueltig() const { return wechsel <= kAlle && spass <= kAlle && oft < 4 && wetter < 3 && zeit < 4 && sekunden < 3 && tempo < 3 && warnung < 4 &&
+                                laeufe >= 1 && laeufe <= 5 && warnAlle < 4 && laufschrift < 3 && anderes < 4 && nachtHell < 16; }
+  bool operator==(const UhrMehr& a) const {
+    return wechsel == a.wechsel && spass == a.spass && oft == a.oft && wetter == a.wetter && wetterUhr == a.wetterUhr && stunde == a.stunde && morgen == a.morgen &&
+           zeit == a.zeit && sekunden == a.sekunden && tempo == a.tempo && warnung == a.warnung && laeufe == a.laeufe && warnAlle == a.warnAlle &&
+           laufschrift == a.laufschrift && anderes == a.anderes && nachtHell == a.nachtHell && warnNachts == a.warnNachts;
+  }
+  void packe(uint8_t* p) const;
+  bool lies(const uint8_t* p);              // false = ungültig, dann unverändert
+};
+
 struct UhrEinstellung {
-  static constexpr size_t kBytes = 5;
+  static constexpr size_t kBytes = 5;       // ohne mehr, das reist getrennt
   uint8_t hell = 3;                         // am Tag, 0..15
   uint8_t von = 22, bis = 7;                // Nacht in Stunden, gleich = keine Nacht
   uint8_t zeigt = kZeigtAlles;
   bool nachtAus = false;                    // nachts dunkel statt gedimmt
   bool gedreht = false;
   bool ernst = false;                       // keine Überraschungen. Ältere Fassungen überlesen das Bit
-  bool gueltig() const { return hell < 16 && von < 24 && bis < 24 && zeigt <= kZeigtAlles; }
+  bool neu = false;                         // mehr gilt: Beide Seiten kennen es
+  UhrMehr mehr;
+  bool gueltig() const { return mehr.gueltig() && hell < 16 && von < 24 && bis < 24 && zeigt <= kZeigtAlles; }
   bool operator==(const UhrEinstellung& a) const {
-    return hell == a.hell && von == a.von && bis == a.bis && zeigt == a.zeigt && nachtAus == a.nachtAus && gedreht == a.gedreht && ernst == a.ernst;
+    return hell == a.hell && von == a.von && bis == a.bis && zeigt == a.zeigt && nachtAus == a.nachtAus && gedreht == a.gedreht && ernst == a.ernst &&
+           (!neu || !a.neu || mehr == a.mehr);
   }
   void packe(uint8_t* p) const;
   bool lies(const uint8_t* p);              // false = ungültig, dann unverändert
@@ -52,6 +89,16 @@ class Gruppenschluessel {
   uint16_t netz_ = 0;
 };
 
+// Vorführen: Anfang des Bereichs und die Nummer aus Spass, Wetterart oder Uebergang. 0 = nichts
+enum UhrZeig : uint8_t { kZeigSpass = 1, kZeigWetter = 65, kZeigWechsel = 129, kZeigWarnung = 255 };
+
+struct UhrWarnungen {                       // der ganze Stand, auch leer: Dann ist alles vorbei
+  static constexpr size_t kMax = 3;
+  uint32_t basis = 0, stand = 0;            // stand: Uhrzeit der Basis. Älteres als das Letzte gilt nicht
+  size_t n = 0;
+  UhrWarnung w[kMax];
+};
+
 struct UhrStand {
   uint32_t uhr = 0, basis = 0;              // basis: der sie folgt
   uint32_t frage = 0;                       // muss im nächsten Setzen stehen, danach gilt eine neue: Aufgezeichnetes wirkt nicht
@@ -64,10 +111,13 @@ struct UhrSetze {
   uint32_t basis = 0, uhr = 0, frage = 0;
   UhrEinstellung e;
   bool blinken = false;
+  uint8_t zeig = 0;                         // sofort zeigen, siehe UhrZeig
 };
 // Rückgabe: Länge, ziel fasst kMatrixPaket
 size_t baue(uint8_t* ziel, const UhrStand& s, uint16_t nr, const Gruppenschluessel& g);
 size_t baue(uint8_t* ziel, const UhrSetze& s, uint16_t nr, const Gruppenschluessel& g);
+size_t baue(uint8_t* ziel, const UhrWarnungen& w, uint16_t nr, const Gruppenschluessel& g);  // ziel fasst kMatrixTeilPaket
+bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrWarnungen& w);
 bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrStand& s);
 bool lies(const uint8_t* d, size_t n, const Gruppenschluessel& g, UhrSetze& s);
 
@@ -146,12 +196,14 @@ class MatrixUhren {
  public:
   static constexpr size_t kMax = 4;
   static constexpr uint32_t kDa = 100000;   // die Uhr meldet sich alle 30 s
-  static constexpr size_t kBytes = kMax * (4 + 16 + 2 * UhrEinstellung::kBytes + 1);
+  static constexpr size_t kSatz = 4 + 16 + 2 * UhrEinstellung::kBytes + 1;
+  static constexpr size_t kBytes = 2 * kMax * kSatz;  // je Uhr ein Satz, dahinter je einer für UhrMehr
   struct Uhr {
     uint32_t id = 0;
     char fw[16] = "";
     UhrEinstellung ist, soll;
     bool offen = false, blinken = false;    // noch nicht bestätigt
+    uint8_t zeig = 0;                       // dito
     bool gehoert = false;                   // seit dem Start der Basis
     uint32_t ms = 0, frage = 0, gesendet = 0, versuche = 0;
     uint8_t bietet = 0;                     // so viele Angebote stehen aus
@@ -169,11 +221,14 @@ class MatrixUhren {
   Gruppenschluessel schluessel;
 
   bool paket(const uint8_t* d, size_t n, uint32_t ms);  // true = gehörte hierher
-  size_t tick(uint32_t ms, uint8_t* ziel);  // Länge des Pakets, das jetzt hinaus soll, 0 = keines
+  size_t tick(uint32_t ms, uint8_t* ziel);  // Länge des Pakets, das jetzt hinaus soll, 0 = keines. ziel fasst kMatrixTeilPaket
+  // Regelmäßig rufen, solange bekannt ist, was gilt. Die schwersten zuerst, jetzt ist die Uhrzeit
+  void warnungen(const UhrWarnung* w, size_t n, uint32_t jetzt);
   size_t zahl() const { return n_; }
   const Uhr& uhr(size_t i) const { return u_[i]; }
   bool setze(uint32_t id, const UhrEinstellung& e);
   bool finde(uint32_t id, uint32_t ms);     // false = nicht erreichbar
+  bool zeige(uint32_t id, uint8_t was, uint32_t ms);  // UhrZeig. false = nicht erreichbar oder zu alt
   bool entferne(uint32_t id);               // Meldet sie sich wieder, ist sie wieder gekoppelt
 
   // Firmware für die Uhren. bytes = Größe der ganzen Datei, 0 = gerade keine
@@ -193,6 +248,10 @@ class MatrixUhren {
 
  private:
   Uhr* such(uint32_t id);
+  static constexpr uint32_t kWarnAlle = 60000;
+  UhrWarnungen warn_;                       // stand 0 = unbekannt
+  uint32_t warnMs_ = 0;
+  bool warnNeu_ = false, warnFrisch_ = false;  // frisch: seit dem letzten Paket bestätigt
   uint32_t ich_ = 0, fassung_ = 0;
   uint32_t neu_ = 0, bytes_ = 0;
   uint16_t nr_ = 0;

@@ -22,6 +22,10 @@ static struct { u32 nID; unsigned nNr; } s_Frage;	// Auftrag bei einem Tafflyn, 
 static u8 s_Paket[16][256];	// gehört, aber noch nicht verarbeitet. Der Repeater wartet nie auf die Post
 static unsigned s_nLang[16], s_nRein = 0, s_nRaus = 0;
 
+static struct TGast { u32 nID; char Name[25]; } s_Gast[4][16];
+static unsigned s_nGaeste[4];
+static boolean s_bWarten = FALSE;
+
 struct CSperre { CSperre (void) { s_pMutex->Acquire (); } ~CSperre (void) { s_pMutex->Release (); } };
 
 static void Hoere (const uint8_t *p, int n)
@@ -72,8 +76,26 @@ void Takt (void)
 	const char *pName;
 	boolean bDa;
 	const unsigned nZahl = pB->Hier (0, 0, 0, 0);
-	if (!nZahl) s_pWerk->hier (0, 0, 0, "", false);
-	for (unsigned i = 0; i < nZahl; i++) pB->Hier (i, &nID, &pName, &bDa), s_pWerk->hier (i, nZahl, nID, pName, bDa);
+	// Dazu, wer nur an einer Mini wohnt: Freunde können ihnen schreiben, vorgelesen wird dort nichts
+	const TGast *Dazu[4 * 16];
+	unsigned nDazu = 0;
+	for (unsigned m = 0; m < 4; m++)
+		for (unsigned i = 0; i < s_nGaeste[m]; i++)
+		{
+			const TGast *const pG = &s_Gast[m][i];
+			boolean bKennt = FALSE;
+			for (unsigned k = 0; k < nZahl && !bKennt; k++) pB->Hier (k, &nID, &pName, &bDa), bKennt = nID == pG->nID;
+			for (unsigned k = 0; k < nDazu && !bKennt; k++) bKennt = Dazu[k]->nID == pG->nID;
+			if (!bKennt) Dazu[nDazu++] = pG;
+		}
+	const unsigned nAlle = nZahl + nDazu;
+	if (s_bWarten && t < 120000) {}
+	else if (!nAlle) s_pWerk->hier (0, 0, 0, "", false);
+	else
+	{
+		for (unsigned i = 0; i < nZahl; i++) pB->Hier (i, &nID, &pName, &bDa), s_pWerk->hier (i, nAlle, nID, pName, bDa);
+		for (unsigned i = 0; i < nDazu; i++) s_pWerk->hier (nZahl + i, nAlle, Dazu[i]->nID, Dazu[i]->Name, false);
+	}
 	if (s_Frage.nNr)
 	{
 		u8 nLage;
@@ -87,6 +109,36 @@ void Takt (void)
 	}
 	s_pWerk->bote (t);
 }
+
+unsigned Freunde (char *pZiel, unsigned nMax)
+{
+	*pZiel = 0;
+	if (!s_pWerk) return 0;
+	CSperre S;
+	return s_pWerk->freundeKurz (pZiel, nMax);
+}
+unsigned Briefe (char *pZiel, unsigned nMax)
+{
+	*pZiel = 0;
+	if (!s_pWerk) return 0;
+	CSperre S;
+	return s_pWerk->briefeKurz (pZiel, nMax);
+}
+const char *Schreiben (u32 nFreund, u32 nVon, u32 nAn, const char *pText)
+{
+	if (!s_pWerk) return "Die Post der Hauptbasis ist aus.";
+	CSperre S;
+	return s_pWerk->schreibe (nFreund, nAn, pText, millis (), nVon);
+}
+void Gast (unsigned nMini, unsigned i, u32 nID, const char *pName)
+{
+	if (nMini >= 4 || i > 16) return;
+	if (!nID) { s_nGaeste[nMini] = i; return; }
+	if (i == 16) return;
+	s_Gast[nMini][i].nID = nID;
+	strncpy (s_Gast[nMini][i].Name, pName, 24), s_Gast[nMini][i].Name[24] = 0;
+}
+void GaesteWarten (boolean bWarten) { s_bWarten = bWarten; }
 
 boolean Json (char *pZiel, unsigned *pLaenge)
 {

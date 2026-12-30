@@ -3,7 +3,9 @@
 #include "bruecke.h"
 #include "lager.h"
 #include "mesh/openhopsuche.h"
+#include "mesh/tafflynmesh.h"
 #include "moduldienst.h"
+#include "postdienst.h"
 #include "updateliste.h"
 #include "zustand.h"
 #include <circle/logger.h>
@@ -20,7 +22,7 @@
 static const char Von[] = "mini";
 static const char Fremd[] = "Dort antwortet kein TafflynOS Mini, das sich abgleichen kann. Es braucht Tafflyns 1.19.0 oder neuer.";
 static const char Weg[] = "Sie antwortet nicht.", OhneServer[] = "Hier fehlt gerade die Verbindung zum MQTT-Server im Funkland.";
-enum { AlleS = 900, NochmalS = 120, WarteS = 120, FernS = 15 };
+enum { AlleS = 900, NochmalS = 120, WarteS = 120, FernS = 15, FunkMax = 14000 };
 CMiniBasis *CMiniBasis::s_pIch;
 
 static unsigned Laufzeit (void) { return CTimer::Get ()->GetUptime (); }
@@ -47,7 +49,7 @@ static void Hmac (const u8 Schluessel[32], const char *pWas, const u8 a[32], con
 
 CMiniBasis::CMiniBasis (CNetSubSystem *pNetz)
 :	CTask (0x10000), m_pNetz (pNetz), m_Leitung (pNetz), m_Http (m_Leitung), m_pAntwort (new char[Puffer]), m_pText (new char[Puffer]), m_pBau (new char[2 * 2048]), m_pHin (new u8[2 * 2048 + tafflyn::minitunnel::kKopf]),
-	m_Mini (), m_Lage (), m_Netz (), m_NeuNetz (), m_nMini (0), m_Fund (), m_nFunde (0), m_bSucht (FALSE), m_ZielIP (), m_Zahl (), m_Fehler (), m_Neu (), m_nNeuSeit (0), m_Werte (), m_nNachsehen (0), m_nWeg (0)
+	m_Mini (), m_Lage (), m_Netz (), m_NeuNetz (), m_nMini (0), m_Fund (), m_nFunde (0), m_bSucht (FALSE), m_ZielIP (), m_Zahl (), m_Fehler (), m_Neu (), m_nNeuSeit (0), m_Werte (), m_Funk (), m_pFunk (new char[FunkMax]), m_nNachsehen (0), m_nWeg (0)
 {
 	SetName ("mini");
 	Laden ();
@@ -286,7 +288,7 @@ void CMiniBasis::Warten (void)
 	m_Zahl[0] = 0;
 	if (m_nMini >= Plaetze) return;
 	memset (&m_Lage[m_nMini], 0, sizeof m_Lage[0]);
-	m_Werte[m_nMini] = {};
+	m_Werte[m_nMini] = {}, m_Funk[m_nMini] = {};
 	strcpy (m_Netz[m_nMini], m_NeuNetz);
 	m_Mini[m_nMini++] = m_Neu;
 	if (!Sichern ()) strcpy (m_Fehler, "Die SD-Karte nimmt nichts an.");
@@ -599,6 +601,171 @@ void CMiniBasis::UpdateJson (CString *pZiel) const
 	}
 }
 
+// ---------------------------------------------------------------- Funkland
+static u32 Marke (const char *p) { u32 n = 2166136261u; for (; *p; p++) n = (n ^ (u8) *p) * 16777619u; return n ? n : 1; }
+// Ein Text in so vielen Fragen, wie er braucht. Was darin maskiert wird, zählt doppelt, denn er steckt zweimal in JSON
+const char *CMiniBasis::Schicken (int i, char cWas, const char *pText, u32 nMarke)
+{
+	static char Stueck[3300], Wort[3400];
+	const unsigned n = strlen (pText);
+	for (unsigned nAb = 0;;)
+	{
+		unsigned l = 0, nPlatz = 0;
+		for (; nAb + l < n && nPlatz < 3200; l++)
+		{
+			const u8 c = pText[nAb + l];
+			nPlatz += c == '"' || c == '\\' ? 4 : c < 32 || c == 127 ? 7 : 1;
+		}
+		while (nAb + l < n && l && ((u8) pText[nAb + l] & 0xC0) == 0x80) l--;	// kein Zeichen zerschneiden
+		memcpy (Stueck, pText + nAb, l), Stueck[l] = 0;
+		if (jsonText (Wort, 0, sizeof Wort, Stueck) >= sizeof Wort) return "Das ist zu lang.";
+		CString T;
+		T.Format ("{\"t\":\"funkland_teil\",\"was\":\"%c\",\"ab\":%u,\"von\":%u,\"marke\":%u,\"d\":", cWas, nAb, n, nMarke);
+		T.Append (Wort), T.Append ("}");
+		if (const char *p = Frage (i, T); *p) return p;
+		if ((nAb += l) >= n) return "";
+	}
+}
+// Zeilen mit ~, Felder mit |. K: diese Basis. S: Station, zuletzt gehörte zuerst. W: b hat a gehört. Was nicht mehr passt, fehlt
+unsigned CMiniBasis::Stationen (char *pZiel, unsigned nMax, boolean bOrt)
+{
+	using namespace tafflynmesh;
+	const CMeshDienst *const pM = CMeshDienst::Get ();
+	const Funkwerte f = funkwerte ();
+	const Ich I = ich ();
+	const auto Name = [] (const char *p, char *z, unsigned nPlatz)
+	{
+		unsigned n = 0;
+		for (; *p && n + 1 < nPlatz; p++) z[n++] = *p == '|' || *p == '~' || (u8) *p < 32 ? ' ' : *p;
+		while (n && *p && ((u8) *p & 0xC0) == 0x80) { const u8 c = z[--n]; if ((c & 0xC0) == 0xC0) break; }
+		z[n] = 0;
+	};
+	CString T;
+	char N[33], ID[13];
+	unsigned n = 0;
+	const auto Dazu = [&] (void) -> boolean
+	{
+		const unsigned l = T.GetLength ();
+		if (n + l >= nMax) return FALSE;
+		memcpy (pZiel + n, (const char *) T, l + 1);
+		return n += l, TRUE;
+	};
+	Name (name (), N, sizeof N);
+	openhopsuche::kopiere (ID, sizeof ID, kennung ());
+	T.Format ("K|%s|%s|%u|%u|%d|%d|%d|%d|%u|%u|%d|%d", N, ID, f.hz / 1000, f.bandbreite, f.sf, f.cr, f.dbm, f.weitergeben ? 1 : 0, I.heute, I.promille, f.bereit ? 1 : 0, stationen ());
+	int nLat, nLon;
+	CString O;
+	if (bOrt && pM && pM->Ort (&nLat, &nLon)) O.Format ("|%d|%d", nLat, nLon), T.Append (O);
+	T.Append ("~");
+	Dazu ();
+	static u32 Her[400];
+	static u16 Reihe[400];
+	int nZahl = stationen ();
+	if (nZahl > 400) nZahl = 400;
+	for (int i = 0; i < nZahl; i++)
+	{
+		const u32 h = station (i).her;
+		int k = i;
+		for (; k > 0 && Her[k - 1] > h; k--) Her[k] = Her[k - 1], Reihe[k] = Reihe[k - 1];
+		Her[k] = h, Reihe[k] = i;
+	}
+	const unsigned nWege = nMax / 5;		// so viel bleibt für die Funkwege frei
+	nMax -= nWege;
+	for (int i = 0; i < nZahl; i++)
+	{
+		const Station s = station (Reihe[i]);
+		Hex (s.id, 6, ID), Name (s.name, N, sizeof N);
+		T.Format ("S|%s|%s|%u|%u|%d|%u|", ID, N, s.art, s.stationen, s.mqtt ? 1 : 0, s.her);
+		if (s.nah) O.Format ("%u|%d|%d|", s.nahHer, s.rssi, s.snr), T.Append (O); else T.Append ("|||");
+		if (s.ort) O.Format ("%d|%d", s.lat, s.lon), T.Append (O);
+		T.Append ("~");
+		if (!Dazu ()) break;
+	}
+	nMax += nWege;
+	for (int i = 0; i < wege (); i++)
+	{
+		const Weg2 w = weg (i);
+		if (w.mqtt || w.her > 7 * 86400 || (w.mal < 3 && w.a[0] && w.b[0])) continue;	// einmal gehört kann auch eine verwechselte Kennung sein
+		T.Format ("W|%s|%s|%d|%d~", w.a, w.b, w.rssi, w.snr);
+		if (!Dazu ()) break;
+	}
+	return n;
+}
+void CMiniBasis::Funkland (int i)
+{
+	TFunk &F = m_Funk[i];
+	const TLage &L = m_Lage[i];
+	const unsigned t = Laufzeit ();
+	if (L.Fehler[0] || !L.nUm) { F.bWar |= t > 60; return; }
+	const CMeshDienst *const pM = CMeshDienst::Get ();
+	if (t < F.nWieder) return;
+	if (!pM || !pM->Laeuft ()) { F.bWar |= t > 60; return; }
+	const boolean bFern = L.bFern;
+	F.nWieder = t + (bFern ? 60 : 10);
+	CString T ("{\"t\":\"funkland\",\"id\":\"");
+	T.Append (tafflynmesh::kurz ()), T.Append ("\",\"name\":");
+	JsonText (&T, tafflynmesh::name ());
+	T.Append ("}");
+	const char *p = Frage (i, T);
+	F.bWar = TRUE;
+	if (*p)
+	{
+		if (p == Weg || p == OhneServer) m_Lage[i].nWieder = 0, F.nWieder = t + 60;	// sucht sie auch über den anderen Weg
+		else F.nWieder = t + 600;		// Minis vor Tafflyns 1.32.0 kennen die Frage nicht
+		return;
+	}
+	char Wort[24];
+	const Json J (m_pText);
+	const auto Zahl = [&] (const Json &x) { return x.roh (Wort, sizeof Wort) ? (u32) strtoul (Wort, 0, 10) : 0; };
+	const auto Kennung = [&] (const Json &x) { return x.text (Wort, sizeof Wort) ? (u32) strtoul (Wort, 0, 16) : 0; };
+	if (J["belegt"].art () == 't') return;		// sie zeigt schon das Funkland eines anderen TafflynOS
+	const boolean bOffen = J["offen"].art () == 't';
+	const u32 nF = Zahl (J["f"]), nB = Zahl (J["b"]);
+	unsigned nPlatz = Zahl (J["platz"]);
+	const boolean bAlt = !Zahl (J["s"]) || !F.nStationen || t - F.nStationen >= (bFern ? 120u : 30u);
+	// Wer dort wohnt, gehört für die Freunde zu diesem Haushalt
+	unsigned n = 0;
+	for (const Json W = J["wer"]; n < 16; n++)
+	{
+		char Name[33];
+		const u32 nID = Kennung (W[(int) n]["id"]);
+		if (!nID || !W[(int) n]["name"].text (Name, sizeof Name)) break;
+		postdienst::Gast (i, n, nID, Name);
+	}
+	postdienst::Gast (i, n, 0, "");
+	// Einer je Runde, denn die Quittung überschreibt m_pText
+	if (const Json B = J["brief"])
+	{
+		static char Text[2100];
+		const u32 nNr = Zahl (B["nr"]), nFreund = Kennung (B["freund"]), nVon = Kennung (B["von"]), nAn = Kennung (B["an"]);
+		boolean bSchon = FALSE;
+		for (u32 x : F.Fertig) bSchon |= x == nNr;
+		const char *pFehler = "";
+		if (!nNr) pFehler = "Der Brief ist unlesbar.";
+		else if (!bSchon)
+		{
+			pFehler = B["text"].text (Text, sizeof Text) ? postdienst::Schreiben (nFreund, nVon, nAn, Text) : "Der Brief ist zu lang.";
+			if (!*pFehler) F.Fertig[F.nFertig++ % 8] = nNr;	// kommt die Quittung nicht an, geht er trotzdem nur einmal hinaus
+		}
+		T.Format ("{\"t\":\"funkland_brief\",\"nr\":%u,\"fehler\":", nNr);
+		JsonText (&T, pFehler);
+		T.Append ("}");
+		if (*Frage (i, T)) return;
+		F.nWieder = t + 1;
+	}
+	postdienst::Freunde (m_pFunk, 5000);
+	if (const u32 nMarke = Marke (m_pFunk); nMarke != nF && *Schicken (i, 'f', m_pFunk, nMarke)) return;
+	if (!bOffen) return;
+	if (F.nWieder > t + 1) F.nWieder = t + (bFern ? 20 : 5);
+	postdienst::Briefe (m_pFunk, 5000);
+	if (const u32 nMarke = Marke (m_pFunk); nMarke != nB && *Schicken (i, 'b', m_pFunk, nMarke)) return;
+	if (!bAlt) return;
+	if (nPlatz < 2000) nPlatz = 2000;
+	if (nPlatz > FunkMax) nPlatz = FunkMax;
+	Stationen (m_pFunk, nPlatz, !bFern);
+	if (!*Schicken (i, 's', m_pFunk, Marke (m_pFunk))) F.nStationen = Laufzeit ();
+}
+
 void CMiniBasis::Run (void)
 {
 	unsigned nWandel = 0;
@@ -615,8 +782,9 @@ void CMiniBasis::Run (void)
 		{
 			if (!(m_nWeg >> i & 1)) continue;
 			m_nMini--;
-			for (unsigned k = i; k < m_nMini; k++) m_Mini[k] = m_Mini[k + 1], m_Lage[k] = m_Lage[k + 1], m_Werte[k] = m_Werte[k + 1], strcpy (m_Netz[k], m_Netz[k + 1]);
+			for (unsigned k = i; k < m_nMini; k++) m_Mini[k] = m_Mini[k + 1], m_Lage[k] = m_Lage[k + 1], m_Werte[k] = m_Werte[k + 1], m_Funk[k] = m_Funk[k + 1], strcpy (m_Netz[k], m_Netz[k + 1]);
 			Sichern ();
+			for (unsigned k = 0; k < Plaetze; k++) postdienst::Gast (k, 0, 0, "");	// die übrigen melden ihre gleich wieder
 		}
 		m_nWeg = 0;
 		if (m_bSucht) Suche (), m_bSucht = FALSE;
@@ -631,6 +799,9 @@ void CMiniBasis::Run (void)
 			else CLogger::Get ()->Write (Von, LogWarning, "%s: %s", m_Mini[i].Name, p);
 			m_Lage[i].nWieder = Laufzeit () + (*p ? NochmalS : AlleS);
 		}
-		for (unsigned i = 0; i < m_nMini && !m_nWeg && plattform::uhrzeit (); i++) Werte (i);
+		for (unsigned i = 0; i < m_nMini && !m_nWeg && plattform::uhrzeit (); i++) Werte (i), Funkland (i);
+		boolean bOffen = FALSE;
+		for (unsigned i = 0; i < m_nMini; i++) bOffen |= !m_Funk[i].bWar;
+		postdienst::GaesteWarten (bOffen);
 	}
 }

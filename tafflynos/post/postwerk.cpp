@@ -154,8 +154,8 @@ const char* Werk::freund(const char* karte, const char* name) {
   return f ? f : "";
 }
 const char* Werk::freundWeg(unsigned id) { return i_->amt.freundWeg(id) ? "" : "Diese Eltern stehen nicht mehr in der Liste"; }
-const char* Werk::schreibe(unsigned freund, unsigned an, const char* text, unsigned ms) {
-  const char* f = i_->amt.schreibe(freund, 0, an, utf8Sauber(text, 4 * kPostText), ms);
+const char* Werk::schreibe(unsigned freund, unsigned an, const char* text, unsigned ms, unsigned von) {
+  const char* f = i_->amt.schreibe(freund, von, an, utf8Sauber(text, 4 * kPostText), ms);
   return f ? f : "";
 }
 static const char kFehlt[] = "Diesen Brief gibt es nicht mehr";
@@ -202,5 +202,50 @@ size_t Werk::json(char* ziel, size_t max) const {
   if (z.size() >= max) return 0;
   std::memcpy(ziel, z.c_str(), z.size() + 1);
   return z.size();
+}
+
+namespace {
+void feld(std::string& z, const std::string& s) {  // | und ~ trennen, im Text stehen dafür Zeichen, die genauso aussehen
+  for (char c : utf8Sauber(s, 2000)) if (c == '|') z += "\u00a6"; else if (c == '~') z += "\u223c"; else z += c;
+}
+size_t kopiere(const std::string& z, char* ziel) { return std::memcpy(ziel, z.c_str(), z.size() + 1), z.size(); }
+}  // namespace
+
+size_t Werk::freundeKurz(char* ziel, size_t max) const {
+  std::string z;
+  char b[24];
+  for (const auto& f : i_->amt.freunde()) {
+    const size_t vorher = z.size();
+    std::snprintf(b, sizeof b, "%08x|", static_cast<unsigned>(f.id()));
+    z += b, feld(z, f.name), z += f.gemeldet ? "|1" : "|0";
+    for (const auto& t : f.tafflyns) {
+      const size_t ohne = z.size();
+      std::snprintf(b, sizeof b, "|%08x|", static_cast<unsigned>(t.id));
+      z += b, feld(z, t.name);
+      if (z.size() + 2 > max) { z.resize(ohne); break; }
+    }
+    z += '~';
+    if (z.size() + 1 > max) { z.resize(vorher); break; }
+  }
+  return kopiere(z, ziel);
+}
+
+size_t Werk::briefeKurz(char* ziel, size_t max) const {
+  const Innen& i = *i_;
+  std::string z;
+  const auto& l = i.amt.briefe();
+  for (auto b = l.rbegin(); b != l.rend(); ++b) {
+    const PostFreund* f = i.amt.freund(b->freund);
+    if (!f) continue;
+    const size_t vorher = z.size();
+    char k[64];
+    std::snprintf(k, sizeof k, "%08x%08x|%08x|%u|%u|", static_cast<unsigned>(b->nr >> 32), static_cast<unsigned>(b->nr), static_cast<unsigned>(b->freund), static_cast<unsigned>(b->lage), static_cast<unsigned>(b->zeit));
+    z += k;
+    feld(z, i.wer(b->eigen() ? i.hier : f->tafflyns, b->von)), z += '|';
+    feld(z, i.wer(b->eigen() ? f->tafflyns : i.hier, b->an)), z += '|';
+    feld(z, b->text), z += '~';
+    if (z.size() + 1 > max) { z.resize(vorher); break; }
+  }
+  return kopiere(z, ziel);
 }
 }  // namespace postwerk

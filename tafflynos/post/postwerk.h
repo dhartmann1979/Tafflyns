@@ -26,12 +26,15 @@ class Werk {
   // Leer = hat geklappt, sonst der Grund
   const char* freund(const char* karte, const char* name);
   const char* freundWeg(unsigned id);
-  const char* schreibe(unsigned freund, unsigned an, const char* text, unsigned ms);
+  const char* schreibe(unsigned freund, unsigned an, const char* text, unsigned ms, unsigned von = 0);  // von: ein Tafflyn, 0 = der Mensch
   const char* gelesen(const char* nr);
   const char* nochmal(const char* nr, unsigned ms);
   const char* loesche(const char* nr);
   unsigned ungelesen() const;
   size_t json(char* ziel, size_t max) const;  // für /post-stand, 0 = passt nicht
+  // Für TafflynOS Mini (docs/65-abgleich.md): Felder mit |, Zeilen mit ~, was nicht mehr passt, fehlt
+  size_t freundeKurz(char* ziel, size_t max) const;  // Kennung|Name|gemeldet|Tafflyn-Kennung|Name|…
+  size_t briefeKurz(char* ziel, size_t max) const;   // Nummer|Freund|Lage|Zeit|von|an|Text, neuester zuerst
 
  private:
   struct Innen;

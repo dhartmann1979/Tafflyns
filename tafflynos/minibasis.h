@@ -47,6 +47,10 @@ private:
 	const char *Gleiches (CString *pHin);			// Schalter und Radiosender aus m_pText, pHin wie bei Uebernimm
 	void NetzMerken (int i, const char *pNetz);
 	void Werte (int i);					// Fassung, Fortschritt und Messwerte für die Update-Liste
+	// Funkland (docs/65-abgleich.md): Freunde, Stationen, Funkwege und Briefe von hier, solange dort jemand hinsieht. Briefe von dort gehen hier hinaus
+	void Funkland (int i);
+	const char *Schicken (int i, char cWas, const char *pText, u32 nMarke);
+	unsigned Stationen (char *pZiel, unsigned nMax, boolean bOrt);
 	void Finde (int i);					// hat der Router ihr eine andere Adresse gegeben?
 
 	static CMiniBasis *s_pIch;
@@ -66,6 +70,8 @@ private:
 	TMini m_Neu;						// wartet auf das Ja, solange m_Zahl steht
 	unsigned m_nNeuSeit;
 	TWerte m_Werte[Plaetze];
+	struct TFunk { unsigned nWieder, nStationen, nFertig; u32 Fertig[8]; boolean bWar; } m_Funk[Plaetze];	// nStationen: Laufzeit, seit der sie dort liegen. Fertig: schon verschickte Briefe
+	char *m_pFunk;
 	unsigned m_nNachsehen;					// Bit je Mini
 	unsigned m_nWeg;					// Bit je Mini: wird entfernt
 };

@@ -29,14 +29,14 @@ const char* modemFassung();   // leer = nicht verbunden
 // Für die Eltern-Post (postdienst.h), die als eigenes Endgerät neben dem Repeater wohnt: alles Gehörte, und fertige Pakete hinaus
 void mithoerer(void (*f)(const uint8_t* d, int n));
 bool sende(const uint8_t* d, int n);  // false = gerade nicht
-struct Funkwerte { bool bereit; uint32_t hz, bandbreite; int sf, cr; };
+struct Funkwerte { bool bereit; uint32_t hz, bandbreite; int sf, cr, dbm; bool weitergeben; };
 Funkwerte funkwerte();
 void zweites(Zweitmodem* z);  // Weg neben dem Funk, nullptr = keiner
 void drehe(uint8_t viertel);  // Anzeige des Modems, Viertelumdrehungen im Uhrzeigersinn
 // Das Bild auf dem Modem: Breite (2) | Höhe (2) | Bit 0 E-Ink, Bit 1 und 2 Drehung | Zeilen, je Zeile auf Bytes gerundet. 0 = noch keins
 size_t schirm(uint8_t* ziel, size_t max);
 size_t statistik(char* ziel, size_t max);  // Stunden, Paketarten, Strecken und Verläufe für Linkkarte und Grafen, 0 = passt nicht
-size_t json(char* ziel, size_t max);  // Zustand für das Webinterface, 0 = passt nicht
+size_t json(char* ziel, size_t max, int hoechstens = 1000);  // Zustand für das Webinterface, 0 = passt nicht. hoechstens: nur so viele Stationen, die zuletzt gehörten
 // Für Observer, siehe mqttnetz.h. Die letzten Pakete bleiben liegen, jedes hat eine laufende Nummer
 uint32_t pakete();                                       // Nummer, die das nächste bekommt
 size_t paketMelden(uint32_t nr, char* ziel, size_t max);  // 0 = nicht mehr da
@@ -47,11 +47,14 @@ const char* kennung();                                   // öffentlicher Schlü
 bool unterschrift(const char* fuer, char* ziel, size_t max);  // Anmeldung für einen Server, gilt eine Stunde
 unsigned long ms();
 // Für APRS, siehe aprs.h
-struct Station { uint8_t id[6]; char name[32]; uint8_t art, stationen; bool nah, mqtt, ort; int16_t rssi; int8_t snr; int32_t lat, lon; uint32_t her; };  // her: vor so vielen Sekunden gehört
-struct Ich { int frisch; uint32_t promille, akkuMv; };
+struct Station { uint8_t id[6]; char name[32]; uint8_t art, stationen; bool nah, mqtt, ort; int16_t rssi; int8_t snr; int32_t lat, lon; uint32_t her, nahHer; };  // her: vor so vielen Sekunden gehört, nahHer: ohne Station dazwischen
+struct Ich { int frisch; uint32_t promille, akkuMv, heute; };
 struct Tag { unsigned tag, stunde, minute; };
 int stationen();
 Station station(int i);
+struct Weg2 { char a[9], b[9]; int16_t rssi; int8_t snr; uint16_t mal; uint32_t her; bool mqtt; };  // b hat a gehört, kurze Kennungen in Hex, leer = ich
+int wege();
+Weg2 weg(int i);
 Ich ich();
 Tag tag(uint32_t unix);
 uint32_t sendedauer(int n);  // ms für n Byte

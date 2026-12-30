@@ -20,7 +20,11 @@ class File : public Stream {
   void fertig() { if (i_->schreibt && !i_->kaputt) ablage::schreibe(i_->pfad, i_->d, i_->n); i_->schreibt = false; }
 
  public:
+#ifdef ESP_PLATFORM
+  static constexpr size_t kMax = 16 * 1024;
+#else
   static constexpr size_t kMax = 128 * 1024;
+#endif
   File() {}
   File(const char* pfad, char art);
   File(const File& a) : Stream(a), i_(a.i_) { if (i_) ++i_->nutzer; }

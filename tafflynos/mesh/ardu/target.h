@@ -4,7 +4,13 @@
 #include <helpers/ArduinoHelpers.h>
 #include <helpers/SensorManager.h>
 
+#ifdef TAFFLYN_LORAFUNK  // der Funkchip sitzt auf derselben Platine
+#include "../lorafunk.h"
+using Funktreiber = LoraFunk;
+#else
 #include "../modemfunk.h"
+using Funktreiber = ModemFunk;
+#endif
 
 struct TafflynBoard : mesh::MainBoard {
   uint16_t getBattMilliVolts() override { return 0; }
@@ -15,6 +21,6 @@ struct TafflynBoard : mesh::MainBoard {
   uint8_t getStartupReason() const override { return BD_STARTUP_NORMAL; }
 };
 extern TafflynBoard board;
-extern ModemFunk radio_driver;
+extern Funktreiber radio_driver;
 extern SensorManager sensors;
 extern mesh::RTCClock& rtc_clock;

@@ -56,13 +56,13 @@ def kernel(modell):
     print(f"{MODELLE[modell]}: {ende / MB:.2f} von 8 MB")
 
 
-def quelltexte():
+def quelltexte(nur=None):
     """Was TafflynMesh braucht, jeweils ein fester Stand"""
     for ordner, repo, stand in (("MeshCore", "meshcore-dev/MeshCore", "a2921870ce519bc05db29e1a8aa6d717ba19624c"),
                                 ("arduinolibs", "rweather/arduinolibs", "37a76b8f7516568e1c575b6dc9268da1ccaac6b6"),
                                 ("bearssl", "earlephilhower/bearssl-esp8266", "5b7f3d5b6915324b584da0769c2ca72d896344ee")):
         z = BAU / ordner
-        if not z.exists():
+        if not z.exists() and (nur is None or ordner in nur):
             los("git", "init", "-q", z)
             los("git", "fetch", "-q", "--depth", "1", f"https://github.com/{repo}", stand, cwd=z)
             los("git", "checkout", "-q", "FETCH_HEAD", cwd=z)

@@ -2256,7 +2256,7 @@ Ruht das Badge ohne Ladekabel, zeigt die Basis seinen letzten Stand und wie alt 
 - **Auf der Startseite** steht es ab Badge-Firmware 3.3.
 - **Neustarten & Ausschalten** geht unter **System → Badges** ab Badge-Firmware 3.3. Wieder einschalten kannst du es nur mit der Taste am Badge.
 - Ab TafflynOS 0.5.64 funkt der Raspberry Pi oder Banana Pi **mit seinem eigenen Bluetooth**. Leg das Badge also neben ihn, nicht neben die Funkbrücke. Der Orange Pi Zero 2 kann es ab 0.5.65, auch am Netzwerkkabel. Auf einer echten Platine ist das noch nicht geprüft.
-- Steht dort **Bluetooth startet auf der Basis nicht**, folgt ein **Befund** mit Rechner und Fehlerstelle. Mach davon ein Bild, damit lässt sich die Ursache finden. Die Basis versucht es vorher bis zu viermal auf verschiedenen Wegen, das dauert etwa 15 Sekunden.
+- Steht dort **Bluetooth startet auf der Basis nicht**, folgt ein **Befund** mit Rechner und Fehlerstelle. Mach davon ein Bild, damit lässt sich die Ursache finden. Die Basis versucht es vorher bis zu viermal auf verschiedenen Wegen, das dauert bis zu 15 Sekunden.
 - Schließt du die Seite, endet Bluetooth nach etwa 20 Sekunden, außer beim Aufspielen.
 
 ![Badges in den Einstellungen](bilder/tafflynos/badge-einstellungen.png)
@@ -2376,6 +2376,10 @@ Eine LED-Matrix-Uhr mit 32 × 8 Punkten auf dem Schreibtisch, geführt von deine
 
 ![Überraschungen der Matrix-Uhr](bilder/matrix-uhr-ueberraschungen.png)
 
+- **Übergänge:** Die Anzeigen wechseln weich, auf elf verschiedene Arten. Mal schiebt sich die nächste herein, mal wandern die Punkte an ihren neuen Platz, mal läuft ein Tafflyn durchs Bild. Zur neuen Minute rollen die Ziffern weiter.
+
+![Übergänge der Matrix-Uhr](bilder/matrix-uhr-uebergaenge.png)
+
 ![Menü der Matrix-Uhr](bilder/matrix-uhr-menue.png)
 
 - **Neue Firmware** kommt von selbst per Funk, von TafflynOS oder der Mini-Basis. Das dauert etwa eine Minute, die Uhr zeigt dabei Prozent und Balken. **Zieh in dieser Zeit nicht den Stecker.** Eine Uhr mit Firmware vor 1.23.0 braucht einmal USB.
@@ -2475,6 +2479,34 @@ Hast du schon eine Brücke mit MINI D1 ESP32 oder ESP32-Entwicklerboard, läuft 
 
 ![Knopf zum Suchen und Einrichten der Funkbrücke](bilder/tafflynos/bruecke-einrichten.png)
 
+#### Funkbrücke fest am Kabel
+
+Ab TafflynOS 0.5.71 kann das runde ESP32-C6 mit sechs Leitungen direkt an der Stiftleiste sitzen, am Raspberry Pi, Banana Pi M2 Zero und Orange Pi Zero 2. Strom, Daten und Updates laufen dann über das Kabel, das WLAN der Brücke springt ein, wenn das Kabel abgeht. **Geprüft ist das bisher nur am PC, nicht an echter Hardware.**
+
+![Sechs Leitungen vom Rechner zum ESP32-C6](bilder/bruecke/kabel.png)
+
+1. Schalte den Rechner aus und zieh das Netzteil.
+2. Verbinde die Stifte wie im Bild. Am Rechner zählst du ab Stift 1, die geraden Nummern liegen am Rand der Platine. **5 V dürfen nur an den USB-C-Stecker, nie an die Leiste des ESP32-C6.**
+3. Steck kein zweites USB-Kabel vom PC an das Board, solange es am Rechner hängt.
+4. Schalte ein. Eine Brücke mit passender Firmware verbindet sich von selbst.
+5. Ist das Board neu, steht auf der Startseite **Am Kabel antwortet noch niemand**. Drück **Firmware aufspielen** und warte etwa eine Minute.
+
+![Firmware über das Kabel aufspielen](bilder/tafflynos/bruecke-am-kabel.png)
+
+Startet die Brücke später gar nicht mehr, spielt TafflynOS ihre Firmware von selbst neu auf. WLAN und Kopplung bleiben dabei.
+
+#### Versuch: ESP-NOW ohne Funkbrücke
+
+Ab TafflynOS 0.5.72 kannst du messen, ob der eingebaute Funkchip deines Rechners selbst mit den Tafflyns sprechen könnte. Ab Werk ist das aus, und deine Funkbrücke arbeitet dabei normal weiter. **An echter Hardware ist es noch nicht geprüft.**
+
+1. Bring TafflynOS und die Funkbrücke auf den neuesten Stand. Dein WLAN muss auf 2,4 GHz laufen.
+2. Öffne **Einstellungen**, **Netzwerk** und schalte **Versuch einschalten** ein. TafflynOS startet neu.
+3. Warte eine Minute, bis dort **Hört auf Kanal …** steht. Drück dann **Messen** und warte rund zwölf Sekunden.
+
+![Die Messung in den Einstellungen](bilder/tafflynos/espnow-ohne-bruecke.png)
+
+Bei **direkt** sind ab 45 von 50 ein gutes Ergebnis. Bei **Von der Brücke, an alle** ist schon alles über 0 ein Gewinn. Stimmt etwas nicht, steht der Grund in Rot darunter.
+
 #### Eine Firmware, zwei Aufgaben: TafflynOS Mini oder Funkbrücke
 
 Das ESP32-S3-Board N16R8 kann beides. Übernimmt TafflynOS es wie oben beschrieben, wird es von selbst zur Funkbrücke. Richtest du es mit dem Handy oder PC im WLAN **Tafflyns-Bruecke** ein, fragt es dich:
@@ -2509,7 +2541,7 @@ Das ESP32-C6-LCD-1.28 zeigt auf seinem runden Display Himmel, Uhrzeit, wer da is
 - Hängt der Pi am Netzwerkkabel, kennt er dein WLAN nicht. Dann fragt die Seite nach Name und Passwort.
 - Dein WLAN-Passwort geht dabei kurz über das offene WLAN der Brücke, genau wie beim Einrichten mit dem Handy.
 - Findet TafflynOS nichts, hatte die Brücke schon ein WLAN. Halte an ihr **BOOT** fünf Sekunden und drück noch einmal auf den Knopf.
-- Der Orange Pi kann das noch nicht. Verbinde dort dein Handy mit **Tafflyns-Bruecke** und wähle dein WLAN, wie oben beim Pi.
+- Der Orange Pi Zero 2 kann das ab 0.5.69, auf einer echten Platine ist es noch nicht geprüft. Klappt es nicht, verbinde dein Handy mit **Tafflyns-Bruecke** und wähle dein WLAN, wie oben beim Pi.
 
 ![Brücke gefunden und Zahl vergleichen](bilder/tafflynos/koppeln.png)
 
@@ -2761,7 +2793,7 @@ Einen Befehl bekommt immer zuerst Home Assistant. Erst wenn es nichts damit anfa
 
 ![Systemmonitor mit Prozessor, Temperatur, Speicher und Netzwerk](bilder/tafflynos/monitor.png)
 
-Er zeigt Prozessor, Temperatur, Arbeitsspeicher und Netzwerk von einer Minute bis zu einem Jahr, und wer gerade rechnet. Unter **System**, **Hardware** stehen alle angeschlossenen Geräte, dort begrenzt du auch den Prozessortakt.
+Er zeigt Prozessor, Temperatur, Arbeitsspeicher und Netzwerk von einer Minute bis zu einem Jahr, und wer gerade rechnet. Unter **System**, **Hardware** stehen alle angeschlossenen Geräte, dort begrenzt du auch den Prozessortakt. Er folgt von selbst der Arbeit: langsam in Ruhe, schnell bei Bedarf, und er sinkt, wenn es zu warm wird oder das Netzteil zu schwach ist. Am Pi 5 regelt TafflynOS ab 0.5.69 auch einen Lüfter am eigenen Anschluss nach der Temperatur (am Gerät noch nicht geprüft).
 
 ### Wenn TafflynOS nicht will
 

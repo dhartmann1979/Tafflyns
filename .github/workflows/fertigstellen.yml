@@ -99,7 +99,10 @@ jobs:
           find teile/app-* teile/handy -type f -exec cp {} release/ \;
           # Die Funkmodems gehören in jedes Release
           cp teile/modem/tafflynmesh-modem-*.bin release/
-          ls release/Tafflyns.apk release/Tafflyn-Uhr-v"$VERSION".rpk >/dev/null
+          # Mit Version im Namen. Unter dem alten Namen suchen Apps bis 1.30.0 und die Website, und ein älterer Quellcode baut nur ihn
+          APK="release/Tafflyns_${VERSION}_android.apk"
+          if [ -e "$APK" ]; then cp "$APK" release/Tafflyns.apk; else cp release/Tafflyns.apk "$APK"; fi
+          ls release/Tafflyn-Uhr-v"$VERSION".rpk >/dev/null
           # Unter diesem Namen sucht die Companion-App das Update-Abbild des Hauptgeräts
           cp "release/tafflyns-mainmodul-waveshare-amoled-175-v$VERSION-update.bin" "release/tafflyns-ota-v$VERSION.bin"
           # Druckdateien, dieselben wie im Ordner druck

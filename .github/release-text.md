@@ -3,7 +3,7 @@
 | `Tafflyns_…_amd64.AppImage`, `.deb`, `.rpm` | Tafflyns-App für Linux |
 | `Tafflyns_…-setup.exe`, `.msi` | Tafflyns-App für Windows (beim ersten Start „Weitere Informationen“, dann „Trotzdem ausführen“) |
 | `Tafflyns_…_universal.dmg` | Tafflyns-App für macOS (beim ersten Mal in den Systemeinstellungen unter „Datenschutz & Sicherheit“ erlauben) |
-| `Tafflyns.apk` | Handy-App für Android 10 oder neuer |
+| `Tafflyns_…_android.apk` | Handy-App für Android 10 oder neuer. `Tafflyns.apk` ist dieselbe Datei, ältere Apps suchen ihr Update unter diesem Namen |
 | `Tafflyn-Uhr-{VERSION}.rpk` | Uhren-App für die Redmi Watch 6, zusammen mit der Handy-App derselben Version |
 | `tafflyns-<Modul>-<Board>-….bin` | Firmware für jedes Modul und Board: `….bin` komplett für leere Boards, `…-update.bin` für Updates. Aufspielen per USB mit der Seite „Flashen“ der Tafflyns-App |
 | `tafflyns-matrixuhr-…` | LED-Matrix-Uhr mit ESP8266: `…-flasher-….html` in Edge oder Chrome öffnen und per USB aufspielen, danach kommt neue Firmware per Funk. `…-neulinken-….zip` braucht nur, wer den Arduino-Kern (LGPL) darin austauschen will |

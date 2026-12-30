@@ -423,7 +423,7 @@ Im Webinterface unter **System → Tafflyns** und in der Tafflyns-App auf der Se
 
 ![Sicherungen im Webinterface](bilder/webinterface/sicherungen.png)
 
-Tafflyn und Basis brauchen beide die neue Firmware. Die Basis bekommt sie beim ersten Mal per USB (Seite **Flashen**, **Aktualisieren, Spielstand behalten**), danach aktualisiert sie sich selbst. Aktualisiere vorher die Tafflyns-App: Erst die neue behält dabei die Einstellungen, weil die Firmware den Speicher der Basis neu aufteilt.
+Tafflyn und Basis brauchen beide die neue Firmware. Die Basis bekommt sie beim ersten Mal per USB ([Tafflyns Flasher](flasher.md), **Aktualisieren, Spielstand behalten**), danach aktualisiert sie sich selbst. Nimm dafür die neueste Fassung: Sie behält dabei die Einstellungen, weil die Firmware den Speicher der Basis neu aufteilt.
 
 > Am PC mit gestörtem Funk und Stromausfall an jeder Stelle geprüft. Das Sichern läuft auch zwischen echten Geräten, das Zurückholen ist dort noch nicht erprobt.
 
@@ -455,7 +455,7 @@ Dein Tafflyn liegt zweimal im Gerät, an getrennten Stellen. Die zweite Kopie wi
 Lassen sich beide Kopien nicht lesen, legt das Gerät kein neues Ei hin. Es meldet, dass der Speicher nicht lesbar ist, und ändert nichts daran. Du kannst:
 
 1. **Neu starten**, manchmal hilft das schon.
-2. Den Speicher am PC sichern (Tafflyns-App, Seite **Flashen**, Sicherung). Alte Stände lassen sich daraus oft noch retten.
+2. Den Speicher am PC sichern ([Tafflyns Flasher](flasher.md), **Sicherung machen**). Alte Stände lassen sich daraus oft noch retten.
 3. Erst danach den Speicher **löschen** und dein Tafflyn von der Basis [zurückholen](#sicherungen-und-zurückholen) oder ein neues Ei aussuchen.
 
 ## 14. Tafflyns-App: ausprobieren ohne Hardware
@@ -499,7 +499,7 @@ Links steht das Menü, auf dem Handy unten. Die Seiten eines Bereichs wählst du
 |---|---|
 | **Name deines Tafflyns** | Schlaf. Am PC auch Ton und Mikrofon, Bildschirm, Funk, Entwicklungstempo und Bedürfnis-Tempo zum Ausprobieren, Übertragen und Zurücksetzen. Bei mehreren Tafflyns wählst du daneben, um wessen Einstellungen es geht |
 | **App** | Aussehen, mit oder ohne Basis, Ort und Internet, Updates, Über die App. Am PC auch Im Hintergrund, Bildschirmschoner, Bewegter Hintergrund und Berechtigungen, am Handy Ton und Mikrofon sowie Bescheid sagen und Besuch |
-| **Geräte und Technik** | Umziehen, Protokoll. Am PC auch Flashen und HomeStation, am Handy die Uhr |
+| **Geräte und Technik** | Umziehen, Protokoll. Am PC auch HomeStation, am Handy die Uhr |
 
 | | |
 |---|---|
@@ -673,7 +673,7 @@ Ein Tafflyn aus der PC-App zieht per **USB-Kabel** auf ein Mainmodul um und lebt
 - Reißt die Verbindung ab, verbinde dieselben beiden noch einmal. Es geht nichts verloren und nichts doppelt.
 - Gerät und App brauchen beide **mindestens 0.10.0**. Ersetzen in einem Schritt geht erst mit einer neueren Version. Bricht es mit 0.10.0 am Gerät ab, wohnen beide in der App: Öffne am Gerät **Einziehen lassen** und übertrage das neue Tafflyn dann einzeln.
 
-> **Ehrlicher Stand:** am PC mit der echten Umzugs-Software geprüft, auch mit gestörtem Kabel. Mit einem echten Gerät ist es noch nicht gelaufen. Sichere vorher den Spielstand des Geräts (Seite **Flashen**).
+> **Ehrlicher Stand:** am PC mit der echten Umzugs-Software geprüft, auch mit gestörtem Kabel. Mit einem echten Gerät ist es noch nicht gelaufen. Sichere vorher den Spielstand des Geräts ([Tafflyns Flasher](flasher.md)).
 
 ### Den Namen finden
 
@@ -695,7 +695,7 @@ Damit ein Tafflyn Updates von der Basis holen und ihre Einstellungen ändern dar
 
 Neue Firmware holt die Basis selbst von GitHub und bietet sie den bekannten Tafflyns per Funk an, das Update startest du am Tafflyn. Die Karte **Updates für deine Geräte** zeigt, was bereitsteht und wer gerade lädt.
 
-Zwei Dinge gehen nur per USB auf der Seite **Flashen**: Tafflyns mit Firmware bis 0.7.0 das erste Mal aktualisieren und eine Basis, die sich noch nicht selbst aktualisiert, einmal umstellen.
+Zwei Dinge gehen nur per USB mit dem [Tafflyns Flasher](flasher.md): Tafflyns mit Firmware bis 0.7.0 das erste Mal aktualisieren und eine Basis, die sich noch nicht selbst aktualisiert, einmal umstellen.
 
 > Bekanntmachen und Verteilen sind mit einer Basis und einem T-Embed erprobt.
 
@@ -747,7 +747,7 @@ Neue Firmware gibt es für das runde Gerät, T-Embed, T-Deck, das ESP32-S3-Board
 2. Richte die [neue Basis](#17-probelauf-mit-fertigen-boards) ein und mach deine Tafflyns [mit ihr bekannt](#tafflyns-mit-der-basis-bekannt-machen).
 3. Schalte die alte Basis erst aus, wenn auf der neuen alle da sind.
 
-Alle alten Fassungen bleiben bei den [Releases auf GitHub](https://github.com/dhartmann1979/Tafflyns/releases) liegen. In der Tafflyns-App wählst du sie unter **Flashen**, **Welche Firmware?**.
+Alle alten Fassungen bleiben bei den [Releases auf GitHub](https://github.com/dhartmann1979/Tafflyns/releases) liegen. Im [Tafflyns Flasher](flasher.md) spielst du sie als **Eigene Datei** auf.
 
 ## 16. Wesen, Künste und Köpfchen
 
@@ -1177,30 +1177,16 @@ Neben der Hauptbasis und der Mini-Basis, deren Gehäuse noch Entwürfe sind:
 
 ### Firmware aufspielen
 
-Per USB geht das nur mit der Tafflyns-App am PC (Linux, Windows oder macOS), auf der Seite **Flashen**. Dort stehen alle Module und Boards, für die es Firmware gibt. Kommt ein neues dazu, erscheint es von selbst, ohne dass du die App aktualisierst.
+Per USB macht das der **[Tafflyns Flasher](flasher.md)**, ein eigenes Programm für Windows, macOS und Linux. Bis 1.39.0 war er ein Teil der Tafflyns-App. Lade ihn aus den [Releases](https://github.com/dhartmann1979/Tafflyns/releases).
 
-Bei jedem Start sucht die App auf GitHub nach der neuesten Version:
-
-- **Neueste Version** ist die stabile und meist vorgewählt.
-- **Neueste Testversion** erscheint nur, wenn es etwas Neueres zum Ausprobieren gibt. Seit 1.1.0 kommen neue Funktionen direkt als stabile Version.
-- **Mitgeliefert** steckt in der App und geht ohne Internet.
-
-1. Board per USB-C anstecken und in der App Modul und Board wählen.
-2. **Board erkennen** liest Chip, Speicher und die Version der laufenden Firmware aus und ändert nichts.
-3. Beim ersten Mal **Komplett neu** wählen und die Sicherung angeschaltet lassen. Später reicht **Aktualisieren, Spielstand behalten**: Tafflyns, WLAN und Kopplungen bleiben. **Komplett neu** löscht das alles, die App fragt vorher nach.
+1. Board per USB-C anstecken und unter **Boards** deine **Hardware** wählen. Die Liste kommt immer live von GitHub.
+2. Den **Port** wählen. **Board erkennen** liest Chip, Speicher und die laufende Version aus und ändert nichts.
+3. Beim ersten Mal **Komplett neu** wählen und die Sicherung angeschaltet lassen. Später reicht **Aktualisieren, Spielstand behalten**: Tafflyns, WLAN und Kopplungen bleiben.
 4. **Flashen** drücken. Danach startet das Board von selbst.
 
-![Die Seite Flashen](bilder/flasher/start.png)
+![Der Tafflyns Flasher mit einem erkannten Board](bilder/flasher/board.png)
 
-Waveshare, T-Embed und T-Deck melden sich am USB gleich. Läuft schon Tafflyns-Firmware darauf, erkennt **Board erkennen** das richtige, sonst wählst du es selbst. Eine ältere Version als die auf dem Gerät spielt die App beim Aktualisieren nur nach einer Rückfrage auf. Unter **Weitere Optionen** findest du Prüfen, Boot-Modus, Baudrate, Sicherung, Zurückspielen, Löschen und die serielle Ansicht:
-
-![Weitere Optionen](bilder/flasher/optionen.png)
-
-Nach dem Flashen der Basis kannst du dort gleich Name, Funkkanal, WLAN und das Passwort fürs Webinterface einrichten. Die Passwörter gehen nur über das USB-Kabel, die App merkt sie sich nicht.
-
-![Basis einrichten](bilder/flasher/basis_einrichten.png)
-
-Keine Verbindung unter Linux? Dein Benutzer muss in der Gruppe `dialout` (Debian, Ubuntu) oder `uucp` (Arch, CachyOS) sein. Der Punkt **Berechtigungen** in den **Einstellungen** prüft das.
+Nach dem Flashen der Basis kannst du dort gleich Name, Funkkanal, WLAN und das Passwort fürs Webinterface einrichten. Alles Weitere mit Bildern steht in der [Anleitung zum Flasher](flasher.md).
 
 ### Bedienung am T-Embed
 
@@ -1583,7 +1569,7 @@ Eine Basis mit dem **ESP32-S3 N16R8** kann mehr als funken: Schließ ein kleines
 
 ### Heltec T190: Basis mit Farbdisplay und LoRa
 
-Auf dem **Heltec Vision Master T190** (Ausführung für 868 MHz) läuft TafflynOS Mini mit eigenem Farbdisplay und eigenem LoRa-Funk. Alles, was die anderen Mini-Basen können, kann es auch, nur ohne Lautsprecher und Mikrofon.
+Auf dem **Heltec Vision Master T190** (Ausführung für 868 MHz) läuft TafflynOS Mini mit eigenem Farbdisplay und eigenem LoRa-Funk. Alles, was die anderen Mini-Basen können, kann es auch, nur ohne Lautsprecher und Mikrofon. Dafür liegt [Tafflyns Welt](#tafflyns-welt-auf-der-basis) fest darauf und braucht kein Internet.
 
 ![Die Seiten des Displays quer und hochkant](bilder/webinterface/mini-t190-display.png)
 
@@ -1620,7 +1606,8 @@ Das Gehäuse der Poststelle passt, mit `front_t190.stl`: [Bauanleitung](bauanlei
 
 Dieselbe Stadt wie in TafflynOS, mit deinen Tafflyns, dem Wetter und der Zeitung deiner Basis. Ziehen dreht, zwei Finger oder Mausrad zoomen, antippen öffnet. Der Kompass unten links zeigt die Himmelsrichtung. Junge Tafflyns wachsen in ihrer Kapsel auf, erwachsene haben eine Wohnung und einen Beruf.
 
-- **Sie kommt aus dem Internet:** Ab 1.24.0 holt dein Browser die Welt von GitHub, rund 540 KB, und merkt sie sich. GitHub erfährt dabei deine Internetadresse. Die Daten deiner Tafflyns bleiben im Heimnetz. Der Browser prüft die Datei vor dem Start: Passt sie nicht genau zu deiner Firmware, öffnet er sie nicht.
+- **Auf dem Heltec T190 liegt sie fest auf dem Gerät** und läuft auch ohne Internet.
+- **Bei allen anderen Mini-Basen kommt sie aus dem Internet:** Ab 1.24.0 holt dein Browser die Welt von GitHub, rund 540 KB, und merkt sie sich. GitHub erfährt dabei deine Internetadresse. Die Daten deiner Tafflyns bleiben im Heimnetz. Der Browser prüft die Datei vor dem Start: Passt sie nicht genau zu deiner Firmware, öffnet er sie nicht.
 - **„Tafflyns Welt ließ sich nicht laden“:** Prüf zuerst, ob dein Gerät Internet hat. In den Versionen 1.27.0 bis 1.30.0 lag es an einer fehlenden Datei bei GitHub, die inzwischen da ist. Dein Browser hat sich den Fehlschlag gemerkt: Drück Strg+Umschalt+Entf, lösch für **Gesamte Zeit** die **Bilder und Dateien im Cache** und lade die Seite neu. Ab 1.31.0 ist das nicht mehr nötig.
 - **Landschaft wie zu Hause:** Dein Browser fragt einmal, ob er Berge, Gewässer und Wälder deiner Gegend holen darf. Er merkt sie sich nur auf diesem Gerät.
 - Kino, Satelliten und der Umzug in die Welt gibt es nur mit TafflynOS auf dem Raspberry Pi.
@@ -1898,12 +1885,12 @@ Die Basis legt nichts bei sich ab, sie reicht die Firmware direkt aus dem Intern
 
 **Die Basis selbst** kommt immer zuerst dran und fragt nicht. Sie lädt ihre neue Version neben die alte, prüft die Unterschrift und startet neu. Nach etwa einer Minute ist sie wieder da. Läuft die neue Version nicht richtig oder fällt der Strom aus, startet wieder die alte. WLAN, Einstellungen, bekannte Tafflyns und Sicherungen bleiben.
 
-- **Einmal per USB:** Basen mit einer Firmware von vorher stellst du einmal auf der Seite **Flashen** mit **Aktualisieren, Spielstand behalten** um (Kapitel 17). Danach braucht die Basis kein Kabel mehr. Ob es bei dir noch nötig ist, sagt die Karte **Firmware der Tafflyns**.
+- **Einmal per USB:** Basen mit einer Firmware von vorher stellst du einmal im [Tafflyns Flasher](flasher.md) mit **Aktualisieren, Spielstand behalten** um (Kapitel 17). Danach braucht die Basis kein Kabel mehr. Ob es bei dir noch nötig ist, sagt die Karte **Firmware der Tafflyns**.
 - Mit **Jede volle Stunde nach Updates sehen** schaltest du auch die Updates der Basis aus.
 
 > Das Selbst-Update hat auf zwei echten Basen mit älterer Firmware geklappt, mit den jetzigen Boards steht es noch aus.
 
-Dateien zum Hochladen gibt es nicht mehr: Firmware kommt nur noch direkt von GitHub. Ohne Internet hilft die Seite **Flashen** der Tafflyns-App mit einem USB-Kabel (Kapitel 17).
+Dateien zum Hochladen gibt es nicht mehr: Firmware kommt nur noch direkt von GitHub. Per USB-Kabel geht es mit dem [Tafflyns Flasher](flasher.md).
 
 ### Tafflyns mit der Basis bekannt machen
 
@@ -2143,7 +2130,7 @@ Mit der **Tafflyns-App für Android** nimmst du dein Tafflyn mit: Es zieht vom G
 - Von der **PC-App** geht es per USB-Kabel, siehe [Kapitel 14](#vom-pc-auf-ein-gerät).
 - Aufs Handy passen bis zu zwölf Tafflyns, in ein Gerät immer eins.
 
-> **Ehrlicher Stand:** Umzug und App sind am PC gegen dieselbe Umzugs-Software geprüft, die in den Geräten steckt. Zwischen einem echten Handy und einem echten Gerät ist noch kein Tafflyn umgezogen. Mach vorher eine Sicherung des Spielstands (Tafflyns-App → Flashen).
+> **Ehrlicher Stand:** Umzug und App sind am PC gegen dieselbe Umzugs-Software geprüft, die in den Geräten steckt. Zwischen einem echten Handy und einem echten Gerät ist noch kein Tafflyn umgezogen. Mach vorher eine Sicherung des Spielstands ([Tafflyns Flasher](flasher.md)).
 
 <br clear="right">
 
@@ -2346,6 +2333,20 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 Ab Firmware 4.1 ist der Ring schmaler und liegt ganz außen an der Kante, die Zeichen sitzen in kleinen Blasen. Der Akku ist am Kabel gold, sonst ab 50 % grün, ab 20 % orange und darunter rot.
 
 **Himmel (ab Firmware 4.0):** Hinter deinem Tafflyn siehst du Tag und Nacht, Sonne, Mond, Wetter und Jahreszeit. Ort und Wetter schickt die Handy-App mit, unter **Einstellungen → Himmel und Hintergrund**. Lieber dunkel? In der App unter **Uhr & Badges → Badge verbinden** den **Hintergrund** auf **dunkel** stellen. Beim Laden und in den Spielen bleibt es immer dunkel.
+
+**Einstellungen (ab Firmware 4.3):**
+
+| Punkt | Stufen |
+|---|---|
+| Bildschirmzeit | 15, 30, 45 Sekunden, 1 oder 2 Minuten |
+| Dimmen | aus oder nach 15, 30, 45 Sekunden oder 1 Minute ohne Berührung. Es wirkt nur, wenn es kürzer ist als die Bildschirmzeit |
+| Helligkeit | 0 bis 100 % in Schritten zu 12,5 %. Bei 0 % bleibt ein Rest Licht, damit du das Badge noch bedienen kannst |
+| Lautsprecher | 0 bis 100 % in Schritten zu 12,5 %, bei 0 % ist er stumm |
+| Bluetooth | an oder aus. Ist es an, steht oben hinter der Uhrzeit das Bluetooth-Zeichen |
+
+Ohne Bluetooth erreichen App und Basis das Badge nicht, es bekommt keine Updates und trifft keine anderen Badges. **Reise** schaltet es nur so lange ein, wie die Seite offen ist. Wieder einschalten kannst du es nur am Badge selbst. Alles außer Bluetooth geht auch in der App und unter **System → Badges**.
+
+![Zu Hause mit Bluetooth, Einstellungen, Bildschirmzeit, Dimmen, Helligkeit, Bluetooth](bilder/kapsel/badge-einstellungen.png)
 
 **Spiele (ab Firmware 4.0 sieben):**
 
@@ -2609,18 +2610,16 @@ Plane die Funkbrücke gleich mit ein: Solange keine gekoppelt ist, zeigt die Sta
 
 ### SD-Karte schreiben
 
-**Mit der Tafflyns-App am PC,** ab Version 1.8.0:
+**Mit dem [Tafflyns Flasher](flasher.md) am PC:**
 
-![SD-Karte schreiben in der Tafflyns-App](bilder/flasher/sdkarte.png)
+![SD-Karte schreiben im Tafflyns Flasher](bilder/flasher/sdkarte.png)
 
-1. Steck die Karte in den Kartenleser und öffne **Einstellungen**, **Flashen**, **SD-Karte**.
-2. Wähle **Raspberry Pi** und deine Karte. Festplatten zeigt die App hier nie an.
+1. Steck die Karte in den Kartenleser und öffne im Flasher **SD-Karte**.
+2. Wähle deine **Hardware** und deine **SD-Karte** aus den Listen. Festplatten zeigt der Flasher hier nie an.
 3. Trag dein WLAN gleich ein, dann entfällt das Einrichten am Handy. Oder schalte **WLAN gleich eintragen** aus.
-4. Drück **Schreiben**. Die App lädt TafflynOS, schreibt es und liest zur Kontrolle alles zurück. Fragt dein Computer nach dem Passwort, ist das richtig so.
+4. Drück **Schreiben** und bestätige, dass es die richtige Karte ist. Der Flasher lädt TafflynOS, schreibt es und liest zur Kontrolle alles zurück. Fragt dein Computer nach dem Passwort, ist das richtig so.
 
-![Fortschritt beim Schreiben](bilder/flasher/sdkarte_laeuft.png)
-
-**Ohne App** geht es mit dem kleinen Programm **TafflynOS Flasher** oder mit dem **Raspberry Pi Imager**. Lade für den Imager `TafflynOS-v….img.xz` aus den [Releases](https://github.com/dhartmann1979/Tafflyns/releases) und wähle **Eigenes Image**. Bleibt danach Platz ungenutzt, bietet **System**, **SD-Karte** an, die Karte auf volle Größe zu erweitern.
+**Ohne den Flasher** geht es mit dem **Raspberry Pi Imager**. Lade dafür `TafflynOS-v….img.xz` aus den [Releases](https://github.com/dhartmann1979/Tafflyns/releases) und wähle **Eigenes Image**. Bleibt danach Platz ungenutzt, bietet **System**, **SD-Karte** an, die Karte auf volle Größe zu erweitern.
 
 > Das Schreiben ist mit nachgebauten Karten unter Linux geprüft, mit einer echten Karte sowie unter Windows und macOS noch nicht.
 
@@ -2652,8 +2651,8 @@ Als Brücke geht eines dieser beiden Boards:
 
 Hast du schon eine Brücke mit MINI D1 ESP32 oder ESP32-Entwicklerboard, läuft sie weiter. Neue Firmware gibt es dafür nicht mehr, siehe [Kapitel 15](#15-geräte-ohne-neue-firmware).
 
-1. Lade die Datei **ohne** `update` im Namen aus dem Release von TafflynOS und schließ das Board per USB an den PC an.
-2. Öffne in der Tafflyns-App **Einstellungen**, **Flashen**, **Board per USB**. Wähle dein Board, unter **Welche Firmware?** dann **Eigene Datei** und **An Adresse schreiben**, die Adresse bleibt `0x0`. **Alles, was vorher auf dem Board war, ist danach weg.**
+1. Schließ das Board per USB an den PC an.
+2. Öffne im [Tafflyns Flasher](flasher.md) **Boards**, wähle dein Board unter **Funkbrücke** und **Komplett neu**, dann drück **Flashen**. **Alles, was vorher auf dem Board war, ist danach weg.**
 3. Steck die Brücke an ein Netzteil und stell sie für das Einrichten in die Nähe des Pi. Sie öffnet das WLAN **Tafflyns-Bruecke**, ohne Passwort.
 4. Öffne TafflynOS und drück **Funkbrücke suchen und einrichten**. TafflynOS sucht sie erst im Heimnetz. Ist sie dort nicht, startet der Pi kurz neu, geht in das WLAN der Brücke, gibt ihr dein WLAN und verbindet sich danach mit ihr. Das dauert etwa eine Minute, so lange laufen Musik und Webseite nicht. Die Seite kommt von selbst wieder.
 5. Fertig, wenn oben die Brücke als verbunden steht. Eine ältere Brücke bestätigt sich nicht selbst: Dann vergleichst du die Zahl auf beiden Seiten und drückst an der Brücke kurz **BOOT**, oder du berührst ihre Taste am Display.

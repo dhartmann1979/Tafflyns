@@ -130,6 +130,7 @@ jobs:
           (cd release && sha256sum -- * > SHA256SUMS.txt && ls -l)
           printf '%s\n' "![Tafflyns Flasher](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/bilder/marke/flasher.png)" "" \
             "**Tafflyns Flasher $version** ist ein eigenes Programm für Windows, macOS und Linux. Es spielt Firmware per USB auf Boards mit ESP32 und schreibt TafflynOS auf SD-Karten für Raspberry Pi, Banana Pi und Orange Pi." "" \
+            "- **Neu in 1.0.2:** Die erste Wahl der Hardware bleibt stehen." \
             "- **Neu in 1.0.1:** Das AppImage startet auch auf Linux-Systemen mit neuem Grafiktreiber. Vorher stürzte es dort mit EGL_BAD_ALLOC ab oder das Fenster blieb leer." \
             "- **Immer aktuell:** Hardware und Images kommen als Listen live von GitHub. Du brauchst dafür Internet." \
             "- **Sicher:** Keine SD-Karte ist vorausgewählt, Festplatten erscheinen nie, und nach dem Schreiben wird alles geprüft." "" \

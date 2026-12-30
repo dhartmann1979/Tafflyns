@@ -335,7 +335,7 @@ Tafflyns aus der Ei-Auswahl beim ersten Start haben keine Eltern. Eier aus der Z
 |---|---|
 | Rundes Gerät | Pflegen → **Einstellen** |
 | T-Embed, T-Deck | Menü → **Einstellungen** |
-| Basis | Webinterface → **System → Einstellungen der Basis** ([Kapitel 18](#18-webinterface-der-basis)), am bekannten Tafflyn unter Basis → Einstellungen oder per USB in der Tafflyns-App unter **HomeStation** |
+| Basis | Webinterface → **System → Ton** und **Anzeige und Licht** ([Kapitel 18](#18-webinterface-der-basis)), am bekannten Tafflyn unter Basis → Einstellungen oder per USB in der Tafflyns-App unter **HomeStation** |
 | Tafflyn aus der Ferne | Webinterface → Tafflyn oben auswählen → **Einstellungen** |
 | Handy | Tafflyns-App → **Einstellungen → Ton und Mikrofon** |
 
@@ -411,7 +411,7 @@ Geht ein Gerät kaputt, ist dein Tafflyn nicht weg. Die Basis sichert jedes Taff
 
 Hol es nur zurück, wenn das alte Gerät wirklich defekt oder verloren ist. Taucht das alte wieder auf, fragt es bei der Basis nach und lässt dich wählen, welches bleibt. Ein bewohntes Gerät wird nie überschrieben.
 
-Im Webinterface unter **System → Einstellungen der Basis** und in der Tafflyns-App auf der Seite **HomeStation** zeigt die Karte **Sicherungen**, was auf der Basis liegt. Dort kannst du sofort sichern oder eine Sicherung löschen.
+Im Webinterface unter **System → Tafflyns** und in der Tafflyns-App auf der Seite **HomeStation** zeigt die Karte **Sicherungen**, was auf der Basis liegt. Dort kannst du sofort sichern oder eine Sicherung löschen.
 
 ![Sicherungen im Webinterface](bilder/webinterface/sicherungen.png)
 
@@ -898,7 +898,7 @@ Ist deine Basis im WLAN, schlägt sie für jedes Tafflyn in der Nähe etwa alle 
 ![Frisch nachgeschlagen auf der Seite Zuhause](bilder/webinterface/nachgeschlagen.png)
 
 - **Nachlesen:** Im Webinterface der Basis stehen auf der Seite **Basis** die letzten sechs Funde mit Link zur Quelle. Mit **Für … nachschlagen** geht es sofort.
-- **Ausschalten:** unter **System → Einstellungen der Basis**, **Uhrzeit, Standort und Wetter**, mit **Für die Tafflyns nachschlagen**.
+- **Ausschalten:** unter **System → Nachschlagen**. Wieder einschalten: **System → Hinzufügen**.
 - **Für Kinder:** Meldungen über Krieg, Gewalt und Unglücke sortiert die Basis nach einer Wortliste aus. Das klappt meistens, aber nicht immer.
 
 Die Texte kommen aus Wikipedia und dem Kochbuch von Wikibooks. Basis und Tafflyn brauchen beide diese Version. Das Bild stammt aus dem Emulator mit erfundenen Texten, auf echten Geräten ist die Funktion noch nicht erprobt.
@@ -920,7 +920,7 @@ Deine Hauptbasis macht zusätzlich eine kleine Zeitung für die Tafflyns: amtlic
 - **Bis zu drei Quellen** gehen, auch das Rathaus oder ein Verein. Ab Werk ist keine eingetragen, Warnungen und Wetter kommen trotzdem.
 - **Den Artikel** liest du bei der Zeitung: Die Überschrift führt dorthin. Die Basis zeigt nur Überschrift, Name und Uhrzeit, weil die Texte den Verlagen gehören.
 - **Für Kinder** fehlen Schlagzeilen über Unfälle, Gewalt und Ähnliches. Das macht eine Wortliste, sie erwischt nicht alles.
-- **Ausschalten:** unter **System → Einstellungen der Basis**, **Wetter und Zeitung**, mit **Zeitung für die Tafflyns**.
+- **Ausschalten:** unter **System → Zeitung**. Wieder einschalten: **System → Hinzufügen**.
 
 > **Die Zeitung ersetzt keine Warn-App.** Sie fragt nur alle 15 Minuten nach. Für den Ernstfall gehört NINA oder Katwarn aufs Handy.
 
@@ -1349,7 +1349,7 @@ Ab 1.24.0 sind Farben, Zeichen, Knöpfe und das Menü am Handy dieselben wie in 
 - **Himmel, Zeitung und Flugzeuge** haben ihre eigenen Seiten im Menü. Bis 1.25.0 standen sie in Kürze auch hier. Amtliche Warnungen findest du unter **Zeitung**.
 - **Die schmale Leiste am unteren Rand** gibt es auf jeder Seite. Links stehen vier Werte der Basis in kleinen Displays: Prozessor, Temperatur, freier Speicher und Funkpakete. Ihre Kurven laufen live mit und zeigen die letzte Minute, rund drei Sekunden versetzt. Steht dort **–**, antwortet die Basis gerade nicht. Antippen öffnet den Systemmonitor. Boards mit dem klassischen ESP32 haben keinen Temperaturfühler, sie zeigen dort den WLAN-Empfang. Rechts stehen Version und Update-Stand. Am Handy siehst du unten nur die vier Werte, der Rest steht am Ende der Seite.
 
-Die Aufteilung gibt es ab Version 1.17.0. **Ab 1.25.1 ordnen sich die Kästen selbst:** Sie richten sich danach, wie groß dein Fenster ist und wie viele Tafflyns da sind. Ein oder zwei Tafflyns bekommen große Displays, bei vielen rücken sie enger zusammen. Reicht der Platz nicht, scrollst du nach unten. Auch auf Seiten wie **Post** oder **Module** verteilen sich die Kästen auf die ganze Breite.
+Die Aufteilung gibt es ab Version 1.17.0. **Ab 1.25.1 ordnen sich die Kästen selbst:** Sie richten sich danach, wie groß dein Fenster ist und wie viele Tafflyns da sind. Ein oder zwei Tafflyns bekommen große Displays, bei vielen rücken sie enger zusammen. Reicht der Platz nicht, scrollst du nach unten. Auch auf anderen Seiten wie **Post** verteilen sich die Kästen auf die ganze Breite.
 
 <img src="bilder/webinterface/start-handy.png" width="260" alt="Startseite am Handy"> <img src="bilder/webinterface/start-hell.png" width="560" alt="Startseite in hellen Farben">
 
@@ -1428,13 +1428,13 @@ Danach reicht der Basis ein USB-Netzteil. Sie bleibt dauerhaft im WLAN, ist nur 
 
 Hast du zwei Basen im selben WLAN, heißt die zweite von selbst `tafflyns-2.local`.
 
-**Eigener Name:** Unter **System → Einstellungen der Basis**, Karte **Verbindung**, änderst du mit **Name im Heimnetz ändern** die Adresse, zum Beispiel in `tafflyns-kueche.local`. Erlaubt sind Buchstaben, Ziffern und Bindestriche, höchstens 31 Zeichen. Aus „Tafflyns Küche“ macht die Seite von selbst `tafflyns-kueche`. Ist der Name schon vergeben, hängt die Basis eine Zahl an und zeigt dir die Adresse, die wirklich gilt. Er bleibt nach Neustart und Update. Die Tafflyns-App und die Android-App finden die Basis weiter, wenn sie Version 0.12 oder neuer haben. Verbundene Module erfahren den Namen sofort, andere fragen nach etwa fünf Minuten nach.
+**Eigener Name:** Unter **System → WLAN und Funk** änderst du mit **Name im Heimnetz ändern** die Adresse, zum Beispiel in `tafflyns-kueche.local`. Erlaubt sind Buchstaben, Ziffern und Bindestriche, höchstens 31 Zeichen. Aus „Tafflyns Küche“ macht die Seite von selbst `tafflyns-kueche`. Ist der Name schon vergeben, hängt die Basis eine Zahl an und zeigt dir die Adresse, die wirklich gilt. Er bleibt nach Neustart und Update. Die Tafflyns-App und die Android-App finden die Basis weiter, wenn sie Version 0.12 oder neuer haben. Verbundene Module erfahren den Namen sofort, andere fragen nach etwa fünf Minuten nach.
 
 ### Neu starten, ausschalten, Werkseinstellungen
 
 <img src="bilder/webinterface/werkseinstellungen-handy.png" width="220" align="right">
 
-Unter **System → Einstellungen der Basis**, Karte **Basis**:
+Unter **System → Allgemein**:
 
 | Knopf | Was passiert |
 |---|---|
@@ -1442,7 +1442,7 @@ Unter **System → Einstellungen der Basis**, Karte **Basis**:
 | **Ausschalten** | Sie sichert alles und schläft. Aus der Ferne wecken geht nicht: Drück **BOOT** oder zieh kurz den Strom ab |
 | **Werkseinstellungen** | Löscht WLAN, Passwörter, Namen, Einstellungen, bekannte Tafflyns, Module, verknüpfte Basen und Räume. Danach richtest du sie [mit dem Handy](#einrichten-mit-dem-handy) neu ein. Die Sicherungen der Tafflyns bleiben, solange du den Schalter dafür anlässt |
 
-Während die Basis ein Update überträgt, geht keins davon. Bei Modulen findest du **Neu starten** auf der Seite **Module**.
+Während die Basis ein Update überträgt, geht keins davon. Bei Modulen findest du **Neu starten** auf der Seite des Moduls.
 
 > Am PC und im Emulator geprüft, auf echter Hardware noch nicht.
 
@@ -1459,11 +1459,38 @@ Das Menü steht oben, auf dem Handy unten. Hat ein Bereich mehrere Seiten, stehe
 | **Zeitung** | [Warnungen und Schlagzeilen](#die-zeitung) aus deiner Gegend |
 | **Post** | [Briefe an Freunde](#briefe-in-die-ferne) in anderen Wohnungen, dazu das Archiv |
 | **Radio** | [echte Radiosender](#radio-aus-dem-internet) suchen und auf den Tafflyns abspielen |
-| **System** | für das gewählte Tafflyn **Einstellungen**, **Update und Wartung** und **Protokoll**, für die Basis **Einstellungen der Basis**, **Module**, **Systemmonitor** mit Kurven, [**Fernwartung**](#ein-tafflyn-aus-der-ferne-steuern-pflegen-und-warten), **Webinterface** (hell oder dunkel, Passwort, abmelden) |
+| **System** | für das gewählte Tafflyn **Einstellungen**, **Update und Wartung** und **Protokoll**, für die Basis [ihre Einstellungen, Dienste und Geräte](#einstellungen-der-mini-basis), **Systemmonitor** mit Kurven, [**Fernwartung**](#ein-tafflyn-aus-der-ferne-steuern-pflegen-und-warten), **Aussehen und Anmeldung** (hell oder dunkel, Passwort, abmelden) |
 
 ![Systemmonitor mit Kurven](bilder/webinterface/monitor.png)
 
 **Cache aufräumen** steht unten im Systemmonitor. Die Basis vergisst dann Schlagzeilen, Funde aus Wikipedia, Flugzeuge, Treffer der Sendersuche und Reste alter Versionen, und zeigt, wie viel Speicher das gebracht hat. Was sie braucht, holt sie gleich neu. Tafflyns, Sicherungen, Briefe, Warnungen und Einstellungen bleiben.
+
+### Einstellungen der Mini-Basis
+
+Ab Tafflyns 1.31.0 hat jedes Thema seine eigene Seite, und **System** zeigt nur, was deine Basis hat und was eingeschaltet ist.
+
+![Einstellungen der Mini-Basis](bilder/webinterface/mini-einstellungen.png)
+
+| Gruppe | Was dort steht |
+|---|---|
+| **Basis** (lila) | Allgemein, WLAN und Funk, Anzeige und Licht, Ton, Sprache, Internet und Standort, Ansichten |
+| **Dienste** (blau) | Zeitung, Radio, Nachschlagen, Flugzeuge, TafflynMesh |
+| **Geräte** (grün) | deine Tafflyns, TafflynOS und Uhren, jedes verbundene Modul, Matrix-Uhr, Badges |
+| **Technik** | Updates, Systemmonitor, Fernwartung, Aussehen und Anmeldung |
+
+**Etwas fehlt in der Liste?** Dann ist es aus oder gerade nicht verbunden. Tipp ganz oben auf **Hinzufügen**:
+
+- **Geräte:** ein neues Modul suchen, ein Badge verbinden, und wie du Tafflyns und TafflynOS bekannt machst.
+- **Dienste:** alles, was ausgeschaltet ist, mit einem Schalter. Eingeschaltet erscheint es sofort in der Liste.
+- **Gerade nicht da:** gekoppelte Module ohne Verbindung. Melden sie sich wieder, stehen sie von selbst in der Liste.
+
+![Hinzufügen](bilder/webinterface/mini-hinzufuegen.png)
+
+**Post** und **Zeitung** stehen oben im Menü nur, wenn du sie eingerichtet hast.
+
+<img src="bilder/webinterface/mini-einstellungen-handy.png" width="260" alt="Die Einstellungen am Handy">
+
+> Am PC und im Emulator geprüft, auf echter Hardware noch nicht.
 
 ### Seiten anordnen auf der Mini-Basis
 
@@ -1497,18 +1524,51 @@ Eine Basis mit dem **ESP32-S3 N16R8** kann mehr als funken: Schließ ein kleines
 **Sprachbefehle einrichten:** Verstehen kann sie nur [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) auf dem Raspberry Pi. Die Mini-Basis reicht deine Worte dorthin weiter.
 
 1. In TafflynOS auf der Seite **Sprache** ein Gehör und eine Stimme einrichten.
-2. An der Mini-Basis **System → Einstellungen der Basis** öffnen und auf der Karte **Sprache** auf **Mit TafflynOS verbinden** tippen. Die Funkbrücke muss in Reichweite sein.
+2. An der Mini-Basis **System → Sprache** öffnen und auf **Mit TafflynOS verbinden** tippen. Die Funkbrücke muss in Reichweite sein.
 3. Beide zeigen eine Zahl mit vier Ziffern. Ist es dieselbe, bestätige sie in TafflynOS und an der Mini-Basis, dort im Browser oder kurz mit **BOOT**.
 4. Auf **Namen beibringen** tippen und dreimal den Namen sagen, jeweils mit kurzer Pause.
 5. „Nemo, mach das Licht an“, mit oder ohne Pause hinter dem Namen.
 
-![Einstellungen mit Lautstärke, Lage des Displays und der Karte Sprache](bilder/webinterface/mini-sprache.png)
+![Einstellungen für die Sprache](bilder/webinterface/mini-sprache.png)
 
 - **Ohne den Namen verlässt kein Ton das Gerät.** Hast du noch keinen beigebracht, hört es gar nicht zu.
-- **Lautstärke, Stundengong und Helligkeit** stehen auf derselben Seite. Steht das Bild auf dem Kopf, hilft **Lage des Displays**.
+- **Lautstärke und Stundengong** stehen unter **Ton**, die Helligkeit unter **Anzeige und Licht**. Steht das Bild auf dem Kopf, hilft dort **Ausrichtung**.
 - Meldet die Karte **Kein Mikrofon gefunden**, prüfe die Kabel und starte die Basis neu.
 
 > Am PC geprüft, auf echter Hardware noch nicht. Teste zuerst nur ein Teil nach dem anderen.
+
+### Heltec T190: Basis mit Farbdisplay und LoRa
+
+Auf dem **Heltec Vision Master T190** (Ausführung für 868 MHz) läuft TafflynOS Mini mit eigenem Farbdisplay und eigenem LoRa-Funk. Alles, was die anderen Mini-Basen können, kann es auch, nur ohne Lautsprecher und Mikrofon.
+
+![Die Seiten des Displays quer und hochkant](bilder/webinterface/mini-t190-display.png)
+
+> **Schraube zuerst die LoRa-Antenne an, dann kommt der Strom.** Ohne Antenne kann der Funkchip kaputtgehen.
+
+1. In der [Einrichtungsseite](#firmware-aufspielen) **TafflynOS Mini** und dann **Heltec Vision Master T190 mit LoRa 868** wählen.
+2. Das Display zeigt, wie du es ins WLAN bringst. Danach geht alles wie bei jeder [Mini-Basis](#einrichten-mit-dem-handy).
+3. Unter **System → Anzeige und Licht** stellst du die Ausrichtung ein: quer oder hochkant, je in zwei Richtungen. Das Bild ordnet sich neu.
+
+Die Taste **USER** blättert: Start, Tafflyns, Wetter, Funkland und Systemwerte. Nach 45 Sekunden kommt wieder die Startseite. Kopplungszahl, WLAN-Hilfe und die Warnung vor leerem Akku erscheinen von selbst.
+
+![Koppeln, Einrichten und Akku fast leer](bilder/webinterface/mini-t190-situationen.png)
+
+**Der Repeater:** Das T190 ist zugleich ein Repeater im [MeshCore](https://meshcore.co.uk)-Netz. Es gibt fremde Pakete weiter und verlängert so die Reichweite für alle in der Nähe. Name, Sendeleistung und ob es weitergibt, stehen unter **System → LoRa und Repeater**. Ab Werk gelten die in Europa üblichen Werte (869,618 MHz, SF8, 14 dBm), und es sendet höchstens ein Zehntel der Zeit.
+
+**Die Seite Funkland** steht nur bei Basen mit diesem Funk im Menü:
+
+![Seite Funkland](bilder/webinterface/mini-funkland.png)
+
+- **Umkreis:** innen die Stationen, die dein T190 selbst hört, weiter außen alle, die andere weitergeben.
+- **Gerade unterwegs:** die letzten Pakete, gehört oder gesendet.
+- **Stationen:** Tipp auf eine Zeile für Kennung, Empfang und **Ping**. Ein Ping misst, wie schnell sie antwortet.
+- **Nachbarn suchen** ruft alle in Hörweite. Antworten können Repeater, Räume und Sensoren mit aktueller MeshCore-Firmware.
+
+**Verbindung zu TafflynOS:** Trag unter **System → Hinzufügen → TafflynMesh** denselben MQTT-Server und dasselbe Geheimwort ein wie im Funkland von TafflynOS. Dann reichen beide Netze ihre Pakete weiter, und Briefe deiner Tafflyns kommen auch ohne Internet über den Funk an.
+
+Das Gehäuse der Poststelle passt, mit `front_t190.stl`: [Bauanleitung](bauanleitung.md#8-mit-heltec-v3-v4-oder-t190).
+
+> Am PC geprüft, auf einem echten T190 noch nicht.
 
 ### Tafflyns Welt auf der Basis
 
@@ -1517,6 +1577,7 @@ Eine Basis mit dem **ESP32-S3 N16R8** kann mehr als funken: Schließ ein kleines
 Dieselbe Stadt wie in TafflynOS, mit deinen Tafflyns, dem Wetter und der Zeitung deiner Basis. Ziehen dreht, zwei Finger oder Mausrad zoomen, antippen öffnet. Der Kompass unten links zeigt die Himmelsrichtung. Junge Tafflyns wachsen in ihrer Kapsel auf, erwachsene haben eine Wohnung und einen Beruf.
 
 - **Sie kommt aus dem Internet:** Ab 1.24.0 holt dein Browser die Welt von GitHub, rund 540 KB, und merkt sie sich. GitHub erfährt dabei deine Internetadresse. Die Daten deiner Tafflyns bleiben im Heimnetz. Der Browser prüft die Datei vor dem Start: Passt sie nicht genau zu deiner Firmware, öffnet er sie nicht.
+- **„Tafflyns Welt ließ sich nicht laden“:** Prüf zuerst, ob dein Gerät Internet hat. In den Versionen 1.27.0 bis 1.30.0 lag es an einer fehlenden Datei bei GitHub, die inzwischen da ist. Dein Browser hat sich den Fehlschlag gemerkt: Drück Strg+Umschalt+Entf, lösch für **Gesamte Zeit** die **Bilder und Dateien im Cache** und lade die Seite neu. Ab 1.31.0 ist das nicht mehr nötig.
 - **Landschaft wie zu Hause:** Dein Browser fragt einmal, ob er Berge, Gewässer und Wälder deiner Gegend holen darf. Er merkt sie sich nur auf diesem Gerät.
 - Kino, Satelliten und der Umzug in die Welt gibt es nur mit TafflynOS auf dem Raspberry Pi.
 
@@ -1530,16 +1591,18 @@ Für die Basis mit ESP32. Mit einem Raspberry Pi geht es anders: [Radio mit Taff
 
 Deine Basis holt echte Radiosender aus dem Internet und schickt sie live per Funk zu deinen Tafflyns. Die Tafflyns selbst brauchen dafür kein WLAN.
 
-![Seite Radio mit laufendem Sender, Zuhörern, gemerkten Sendern und Suche](bilder/webinterface/radio.png)
+![Seite Radio mit laufendem Sender, Zuhörern und gemerkten Sendern](bilder/webinterface/radio.png)
 
 | Deine Basis | Radio | Wer hören kann |
 |---|---|---|
 | 3,5-Zoll-Basis | ja | alle Tafflyns mit Lautsprecher |
 | Einfache Basis | nein | – |
 
-1. Öffne im Webinterface **Radio** und tippe auf **Sender in der Nähe**. Oder such nach dem Namen.
-2. Tippe auf einen Sender. Mit **Merken** kommt er in deine Liste, bis zu acht passen hinein.
-3. Schalte unter **Wer hört zu?** das Radio bei einem Tafflyn ein.
+1. Öffne im Webinterface **System → Radio** und tippe auf **Sender in der Nähe**. Oder such nach dem Namen.
+2. Tippe auf einen Sender. Mit **Merken** kommt er in deine Liste, bis zu acht passen hinein. Der Papierkorb entfernt ihn wieder.
+3. Öffne oben in der Leiste **Radio**. Dort wählst du zwischen deinen gemerkten Sendern und schaltest unter **Wer hört zu?** das Radio bei einem Tafflyn ein.
+
+![Einstellungen für Radio: gemerkte Sender und die Suche](bilder/webinterface/mini-radio-einstellungen.png)
 
 **Am Tafflyn:** Im Menü unter **Basis** gibt es **Radio hören** und **Nächster Sender**. Der schaltet durch deine gemerkten Sender. Ist noch keiner ausgesucht, nimmt die Basis den beliebtesten in der Nähe.
 
@@ -1563,7 +1626,7 @@ Sobald die Basis im WLAN ist, holt sie sich die genaue Uhrzeit, findet ungefähr
 
 ![Wetter auf der Seite Zuhause](bilder/webinterface/wetter.png)
 
-Unter **System → Einstellungen der Basis**, **Uhrzeit, Standort und Wetter**:
+Unter **System → Internet und Standort**:
 
 - **Standort eintragen**, wenn der geschätzte nicht stimmt. Er kommt aus der Internetadresse und liegt manchmal in der nächsten größeren Stadt. Koordinaten bekommst du auf den meisten Landkarten im Internet mit einem Rechtsklick. Mit **Automatisch ermitteln** geht es zurück zur Schätzung.
 - **Jetzt aktualisieren** holt sofort neues Wetter, höchstens einmal je Minute. Von selbst passiert das alle 30 Minuten.
@@ -1732,7 +1795,7 @@ Jedes Tafflyn und jede Basis merken sich 24 Stunden lang, wie es ihrer Hardware 
 |---|---|
 | Tafflyn im Webinterface | **System → Update und Wartung**, **Statistik lesen** |
 | Basis im Webinterface | **System → Systemmonitor** |
-| Module im Webinterface | Seite **Module**, Gruppe **Hardware** |
+| Module im Webinterface | **System**, dort das Modul, Gruppe **Hardware** |
 | T-Embed | **Einstellungen**, **Gerät** |
 
 Das runde Gerät zeigt die Werte nur im Webinterface.
@@ -1758,7 +1821,7 @@ Alle zehn Minuten kommt ein Wert dazu. Der Verlauf übersteht Neustart und Abstu
 - **Module im WLAN** laden sie selbst von GitHub. **Module ohne WLAN** bekommen sie per ESP-NOW über die Basis. Beide fragen nicht nach.
 - **Die Basis** lädt ihr eigenes Update und startet kurz neu.
 
-Unter **System → Einstellungen der Basis**, **Firmware** siehst du, wer welche Version hat, wer ein Update bekommen kann und wie weit es gerade ist. Oben steht, wann die Basis nachgesehen hat und wann sie es wieder tut.
+Unter **System → Updates** siehst du, wer welche Version hat, wer ein Update bekommen kann und wie weit es gerade ist. Oben steht, wann die Basis nachgesehen hat und wann sie es wieder tut.
 
 <img src="bilder/webinterface/updates.png" width="460" alt="Übersicht der Updates in den Einstellungen der Basis">
 
@@ -1788,7 +1851,7 @@ Updates und Einstellungen der Basis bekommt nur ein Tafflyn, das du einmal mit i
 ### Module suchen
 
 1. Schalte das neue Modul in der Nähe der Basis ein.
-2. Drücke im Webinterface unter **Module** auf **Module suchen**.
+2. Öffne im Webinterface **System → Hinzufügen** und drücke bei **Modul** auf **Suchen**.
 
 Die Basis sucht 2 Minuten lang per Funk und nimmt jedes neue Modul direkt auf, ohne Code und ohne Rückfrage. Es bekommt die WLAN-Daten verschlüsselt und ist meist nach einer Minute online. Hältst du am Modul die Koppeltaste, geht es schneller. Eintippen musst du nichts, auch später nicht, wenn sich [das WLAN ändert](#neuer-router-oder-neues-wlan-passwort).
 
@@ -1814,7 +1877,7 @@ Die Mini-Basis hat kein eigenes LoRa. Über einen **MQTT-Server** nimmt sie trot
 
 **Das brauchst du:** einen MQTT-Server, den beide Seiten erreichen, und auf der anderen Seite TafflynOS mit eingeschaltetem **MQTT-Modul** oder eine zweite Mini-Basis. Hat das TafflynOS dort ein LoRa-Modem, reichen die Briefe über den Funk noch weiter.
 
-1. Öffne **System → Module → TafflynMesh**.
+1. Öffne **System → Hinzufügen** und tipp bei **TafflynMesh und Post** auf **Einrichten**. Danach steht **TafflynMesh** in der Liste.
 2. Trag **Name der Brücke** und **Geheimwort** ein. Beides muss auf allen Seiten gleich sein. In TafflynOS stehen sie im Funkland unter **Modem → MQTT-Modul**.
 3. Trag den **MQTT-Server** ein. Port, Benutzer, Passwort und Verschlüsselung (TLS) stehen darunter zum Aufklappen.
 4. Drück auf **Verbinden**. Steht oben **Verbunden**, ist alles fertig.
@@ -1863,7 +1926,7 @@ Steht eine weitere Basis in der Küche oder im Schlafzimmer, kannst du sie verkn
 Das ist der einfachste Weg, und du richtest an der neuen Basis nichts ein:
 
 1. Schließe die neue Basis in der Nähe der ersten an den Strom. Verbinde dich nicht mit ihrem Einrichtungs-WLAN.
-2. Drücke an der **ersten** Basis im Webinterface unter **Module** auf **Module suchen**. Nach spätestens einer Minute erscheint dort die neue Basis.
+2. Drücke an der **ersten** Basis im Webinterface unter **System → Hinzufügen** bei **Modul** auf **Suchen**. Nach spätestens einer Minute erscheint dort die neue Basis.
 3. Drücke **Hinzufügen**. Anders als Module brauchen Basen dieses Ja. Erscheinen mehrere Basen, hilft die Prüfzahl: Die neue Basis schreibt ihre ins USB-Protokoll.
 
 Die neue Basis bekommt WLAN-Name und Passwort verschlüsselt per Funk, ist gleich mit der ersten verknüpft und übernimmt das Passwort fürs Webinterface, bis du ihr ein eigenes gibst. Beide Basen brauchen dafür 1.1.0 oder neuer.
@@ -2021,13 +2084,13 @@ Mit der **Tafflyns-App für Android** nimmst du dein Tafflyn mit: Es zieht vom G
 
 **Hattest du „Tafflyn unterwegs“?** Die Tafflyns-App ersetzt sie. Deine Tafflyns, die Einstellungen und die Uhr bleiben, wie sie sind.
 
-**Hast du die App in Version 1.2.1 oder älter?** Ab 1.3.0 heißt die Datei `Tafflyns.apk`, und ältere Apps finden sie nicht von selbst. Lade sie einmal von Hand und installiere sie über die alte App. **Lösche die alte App vorher nicht**, sonst sind ihre Bewohner weg. Danach kommen Updates wieder von allein.
+**Hast du die App in Version 1.2.1 oder älter?** Seit 1.3.0 heißt die Datei anders, und so alte Apps finden sie nicht von selbst. Lade sie einmal von Hand und installiere sie über die alte App. **Lösche die alte App vorher nicht**, sonst sind ihre Bewohner weg. Danach kommen Updates wieder von allein.
 
 Beim ersten Start legt sie von jedem Bewohner eine Sicherung in **Downloads/Tafflyns** ab, einmalig und nur auf dem Handy. Brauchst du sie je, öffne die Datei in der Tafflyns-App am PC und [übertrage das Tafflyn per USB-Kabel](#vom-pc-auf-ein-gerät) auf ein Gerät. Mach das nur, wenn es auf dem Handy wirklich weg ist, sonst gibt es es doppelt. Die Dateien enthalten alles, was dein Tafflyn weiß, auch Merkmale eurer Stimmen. Du kannst sie löschen, wenn alles läuft.
 
 ### App installieren
 
-1. Lade auf dem Handy im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases) die Datei **`Tafflyns.apk`** und öffne sie. Du brauchst Android 10 oder neuer.
+1. Lade auf dem Handy im neuesten [Release](https://github.com/dhartmann1979/Tafflyns/releases) die Datei **`Tafflyns_….apk`** mit der Versionsnummer im Namen, zum Beispiel `Tafflyns_1.31.0_android.apk`, und öffne sie. Du brauchst Android 10 oder neuer. `Tafflyns.apk` daneben ist dieselbe Datei für ältere Apps, die ihr Update unter diesem Namen suchen.
 2. Android fragt einmal, ob dein Browser Apps installieren darf. Erlaube es und tippe auf **Installieren**.
 3. Auf dem Gerät muss eine Firmware **neuer als 0.7.0** laufen, ältere kennen den Umzug nicht.
 
@@ -2142,7 +2205,7 @@ Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie
 **So kommt es auf die Uhr:**
 
 1. Installiere **Notify for Xiaomi** aus dem Play Store und verbinde die Uhr damit. Mi Fitness darf nicht gleichzeitig verbunden sein: Beende es und nimm ihm in Android die Erlaubnis „Geräte in der Nähe“, oder deinstalliere es. Entkopple die Uhr dort **nicht** vorher.
-2. Lade aus demselben Release `Tafflyns.apk` und `Tafflyn-Uhr-v….rpk`.
+2. Lade aus demselben Release `Tafflyns_…_android.apk` und `Tafflyn-Uhr-v….rpk`.
 3. Wähle in Notify **Device → Third party app** und die `.rpk`-Datei. Lass die Uhr dabei am Handy.
 4. Öffne in der Tafflyns-App auf dem Handy **Einstellungen → Uhr & Badges → Uhr einrichten**, schalte die Verbindung ein. Fragt Notify nach, bestätige es.
 5. Öffne **Tafflyn** auf der Uhr.
@@ -2359,7 +2422,7 @@ Das Lager für Briefe, Tagebücher und ältere Sicherungen, auf einer microSD-Ka
 | kurzer Blitz alle fünf Sekunden | alles gut |
 | flackert | speichert gerade etwas |
 | blinkt schnell | koppelt gerade |
-| langsam rot | Störung, zum Beispiel fehlt die Karte. Was es ist, steht im Webinterface unter **Module** |
+| langsam rot | Störung, zum Beispiel fehlt die Karte. Was es ist, steht im Webinterface unter **System** beim Modul |
 
 ### Matrix-Uhr
 
@@ -2402,12 +2465,12 @@ Eine vollwertige Basis mit 3,5-Zoll-Bildschirm zum Antippen, Lichtleiste und Akk
 | **PWR** kurz | Bildschirm und Leiste an oder aus, schaltet auch eine ausgeschaltete Basis ein |
 | **BOOT** | wie bei den [anderen Basen](#die-led-der-basis) |
 
-- Im Webinterface unter **System → Einstellungen der Basis** stellst du die Lage des Bildschirms und die Helligkeit der Leiste ein.
+- Im Webinterface unter **System → Anzeige und Licht** stellst du die Lage des Bildschirms und die Helligkeit der Leiste ein.
 - **Fällt der Strom aus,** ruhen nach einer Minute WLAN und Leiste, der Funk zu den Tafflyns läuft weiter. Der Bildschirm geht nach einer Berührung für 20 Sekunden an.
 - **Ist der Akku fast leer,** sichert die Basis alles und schaltet sich aus.
 - **Kartenleser:** noch ohne Funktion.
 
-**Stundengong:** Zur vollen Stunde schlägt die Basis. Unter **System → Einstellungen der Basis** wählst du **Ding-Dong** (Vorgabe), **Stundenschlag** oder **Kuckuck** (beide zählen die Stunden), **Glockenspiel** oder **Aus**. Beim Antippen hörst du eine Probe. **Auch zur halben Stunde** schlägt sie dann zusätzlich einmal kurz. Der Gong ist so laut wie die eingestellte Lautstärke, von 22 bis 7 Uhr ist Ruhe. Er braucht die Uhrzeit, aus dem Internet oder von einem Tafflyn, und einen Lautsprecher: Basen ohne bleiben stumm.
+**Stundengong:** Zur vollen Stunde schlägt die Basis. Unter **System → Ton** wählst du **Ding-Dong** (Vorgabe), **Stundenschlag** oder **Kuckuck** (beide zählen die Stunden), **Glockenspiel** oder **Aus**. Beim Antippen hörst du eine Probe. **Auch zur halben Stunde** schlägt sie dann zusätzlich einmal kurz. Der Gong ist so laut wie die eingestellte Lautstärke, von 22 bis 7 Uhr ist Ruhe. Er braucht die Uhrzeit, aus dem Internet oder von einem Tafflyn, und einen Lautsprecher: Basen ohne bleiben stumm.
 
 ## 22. TafflynOS: die Basis auf dem Raspberry Pi
 

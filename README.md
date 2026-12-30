@@ -22,7 +22,7 @@ Alles liegt unter **[Releases](https://github.com/dhartmann1979/Tafflyns/release
 | Was | Für |
 |---|---|
 | **Tafflyns-App** | Für Linux, Windows und macOS: Tafflyns am PC ausprobieren, Geräte einrichten und Firmware aufspielen |
-| **Tafflyns-App für Android** | Ab Android 10: dein Tafflyn zieht aufs Handy und wieder zurück. Dateiname: `Tafflyns.apk`. Hast du schon eine ältere Version, installiere sie einmal von Hand darüber, ohne die alte zu löschen |
+| **Tafflyns-App für Android** | Ab Android 10: dein Tafflyn zieht aufs Handy und wieder zurück. Dateiname: `Tafflyns_…_android.apk` mit der Versionsnummer. Hast du schon eine ältere Version, installiere sie einmal von Hand darüber, ohne die alte zu löschen |
 | **Tafflyn auf der Uhr** | Redmi Watch 6: `Tafflyn-Uhr-v….rpk`, [so geht es](docs/handbuch.md#auf-der-uhr) |
 | **Tafflyn auf dem runden Badge** | Badge BG02: `Tafflyns-Badge-BG02-v….tbf`, verschlüsselt, [was das heißt](docs/handbuch.md#rundes-badge). Enthält Bibliotheken von JieLi, die Rechte daran liegen bei JieLi |
 | **Firmware** | Tafflyns, Basen und Module, je Board eine Datei. Die Tafflyns-App lädt die richtige von selbst |

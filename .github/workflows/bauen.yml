@@ -449,7 +449,7 @@ jobs:
         with:
           name: handy
           path: |
-            quelle/build-android/Tafflyns.apk
+            quelle/build-android/Tafflyns*.apk
             quelle/build-uhr/Tafflyn-Uhr-v*.rpk
           if-no-files-found: error
           retention-days: 3
@@ -487,7 +487,10 @@ jobs:
           # Rundes Badge: liegt fertig und verschlüsselt im Quellcode
           for f in quelle/firmware/kapsel/badge/Tafflyns-Badge-BG02-v*.tbf; do if [ -e "$f" ]; then cp "$f" release/; fi; done
           ls "release/tafflyns-matrixuhr-esp8266-v$VERSION"{,-update}.bin "release/tafflyns-matrixuhr-"{neulinken-v$VERSION.zip,flasher-v$VERSION.html} >/dev/null
-          ls release/Tafflyns.apk release/Tafflyn-Uhr-v"$VERSION".rpk >/dev/null
+          # Mit Version im Namen. Unter dem alten Namen suchen Apps bis 1.30.0 und die Website, und ein älterer Quellcode baut nur ihn
+          APK="release/Tafflyns_${VERSION}_android.apk"
+          if [ -e "$APK" ]; then cp "$APK" release/Tafflyns.apk; else cp release/Tafflyns.apk "$APK"; fi
+          ls release/Tafflyn-Uhr-v"$VERSION".rpk >/dev/null
           # Unter diesem Namen sucht die Companion-App das Update-Abbild des Hauptgeräts
           cp "release/tafflyns-mainmodul-waveshare-amoled-175-v$VERSION-update.bin" "release/tafflyns-ota-v$VERSION.bin"
           # Druckdateien, dieselben wie im Ordner druck

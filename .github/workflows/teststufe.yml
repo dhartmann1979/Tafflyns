@@ -254,7 +254,7 @@ jobs:
         with:
           name: app-handy
           path: |
-            quelle/build-android/Tafflyns.apk
+            quelle/build-android/Tafflyns*.apk
             quelle/build-android/Tafflyn-Uhr-v*.rpk
           if-no-files-found: error
           retention-days: 3
@@ -313,7 +313,7 @@ jobs:
             "- \`…-v$VERSION.bin\`: ganzes Abbild ab Adresse 0x0, für leere Boards. **Es überschreibt Spielstand und Einstellungen.**" \
             "- \`…-v$VERSION-update.bin\`: nur das Programm, für Updates." \
             "- \`Tafflyns-Companion_…AppImage.test\`: Companion-App für Linux. Nach dem Laden \`.test\` am Ende entfernen und die Datei ausführbar machen." \
-            "- \`Tafflyns.apk\`: Handy-App für Android 10 oder neuer." \
+            "- \`Tafflyns….apk\`: Handy-App für Android 10 oder neuer." \
             "- \`Tafflyn-Uhr-v$VERSION.rpk\`: Uhren-App für die Redmi Watch 6, nur zusammen mit der Handy-App aus dieser Teststufe." \
             "- \`SHA256SUMS.txt\` und \`SHA256SUMS.sig\`: Prüfsummen und Unterschrift." > text.md
           compgen -G "release/*.AppImage.test" >/dev/null || printf '\n%s\n' "In dieser Teststufe fehlt die Companion-App für Linux." >> text.md

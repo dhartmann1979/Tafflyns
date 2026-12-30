@@ -89,7 +89,7 @@ jobs:
           ARGS: ${{ matrix.args }}
           APPLE_SIGNING_IDENTITY: "-"   # ohne Apple-Konto
         run: |
-          bash "$GITHUB_WORKSPACE/.github/skripte/leise.sh" "Flasher bauen" npx --yes @tauri-apps/cli@2.9.4 build $ARGS --config "{\"version\":\"$VERSION\"}"
+          bash "$GITHUB_WORKSPACE/.github/skripte/leise.sh" "Flasher bauen" npx --yes @tauri-apps/cli@2.13.1 build $ARGS --config "{\"version\":\"$VERSION\"}"
           mkdir -p "$GITHUB_WORKSPACE/fertig"
           cd ..
           find target -path '*/release/bundle/*' -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.dmg' \) -name "*$VERSION*" | while read -r f; do n=$(basename "$f"); cp "$f" "$GITHUB_WORKSPACE/fertig/${n// /-}"; done
@@ -98,6 +98,9 @@ jobs:
         run: |
           case "$RUNNER_OS" in Linux) soll=".deb .rpm .AppImage" ;; Windows) soll="-setup.exe" ;; *) soll=".dmg" ;; esac
           for e in $soll; do ls fertig/*"$e" >/dev/null || { echo "::error::$e fehlt"; exit 1; }; done
+      - name: Startet auf neuem Linux
+        if: runner.os == 'Linux'
+        run: bash .github/skripte/flasher_start.sh fertig/*.AppImage
       - if: env.PROBE == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -127,6 +130,7 @@ jobs:
           (cd release && sha256sum -- * > SHA256SUMS.txt && ls -l)
           printf '%s\n' "![Tafflyns Flasher](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/bilder/marke/flasher.png)" "" \
             "**Tafflyns Flasher $version** ist ein eigenes Programm für Windows, macOS und Linux. Es spielt Firmware per USB auf Boards mit ESP32 und schreibt TafflynOS auf SD-Karten für Raspberry Pi, Banana Pi und Orange Pi." "" \
+            "- **Neu in 1.0.1:** Das AppImage startet auch auf Linux-Systemen mit neuem Grafiktreiber. Vorher stürzte es dort mit EGL_BAD_ALLOC ab oder das Fenster blieb leer." \
             "- **Immer aktuell:** Hardware und Images kommen als Listen live von GitHub. Du brauchst dafür Internet." \
             "- **Sicher:** Keine SD-Karte ist vorausgewählt, Festplatten erscheinen nie, und nach dem Schreiben wird alles geprüft." "" \
             "[Anleitung mit Bildern](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/flasher.md)" "" \

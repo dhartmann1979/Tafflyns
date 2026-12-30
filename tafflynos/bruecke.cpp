@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bruecke.h"
+#include "hinweise.h"
 #include "espnow.h"
 #include "besuch.h"
 #include "brueckensuche.h"
@@ -931,6 +932,20 @@ void CBruecke::WerteHolen (unsigned t)
 		m_nWerteNr = Fern (nID, 8 /* NestFern::Hardware in nest.hpp */, "", 0);
 		return;
 	}
+}
+unsigned CBruecke::Weg (void) const { return m_bGekoppelt && !m_Sitzung.offen () ? CTimer::Get ()->GetUptime () - m_nGehoert : 0; }
+void CBruecke::Hinweise (void) const
+{
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	if (!m_Sitzung.offen ()) return;
+	for (unsigned i = 0; i < m_nNachbarn; i++)
+	{
+		const TNachbar &N = m_Nachbar[i];
+		if (Zeigbar (N, t) && *N.Name && N.nAkku <= 5 && !(N.nMerkmal & 2) && t - N.nGehoert <= 900) hinweise::AkkuLeer (N.Name, N.nAkku);
+	}
+	for (unsigned i = 0; i < m_nAnfragen; i++) hinweise::Anfrage (m_Anfrage[i].Name, "%s möchte dich kennenlernen", "Vergleiche die Zahl auf der Startseite");
+	for (const TNeuling &x : m_Neuling)
+		if (x.nID && !x.nAufnahme && t - x.nGesehen <= 45) hinweise::Anfrage (*x.Name ? x.Name : "Ein Gerät", "%s bittet um Aufnahme", "Vergleiche die Zahl auf der Startseite");
 }
 void CBruecke::UpdateJson (CString *pZiel)
 {

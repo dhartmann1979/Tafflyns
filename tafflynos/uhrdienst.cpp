@@ -459,6 +459,7 @@ unsigned Anfrage (const char *pJson, CString *pZiel, boolean *pbBild)
 	return 200;
 }
 
+boolean Fragt (void) { return Frisch () && N.bFertig; }
 void Json (CString *pZiel)
 {
 	CString T;

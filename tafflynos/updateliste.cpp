@@ -16,6 +16,7 @@
 namespace updateliste
 {
 static unsigned s_nGefragt;
+static void (*s_pWer) (const TEintrag &E);
 
 void Fassung (CString *pZiel, u32 v) { if (v) pZiel->Format ("%u.%u.%u", (unsigned) (v >> 16), (unsigned) (v >> 8 & 255), (unsigned) (v & 255)); else *pZiel = ""; }
 u32 Zahl (const char *p)
@@ -35,6 +36,7 @@ boolean Offen (void) { return s_nGefragt && CTimer::Get ()->GetUptime () - s_nGe
 
 void Dazu (CString *pZiel, const TEintrag &E)
 {
+	if (s_pWer) return s_pWer (E);
 	const unsigned l = pZiel->GetLength ();
 	CString T;
 	T.Format ("%s{\"art\":\"%s\",\"weg\":\"%s\",\"lage\":%u,\"prozent\":%d,\"da\":%s,\"vor\":%d,\"knopf\":%s", l && ((const char *) *pZiel)[l - 1] == '}' ? "," : "", E.pArt, E.pWeg, (unsigned) E.Lage, E.nProzent,
@@ -64,17 +66,28 @@ static void Basis (CString *pZiel)
 	E.nSeit = CTimer::Get ()->GetUptime ();
 	Dazu (pZiel, E);
 }
-void Json (CString *pZiel)
+static void Reihum (CString *pZiel)
 {
-	const unsigned t = CTimer::Get ()->GetUptime ();
-	s_nGefragt = t ? t : 1;
-	pZiel->Append ("{\"geraete\":[");
 	Basis (pZiel);
 	if (CBruecke::Get ()) CBruecke::Get ()->UpdateJson (pZiel);
 	if (CMiniBasis::Get ()) CMiniBasis::Get ()->UpdateJson (pZiel);
 	if (CMeshDienst::Get ()) CMeshDienst::Get ()->UpdateJson (pZiel);
 	matrixdienst::UpdateJson (pZiel);
 	badgedienst::UpdateJson (pZiel);
+}
+void Alle (void (*pWer) (const TEintrag &E))
+{
+	CString Leer;
+	s_pWer = pWer;
+	Reihum (&Leer);
+	s_pWer = 0;
+}
+void Json (CString *pZiel)
+{
+	const unsigned t = CTimer::Get ()->GetUptime ();
+	s_nGefragt = t ? t : 1;
+	pZiel->Append ("{\"geraete\":[");
+	Reihum (pZiel);
 	pZiel->Append ("]}");
 }
 

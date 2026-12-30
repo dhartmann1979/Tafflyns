@@ -49,7 +49,7 @@ public:
 	const Galaxie &DieGalaxie (void) const { return m_Galaxie; }
 	unsigned FlugJson (char *pZiel, unsigned nMax);				// merkt sich, dass jemand hinsieht: Nur dann wird geholt
 	const Umgebung &DieUmgebung (void) const { return m_Umgebung; }		// Märkte und Feste rund um den Ort
-	int Warnungsliste (tafflyn::UhrWarnung *pZiel, int nMax) const;		// für die LED-Matrix-Uhr. -1 = unbekannt
+	int Warnungsliste (tafflyn::UhrWarnung *pZiel, int nMax) const;		// für die LED-Matrix-Uhr und hinweise.cpp. -1 = unbekannt
 	unsigned Himmel (u8 *pZiel) const;					// für die Tafflyns, tafflyn::Himmel::packe. 0 = nichts da
 
 private:

@@ -2,6 +2,7 @@
 #include "kinodienst.h"
 #include "musikdienst.h"
 #include "moduldienst.h"
+#include "hinweise.h"
 #include "matrixdienst.h"
 #include "bruecke.h"
 #include "einstellung.h"
@@ -482,7 +483,7 @@ void CModulDienst::Run (void)
 			m_bWetterNeu = FALSE;
 			nWetter = t + (m_Wetter.hole (m_HttpNetz, m_pNetzPuffer, PUFFER, plattform::uhrzeit ()) || m_Wetter.ohneDaten () ? 1800 : 300);
 		}
-		if (modul::An (modul::Wetter) && m_Wetter.ort.da () && t >= nWarnung && matrixdienst::Da () && plattform::uhrzeit ())	// nur die LED-Matrix-Uhr zeigt sie
+		if (modul::An (modul::Wetter) && m_Wetter.ort.da () && t >= nWarnung && (matrixdienst::Da () || hinweise::Gefragt ()) && plattform::uhrzeit ())	// die LED-Matrix-Uhr und die Kopfzeile zeigen sie
 			nWarnung = t + (m_Warnungen.hole (m_HttpNetz, m_pNetzPuffer, PUFFER, m_Wetter.ort, plattform::uhrzeit ()) ? 900 : 300);
 		if (modul::An (modul::Wetter) && m_Wetter.ort.da () && plattform::uhrzeit ()) Umgebungslauf (t);
 		if (plattform::uhrzeit ()) Galaxielauf ();

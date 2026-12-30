@@ -16,6 +16,7 @@ unsigned Anfrage (const char *pJson, CString *pZiel, boolean *pbBild);
 
 // Für den Browser
 void Json (CString *pZiel);			// {"zahl":"1234" oder "","uhren":["…"],"bilder":[…]}. bilder: diese Tafflyns soll er zeichnen
+boolean Fragt (void);				// eine Uhr wartet auf den Menschen
 boolean Bestaetigen (const char *pZahl);
 void Ablehnen (void);
 boolean Entfernen (const char *pKennung);

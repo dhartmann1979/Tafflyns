@@ -20,6 +20,7 @@ struct TEintrag
 	TEintrag (const char *a, const char *w) : pArt (a), pWeg (w) {}
 };
 void Dazu (CString *pZiel, const TEintrag &E);
+void Alle (void (*pWer) (const TEintrag &E));	// dieselben Geräte für hinweise.cpp, ohne dass die Liste als angesehen gilt
 void Json (CString *pZiel);			// /update-stand
 const char *Befehl (const char *pArt, const char *pID);	// „Jetzt aktualisieren“. Rückgabe: Fehler oder ""
 boolean Offen (void);				// jemand sieht sich die Liste gerade an: Dann lohnt es sich, die Geräte nach ihren Werten zu fragen

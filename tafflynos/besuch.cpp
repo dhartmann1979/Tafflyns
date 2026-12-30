@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "besuch.h"
+#include "hinweise.h"
 #include "bruecke.h"
 #include "einzug.h"
 #include "moduldienst.h"
@@ -351,6 +352,10 @@ static void Hex (CString *pZiel, const u8 *p, unsigned n)
 	char h[129] = "";
 	for (unsigned i = 0; i < n; i++) h[2 * i] = "0123456789abcdef"[p[i] >> 4], h[2 * i + 1] = "0123456789abcdef"[p[i] & 15], h[2 * i + 2] = 0;
 	pZiel->Append (h);
+}
+void CBesuch::Hinweise (void) const
+{
+	for (unsigned i = 0; i < m_nGaeste; i++) if (m_Gast[i].g.akku <= 5 && !(m_Gast[i].g.merkmal & 2)) hinweise::AkkuLeer (m_Gast[i].g.name, m_Gast[i].g.akku);
 }
 void CBesuch::NachbarnJson (CString *pZiel, boolean bErster)
 {

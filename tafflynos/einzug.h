@@ -26,6 +26,7 @@ public:
 	boolean Angebot (tafflyn::draht::Rueckweg *r, u32 nFuer);	// was die App hören soll. FALSE = niemand möchte zurück oder ein anderer bekommt es
 	boolean Bietet (void) const { return m_bBereit && m_Einzug.anzahl () < tafflyn::Einzug::kPlaetze; }
 	void Json (CString *pZiel);				// für /welt-stand: ,"einzug":{…}
+	void Hinweise (void) const;				// offene Umzugsfragen für hinweise.cpp
 	unsigned BewohnerJson (CString *pZiel, boolean bErster);	// Rückgabe: wie viele
 	unsigned Wer (tafflyn::ChronikWer *pZiel, unsigned nMax) const;	// alle Bewohner für die Chronik
 	boolean GeradeEingezogen (u32 nTafflyn, unsigned nUhr) const;

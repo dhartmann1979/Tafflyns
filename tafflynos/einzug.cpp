@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "einzug.h"
+#include "hinweise.h"
 #include "besuch.h"
 #include "bruecke.h"
 #include "chronik.h"
@@ -315,6 +316,14 @@ void CEinzug::Json (CString *pZiel)
 	pZiel->Append ("}");
 }
 
+void CEinzug::Hinweise (void) const
+{
+	for (unsigned i = 0; i < m_Einzug.anzahl (); i++)
+	{
+		const EinzugEintrag &e = m_Einzug.eintraege ()[i];
+		if (m_Einzug.offen (e)) hinweise::Anfrage (e.name[0] ? e.name : "Tafflyn", "Ist %s ausgezogen?", "Sieh am Gerät nach und antworte auf der Startseite");
+	}
+}
 unsigned CEinzug::BewohnerJson (CString *pZiel, boolean bErster)
 {
 	unsigned n = 0;

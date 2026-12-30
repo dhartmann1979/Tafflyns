@@ -140,6 +140,12 @@ void Gast (unsigned nMini, unsigned i, u32 nID, const char *pName)
 }
 void GaesteWarten (boolean bWarten) { s_bWarten = bWarten; }
 
+unsigned Ungelesen (void)
+{
+	if (!s_pWerk) return 0;
+	CSperre S;
+	return s_pWerk->ungelesen ();
+}
 boolean Json (char *pZiel, unsigned *pLaenge)
 {
 	if (!s_pWerk)

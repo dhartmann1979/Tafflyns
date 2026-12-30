@@ -1,7 +1,7 @@
-0.5.78
-**LED-Animationen der Funkbrücke zum Einstellen**
+0.5.79
+**Benachrichtigungen in der Kopfzeile**
 
-- **Funkbrücke: die LEDs zeigen, wie weit es ist.** Hat sie einen LED-Ring oder LED-Streifen, füllt er sich bei ihrem eigenen Update in Magenta. Abgleich und Umzug haben eigene Animationen.
-- **TafflynOS: Art und Farbe wählst du selbst.** Unter **System → Funkbrücke** stehen für Update, Abgleich und Umzug je fünf Arten und zehn Farben zur Wahl, mit bewegter Vorschau. Nach jeder Änderung spielt die Brücke es acht Sekunden lang vor.
+- **TafflynOS: Du siehst sofort, wenn etwas anliegt.** Neben dem Schriftzug erscheinen kleine Zeichen für Warnungen, Anfragen, neue Post und Updates. Fahr mit der Maus darauf, dann siehst du Anzahl und Text, ein Klick bringt dich hin. Am Handy tippst du das Zeichen an.
+- **TafflynOS: Liegt nichts an, ist dort auch nichts.** Die Zeichen verschwinden von selbst, sobald es erledigt ist.
 
 Geprüft am PC, an echter Hardware noch nicht.

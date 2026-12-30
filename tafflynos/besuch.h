@@ -17,6 +17,7 @@ public:
 	static CBesuch *Get (void) { return s_pIch; }
 	void Run (void) override;
 	void Funk (const u8 *p, unsigned n);		// von der Brücke gehört, weiter an die Gäste
+	void Hinweise (void) const;	// leere Akkus für hinweise.cpp
 	void NachbarnJson (CString *pZiel, boolean bErster);	// wie die Tafflyns an der Brücke, dazu „besuch“
 	void BewohnerJson (CString *pZiel, boolean bErster);	// für Tafflyns Welt
 	// Auszug aus der App (tafflyn/einzug.hpp), Lagen wie CBruecke::FernFertig

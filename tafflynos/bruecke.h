@@ -19,6 +19,8 @@ public:
 	static void Starten (CNetSubSystem *pNetz) { s_pIch = new CBruecke (pNetz); }
 	// für den Monitor
 	boolean Offen (void) const { return m_Sitzung.offen (); }
+	unsigned Weg (void) const;	// so viele Sekunden fehlt die gekoppelte Brücke, sonst 0
+	void Hinweise (void) const;	// Anfragen und leere Akkus für hinweise.cpp
 	u32 Frei (void) const { return m_nFrei; }
 	u32 Kleinster (void) const { return m_nKleinster; }
 	u32 Laufzeit (void) const { return m_nLaufzeit; }

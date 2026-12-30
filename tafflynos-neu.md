@@ -1,7 +1,7 @@
-**Versuch: ESP-NOW ohne Funkbrücke**
+0.5.73
+**Neuer Tafflyns-Kern**
 
-- **Messen, ob es geht:** Der eingebaute Funkchip kann jetzt selbst ESP-NOW hören und senden, am Raspberry Pi, Banana Pi M2 Zero und Orange Pi Zero 2. Ab Werk ist das aus. Einschalten und messen unter Einstellungen, Netzwerk.
-- **Gegenstelle ist deine Funkbrücke:** Sie braucht dafür ihre neue Firmware aus dieser Fassung. Die Tafflyns brauchen nichts Neues, und die Funkbrücke arbeitet weiter wie bisher.
-- Schritte und was die Zahlen bedeuten, stehen im Handbuch unter „Versuch: ESP-NOW ohne Funkbrücke“.
+- **Alle räumlichen Tafflyns in TafflynOS zeichnet jetzt der neue Tafflyns-Kern:** auf der Startseite, im Stammbaum, in Tafflyns Welt und auf der Seite „Tafflyns“ mit Tagebuch, Üben und Spielen. Er rechnet sparsamer, und die Dateien für den Browser sind etwas kleiner. Sie sehen aus wie bisher.
+- Geräte, App und TafflynOS Mini bekommen denselben Kern mit Tafflyns 1.30.0.
 
-Geprüft am PC mit nachgebauten Funkchips, an echter Hardware noch nicht.
+Geprüft am PC, an echter Hardware noch nicht.

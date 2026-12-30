@@ -1,1 +1,1 @@
-71b9ff002d3fc45375a178b3b85201bd0c55b231 esp32-s3-ohne-display esp32-s3-sprachstation t-embed-cc1101 waveshare-lcd-35
+16c918b6a168ad3f7dd7ae3f7df044ad6061315a mini-c6-rund mini-es3c35p

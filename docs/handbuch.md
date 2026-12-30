@@ -2307,7 +2307,7 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 
 **Mehrere Badges:** Ab Badge-Firmware 4.2 hat jedes seinen eigenen Bluetooth-Namen, zum Beispiel „Tafflyn-3FC6“. So siehst du beim Suchen und Aufspielen, welches du vor dir hast. Aktualisiere zuerst die Handy-App, dann das Badge.
 
-**Reise aufs Badge:** In der App **Einstellungen → Uhr & Badges → Badge verbinden**, am Badge im Menü den **Koffer** öffnen. Beim ersten Mal zeigen beide dieselbe Zahl: in der App bestätigen, am Badge mit der unteren Taste. Dann aussuchen, wer mitdarf. Zurück geht es mit **nach Hause holen**. Ein Tafflyn wohnt immer nur an einem Ort. Geht das Badge verloren, kommt es aus dem gepackten Koffer auf dem Handy zurück, so wie am Tag der Abreise.
+**Reise aufs Badge:** In der App **Einstellungen → Uhr & Badges → Badge verbinden**, am Badge im Menü den **Koffer** öffnen. Beim ersten Mal zeigen beide dieselbe Zahl: in der App bestätigen, am Badge **Ja** antippen oder den unteren Knopf drücken. Dann aussuchen, wer mitdarf. Zurück geht es mit **nach Hause holen**. Ein Tafflyn wohnt immer nur an einem Ort. Geht das Badge verloren, kommt es aus dem gepackten Koffer auf dem Handy zurück, so wie am Tag der Abreise.
 
 ![Zahl vergleichen, aussuchen, unterwegs](bilder/kapsel/badge-koffer-1.png)
 ![Nach Hause holen, Badge verloren](bilder/kapsel/badge-koffer-2.png)
@@ -2323,16 +2323,25 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 | So geht es | |
 |---|---|
 | Tippen oder streichen | streicheln, beim Ei wärmen |
-| Lange tippen oder eine Taste drücken | Menü öffnen |
-| Im Menü Taste 1 und Taste 2 | nächster Punkt und auswählen |
-| Eine Taste 3 Sekunden halten | Bluetooth-Seite an und aus |
-| Beide Tasten 8 Sekunden halten | Sichern und neu starten |
+| Lange tippen | Menü öffnen |
+| Zweimal kurz auf den dunklen Bildschirm | aufwecken |
+| Oberer Knopf kurz | Bildschirm an oder aus |
+| Oberer Knopf 3 Sekunden | Neustarten & Ausschalten |
+| Oberer Knopf 8 Sekunden | Sichern und neu starten |
+| Unterer Knopf kurz | andere Badges in der Nähe suchen |
+| Unterer Knopf 3 Sekunden | Bluetooth an oder aus |
+
+Die Knöpfe gelten ab Firmware 4.5. Davor öffneten sie das Menü. Doppeltippen weckt das Badge bis eine Stunde nach dem Ausgehen und über 15 % Akku, danach nehmen die Knöpfe das ab.
+
+**Symbole neben der Uhr (ab Firmware 4.5):** Bluetooth ist an, eine Basis ist gefunden, ein anderes Badge ist in der Nähe. Die Notch wird mit jedem Symbol breiter.
+
+![Notch mit null bis drei Symbolen](bilder/kapsel/badge-notch.png)
 
 **Statusring (ab Firmware 4.0):** Oben in der Mitte sitzt die Uhr, ihre Ziffern rollen beim Wechsel. Rundherum stehen im Uhrzeigersinn Akku, Hygiene, Hunger, Laune und Energie. Beim Ei ist rechts der Akku und links der Weg bis zum Schlupf. Beim Laden füllt sich der ganze Ring, unten steht der Ladestand. Auf den übrigen Seiten zeigt der Ring nur den Akku.
 
 Ab Firmware 4.1 ist der Ring schmaler und liegt ganz außen an der Kante, die Zeichen sitzen in kleinen Blasen. Der Akku ist am Kabel gold, sonst ab 50 % grün, ab 20 % orange und darunter rot.
 
-**Himmel (ab Firmware 4.0):** Hinter deinem Tafflyn siehst du Tag und Nacht, Sonne, Mond, Wetter und Jahreszeit. Ort und Wetter schickt die Handy-App mit, unter **Einstellungen → Himmel und Hintergrund**. Lieber dunkel? In der App unter **Uhr & Badges → Badge verbinden** den **Hintergrund** auf **dunkel** stellen. Beim Laden und in den Spielen bleibt es immer dunkel.
+**Himmel (ab Firmware 4.0):** Hinter deinem Tafflyn siehst du Tag und Nacht, Sonne, Mond, Wetter und Jahreszeit. Ort und Wetter schickt die Handy-App mit, unter **Einstellungen → Himmel und Hintergrund**. Lieber dunkel? In der App unter **Uhr & Badges → Badge verbinden** den **Hintergrund** auf **dunkel** stellen. Beim Laden und in den Spielen bleibt es immer dunkel. **Ab Firmware 4.5 bewegt sich das Wetter:** Regen, Schnee, Hagel, Blitze, Nebel, Wind und Wolken, so stark wie draußen gemessen. Ist das Wetter älter als drei Stunden, bleiben Sonne, Mond und Sterne.
 
 **Einstellungen (ab Firmware 4.3):**
 
@@ -2344,7 +2353,7 @@ Ab Firmware 4.1 ist der Ring schmaler und liegt ganz außen an der Kante, die Ze
 | Lautsprecher | 0 bis 100 % in Schritten zu 12,5 %, bei 0 % ist er stumm |
 | Bluetooth | an oder aus. Ist es an, steht oben hinter der Uhrzeit das Bluetooth-Zeichen |
 
-Ohne Bluetooth erreichen App und Basis das Badge nicht, es bekommt keine Updates und trifft keine anderen Badges. **Reise** schaltet es nur so lange ein, wie die Seite offen ist. Wieder einschalten kannst du es nur am Badge selbst. Alles außer Bluetooth geht auch in der App und unter **System → Badges**.
+Am Ladekabel ist Bluetooth ab Firmware 4.5 immer an. Ohne Bluetooth erreichen App und Basis das Badge nicht, es bekommt keine Updates und trifft keine anderen Badges. **Reise** schaltet es nur so lange ein, wie die Seite offen ist. Wieder einschalten kannst du es nur am Badge selbst. Alles außer Bluetooth geht auch in der App und unter **System → Badges**.
 
 ![Zu Hause mit Bluetooth, Einstellungen, Bildschirmzeit, Dimmen, Helligkeit, Bluetooth](bilder/kapsel/badge-einstellungen.png)
 
@@ -2353,14 +2362,18 @@ Ohne Bluetooth erreichen App und Basis das Badge nicht, es bekommt keine Updates
 | Spiel | So geht es |
 |---|---|
 | Ballspiel | Tippen, wenn der Ball im grünen Feld ist |
-| Fangen | Finger auf dem Bildschirm nach links und rechts ziehen oder die Tasten halten. Leckeres fangen, Blitzen ausweichen |
-| Hüpfen | Tippen oder eine Taste drücken, dein Tafflyn springt über das Hindernis. Drei Herzen |
+| Fangen | Finger auf dem Bildschirm nach links und rechts ziehen. Leckeres fangen, Blitzen ausweichen |
+| Hüpfen | Tippen oder den unteren Knopf drücken, dein Tafflyn springt über das Hindernis. Drei Herzen |
 | Echo | Farben merken und in derselben Reihenfolge antippen. Jede Runde wird es eine mehr |
 | Schnick-Schnack-Schnuck | Schere, Stein oder Papier antippen. Wer zuerst zwei Punkte hat, gewinnt |
 | Drei in Reihe | Abwechselnd ein Feld belegen |
 | Raten | In welcher Hand steckt das Leckerli? |
 
-Mit den Tasten geht jedes Spiel auch: Taste 1 wählt weiter, Taste 2 nimmt. Jedes Spiel macht gute Laune und ein bisschen müde.
+Jedes Spiel macht gute Laune und ein bisschen müde.
+
+**Suchen (ab Firmware 4.5):** Drück kurz den unteren Knopf. Dein Badge sucht bis zu 20 Sekunden und sagt dir, wer in der Nähe ist oder dass niemand da ist. Das andere Badge zeigt, dass du es gesucht hast. Beide merken sich die Begegnung. Der Bildschirm des anderen Badges muss dafür an sein, oder es hängt am Ladekabel. Ist Bluetooth aus, geht es für die Suche an, bis der Bildschirm ausgeht. Mit echten Badges ist das noch nicht geprüft.
+
+![Suchen, gefunden, gesucht worden, niemand da](bilder/kapsel/badge-suche.png)
 
 **Treffen (ab Firmware 4.2):** Liegen zwei wache Badges nebeneinander, steht oben zum Beispiel „Lumi ist da“, und im Menü erscheint **Treffen**. Dort schickst du dein Tafflyn zu Besuch oder startest ein Ballspiel, bei dem der Ball von einem Badge aufs andere fliegt. Das andere Badge wird vorher gefragt. Dein Tafflyn bleibt dabei immer auf deinem Badge gespeichert. Mit echten Badges ist das noch nicht geprüft.
 
@@ -2388,9 +2401,11 @@ Mit den Tasten geht jedes Spiel auch: Taste 1 wählt weiter, Taste 2 nimmt. Jede
 
 ![Neues Ei, Wärmen und Schlüpfen](bilder/kapsel/badge-3.png)
 
-**Monitor:** Dieser Menüpunkt zeigt, wie es deinen Tafflyns in der Handy-App und auf der Basis geht. Tippe links oder rechts, um zu blättern, und in die Mitte, um zurückzugehen. Den Stand schickt die App, wenn sie sich mit dem Badge verbindet. Unten steht, wie alt er ist.
+**Begegnungen** (bis Firmware 4.4 „Monitor“): Hier stehen die Tafflyns, die deines per Bluetooth getroffen hat, wie oft und wann zuletzt. Zehn merkt sich das Badge. Dahinter siehst du, wie es deinen Tafflyns in der Handy-App und auf der Basis geht. Tippe links oder rechts, um zu blättern, und in die Mitte, um zurückzugehen. Den Stand aus App und Basis schickt die App, wenn sie sich mit dem Badge verbindet. Unten steht, wie alt er ist.
 
-![Monitor und Update-Anzeige](bilder/kapsel/badge-6.png)
+![Menü, per Bluetooth getroffen, aus der App, noch niemand](bilder/kapsel/badge-begegnungen.png)
+
+![Begegnungen aus der App und Update-Anzeige](bilder/kapsel/badge-6.png)
 
 Steckt es am Ladekabel, bleibt der Bildschirm gedimmt an und zeigt den Ladestand. Antippen weckt es. Schlüpft oder wächst dein Tafflyn in dieser Zeit, siehst du den Film nach dem Antippen.
 

@@ -58,7 +58,7 @@ Oben in der Mitte steht die **Uhr**, beim Wechsel der Minute rollen ihre Ziffern
 
 | Zeichen | Farbe | Bedeutung |
 |---|---|---|
-| Akku | grün, unter 20 % rot | **Ladestand**, am Kabel mit gelbem Blitz |
+| Akku | ab 50 % grün, ab 20 % orange, darunter rot, am Kabel gold | **Ladestand** |
 | Badewanne | türkis | **Pflege/Hygiene** |
 | Napf | orange | **Hunger** |
 | Gesicht | gelb | **Laune** |
@@ -74,7 +74,7 @@ Ein **Häuschen neben dem Wochentag** heißt: Deine Basis ist in der Nähe. Ein 
 
 **Laden:** Steckst du das Kabel an, geht der Ladebildschirm auf. Der Ring füllt sich im Uhrzeigersinn, oben steht die Uhr, unten der Ladestand in Prozent. Ein Tipp bringt dich zurück zu deinem Tafflyn. Nach 15 Sekunden ohne Berührung wird der Bildschirm dunkler, bleibt aber an, solange das Kabel steckt. Der erste Tipp macht ihn wieder hell. In der Nachtruhe geht er nach der eingestellten Zeit ganz aus.
 
-![Statusring auf dem runden Gerät: Zuhause, am Kabel, Akku fast leer, Laden, Voll und Ei](bilder/firmware/statusring.png)
+![Statusring auf dem runden Gerät: Akku grün, orange, rot und am Kabel gold, dazu Laden und Ei](bilder/firmware/statusring.png)
 
 ### Ausschalten und neu starten
 
@@ -372,6 +372,7 @@ Den PIN tippst du am runden Gerät und am T-Deck an, am T-Deck geht auch die Tas
 - **Lautstärke:** Danach sagt dein Tafflyn „Hallo“, damit du hörst, wie laut das ist. Die Display-Basis spielt einen Klang.
 - **Mikrofontest:** Sprich drei Sekunden. Dein Tafflyn zeigt, wie laut es dich hört, spielt es dir vor und sagt, ob das reicht. Die Aufnahme wird danach sofort gelöscht. Der Test geht auch, wenn **Zuhören** aus ist.
 - **LED-Licht** (an der Basis **LED-Helligkeit**): für das Statuslicht. 0 % heißt aus. Beim Verstellen leuchtet es kurz zur Probe.
+- **LED-Animationen** (nur am T-Embed, ab 1.36.0): was der Ring beim Laden, bei Updates, beim Abgleich und beim Umzug zeigt, siehe [LED-Animationen](#led-animationen).
 - Du siehst nur, was dein Gerät wirklich hat. Dem runden Gerät fehlt zum Beispiel die LED.
 
 > Am PC geprüft. Auf echten Geräten sind Mikrofontest, LED-Licht und die neuen Gruppen noch nicht ausprobiert.
@@ -1229,6 +1230,38 @@ Er zeigt auch den Akku. Jede der acht LEDs steht für ein Achtel, die letzte leu
 
 Hat dein Tafflyn beim Laden Hunger oder ist es krank, blinkt das in den Pausen zwischen den Runden. Schläft es, leuchtet die Ladeanzeige nur ein Drittel so hell. Wie hell der Ring insgesamt ist, stellst du mit **LED-Licht** ein, 0 % schaltet ihn aus.
 
+#### LED-Animationen
+
+![Der Ring füllt sich beim Update in Magenta, Arten und Farben zur Auswahl](bilder/led-animationen/uebersicht.png)
+
+Ab Version 1.36.0 zeigen Geräte mit mehreren bunten LEDs vier Vorgänge an, jeden mit seiner eigenen Animation:
+
+| Vorgang | Am Anfang eingestellt | Wann |
+|---|---|---|
+| **Laden** (nur T-Embed) | Füllen, Grün | das Kabel steckt |
+| **Update** | Füllen, Magenta | das Gerät lädt neue Firmware für sich selbst |
+| **Abgleich** | Lauflicht, Türkis | eine Sicherung geht vom Tafflyn zur Basis |
+| **Umzug** | Funkeln, Gelb | ein Tafflyn zieht um oder wird zurückgeholt |
+
+Es leuchten immer so viele LEDs, wie schon geschafft ist. Du wählst je Vorgang:
+
+- **Art:** Füllen, Atmen, Lauflicht, Funkeln oder Aus.
+- **Farbe:** Magenta, Grün, Blau, Türkis, Gelb, Orange, Rot, Weiß, Lila oder Regenbogen.
+
+Eingestellt wird es hier, überall mit bewegter Vorschau:
+
+| Gerät | Ort |
+|---|---|
+| T-Embed | **Einstellungen → Anzeige → LED-Animationen**, der echte Ring macht mit |
+| TafflynOS Mini mit LED-Streifen | **System → Anzeige und Licht**, der Streifen spielt jede Änderung acht Sekunden lang vor |
+| Funkbrücke mit Ring oder Streifen (TafflynOS ab 0.5.78) | **System → Funkbrücke**, ganz unten |
+
+![Einstellungen in TafflynOS Mini](bilder/led-animationen/mini.png)
+
+Schläft dein Tafflyn, leuchtet der Ring nur ein Drittel so hell, und der Abgleich bleibt dunkel. Geräte mit nur einer LED haben diese Einstellung nicht.
+
+> Am PC geprüft, auf echten Geräten noch nicht.
+
 Beim ersten Mal suchst du mit dem Drehrad ein Ei aus und bestätigst mit OK. Das Gerät hat keine Uhr mit Batterie: Stelle die Uhrzeit unter **Einstellungen**, oder überlass das der Basis.
 
 Nach dem Schlüpfen fragt dein Tafflyn, ob du Papa oder Mama bist, und schlägt Namen vor. Du sagst Ja, lässt dir einen anderen einfallen, behältst einzelne Silben oder schreibst selbst mit dem Drehrad. Mit Zurück verschiebst du das, dann steht **Namen finden** oben im Menü.
@@ -1525,7 +1558,7 @@ Eine Basis mit dem **ESP32-S3 N16R8** kann mehr als funken: Schließ ein kleines
 |---|---|
 | **Display** | zeigt Himmel, Uhrzeit und wer da ist, dazu Meldungen, Kopplungszahl und den Weg ins WLAN |
 | **Lautsprecher** | spielt Klänge, auf Wunsch einen Stundengong, und spricht die Antworten von TafflynOS |
-| **LED-Streifen** | leuchtet wie die [LED der Basis](#die-led-der-basis). Weiß heißt: hört zu. Türkis heißt: TafflynOS arbeitet |
+| **LED-Streifen** | leuchtet wie die [LED der Basis](#die-led-der-basis). Weiß heißt: hört zu. Türkis heißt: TafflynOS arbeitet. Updates, Abgleich und Umzug zeigt er als [LED-Animation](#led-animationen) |
 | **Mikrofon** | hört auf den Namen, den du beibringst, und nimmt danach einen Satz auf |
 
 **Sprachbefehle einrichten:** Verstehen kann sie nur [TafflynOS](#22-tafflynos-die-basis-auf-dem-raspberry-pi) auf dem Raspberry Pi. Die Mini-Basis reicht deine Worte dorthin weiter.
@@ -1743,6 +1776,8 @@ Tipp auf der Seite **Basis** auf das Display eines Tafflyns. Es öffnet sich gro
 
 ![Fernbedienung am runden Display](bilder/webinterface/fernbedienung.png)
 
+Rund um das Display läuft der **Statusring** wie am Gerät: oben die Uhr, dann im Uhrzeigersinn Akku, Hygiene, Hunger, Laune und Energie. Ein Ei zeigt rechts den Akku und links den Weg bis zum Schlupf. **Ein grauer Bogen** heißt: Diesen Wert kennt die Basis noch nicht oder er ist über eine halbe Stunde alt. Solange die Startseite offen ist, fragt sie jedes Tafflyn etwa alle fünf Minuten.
+
 Du bedienst es wie das Gerät in der Hand:
 
 | Geste | Was passiert |
@@ -1750,6 +1785,13 @@ Du bedienst es wie das Gerät in der Hand:
 | **tippen** | streicheln |
 | **lange drücken** oder vom Rand wischen | Menü öffnen: füttern, spielen, erziehen, pflegen, lernen und mehr |
 | **nach rechts wischen** | zurück |
+
+**Das Menü ist das des Geräts:** Ein Tafflyn auf einem Gerät oder in der App zeigt das Menü des runden Geräts, ein Tafflyn auf dem Badge das Menü des Badges, mit denselben Zeichen am selben Platz. T-Deck und T-Embed haben ein eckiges Display, hier bekommen auch sie das runde Menü. Das gilt ab Tafflyns 1.36.0 (TafflynOS Mini) und TafflynOS 0.5.77.
+
+![Menü des runden Geräts in der Fernbedienung](bilder/webinterface/fernbedienung-menue.png)
+
+- **Matte Punkte** gehen gerade nicht oder nur am Gerät selbst, zum Beispiel ein Spiel, das du mit dem Finger spielst. Tipp darauf, dann steht da, warum.
+- **Basis** in der Mitte öffnet, was nur aus der Ferne geht: Ball spielen, singen, einen Witz erzählen, Freizeit und **Finden**.
 
 Jeder Auftrag geht per Funk an das echte Gerät. Schläft es gerade oder ist es weg, sagt dir die Seite das.
 
@@ -2350,7 +2392,7 @@ Steckt es am Ladekabel, bleibt der Bildschirm gedimmt an und zeigt den Ladestand
 
 Startet das Badge dreimal nicht richtig, zeigt es ein Tafflyn mit orangem Ring und wartet auf Firmware. Eine Taste kurz drücken startet es normal.
 
-**Von TafflynOS aus (ab 0.5.61):** Das Tafflyn auf dem Badge steht auf der Startseite bei allen anderen. Tippe es an, dann siehst du seine Werte und kannst es füttern, waschen, streicheln und mit ihm spielen. Dafür verbindest du das Badge einmal: Leg es neben die Basis, am besten ans Ladekabel, und drück unter **System → Badges** auf **Badge suchen**. Dort gibst du ihm auch einen Namen, stellst Bildschirm, Helligkeit und Ton ein und spielst Firmware auf.
+**Von TafflynOS aus (ab 0.5.61):** Das Tafflyn auf dem Badge steht auf der Startseite bei allen anderen. Tippe es an, dann siehst du seine Werte und kannst es füttern, waschen, streicheln und mit ihm spielen. Ab 0.5.77 ist es dasselbe Menü wie auf dem Badge. **Einstellungen** und **Neustarten & Ausschalten** führen dort zu **System → Badges**, Reise und die meisten Spiele gehen nur am Badge. Dafür verbindest du das Badge einmal: Leg es neben die Basis, am besten ans Ladekabel, und drück unter **System → Badges** auf **Badge suchen**. Dort gibst du ihm auch einen Namen, stellst Bildschirm, Helligkeit und Ton ein und spielst Firmware auf.
 
 ![Startseite, rechts das Tafflyn auf dem Badge](bilder/tafflynos/badge.png)
 
@@ -2658,6 +2700,7 @@ Das ESP32-C6-LCD-1.28 zeigt auf seinem runden Display Himmel, wer da ist, und Me
 - **Kurz drücken** bestätigt eine Zahl beim Koppeln.
 - **WLAN neu einrichten:** Taste fünf Sekunden halten, bei eingerichteter Sprache zehn.
 - **LED-Ring, Mikrofon und Lautsprecher** sind freiwillig. Fehlt etwas, läuft der Rest trotzdem.
+- **Was der LED-Ring zeigt,** stellst du unter **System → Funkbrücke** ein, siehe [LED-Animationen](#led-animationen).
 - **Gehäuse und Verdrahtung:** Schritt für Schritt in der [Bauanleitung](bauanleitung.md#brücke-mit-rundem-auge).
 
 > **Ehrlicher Stand:** Das ESP32-S3 startete und wechselte auf echter Hardware, die Verbindung hatte dabei aber noch Aussetzer. Die Firmware für das runde Display ist nur am PC geprüft.

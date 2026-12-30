@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
+// Box „Was ist neu“ auf jeder Update-Seite (docs/22-updates.md). Eine Datei für TafflynOS (updates.js), TafflynOS Mini und die App.
+// Die Texte stehen in aenderungen.json, siehe tools/oeffentlich/changelog_liste.py.
+//   neues(alles, art, geraet, von, bis)   HTML. von: läuft jetzt, bis: kommt (leer = nichts Neues, dann zugeklappt). '' = kein Text dazu
+(()=>{const E=t=>String(t).replace(/[&<>"]/g,z=>'&#'+z.charCodeAt()+';'),N=v=>/^v?\d+(\.\d+)+$/.test(v)?v.replace('v','').split('.').reduce((a,z)=>a*1e3+ +z,0):0;
+// Wonach die Punkte sortiert werden: was dieses Gerät betrifft, zuerst, was nur andere betrifft, nur unter „Alles“
+const W={rund:/rundes? (Gerät|Display)|rundem Gerät/i,deck:/T-Deck/i,embed:/T-Embed/i,uhr:/Matrix-Uhr/i,mini:/TafflynOS Mini/i,bruecke:/Funkbrücke/i,badge:/Badge/i,app:/App\b|Bildschirmschoner|am (PC|Handy)|Smartwatch/i,modem:/Modem/i};
+const wer=(a,g='')=>a=='tafflyn'?/amoled|ota/.test(g)?'rund':/deck/.test(g)?'deck':/embed/.test(g)?'embed':'':a=='matrixuhr'?'uhr':a;
+const auf=new Map;document.addEventListener('toggle',v=>{const k=v.target.dataset?.nb;k&&auf.set(k,v.target.open)},true);
+const klapp=(k,o)=>`<details data-nb="${E(k)}"${(auf.get(k)??o)?' open':''}`;
+const punkt=([k,t])=>`<li>${k?`<b>${E(k)}${t&&!/[.!?,]“?$/.test(k)?':':''}</b>${t?' ':''}`:''}${E(t)}</li>`,tag=d=>d?`<small>${d.split('-').reverse().join('.')}</small>`:'';
+globalThis.neues=(alles,art,geraet,von,bis)=>{const L=alles?.[art=='basis'||art=='bruecke'?'tafflynos':art=='badge'||art=='modem'?art:'tafflyns']||[],a=N(von),b=N(bis||von),neu=b>a&&!!bis;
+const F=L.filter(f=>neu?N(f.v)<=b&&(a?N(f.v)>a:N(f.v)==b):N(f.v)==b);if(!F.length)return'';
+const w=W[wer(art,geraet)],P=F.flatMap(f=>f.p),fremd=k=>Object.values(W).some(r=>r!=w&&r.test(k));
+let M=w?[...P.filter(p=>w.test(p[0])),...P.filter(p=>!w.test(p[0])&&!fremd(p[0])&&w.test(p[1]))]:[];if(!M.length)M=P.filter(p=>p[0]&&!(w&&fremd(p[0])));if(!M.length)M=P;if(M.some(p=>p[1]))M=M.filter(p=>p[1]);
+const z=M.slice(0,3),k=art+geraet+(bis||von),n=P.length,s=F.length>1?`${F.at(-1).v} bis ${F[0].v}`:F[0].v;
+return`${klapp(k,neu)} class="nb"><summary>Was ist neu in ${E(F[0].v)}?${F.length>1?'':tag(F[0].d)}</summary><ul>${z.map(punkt).join('')}</ul>${n>z.length?`${klapp(k+'+',false)}><summary>Alle ${n} Punkte aus ${E(s)}</summary>${F.map(f=>`${F.length>1?`<h4>${E(f.v)}${tag(f.d)}</h4>`:''}<ul>${f.p.map(punkt).join('')}</ul>`).join('')}</details>`:''}</details>`};
+const S=document.createElement('style');S.textContent=`.nb{border:0;border-radius:14px;padding:4px 16px;margin-top:8px;background:color-mix(in srgb,var(--akzent,var(--a)) 9%,transparent);text-align:left;overflow-wrap:anywhere}.nb summary{cursor:pointer;margin:0;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px}.nb summary::-webkit-details-marker{display:none}.nb summary:before{content:"";flex:none;width:7px;height:7px;border:solid var(--akzent,var(--a));border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}.nb[open]>summary:before,.nb [open]>summary:before{transform:rotate(45deg)}.nb small,#ul .nb small{display:inline;margin-left:auto;font-weight:400;font-size:14px;opacity:.75}.nb ul,#ul .nb ul{list-style:disc;margin:0 0 10px;padding:0 0 0 19px}.nb li,#ul .nb li{display:list-item;border:0;padding:0;margin:0 0 9px;font-size:15px;line-height:1.5;max-width:78ch}.nb li b,#ul .nb li b{font-size:15px;font-weight:650}.nb h4{display:flex;font-size:15px;margin:12px 0 6px}.nb details{border:0;padding:0;margin:0}.nb details>summary{font-weight:500}@media(prefers-reduced-motion:reduce){.nb summary:before{transition:none}}`;document.head.append(S)})();

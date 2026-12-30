@@ -37,12 +37,14 @@ public:
 	const char *Neueste (CString *pText) const;	// leer = diese hier ist die neueste
 	static boolean GeraeteOrdner (CString *pOrdner, CString *pFassung);	// neueste Firmware der Geräte, die ganz auf der SD-Karte liegt
 	static boolean ArchivDatei (const char *pName, CString *pPfad);	// aus dem Archiv dieser Fassung, Unterschrift und Prüfsumme stimmen
+	static const char Texte[];			// Changelog für die Update-Seite, Datei auf der SD-Karte. Fehlt, bis das erste Mal nachgesehen ist
 	static void VorratJson (CString *pZiel);	// was auf der SD-Karte liegt, neueste Fassung zuerst
 
 private:
 	CAktualisierung (CNetSubSystem *pNetz);
 	enum TLage { Wartet, Sucht, Laedt, Neustart, Fehler, Unecht, OhneProbe, NichtZurueck };
 	boolean Pruefen (void);				// FALSE = GitHub nicht erreichbar
+	boolean TexteHolen (void);
 	int Holen (const char *pUrl, unsigned nFrist);	// folgt Weiterleitungen
 	boolean Einspielen (const char *pNeu, unsigned nVersion, boolean bZurueck = FALSE);
 	void Zurueckgehen (void);

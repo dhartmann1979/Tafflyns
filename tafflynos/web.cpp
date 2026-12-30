@@ -19,6 +19,7 @@ struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "updateliste.h"
 #include "badgeseite.h"
 #include "updateseite.h"
+#include "neuesseite.h"
 #include "matrixdienst.h"
 #include "fernabgleich.h"
 #include "minibasis.h"
@@ -691,6 +692,8 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	if (!strcmp (pPfad, "/ansichten.js")) return Seite (kAnsichten, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/funkkarte.js")) return Seite (kFunkkarte, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/updates.js")) return Seite (kUpdateseite, pZiel, pLaenge, ppArt, "");
+	if (!strcmp (pPfad, "/neues.js")) return Seite (kNeues, pZiel, pLaenge, ppArt, "");
+	if (!strcmp (pPfad, "/aenderungen.json")) return Datei (CAktualisierung::Texte, Json, pZiel, pLaenge, ppArt);	// steht auch öffentlich auf GitHub
 	if (!strcmp (pPfad, "/badge.js")) return Seite (kBadgeseite, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/matrixuhr.js")) return Seite (kMatrixuhr, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/anmelden.js"))

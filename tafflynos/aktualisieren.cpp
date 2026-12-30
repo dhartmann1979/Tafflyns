@@ -26,6 +26,7 @@
 #define UPDATE_KANAL "https://raw.githubusercontent.com/dhartmann1979/Tafflyns/main/tafflynos-kanal2.txt"	// kanal.txt bleibt auf 0.5.0: Ältere nehmen keinen Kernel über 2 MB an
 #define UPDATE_ORT "https://github.com/dhartmann1979/Tafflyns/releases/download/tafflynos-v"
 #define UPDATE_TAFFLYNS "https://github.com/dhartmann1979/Tafflyns/releases"	// die Geräte und TafflynOS Mini haben ihr eigenes Release
+#define UPDATE_TEXTE "https://raw.githubusercontent.com/dhartmann1979/Tafflyns/main/aenderungen.json"	// tools/oeffentlich/changelog_liste.py
 // Öffentlicher Schlüssel für die Unterschrift, derselbe wie in firmware/components/tafflyn_release/update_schluessel.txt
 #define UPDATE_SCHLUESSEL "04e48579ab8abc3804ff1e1aca732c3547b56be40f2b5f2a149d94de112f190745f015d5b7f285879e50c2970269de670b4afd348054f197db933fb6c11b4b303d"
 #endif
@@ -58,12 +59,14 @@
 #define MAX (8u << 20)		// so groß darf ein Kernel werden
 #endif
 #define VORRAT SD "/vorrat"		// je Fassung ein Ordner mit allen Firmware-Dateien
+#define TEXTE_MAX (192u << 10)		// heute 41 KB
 #define VORRAT_MAX (MAX + (1u << 20))
 #define TAFFLYNS "tafflyns-"		// daneben je Release der Geräte ein Ordner „tafflyns-1.18.0“. Fassungen() zählt ihn nicht mit
 #define WARAUTO VORRAT "/auto.txt"	// Der Rückweg hat „Von selbst aktualisieren“ ausgeschaltet
 
 static const char Von[] = "update";
 CAktualisierung *CAktualisierung::s_pIch = 0;
+const char CAktualisierung::Texte[] = VORRAT "/aenderungen.json";
 static boolean s_bProbe = FALSE;
 static volatile unsigned s_nLebt;
 static struct { unsigned v, mal, lief; } s_Stand;
@@ -222,7 +225,7 @@ void CAktualisierung::Run (void)
 	unsigned nFehl = 0, nLetzt = 0, nStunde = 0;
 	u8 z;
 	ZufallsBytes (&z, 1);
-	unsigned nVorrat = 0, nTafflyns = 0, nArchiv = 0, nNachtrag = 0;
+	unsigned nVorrat = 0, nTafflyns = 0, nArchiv = 0, nNachtrag = 0, nTexte = 0;
 	boolean bNachtrag = FALSE;
 	const unsigned nVersatz = z % 60;	// damit nicht alle im selben Moment fragen
 	while (1)
@@ -247,6 +250,11 @@ void CAktualisierung::Run (void)
 			if (m_Vorrat == Da) Aufraeumen (FALSE);	// erst jetzt: Vorher ist die neue Fassung nicht ganz da
 			continue;
 		}
+		if (nUp >= nTexte && nUp >= UPDATE_NACH_START / 2 && einstellung::Auto () && !m_bSofort)
+		{
+			nTexte = nUp + (TexteHolen () ? 3600 : 900);
+			continue;
+		}
 		// Erst TafflynOS selbst, dann die Geräte: alle sechs Stunden nachsehen, nach einem Fehler nach einer Viertelstunde
 		if (m_Vorrat == Da && nUp >= nTafflyns && nUp >= UPDATE_NACH_START && einstellung::Auto () && !m_bSofort)
 		{
@@ -267,6 +275,7 @@ void CAktualisierung::Run (void)
 		nStunde = nJetzt;
 		if (m_Lage != OhneProbe) m_Lage = Sucht;
 		const boolean bDa = Pruefen ();
+		if (bDa) TexteHolen ();			// auch ohne „Von selbst“: Wer nachsieht, will wissen, was neu ist
 		if (bDa) nFehl = 0, m_nGeprueft = pT->GetUptime (); else nFehl++;
 		if (m_Lage == Sucht || m_Lage == Laedt) m_Lage = bDa ? Wartet : Fehler;
 	}
@@ -353,6 +362,24 @@ boolean CAktualisierung::Pruefen (void)
 	const boolean bGut = m_p && Einspielen (Neu, v);
 	delete [] m_p;
 	m_p = 0;
+	return bGut;
+}
+
+// Nur Text für die Anzeige, darum ohne Unterschrift. Die Seite setzt ihn nie als HTML ein (neues.js)
+boolean CAktualisierung::TexteHolen (void)
+{
+	m_p = new char[TEXTE_MAX + 1], m_nMax = TEXTE_MAX;
+	boolean bGut = m_p && Holen (UPDATE_TEXTE, 20000) == 200;
+	while (bGut && m_n && (u8) m_p[m_n - 1] <= ' ') m_n--;
+	bGut = bGut && m_n > 2 && m_n < TEXTE_MAX && *m_p == '{' && m_p[m_n - 1] == '}';
+	if (bGut)
+	{
+		f_mkdir (VORRAT);
+		bGut = DateiSchreiben (VORRAT "/aenderungen.neu", m_p, m_n);
+		if (bGut) f_unlink (Texte), bGut = f_rename (VORRAT "/aenderungen.neu", Texte) == FR_OK;
+	}
+	delete [] m_p;
+	m_p = 0, m_nMax = MAX;
 	return bGut;
 }
 

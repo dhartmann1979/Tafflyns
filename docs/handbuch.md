@@ -1659,8 +1659,20 @@ Deine Basis sagt den Tafflyns über Funk, wie es draußen ist. Sie brauchen daf�
 - **Sie bemerken es von selbst:** Sonnenaufgang und Sonnenuntergang bei dir, Vollmond, Regen, Schnee, Gewitter und Polarlicht. Kommt bald Regen, sagen sie dir das. Jedes davon höchstens einmal am Tag.
 - **Wetterdienst, Hausblatt und Wetterbericht im Fernsehen** nehmen dasselbe Wetter.
 - **Was du brauchst:** Basis und Tafflyn mit dieser Version. Die Basis ist im WLAN und kennt ihren Standort. Mit dem Raspberry Pi: das Modul **Wetter** mit deinem Ort und eine Funkbrücke auf dem neuesten Stand. Polarlicht gibt es mit dem Modul **Himmel**.
+- **Bewegt, ruhig oder aus:** Wiese und Himmel stehen ab Tafflyns 1.33.0 auch auf dem runden Gerät hinter deinem Tafflyn. Am Gerät stellst du das unter **Einstellungen → Anzeige → Hintergrund** um. **Ruhig** zeigt dasselbe Bild ohne Bewegung, **aus** ist schwarz (am T-Deck und T-Embed ein schlichter Hintergrund). Beim Laden bleibt der Bildschirm dunkel.
+- **Aus der Ferne:** In TafflynOS (ab 0.5.75) unter **Tafflyns → Hintergrund**, in TafflynOS Mini unter **Fernsteuern → Einstellen → Hintergrund**. Beides geht auch im Basis-Modus der App.
 - **Ist die Basis fort,** gilt das Wetter noch drei Stunden. Sonne und Mond rechnet das Tafflyn selbst weiter, bis es neu startet.
 - **Euer Standort:** Über Funk geht er nur auf rund 100 km genau.
+
+![Reiter Hintergrund in TafflynOS](bilder/tafflynos/hintergrund.png)
+
+![Hintergrund am runden Gerät, am T-Deck und am T-Embed einstellen](bilder/firmware/hintergrund-einstellen.png)
+
+**Himmel vom Handy:** In der Handy-App findest du unter **Einstellungen → Himmel und Hintergrund**, was sie den Geräten mitgibt. Schalte dafür unter **Ort und Internet** das Internet ein und such deinen Ort. Das [Badge](#rundes-badge) bekommt Ort (nur auf rund 100 km genau) und Wetter jedes Mal, wenn du es verbindest, und zeigt sie ab Badge-Firmware 4.0. Das Wetter gilt drei Stunden. Ohne Ort zeigt es Tag, Nacht und Mondphase nach seiner Uhr.
+
+<img src="bilder/handy/hintergrund.png" width="240" alt="Himmel und Hintergrund in der Handy-App">
+
+> Nur am PC geprüft, auf echten Geräten noch nicht.
 
 Quelle: Deutscher Wetterdienst.
 

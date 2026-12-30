@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 // Anschlüsse nach den Gerätebäumen von Raspberry Pi (rpi-6.12.y) und Linux (sun8i-h2-plus-bananapi-m2-zero.dts)
 #include "bluetoothchip.h"
+#include "kabelleitung.h"
 #include "kernel.h"
 #include "zustand.h"
 #include <circle/logger.h>
@@ -39,7 +40,8 @@ static void Pause (unsigned n) { CScheduler::Get ()->MsSleep (n); }
 #if defined TAFFLYN_PI && RASPPI <= 4
 // ---------------------------------------------------------------- PL011
 // Raspberry Pi OS nutzt Flusskontrolle nur an den Zeros (30 bis 33), sonst nur 32 und 33 bei 921600 Baud (Gerätebaum, pi-bluetooth/btuart).
-// Am Pi 4 blieb der Chip mit ihr nach dem ersten Befehl stumm (TafflynOS 0.5.67)
+// WICHTIG: Beim Einschalten muss unser RTS (am Chip CTS) oben sein. Ist es unten, rät der Chip das Tempo selbst („autobaud“) und kennt dann nur
+// wenige Befehle: Zurücksetzen quittiert er, danach bleibt er stumm. So sah es am Pi 4 bis 0.5.70 aus. Linux: drive_rts_on_open in hci_bcm.c
 #define REG(n) (ARM_UART0_BASE + (n))
 enum { DR = 0x00, FR = 0x18, IBRD = 0x24, FBRD = 0x28, LCRH = 0x2C, CR = 0x30, IFLS = 0x34, IMSC = 0x38, MIS = 0x40, ICR = 0x44 };
 enum { ENTGLEIST = 0xF00, RXLEER = 1 << 4, TXVOLL = 1 << 5, IRX = 1 << 4, ITX = 1 << 5, IRT = 1 << 6 };
@@ -79,7 +81,9 @@ boolean Da (void)
 	}
 }
 static boolean s_bFluss;		// CTS und RTS macht die Hardware, sonst halten wir RTS dauernd auf „darf senden“
+static boolean s_bRuhe;			// RTS bleibt oben, solange der Chip angeht
 static CGPIOPin *s_pStift[4];		// 30 CTS, 31 RTS, 32 TXD, 33 RXD
+static void Steuern (void) { write32 (REG (CR), 1 << 9 | 1 << 8 | 1 | (s_bRuhe ? 0 : 1 << 11 | (s_bFluss ? 1 << 15 | 1 << 14 : 0))); }
 static void Tempo (unsigned nBaud)
 {
 	const unsigned nTakt = CMachineInfo::Get ()->GetClockRate (CLOCK_ID_UART), n = (nTakt * 4 + nBaud / 2) / nBaud;	// in Vierundsechzigsteln
@@ -94,7 +98,7 @@ static void Tempo (unsigned nBaud)
 	write32 (REG (FBRD), n & 63);
 	write32 (REG (IFLS), 1 << 3);				// melden ab einem Viertel, dann bleibt Luft
 	write32 (REG (LCRH), 3 << 5 | 1 << 4);			// 8N1
-	write32 (REG (CR), 1 << 9 | 1 << 8 | 1 | 1 << 11 | (s_bFluss ? 1 << 15 | 1 << 14 : 0));
+	Steuern ();
 	write32 (REG (IMSC), IRX | IRT);
 	s_Schloss.Release ();
 	PeripheralExit ();
@@ -140,7 +144,18 @@ static const char *Takt (void)
 #endif
 	return T;
 }
-static boolean Strom (bool bAn, bool bAndersherum)
+// Was die Leitung wirklich schafft: 16 Zeichen zu 10 Bit, während der Chip aus ist
+static unsigned Gemessen (void)
+{
+	PeripheralEntry ();
+	const u64 nAb = CTimer::GetClockTicks64 ();
+	for (unsigned i = 0; i < 16; i++) write32 (REG (DR), 0);
+	u64 n;
+	do n = CTimer::GetClockTicks64 () - nAb; while (read32 (REG (FR)) & 1 << 3 && n < 20000);
+	PeripheralExit ();
+	return n ? 160000000 / n : 0;
+}
+static boolean Strom (bool bAn, unsigned nArt)
 {
 	static boolean s_bBereit;
 	if (!s_bBereit)
@@ -149,7 +164,7 @@ static boolean Strom (bool bAn, bool bAndersherum)
 		s_bBereit = TRUE;
 		CLogger::Get ()->Write (Von, LogNotice, "Die Leitung gehoert jetzt Bluetooth, das Protokoll steht nur noch auf der Seite");
 		CLogger::Get ()->SetNewTarget (new CNullDevice);
-		new CGPIOPin (14, GPIOModeInput), new CGPIOPin (15, GPIOModeInputPullUp);
+		if (kabelleitung::OhneProtokoll ()) new CGPIOPin (14, GPIOModeInput), new CGPIOPin (15, GPIOModeInputPullUp);	// sonst gehören sie der Funkbrücke
 		for (unsigned i = 0; i < 4; i++) (s_pStift[i] = new CGPIOPin (30 + i, GPIOModeAlternateFunction3))->SetPullMode (i == 0 || i == 3 ? GPIOPullModeUp : GPIOPullModeOff);
 #if RASPPI <= 3
 		// Der Chip schläft und horcht nach einem Takt von 32 kHz. Meist läuft er schon, das WLAN braucht ihn auch
@@ -163,20 +178,30 @@ static boolean Strom (bool bAn, bool bAndersherum)
 	}
 	ChipAn (FALSE);
 	if (!bAn) return TRUE;
-	s_bFluss = Zero () != bAndersherum;
+	const boolean bFrei = nArt == 2;			// wie Raspberry Pi OS am 3 und 4: nur TXD und RXD
+	s_bFluss = !bFrei && Zero () != (nArt == 1);
+	s_bRuhe = TRUE;
 	Pause (50);
 	s_nEinAb = s_nEinHin, s_nAusAb = s_nAusHin, s_nRufe = 0;
 	Tempo (115200);
+	s_pStift[1]->SetMode (bFrei ? GPIOModeInput : GPIOModeAlternateFunction3);
+	s_pStift[1]->SetPullMode (GPIOPullModeUp);
+	const unsigned nEcht = Gemessen ();
 	s_pStift[3]->SetPullMode (GPIOPullModeDown), s_pStift[0]->SetPullMode (GPIOPullModeDown);
 	Pause (10);
 	const u32 nVor = Pegel ();
-	ChipAn (TRUE, bAndersherum);
-	Pause (bAndersherum ? 500 : 200);
+	ChipAn (TRUE, nArt & 1);
+	Pause (nArt ? 500 : 200);
 	const u32 nNach = Pegel ();				// Gegen den Zug nach unten: Oben hält RXD nur ein Chip, der läuft
 	s_pStift[3]->SetPullMode (GPIOPullModeUp), s_pStift[0]->SetPullMode (GPIOPullModeUp);
+	s_bRuhe = FALSE;
+	PeripheralEntry ();
+	Steuern ();
+	PeripheralExit ();
+	if (bFrei) s_pStift[1]->SetPullMode (GPIOPullModeDown);
 	Pause (5);
 	s_nEinAb = s_nEinHin;
-	s_Leitung.Format ("%s Fluss, RXD %u%u, CTS %u%u", s_bFluss ? "mit" : "ohne", nVor >> 1 & 1, nNach >> 1 & 1, nVor >> 4 & 1, nNach >> 4 & 1);
+	s_Leitung.Format ("%s Fluss, %u Baud, RXD %u%u, CTS %u%u", s_bFluss ? "mit" : "ohne", nEcht, nVor >> 1 & 1, nNach >> 1 & 1, nVor >> 4 & 1, nNach >> 4 & 1);
 	if (s_bStumm) s_Leitung.Append (", Schalter stumm");
 	return TRUE;
 }
@@ -249,7 +274,7 @@ static void Anschluss (void)
 static void ChipAn (boolean bAn) { Aendere (ARM_GPIO1_DATA0, 1 << 29, bAn ? 1 << 29 : 0); }
 #endif
 enum { IER = 1, FCR = 2, LCR = 3, MCR = 4, LSR = 5 };
-static boolean s_bFluss;
+static boolean s_bFluss, s_bRuhe;		// Ruhe: RTS oben, solange der Chip angeht, siehe oben beim PL011
 static CString s_Leitung;
 static const char *Takt (void) { return ""; }
 static void Tempo (unsigned nBaud)
@@ -261,9 +286,9 @@ static void Tempo (unsigned nBaud)
 	Wr (0, n & 255), Wr (1, n >> 8);
 	Wr (LCR, 3);
 	Wr (FCR, 1);
-	Wr (MCR, s_bFluss ? 0x22 : 2);				// RTS und CTS macht die Hardware
+	Wr (MCR, s_bRuhe ? 0 : s_bFluss ? 0x22 : 2);		// RTS und CTS macht die Hardware
 }
-static boolean Strom (bool bAn, bool bAndersherum)
+static boolean Strom (bool bAn, unsigned nArt)
 {
 	static boolean s_bBereit;
 	if (!s_bBereit)
@@ -274,11 +299,14 @@ static boolean Strom (bool bAn, bool bAndersherum)
 	}
 	ChipAn (FALSE);
 	if (!bAn) return TRUE;
-	s_bFluss = !bAndersherum;
+	s_bFluss = !(nArt == 1 || nArt == 2);
+	s_bRuhe = TRUE;
 	Pause (50);
 	Tempo (115200);
 	ChipAn (TRUE);
-	Pause (bAndersherum ? 500 : 200);
+	Pause (nArt ? 500 : 200);
+	s_bRuhe = FALSE;
+	Wr (MCR, s_bFluss ? 0x22 : 2);
 	s_Leitung = s_bFluss ? "mit Fluss" : "ohne Fluss";
 	return TRUE;
 }
@@ -305,7 +333,7 @@ boolean Da (void) { return TRUE; }
 static void Tempo (unsigned) {}
 static const char *s_Leitung = "SDIO";
 static const char *Takt (void) { return ""; }
-static boolean Strom (bool bAn, bool) { return lx_blau (bAn); }
+static boolean Strom (bool bAn, unsigned) { return lx_blau (bAn); }
 static bool Schreibe (const uint8_t *p, unsigned n) { return uwe_blau_senden (p, n); }
 static unsigned Lies (uint8_t *p, unsigned nMax) { return uwe_blau_lesen (p, nMax); }
 static void Nachtragen (void) {}
@@ -316,7 +344,7 @@ boolean Da (void) { return FALSE; }
 static void Tempo (unsigned) {}
 static const char *s_Leitung = "";
 static const char *Takt (void) { return ""; }
-static boolean Strom (bool, bool) { return FALSE; }
+static boolean Strom (bool, unsigned) { return FALSE; }
 static bool Schreibe (const uint8_t *, unsigned) { return false; }
 static unsigned Lies (uint8_t *, unsigned) { return 0; }
 static void Nachtragen (void) {}
@@ -385,6 +413,6 @@ const char *Befund (void) { return s_Befund; }
 Bluetoothumwelt Umwelt (void)
 {
 	return {[] () -> uint32_t { return CTimer::GetClockTicks64 () / 1000; }, Pause, [] (uint8_t *p, unsigned n) { ZufallsBytes (p, n); },
-		[] (bool b, bool a) -> bool { return Da () && Strom (b, a); }, Schreibe, Lies, Schnell, Tempo, Nachtrag, Merke};
+		[] (bool b, unsigned a) -> bool { return Da () && Strom (b, a); }, Schreibe, Lies, Schnell, Tempo, Nachtrag, Merke};
 }
 }

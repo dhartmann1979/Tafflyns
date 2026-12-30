@@ -53,6 +53,13 @@ void WlanName (char *pZiel)
 	memset (&A, 0, sizeof A);
 }
 
+boolean Wlan (char *pName, char *pWort)
+{
+	if (!g_Zustand.Zuletzt[0] || !WlanWort (pWort)) return FALSE;
+	strcpy (pName, g_Zustand.Zuletzt);
+	return TRUE;
+}
+
 // Das Passwort aus wlan.conf. Von Hand geschrieben kann dort statt dessen der fertige Schlüssel stehen, den nimmt die Brücke nicht
 static boolean WlanWort (char *pZiel)
 {

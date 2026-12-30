@@ -1,9 +1,10 @@
-0.5.70
-**SD-Karte schneller, Arbeitsspeicher sparsamer, auf allen Einplatinenrechnern**
+**Funkbrücke fest am Kabel**
 
-- **SD-Karte:** TafflynOS liest und schreibt in großen Stücken statt in halben Kilobytes. Gerechnet dauert das Schreiben von 3 MB auf einer frischen Karte 0,9 statt 9,8 Sekunden. Geschrieben wird weiter sofort, nichts wartet im Arbeitsspeicher.
-- **Datenbank:** Sie springt direkt an die richtige Stelle der Karte, statt sich vom Anfang der Datei durchzuhangeln.
-- **Arbeitsspeicher:** Was nicht mehr gebraucht wird, ist sofort wieder am Stück frei. Sprache, Ansagen, Spotify, Funkradio und das Aufspielen aufs Badge belegen ihre großen Puffer nur noch bei Bedarf.
-- **Protokoll:** Nach jedem Start steht dort, wie schnell die SD-Karte liest.
+- **Sechs Leitungen statt WLAN:** Das runde ESP32-C6 kann jetzt direkt an der Stiftleiste sitzen, am Raspberry Pi (Zero W bis 5), Banana Pi M2 Zero und Orange Pi Zero 2. Es verbindet sich von selbst, ohne Zahlenvergleich. Fällt das Kabel aus, geht es ohne Unterbrechung über das WLAN weiter.
+- **Neues Board ohne PC einrichten:** Hängt ein leeres ESP32-C6 am Kabel, spielt TafflynOS ihm auf Knopfdruck die Firmware der Funkbrücke auf.
+- **Updates von der SD-Karte:** Am Kabel holt sich die Brücke neue Firmware für sich und die Tafflyns zuerst aus dem Archiv von TafflynOS, erst danach aus dem Internet.
+- **Rettung:** Startet die Brücke gar nicht mehr, setzt TafflynOS sie zurück und spielt notfalls ihre Firmware neu auf. WLAN und Kopplung bleiben.
+- Verkabelung und Schritte stehen im Handbuch unter „Funkbrücke fest am Kabel“. Wer seine Brücke im WLAN lässt, muss nichts ändern.
+- **Raspberry Pi 4:** Der Funkchip fürs Bluetooth wird jetzt so eingeschaltet wie unter Linux, damit Badges gefunden werden.
 
-Geprüft am PC und im Emulator, an echten Geräten noch nicht.
+Geprüft am PC mit nachgebautem ESP32-C6, an echter Hardware noch nicht.

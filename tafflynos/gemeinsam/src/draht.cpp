@@ -46,6 +46,17 @@ size_t baue(uint8_t* z, Art art, const uint8_t von[6], const void* daten, size_t
   return kKopf + n;
 }
 
+void dateiKopf(uint8_t z[kDateiKopf], const DateiStueck& s) {
+  z[0] = static_cast<uint8_t>(s.nr), z[1] = static_cast<uint8_t>(s.nr >> 8), z[2] = static_cast<uint8_t>(s.status), z[3] = static_cast<uint8_t>(s.status >> 8);
+  u32(z + 4, s.gesamt), u32(z + 8, s.stelle);
+}
+bool liesDatei(const uint8_t* p, size_t n, DateiStueck& a) {
+  if (n < kDateiKopf) return false;
+  a.nr = static_cast<uint16_t>(p[0] | p[1] << 8), a.status = static_cast<uint16_t>(p[2] | p[3] << 8);
+  a.gesamt = u32(p + 4), a.stelle = u32(p + 8), a.daten = p + kDateiKopf, a.n = n - kDateiKopf;
+  return true;
+}
+
 size_t baueHier(uint8_t* z, const uint8_t von[6], const Hier& h) {
   uint8_t d[72];
   size_t n = 0;

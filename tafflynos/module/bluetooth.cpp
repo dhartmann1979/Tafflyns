@@ -79,27 +79,27 @@ bool Bluetooth::zuruecksetzen() {
 }
 bool Bluetooth::start() {
   if (laeuft_) return true;
-  // Erst beide Arten der Flusskontrolle, dann beide noch einmal ohne Zurücksetzen, ohne Nachtrag und bei 115200 Baud
-  const bool zuletzt = anders_;
+  // Art 3 kommt ohne Zurücksetzen und ohne Nachtrag aus und bleibt bei 115200 Baud
+  const unsigned zuletzt = art_;
   for (int mal = 0; mal < (u_.tempo() ? 4 : 1); ++mal) {    // kein Tempo: keine serielle Leitung, dort gibt es nichts zu wechseln
-    anders_ = zuletzt != (mal & 1);
-    if (versuche(mal > 1)) {
+    art_ = (zuletzt + unsigned(mal)) & 3;
+    if (versuche(art_ == 3)) {
       if (u_.befund) u_.befund("");
       return laeuft_ = true;
     }
     char t[48];
-    if (letzterStatus_ < 0) snprintf(t, sizeof t, "%d: %04X stumm, %u Byte", mal + 1, letzter_, gehoert_);
-    else snprintf(t, sizeof t, "%d: %04X Fehler %02X, %u Byte", mal + 1, letzter_, unsigned(letzterStatus_), gehoert_);
+    if (letzterStatus_ < 0) snprintf(t, sizeof t, "%d%c: %04X stumm, %u Byte", mal + 1, 'a' + int(art_), letzter_, gehoert_);
+    else snprintf(t, sizeof t, "%d%c: %04X Fehler %02X, %u Byte", mal + 1, 'a' + int(art_), letzter_, unsigned(letzterStatus_), gehoert_);
     if (u_.befund) u_.befund(t);
     aus();
   }
-  anders_ = zuletzt;
+  art_ = zuletzt;
   return false;
 }
 bool Bluetooth::versuche(bool nackt) {
   nEin_ = gehoert_ = 0, sucht_ = zusatz_ = false, chip_[0] = 0, letzter_ = 0, letzterStatus_ = -1;
   getrennt();
-  if (!u_.strom(true, anders_)) return false;
+  if (!u_.strom(true, art_)) return false;
   if ((!nackt && !zuruecksetzen()) || befehl(0x1001) < 0) return false;
   if (!status_ && nAntwort_ >= 8 && (wort(antwort_ + 4) == 0x000F || wort(antwort_ + 4) == 0x0131))  // Broadcom, Cypress
     for (const auto& c : kChips) if (c.nr == wort(antwort_ + 6)) strcpy(chip_, c.name);
@@ -150,7 +150,7 @@ void Bluetooth::aus() {
   if (verbunden()) trenne();
   getrennt();
   laeuft_ = sucht_ = false;
-  u_.strom(false, anders_);
+  u_.strom(false, art_);
 }
 
 void Bluetooth::ereignis(const uint8_t* p, unsigned n) {

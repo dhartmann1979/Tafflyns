@@ -257,7 +257,7 @@ static int Ab (void)
 }
 
 // ---------------------------------------------------------------- Befehle. Der Chip nimmt immer nur einen, der nächste geht nach der Antwort hinaus
-enum { GET_INFO = 1, SET_REGDOM, OPEN, CLOSE, POWER_SAVE, SYNC_VERSION = 9, CONNECT, SCAN, DISCONNECT = 13, KEY, GET_STATION = 16, START_AP, SET_IE = 25, BUENDELN = 40, BA = 68, TX_DATA = 72, DOWNLOAD_INI = 76 };
+enum { GET_INFO = 1, SET_REGDOM, OPEN, CLOSE, POWER_SAVE, SYNC_VERSION = 9, CONNECT, SCAN, DISCONNECT = 13, KEY, GET_STATION = 16, START_AP, TX_MGMT = 21, REGISTER_FRAME, REMAIN_CHAN, CANCEL_REMAIN, SET_IE, BUENDELN = 40, BA = 68, TX_DATA = 72, DOWNLOAD_INI = 76 };
 struct TAntwort { volatile int nFertig; int nStatus; unsigned nKanal, n; u8_ Daten[300]; };	// nFertig: 1 = da, -1 = ausgeblieben
 struct TBefehl { u8_ nNr, nWer; u16_ n; u32_ nZeichen; unsigned nFrist; TAntwort *pAntwort; u8_ *p; };
 enum { PLAETZE = 16 };
@@ -291,7 +291,8 @@ static int Stelle (int nWer, int nNr, const void *p, unsigned n, TAntwort *pAntw
 	Naechster ();
 	return 1;
 }
-static int s_bBlau;
+static int s_bBlau, s_nAktKanal = -1;		// s_nAktKanal: ESP-NOW, siehe unten. -1 = aus, 0 = Kanal des WLANs
+static unsigned s_nAbgelehnt;
 static void Leeren (void)					// niemand soll auf einen Chip warten, der nicht mehr antwortet
 {
 	for (; s_nBefehle; s_nVorn = (s_nVorn + 1) % PLAETZE, s_nBefehle--)
@@ -316,11 +317,11 @@ static void Fertig (int nFertig, const u8_ *p, unsigned n)	// der vorderste ist 
 	if (nFertig < 0)
 	{
 		Melde (LogSchlecht, "Befehl %u bleibt ohne Antwort", B.nNr);
-		s_nStumm++;
+		if (B.nNr != TX_MGMT) s_nStumm++;		// das zählt AktionTakt () selbst
 	}
 	else s_nStumm = 0;
 	const int nStatus = nFertig > 0 ? (int8_t) p[8] : -99;
-	if (nStatus && nFertig > 0) Melde (LogSchlecht, "Befehl %u abgelehnt: %d", B.nNr, nStatus);
+	if (nStatus && nFertig > 0 && (B.nNr < TX_MGMT || B.nNr > CANCEL_REMAIN || s_nAbgelehnt++ < 10)) Melde (LogSchlecht, "Befehl %u abgelehnt: %d", B.nNr, nStatus);
 	if (TAntwort *A = B.pAntwort)
 	{
 		A->nStatus = nStatus;
@@ -819,6 +820,7 @@ int uwe_senden (const void *p, unsigned n)
 enum { LAGER = 320, FENSTER = 64, SITZUNGEN = 16, LUECKE = 100 };
 static u8_ *s_pLager;				// LAGER Pakete, verkettet: freie, fertige und solche, die noch auf ein früheres warten
 static u16_ s_nLagerLang[LAGER];
+static signed char s_nLagerStark[LAGER];
 static short s_nNach[LAGER], s_nFrei, s_nKopf, s_nEnde;
 static unsigned s_nBereit;
 // Gebündelte Pakete kommen durcheinander an, weil einzelne noch einmal gefunkt werden. Ordnen muss sie dieses Programm: je Gegenüber und
@@ -916,6 +918,74 @@ static void Nachsehen (void)
 		S.nSeit = t, s_nVerspaetet++;
 	}
 }
+
+// ---------------------------------------------------------------- Action-Rahmen (Verwaltungsrahmen nach 802.11): So sieht ESP-NOW für jeden anderen Funkchip aus.
+// Hier gehen nur ganze Rahmen mit ihrem Kopf von 24 Bytes durch, den Inhalt macht der Teil darüber. Neben dem WLAN gilt immer dessen Kanal.
+// Lehnt der Chip das Senden ab, leidet das WLAN nicht darunter: nach drei Befehlen ohne Antwort ist damit Schluss
+static int s_nOffen;					// 1 Station, 2 Zugangspunkt
+enum { AKTIONEN = 8, WARTENDE = 48 };
+static struct TAktion { unsigned nNummer, nSeit; int bAlle, bAngenommen; TAntwort A; } s_Aktion[AKTIONEN];
+static struct { unsigned nNummer; int bGut; } s_AktFertig[16];
+static unsigned s_nAktNummer, s_nAktVorn, s_nAktVoll, s_nAktDa, s_nAktStumm, s_nAktBleibt;
+static short s_nAktKopf = -1, s_nAktEnde = -1;
+static int s_bAktGemeldet, s_nAktHoert, s_nOffenKanal;	// s_nAktHoert: auf welchem Kanal er ohne WLAN bleibt
+static void AktionLeer (void)			// der Chip fängt von vorn an
+{
+	memset (s_Aktion, 0, sizeof s_Aktion);
+	s_nAktVoll = s_nAktDa = s_nAktStumm = s_nAktHoert = 0, s_nAktKopf = s_nAktEnde = -1, s_bAktGemeldet = 0;
+}
+static int AktionKanal (void)
+{
+	if (s_nAktKanal < 0 || !s_bLaeuft) return 0;
+	return s_Lage == Drin || s_Lage == Meldet ? s_Fund.nKanal : s_Lage == Zugang ? s_nOffenKanal : s_Lage == Aus ? s_nAktHoert : 0;
+}
+static void AktionFertig (TAktion &K, int bGut)
+{
+	if (s_nAktVoll == 16) s_nAktVorn = (s_nAktVorn + 1) % 16, s_nAktVoll--;
+	s_AktFertig[(s_nAktVorn + s_nAktVoll++) % 16] = {K.nNummer, bGut};
+	K.nNummer = 0;
+}
+static void AktionTakt (void)
+{
+	for (auto &K : s_Aktion)
+	{
+		if (!K.nNummer || !K.A.nFertig) continue;
+		if (!K.bAngenommen)
+		{
+			K.bAngenommen = 1, K.nSeit = Ms ();
+			if (K.A.nFertig > 0) s_nAktStumm = 0;
+			else if (++s_nAktStumm == 3) Melde (LogSchlecht, "Der Chip antwortet nicht auf ESP-NOW, das Senden bleibt aus");
+			if (K.A.nFertig < 0 || K.A.nStatus) AktionFertig (K, 0);
+			else if (K.bAlle) AktionFertig (K, 1);	// Rundrufe bestätigt niemand
+		}
+		else if (Ms () - K.nSeit > 500) AktionFertig (K, 0);
+	}
+	if (s_nAktKanal < 0 || !s_nOffen) return;
+	if (!s_bAktGemeldet)				// diese Rahmen will der Rechner sehen: Action und Action ohne Bestätigung
+	{
+		static const u8_ kMit[3] = {0xD0, 0, 1}, kOhne[3] = {0xE0, 0, 1};
+		s_bAktGemeldet = 1;
+		Stelle (s_nWer, REGISTER_FRAME, kMit, 3), Stelle (s_nWer, REGISTER_FRAME, kOhne, 3);
+	}
+	if (s_nAktKanal && s_Lage == Aus && !s_nSuche && (!s_nAktHoert || Ms () - s_nAktBleibt > 5500))	// ohne WLAN: immer wieder auf dem Kanal bleiben
+	{
+		u8_ b[14] = {(u8_) s_nAktKanal, 0};
+		Setze4 (b + 2, 5000), Setze4 (b + 6, 1);
+		s_nAktHoert = s_nAktKanal, s_nAktBleibt = Ms ();
+		Stelle (s_nWer, REMAIN_CHAN, b, 14, 0, 1000);
+	}
+}
+static void AktionRahmen (const u8_ *f, unsigned l, int nStark)
+{
+	if (s_nAktKanal < 0 || l < 28 || l > GROESSE || (f[0] != 0xD0 && f[0] != 0xE0) || f[24] != 127 || s_nAktDa >= WARTENDE) return;
+	const int i = Einlagern (f, l);
+	if (i < 0) return;
+	static int s_bErster;
+	if (!s_bErster) s_bErster = 1, Melde (LogGut, "Erstes ESP-NOW-Paket: %u Bytes von %02x:%02x, %s, %d dBm", l, f[14], f[15], f[4] & 1 ? "Rundruf" : "an uns", nStark);
+	s_nLagerStark[i] = nStark;
+	if (s_nAktEnde < 0) s_nAktKopf = i; else s_nNach[s_nAktEnde] = i;
+	s_nAktEnde = i, s_nAktDa++;
+}
 static void Ereignis (const u8_ *p, unsigned n)
 {
 	const u8_ *d = p + 12;
@@ -941,6 +1011,7 @@ static void Ereignis (const u8_ *p, unsigned n)
 		s_nSuche = 0;
 		break;
 	case 0x83:					// ein Router
+		if (n >= 12 && d[0] == 1 && Zwei (d + 10) <= n - 12) { AktionRahmen (d + 12, Zwei (d + 10), (int8_t) d[2]); break; }
 		if (n < 12 || d[0] != 4) break;
 		{
 			const unsigned l = Zwei (d + 10);
@@ -965,6 +1036,15 @@ static void Ereignis (const u8_ *p, unsigned n)
 				if (!s_bFund || N.nStark > s_Fund.nStark) s_bFund = 1, s_Fund = N, s_nZiel = i;
 			}
 		}
+		break;
+	case 0x84:					// ein Action-Rahmen ist hinaus
+		if (n >= 9) for (auto &K : s_Aktion) if (K.nNummer && K.nNummer == Vier (d) && !K.bAlle) { K.A.nFertig = 1, AktionFertig (K, d[8] != 0); break; }
+		break;
+	case 0x85:					// die Zeit auf dem Kanal ist um
+		if (s_nAktHoert) s_nAktBleibt = Ms () - 10000;
+		break;
+	case 0xFB:					// der Router hat den Kanal gewechselt
+		if (n >= 2 && d[1] && s_Lage == Drin) s_Fund.nKanal = d[1];
 		break;
 	case 0xA0:
 		if (n >= 7) Melde (LogGut, "Geraet ...%02x:%02x %s", d[5], d[6], d[0] ? "ist im Einrichtungs-WLAN" : "ist wieder weg");
@@ -1088,6 +1168,7 @@ static void Pumpe (void)
 	if (s_bUnterwegs && Ms () - s_nSeit > s_Reihe[s_nVorn].nFrist) Fertig (-1, 0, 0);
 	Uhrwerk ();
 	Nachsehen ();
+	AktionTakt ();
 	Abschicken ();
 	if (s_Lage == Drin || s_Lage == Zugang) Buendeln ();
 	s_bDrin = 0;
@@ -1110,7 +1191,6 @@ int uwe_verbunden (void) { return s_bLaeuft && (s_Lage == Drin || s_Lage == Zuga
 
 // ---------------------------------------------------------------- Bluetooth: ein Strom von HCI-Paketen (H4) über dieselbe Leitung. Vor dem ersten
 // will der Chip seine Einstellungen haben, auch die aus Textdateien des Herstellers. Darüber liegt module/bluetooth.cpp
-static int s_nOffen;					// 1 Station, 2 Zugangspunkt
 static int s_bBlauBereit;			// s_bBlauBereit: hat die Einstellungen, gilt bis der Strom weg ist
 static u8_ s_Blau[8192];				// Zweierpotenz
 static unsigned s_nBlauHin, s_nBlauAb;
@@ -1213,7 +1293,7 @@ int uwe_blau (int bAn, const unsigned char *pMAC)
 	{
 		if (s_bBlau && s_bLaeuft && !BlauBefehl (0x0C03, 0, 0, 500)) s_bBlauBereit = 0;	// sonst suchte er weiter
 		s_bBlau = 0;
-		if (s_bLaeuft && !s_bWLAN) Schluss ();		// am Netzwerkkabel braucht ihn sonst keiner
+		if (s_bLaeuft && !s_bWLAN && s_nAktKanal < 0) Schluss ();		// am Netzwerkkabel braucht ihn sonst keiner
 		return 1;
 	}
 	u8_ b[252];
@@ -1234,7 +1314,7 @@ int uwe_blau (int bAn, const unsigned char *pMAC)
 	{
 		Melde (LogSchlecht, "Bluetooth startet nicht");
 		s_bBlau = 0;
-		if (!s_bWLAN) Schluss ();
+		if (!s_bWLAN && s_nAktKanal < 0) Schluss ();
 		return 0;
 	}
 	Melde (LogGut, "Bluetooth laeuft");
@@ -1267,7 +1347,7 @@ static int Beginne (const unsigned char *pMAC)
 	if (!bDa) { Melde (LogSchlecht, "Der Funkchip bleibt aus"); Strom (0); return 0; }
 	Leeren ();
 	s_bLaeuft = 1, s_nStumm = 0;
-	s_nWer = s_nOffen = s_nSuche = 0, s_nVoll = s_nBuendel = s_bRest = 0, LagerLeer (), Lage (Aus);
+	s_nWer = s_nOffen = s_nSuche = 0, s_nVoll = s_nBuendel = s_bRest = 0, LagerLeer (), AktionLeer (), Lage (Aus);
 	sd_wecker (1, 1);
 	static TAntwort s_A;
 	u8_ v[260] = {1};
@@ -1307,6 +1387,7 @@ static int Oeffne (int nArt)
 	const u8_ kAlt[1] = {(u8_) s_nOffen};
 	if (s_nOffen) Frage (s_nWer, CLOSE, kAlt, 1);
 	s_nOffen = 0, Lage (Aus);
+	s_bAktGemeldet = s_nAktHoert = 0;
 	memset (s_Gegen, 0, sizeof s_Gegen);
 	s_bBuendelGilt = 0;
 	for (auto &S : s_Sitzung) if (S.bDa) Beende (S.nWer, -1);
@@ -1319,7 +1400,6 @@ static int Oeffne (int nArt)
 	return 1;
 }
 static char s_Land[3], s_Offen[33];			// damit lief das WLAN, für einen neuen Anlauf
-static int s_nOffenKanal;
 extern "C" {
 int lx_wlan_start (const char *pLand)
 {
@@ -1439,6 +1519,7 @@ static void Wiederbeleben (void)
 	const unsigned t = Ms ();
 	if (s_nVersuche && t - s_nZuletzt > 600000) s_nVersuche = 0;
 	if (s_bDabei || !s_Land[0] || (s_nVersuche && t - s_nZuletzt < (s_nVersuche < 5 ? 5000u << s_nVersuche : 160000u))) return;
+	const int bWLAN = s_bWLAN;
 	s_bDabei = 1, s_nVersuche++, s_nZuletzt = t;
 	u8_ MAC[6];
 	memcpy (MAC, s_MAC, 6);
@@ -1449,7 +1530,7 @@ static void Wiederbeleben (void)
 		if (s_Offen[0]) lx_wlan_offen (s_Offen, s_nOffenKanal);
 		else if (s_nHeim) s_nGescheitert = 0, Spaeter (0);
 	}
-	s_bWLAN = 1;					// auch wenn es nicht ging: später noch einmal
+	s_bWLAN = bWLAN;				// auch wenn es nicht ging: später noch einmal
 	s_nZuletzt = Ms ();
 	s_bDabei = 0;
 }
@@ -1464,4 +1545,67 @@ int uwe_gast (const char *pName, void (*pause) (unsigned))	// in ein offenes WLA
 	if (!lx_wlan_heim (t)) return 0;
 	for (int i = 0; i < 150 && !lx_wlan_verbunden (); i++) pause (100);
 	return lx_wlan_verbunden ();
+}
+void uwe_adresse (unsigned char *pMAC) { memcpy (pMAC, s_MAC, 6); }
+int uwe_aktion (int nKanal, const unsigned char *pMAC)
+{
+	if (nKanal < 0)
+	{
+		const int bWar = s_nAktKanal >= 0;
+		s_nAktKanal = -1;
+		for (; s_nAktKopf >= 0; s_nAktDa--) { const int i = s_nAktKopf; s_nAktKopf = s_nNach[i], s_nNach[i] = -1, Weg (i); }
+		s_nAktEnde = -1;
+		if (bWar && s_bLaeuft && !s_bWLAN && !s_bBlau) Schluss ();
+		return 1;
+	}
+	u8_ b[4];
+	if (nKanal > 13 || (!s_bLaeuft && !Datei ("wcnmodem.bin", b, 0, 4))) return 0;
+	if (!Chip (pMAC)) return 0;
+	if (nKanal != s_nAktKanal) s_nAktHoert = 0;
+	s_nAktKanal = nKanal, s_nAktStumm = 0;
+	if (!s_bWLAN && !s_nOffen && !lx_wlan_start ("DE")) { uwe_aktion (-1, 0); return 0; }	// am Netzwerkkabel
+	return 1;
+}
+int uwe_aktion_kanal (void) { return AktionKanal (); }
+unsigned uwe_aktion_senden (const void *p, unsigned n)
+{
+	const u8_ *f = (const u8_ *) p;
+	const int k = AktionKanal ();
+	if (!k || s_nAktStumm >= 3 || n < 28 || n > 1500) return 0;
+	TAktion *K = 0;
+	for (auto &X : s_Aktion) if (!X.nNummer) { K = &X; break; }
+	u8_ *b = K ? (u8_ *) lx_neu (16 + n) : 0;
+	if (!b) return 0;
+	memset (b, 0, 16);
+	if (!++s_nAktNummer) s_nAktNummer = 1;
+	K->bAlle = f[4] & 1, K->bAngenommen = 0;
+	b[0] = k, b[1] = K->bAlle;
+	Setze4 (b + 6, s_nAktNummer), Setze2 (b + 14, n);
+	memcpy (b + 16, f, n), memcpy (b + 16 + 10, s_MAC, 6);	// Absender sind immer wir
+	const unsigned nNummer = Stelle (s_nWer, TX_MGMT, b, 16 + n, &K->A, 1000) ? s_nAktNummer : 0;
+	lx_frei (b);
+	return K->nNummer = nNummer;
+}
+int uwe_aktion_fertig (unsigned *pNummer)
+{
+	if (!s_nAktVoll) return -1;
+	const auto &F = s_AktFertig[s_nAktVorn];
+	*pNummer = F.nNummer;
+	s_nAktVorn = (s_nAktVorn + 1) % 16, s_nAktVoll--;
+	return F.bGut;
+}
+unsigned uwe_aktion_lesen (void *p, unsigned nMax, int *pStaerke)
+{
+	if (s_nAktKanal < 0) return 0;
+	if (!s_bLaeuft) Wiederbeleben ();
+	Pumpe ();
+	const int i = s_nAktKopf;
+	if (i < 0) return 0;
+	const unsigned l = s_nLagerLang[i];
+	if ((s_nAktKopf = s_nNach[i]) < 0) s_nAktEnde = -1;
+	s_nNach[i] = -1, s_nAktDa--;
+	if (pStaerke) *pStaerke = s_nLagerStark[i];
+	if (l <= nMax) memcpy (p, s_pLager + i * GROESSE, l);
+	Weg (i);
+	return l <= nMax ? l : 0;
 }

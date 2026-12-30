@@ -36,6 +36,7 @@ public:
 	boolean Gescheitert (void) const { return m_Lage == Fehler || m_Lage == Unecht; }
 	const char *Neueste (CString *pText) const;	// leer = diese hier ist die neueste
 	static boolean GeraeteOrdner (CString *pOrdner, CString *pFassung);	// neueste Firmware der Geräte, die ganz auf der SD-Karte liegt
+	static boolean ArchivDatei (const char *pName, CString *pPfad);	// aus dem Archiv dieser Fassung, Unterschrift und Prüfsumme stimmen
 	static void VorratJson (CString *pZiel);	// was auf der SD-Karte liegt, neueste Fassung zuerst
 
 private:

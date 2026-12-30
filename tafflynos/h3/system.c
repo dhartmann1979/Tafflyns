@@ -131,6 +131,28 @@ static int s_netz, s_funk;
 static volatile uint64_t s_gemeldet;
 volatile int h3_funk_wach;
 static void leitung (int nr, int an) { R32 ((an ? GICD + 0x100 : GICD + 0x180) + nr / 32 * 4) = 1u << nr % 32; }
+// Das Kabel zur Funkbrücke ist die Ausnahme: Sein Fach fasst 64 Byte, bei 1500000 Baud 0,4 ms. So lange schreibt schon die SD-Karte
+#ifdef H616
+#define KABEL (UART + 0x1400)
+#else
+#define KABEL (UART + 0xC00)
+#endif
+enum { KEIN = 16384, KAUS = 4096 };			// Zweierpotenzen
+static uint8_t s_kein[KEIN], s_kaus[KAUS];
+static volatile unsigned s_kein_hin, s_kein_ab, s_kaus_hin, s_kaus_ab;
+__attribute__ ((target ("general-regs-only"))) static void kabel (void)
+{
+	(void) R32 (KABEL + 0x08);
+	(void) R32 (KABEL + 0x7C);			// „beschäftigt“ meldet er sonst immer wieder
+	uint32_t l;
+	while ((l = R32 (KABEL + 0x14)) & 1)
+	{
+		const uint8_t b = (uint8_t) R32 (KABEL);
+		if (s_kein_hin - s_kein_ab < KEIN) s_kein[s_kein_hin % KEIN] = b, s_kein_hin++;
+	}
+	if (l & 0x20) for (int i = 0; i < 64 && s_kaus_ab != s_kaus_hin; i++) R32 (KABEL) = s_kaus[s_kaus_ab % KAUS], s_kaus_ab++;
+	R32 (KABEL + 4) = 1 | (s_kaus_ab != s_kaus_hin ? 2 : 0);
+}
 __attribute__ ((target ("general-regs-only"))) void h3_unterbrechung (void)
 {
 	const uint32_t a = R32 (GICC + 0x0C), nr = a & 1023;
@@ -147,6 +169,7 @@ __attribute__ ((target ("general-regs-only"))) void h3_unterbrechung (void)
 		// alle fünf Sekunden: Wächter füttern, solange sich die Hauptschleife meldet
 		if (s_gemeldet && zaehler () - s_gemeldet < 240ull * 24000000) R32 (ZEITGEBER + 0xB0) = 0xA57 << 1 | 1;
 	}
+	else if (nr == IrqKabel) kabel ();
 	else R32 (GICD + 0x180 + nr / 32 * 4) = 1u << nr % 32;	// bis zum nächsten Schlaf still
 	riegel ();
 	R32 (GICC + 0x10) = a;
@@ -161,6 +184,47 @@ static void gic (void)
 	R32 (GICC + 4) = 0xF0;
 	R32 (GICC) = 1;
 }
+void h3_kabel_tempo (unsigned baud)
+{
+	const unsigned n = (24000000 / 16 + baud / 2) / baud;
+	__asm volatile ("cpsid i");
+	R32 (KABEL + 4) = 0, R32 (KABEL + 0x10) = 0, R32 (KABEL + 8) = 7;	// beschäftigt nimmt er das Tempo nicht an, darum erst alles leeren
+	for (int i = 0; i < 5 && R32 (KABEL + 0x0C) != 0x83; i++) R32 (KABEL + 0x0C) = 0x83, h3_warte (100);
+	R32 (KABEL) = n & 255, R32 (KABEL + 4) = n >> 8;
+	R32 (KABEL + 0x0C) = 3;				// 8N1
+	R32 (KABEL + 8) = 1 | 2 << 6;			// melden ab halb vollem Fach oder nach kurzer Ruhe
+	R32 (KABEL + 4) = 1;
+	__asm volatile ("cpsie i");
+}
+void h3_kabel_an (void)
+{
+#ifdef H616
+	setze (CCU + 0x90C, 0, 1 << 21), setze (CCU + 0x90C, 0, 1 << 5);
+#else
+	setze (CCU + 0x2D8, 0, 1 << 19), setze (CCU + 0x6C, 0, 1 << 19);
+#endif
+	s_kein_ab = s_kein_hin, s_kaus_ab = s_kaus_hin;
+	leitung (IrqKabel, 1);
+}
+void h3_kabel_aus (void) { leitung (IrqKabel, 0); R32 (KABEL + 4) = 0; }
+unsigned h3_kabel_lesen (uint8_t *p, unsigned max)
+{
+	unsigned n = 0;
+	const unsigned hin = s_kein_hin;
+	for (; n < max && s_kein_ab != hin; n++) p[n] = s_kein[s_kein_ab % KEIN], s_kein_ab++;
+	return n;
+}
+unsigned h3_kabel_senden (const uint8_t *p, unsigned n)
+{
+	unsigned k = 0;
+	for (; k < n && s_kaus_hin - s_kaus_ab < KAUS; k++) s_kaus[s_kaus_hin % KAUS] = p[k], s_kaus_hin++;
+	__asm volatile ("cpsid i");
+	if (s_kaus_ab != s_kaus_hin) R32 (KABEL + 4) = 3;	// den Rest macht die Unterbrechung
+	__asm volatile ("cpsie i");
+	return k;
+}
+int h3_kabel_sendet (void) { return s_kaus_ab != s_kaus_hin || !(R32 (KABEL + 0x14) & 0x40); }
+
 // Schläft, bis die Zeit um ist, ein Paket kommt oder der Funkchip sich meldet
 void lx_warten (unsigned us)
 {
@@ -317,6 +381,12 @@ int lx_blau (int an)
 	unsigned char mac[6];
 	eigene (mac), mac[0] = 0x06;
 	return uwe_blau (an, mac);
+}
+int lx_aktion (int kanal)
+{
+	unsigned char mac[6];
+	eigene (mac), mac[0] = 0x06;
+	return uwe_aktion (kanal, mac);
 }
 #endif
 int lx_netz (int wlan, unsigned char mac[6])

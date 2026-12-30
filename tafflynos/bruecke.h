@@ -28,6 +28,8 @@ public:
 	unsigned Kanal (void) const { return m_nKanal; }
 	static CBruecke *Get (void) { return s_pIch; }	// 0 im Einrichtungs-WLAN
 	void Run (void) override;
+	boolean Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon);	// TRUE = ein Paket von einer Brücke. Vom Netz oder vom Kabel (kabeldienst.h)
+	void Suche (const CIPAddress &rAn);
 
 	void Json (CString *pZiel);
 	void BewohnerJson (CString *pZiel);	// für Tafflyns Welt
@@ -71,7 +73,6 @@ private:
 	struct TRegung { u32 nID; char Was[24]; u16 nNr; u64 nAb, nTutAb; };	// Zeiten in µs seit dem Start
 
 	CBruecke (CNetSubSystem *pNetz);
-	void Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon);
 	void Daten (tafflyn::draht::Inhalt i, const u8 *p, unsigned n);
 	void Senden (const u8 *p, unsigned n, const CIPAddress &rAn);
 	void Takt (unsigned nJetzt);
@@ -111,7 +112,9 @@ private:
 	boolean m_bMenschJa, m_bBrueckeJa;
 
 	tafflyn::draht::Sitzung m_Sitzung;
-	CIPAddress m_IP;
+	CIPAddress m_IP, m_WlanIP;		// m_IP: der Weg, der gerade gilt, das Kabel vor dem WLAN
+	unsigned m_nKabel;			// zuletzt über das Kabel gehört
+	void KabelTakt (unsigned t);
 	unsigned m_nGehoert, m_nLetzteSuche, m_nLetzterGruss, m_nLetzterTakt;
 	u32 m_nFrei, m_nKleinster, m_nLaufzeit, m_nPakete;
 	tafflyn::draht::HardwareWerte m_Werte;	// ihre letzte Messung

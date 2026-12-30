@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "takt.h"
 #include "einstellung.h"
+#include "kabelleitung.h"
 #include "monitor.h"
 #include "zustand.h"
 #include <circle/bcmpropertytags.h>
@@ -36,6 +37,7 @@ static boolean Stelle (unsigned nMHz)
 	if (s_nJetzt) return TRUE;
 #endif
 	s_nJetzt = nMHz;
+	kabelleitung::Takt ();		// sein Tempo hängt am Pi bis 4 an einem Takt, den die Firmware mit verstellt
 	return TRUE;
 }
 static void Grenzen (unsigned *pVon, unsigned *pBis)

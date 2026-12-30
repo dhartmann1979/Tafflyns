@@ -7,6 +7,7 @@
 #include "badgedienst.h"
 #include "bruecke.h"
 #include "brueckensuche.h"
+#include "kabeldienst.h"
 #include "einzug.h"
 #include "datenbank.h"
 #include "einstellung.h"
@@ -426,6 +427,7 @@ void CKernel::Heimnetz (void)
 	CAktualisierung::Starten (m_pNetz);
 	CmDNSDaemon::Get ();
 	CBruecke::Starten (m_pNetz);
+	kabeldienst::Starten ();
 	badgedienst::Starten ();
 	CBesuch::Starten (m_pNetz);
 	CEinzug::Starten ();

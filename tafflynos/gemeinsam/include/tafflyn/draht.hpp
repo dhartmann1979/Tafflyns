@@ -60,6 +60,11 @@ enum class Inhalt : uint8_t {
   Himmel = 19,    // Basis -> Brücke, alle paar Sekunden: Wetter und Ort für den Ruf an die Tafflyns, Himmel::packe (himmel.hpp). Leer = nichts mehr da
   Werte = 20,     // Brücke -> Basis, alle zwei Sekunden: ihre Hardware, siehe HardwareWerte
   Badge = 21,     // bis TafflynOS 0.5.63: Bluetooth zum runden Badge über die Brücke. Nummer nicht neu vergeben
+  // Nur über das Kabel (funkkabel.hpp):
+  Datei = 22,     // Brücke -> Basis: Nummer (u16), Stelle (u32), höchstens so viel (u16), Adresse. Statt aus dem Internet kommt die Datei vom Archiv auf der SD-Karte
+                  // Basis -> Brücke: siehe struct DateiStueck
+  Uhr = 23,       // Basis -> Brücke, jede Minute: Unix-Zeit (u32), UTC
+  Wlan = 24,      // Basis -> Brücke, einmal: Länge und Name, Länge und Passwort. Gilt nur, wenn die Brücke noch kein WLAN kennt
 };
 
 struct Paket {
@@ -108,6 +113,16 @@ struct HardwareWerte {
 constexpr size_t kWerteMax = 80;
 size_t baueWerte(uint8_t ziel[kWerteMax], const HardwareWerte& w);
 bool liesWerte(const uint8_t* p, size_t n, HardwareWerte& aus);
+
+struct DateiStueck {
+  uint16_t nr = 0, status = 0;      // wie HTTP: 200, 302 (daten = neue Adresse), 404
+  uint32_t gesamt = 0, stelle = 0;  // Größe der ganzen Datei, Ort dieses Stücks
+  const uint8_t* daten = nullptr;
+  size_t n = 0;
+};
+constexpr size_t kDateiKopf = 12, kDateiStueck = 1000;
+void dateiKopf(uint8_t ziel[kDateiKopf], const DateiStueck& s);
+bool liesDatei(const uint8_t* p, size_t n, DateiStueck& aus);
 
 struct Schluessel { uint8_t k[32]; };
 // Gemeinsamer Schlüssel nach dem Austausch, auf beiden Seiten gleich. false: der fremde Schlüssel ist unbrauchbar

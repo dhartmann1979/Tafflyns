@@ -8,6 +8,7 @@
 #include "lernen.h"
 #include "module/lernplan.h"
 #include "funkradio.h"
+#include "kabeldienst.h"
 #include "badgedienst.h"
 #include "matrixdienst.h"
 #include "meshdienst.h"
@@ -61,7 +62,7 @@ static void Hex (char *pZiel, const u8 *p, unsigned n)
 
 CBruecke::CBruecke (CNetSubSystem *pNetz)
 :	m_pNetz (pNetz), m_pSocket (0), m_nFunde (0), m_bGekoppelt (FALSE), m_PartnerName (), m_Schluessel (), m_Kopplung (Ruhe), m_Holen (HolenNicht), m_nHolenSeit (0), m_nBestaetigt (0), m_bZiel (FALSE), m_Ziel (), m_pHolenText (""), m_HolenName (), m_HolenWort (), m_nKopplungSeit (0),
-	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
+	m_pHinweis (""), m_bMenschJa (FALSE), m_bBrueckeJa (FALSE), m_nKabel (0), m_nGehoert (0), m_nLetzteSuche (0), m_nLetzterGruss (0), m_nLetzterTakt (0),
 	m_nFrei (0), m_nKleinster (0), m_nLaufzeit (0), m_nPakete (0), m_bWerte (FALSE), m_nVerbunden (0), m_nKanal (0), m_nNachbarn (0), m_nGemeldet (0), m_bListeDa (FALSE), m_Bewohner (), m_nBewohner (0), m_nBuchAlt (0), m_bBuchGelesen (FALSE), m_Fern (), m_Regung (), m_nGeraete (0), m_Neuling (), m_nNeueste (0), m_nGeprueftVor (0xFFFFFFFF), m_Gruppe (), m_nFern (0), m_nAhnenNr (0), m_Ahnen (), m_nSicherNr (0), m_SicherPause (), m_nWerteNr (0), m_TWerte ()
 {
 	SetName ("bruecke");
@@ -83,7 +84,13 @@ CBruecke::CBruecke (CNetSubSystem *pNetz)
 	}
 }
 
-void CBruecke::Senden (const u8 *p, unsigned n, const CIPAddress &rAn) { if (n) m_pSocket->SendTo (p, n, MSG_DONTWAIT, rAn, d::kPort); }
+void CBruecke::Senden (const u8 *p, unsigned n, const CIPAddress &rAn) 
+{
+	if (!n || !rAn.IsSet ()) return;
+	if (kabeldienst::Istes (rAn)) kabeldienst::Senden (p, n);
+	else if (m_pSocket) m_pSocket->SendTo (p, n, MSG_DONTWAIT, rAn, d::kPort);
+}
+void CBruecke::Suche (const CIPAddress &rAn) { u8 z[d::kPaketMax]; Senden (z, d::baue (z, d::Art::Suche, m_ID), rAn); }
 
 void CBruecke::Run (void)
 {
@@ -96,7 +103,7 @@ void CBruecke::Run (void)
 		CIPAddress IP;
 		u16 nPort;
 		const int n = m_pSocket->ReceiveFrom (p, sizeof p, 0, &IP, &nPort);
-		if (n > 0) Empfangen (p, n, IP);
+		if (n > 0 && !kabeldienst::Istes (IP)) Empfangen (p, n, IP);
 		Takt (CTimer::Get ()->GetUptime ());
 	}
 }
@@ -107,6 +114,7 @@ void CBruecke::Takt (unsigned t)
 	m_nLetzterTakt = t;
 	u8 z[d::kPaketMax];
 	if (m_Sitzung.offen () && t - m_nGehoert > 20) { m_Sitzung.schliesse (); m_nGemeldet = 0; CLogger::Get ()->Write (Von, LogNotice, "Bruecke antwortet nicht mehr"); }
+	KabelTakt (t);
 	if (m_Holen != HolenNicht) HolenTakt (t);
 	NachbarnAltern (t);
 	// Lebenszeichen: Daran merkt die Brücke, dass wir noch da sind
@@ -133,7 +141,7 @@ void CBruecke::Takt (unsigned t)
 		m_nLetzteSuche = t;
 		CIPAddress Alle;
 		Alle.SetBroadcast ();
-		Senden (z, d::baue (z, d::Art::Suche, m_ID), Alle);
+		Suche (Alle);
 	}
 	for (unsigned i = 0; i < m_nFunde;) if (t - m_Fund[i].nGesehen > 150) m_Fund[i] = m_Fund[--m_nFunde]; else i++;
 	if (m_Kopplung != Ruhe && t - m_nKopplungSeit > 120) { m_Kopplung = Ruhe; m_pHinweis = "Nicht rechtzeitig bestätigt. Bitte noch einmal koppeln."; }
@@ -152,11 +160,48 @@ void CBruecke::Takt (unsigned t)
 	}
 }
 
-void CBruecke::Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon)
+// Solange das Kabel lebt, geht alles darüber. Wird es still, übernimmt sofort das WLAN: Die Sitzung ist dieselbe, die Brücke antwortet immer dorthin, woher wir zuletzt kamen
+void CBruecke::KabelTakt (unsigned t)
+{
+	if (kabeldienst::Istes (m_IP) && t - m_nKabel >= 4)
+	{
+		m_IP = m_WlanIP;
+		m_nLetzteSuche = 0;			// vielleicht hat sie inzwischen eine andere Adresse
+		CLogger::Get ()->Write (Von, LogWarning, "Kabel zur Bruecke still, weiter ueber WLAN");
+	}
+	if (!m_bGekoppelt && m_Kopplung == Ruhe && m_Holen == HolenNicht && kabeldienst::VonSelbst ())	// Was hier angeschlossen ist, gehört hierher
+		for (unsigned i = 0; i < m_nFunde; i++) if (kabeldienst::Istes (m_Fund[i].IP) && t - m_Fund[i].nGesehen < 3) { Verknuepfen (m_Fund[i]); break; }
+	if (!m_Sitzung.offen () || !kabeldienst::Istes (m_IP)) return;
+	u8 z[d::kPaketMax];
+	const u32 nUhr = plattform::uhrzeit ();
+	const unsigned nSeit = t - m_nVerbunden;
+	if (nUhr && nSeit % 60 == 1)			// ohne Internet hat sie sonst keine
+	{
+		const u8 u[4] = {(u8) nUhr, (u8) (nUhr >> 8), (u8) (nUhr >> 16), (u8) (nUhr >> 24)};
+		Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Uhr, u, 4), m_IP);
+	}
+	if (nSeit == 3)					// ihr Rückweg, falls das Kabel einmal abgeht
+	{
+		char Name[33], Wort[64];
+		if (brueckensuche::Wlan (Name, Wort))
+		{
+			u8 w[2 + 32 + 63];
+			const unsigned a = strlen (Name), b = strlen (Wort);
+			w[0] = a, memcpy (w + 1, Name, a), w[1 + a] = b, memcpy (w + 2 + a, Wort, b);
+			Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Wlan, w, 2 + a + b), m_IP);
+			memset (w, 0, sizeof w);
+		}
+		memset (Wort, 0, sizeof Wort);
+	}
+}
+
+boolean CBruecke::Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon)
 {
 	d::Paket P;
-	if (!d::lies (p, n, P) || !memcmp (P.von, m_ID, 6)) return;
+	if (!d::lies (p, n, P) || !memcmp (P.von, m_ID, 6)) return FALSE;
+	const boolean bKabel = kabeldienst::Istes (rVon);
 	const unsigned t = CTimer::Get ()->GetUptime ();
+	if (bKabel) m_nKabel = t;
 	const boolean bPartner = m_bGekoppelt && !memcmp (P.von, m_Partner, 6);
 	const boolean bNeu = m_Kopplung != Ruhe && !memcmp (P.von, m_NeuID, 6);
 	u8 z[d::kPaketMax];
@@ -164,22 +209,26 @@ void CBruecke::Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon)
 	{
 	case d::Art::Hier: {
 		d::Hier H;
-		if (!d::liesHier (P, H)) return;
+		if (!d::liesHier (P, H)) return FALSE;
 		unsigned i = 0;
 		while (i < m_nFunde && memcmp (m_Fund[i].ID, P.von, 6)) i++;
-		if (i == sizeof m_Fund / sizeof m_Fund[0]) return;
+		if (i == sizeof m_Fund / sizeof m_Fund[0]) return FALSE;
 		if (i == m_nFunde) { m_nFunde++; memcpy (m_Fund[i].ID, P.von, 6); }
+		if (bPartner && !bKabel) m_WlanIP = rVon;
+		if (bPartner && bKabel) kabeldienst::Merke (P.von, TRUE);
+		if (!bKabel && kabeldienst::Istes (m_Fund[i].IP) && t - m_Fund[i].nGesehen < 4) break;	// am Kabel antwortet sie auch
 		m_Fund[i].IP = rVon; m_Fund[i].nGesehen = t; m_Fund[i].Hier = H;
-		if (bPartner && !m_Sitzung.offen ()) m_IP = rVon;
+		if (bPartner && (bKabel || !m_Sitzung.offen () || !m_IP.IsSet ())) m_IP = rVon;
 		break; }
 	case d::Art::PubB:
-		if (!bNeu || m_Kopplung != WartetPubB || P.n != 32) return;
-		if (!d::vereinbare (m_Neu, m_Geheim, P.daten, m_ID, m_NeuID, m_Pub, P.daten)) return;
+		if (!bNeu || m_Kopplung != WartetPubB || P.n != 32) return FALSE;
+		if (!d::vereinbare (m_Neu, m_Geheim, P.daten, m_ID, m_NeuID, m_Pub, P.daten)) return FALSE;
 		m_Kopplung = Vergleich;
+		if (bKabel) m_bMenschJa = TRUE;	// da gibt es nichts zu verwechseln
 		Senden (z, d::baue (z, d::Art::PubP, m_ID, m_Pub, 32), rVon);
 		break;
 	case d::Art::Ja:
-		if (!bNeu || m_Kopplung != Vergleich || !d::jaGilt (P, m_Neu)) return;
+		if (!bNeu || m_Kopplung != Vergleich || !d::jaGilt (P, m_Neu)) return FALSE;
 		m_bBrueckeJa = TRUE;
 		PruefeFertig ();
 		break;
@@ -193,13 +242,15 @@ void CBruecke::Empfangen (const u8 *p, unsigned n, const CIPAddress &rVon)
 		d::Inhalt i;
 		const u8 *pInhalt;
 		size_t nInhalt;
-		if (!bPartner || !m_Sitzung.empfange (p, n, P, i, pInhalt, nInhalt)) return;
+		if (!bPartner || !m_Sitzung.empfange (p, n, P, i, pInhalt, nInhalt)) return FALSE;
 		m_nGehoert = t;
-		m_IP = rVon;
+		if (!bKabel) m_WlanIP = rVon;
+		if (bKabel || !kabeldienst::Istes (m_IP)) m_IP = rVon;	// Nachzügler aus dem WLAN ändern den Weg nicht
 		Daten (i, pInhalt, nInhalt);
 		break; }
 	default: break;
 	}
+	return TRUE;
 }
 
 void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
@@ -310,6 +361,11 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		m_Sitzung.verhuelle (k, zahl (p));
 		const unsigned l = p[40] | p[41] << 8;
 		CTafflynRuf::Get ()->Schluessel (zahl (p), zahl (p + 4), k, (const char *) p + 42, l <= n - 42 ? l : 0);
+	}
+	else if (i == d::Inhalt::Datei && kabeldienst::Istes (m_IP))
+	{
+		u8 w[d::kDateiKopf + d::kDateiStueck], z[d::kPaketMax];
+		if (const unsigned l = kabeldienst::Datei (p, n, w)) Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Datei, w, l), m_IP);
 	}
 	else if (i == d::Inhalt::Nachbarn) Nachbarn (p, n);
 }
@@ -599,6 +655,7 @@ const char *CBruecke::Holen (const char *pName, const char *pPasswort)
 	m_Holen = HolenHeim, m_bZiel = FALSE, m_pHolenText = m_pHinweis = "";
 	m_nHolenSeit = CTimer::Get ()->GetUptime ();
 	m_nLetzteSuche = 0;			// gleich rufen
+	kabeldienst::Suchen ();
 	return "";
 }
 void CBruecke::HolenEnde (const char *pText)
@@ -702,7 +759,8 @@ void CBruecke::Trennen (void)
 	m_Sitzung.schliesse ();
 	m_bGekoppelt = FALSE;
 	m_nNachbarn = m_nGemeldet = 0;
-	m_IP = CIPAddress ();
+	if (kabeldienst::Istes (m_IP)) kabeldienst::Merke (0, FALSE);	// sonst wäre sie gleich wieder da
+	m_IP = m_WlanIP = CIPAddress ();
 	DateiWeg (KOPPLUNG);
 }
 
@@ -872,7 +930,7 @@ void CBruecke::UpdateJson (CString *pZiel)
 	const boolean bDa = m_Sitzung.offen ();
 	if (m_bGekoppelt)
 	{
-		TEintrag E ("bruecke", "internet");
+		TEintrag E ("bruecke", kabeldienst::Istes (m_IP) ? "kabel" : "internet");
 		E.ID = "1", E.Name = m_PartnerName, E.Fassung = m_Version, E.bDa = bDa;
 		E.Geraet = "Funkbrücke";
 		if (!bDa && m_nGehoert) E.nVor = t - m_nGehoert;
@@ -1057,9 +1115,11 @@ void CBruecke::WerteJson (CString *pZiel)
 {
 	const boolean bDa = m_Sitzung.offen ();
 	CString T, IP;
-	m_IP.Format (&IP);
-	T.Format ("\"gekoppelt\":%s,\"da\":%s,\"ohnedisplay\":%s,\"verbunden\":%u,\"kleinster\":%u,\"kanal\":%u,\"seit\":%u,\"ip\":\"%s\",\"name\":", m_bGekoppelt ? "true" : "false", bDa ? "true" : "false", m_bOhneDisplay ? "true" : "false",
-		  bDa ? CTimer::Get ()->GetUptime () - m_nVerbunden : 0, bDa ? (unsigned) m_nKleinster : 0, bDa ? m_nKanal : 0, (unsigned) m_nLaufzeit, bDa ? (const char *) IP : "");
+	const boolean bKabel = kabeldienst::Istes (m_IP);
+	const CIPAddress &Wo = bKabel ? m_WlanIP : m_IP;	// am Kabel ihre Adresse im WLAN, dort steht ihre Seite
+	if (Wo.IsSet ()) Wo.Format (&IP);
+	T.Format ("\"gekoppelt\":%s,\"da\":%s,\"ohnedisplay\":%s,\"verbunden\":%u,\"kleinster\":%u,\"kanal\":%u,\"seit\":%u,\"ip\":\"%s\",\"amkabel\":%s,\"name\":", m_bGekoppelt ? "true" : "false", bDa ? "true" : "false", m_bOhneDisplay ? "true" : "false",
+		  bDa ? CTimer::Get ()->GetUptime () - m_nVerbunden : 0, bDa ? (unsigned) m_nKleinster : 0, bDa ? m_nKanal : 0, (unsigned) m_nLaufzeit, bDa ? (const char *) IP : "", bDa && bKabel ? "true" : "false");
 	pZiel->Append (T);
 	JsonText (pZiel, m_PartnerName);
 	pZiel->Append (",\"version\":");
@@ -1095,7 +1155,7 @@ void CBruecke::Json (CString *pZiel)
 		char h[13];
 		CString IP;
 		Hex (h, m_Fund[i].ID, 6);
-		m_Fund[i].IP.Format (&IP);
+		if (kabeldienst::Istes (m_Fund[i].IP)) IP = "am Kabel"; else m_Fund[i].IP.Format (&IP);
 		T.Format ("%s{\"id\":\"%s\",\"ip\":\"%s\",\"frei\":%s,\"name\":", i ? "," : "", h, (const char *) IP, m_Fund[i].Hier.gekoppelt ? "false" : "true");
 		pZiel->Append (T);
 		JsonText (pZiel, m_Fund[i].Hier.name);
@@ -1131,7 +1191,9 @@ void CBruecke::Json (CString *pZiel)
 	JsonText (pZiel, WLAN);
 	pZiel->Append (",\"text\":");
 	JsonText (pZiel, m_pHolenText);
-	T.Format ("},\"gekoppelt\":%s,\"verbunden\":%s,\"partner\":", m_bGekoppelt ? "true" : "false", m_Sitzung.offen () ? "true" : "false");
+	pZiel->Append ("}");
+	kabeldienst::Json (pZiel);
+	T.Format (",\"gekoppelt\":%s,\"verbunden\":%s,\"partner\":", m_bGekoppelt ? "true" : "false", m_Sitzung.offen () ? "true" : "false");
 	pZiel->Append (T);
 	JsonText (pZiel, m_PartnerName);
 	pZiel->Append (",\"brueckenversion\":");

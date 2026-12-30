@@ -426,6 +426,41 @@ boolean CAktualisierung::GeraeteOrdner (CString *pOrdner, CString *pFassung)
 	}
 	return FALSE;
 }
+boolean CAktualisierung::ArchivDatei (const char *pName, CString *pPfad)
+{
+	const CString Ordner (VORRAT "/" TAFFLYN_VERSION "/");
+	*pPfad = Ordner, pPfad->Append ("pruefsummen.txt");
+	const unsigned nMax = 65536;
+	char *p = new char[nMax + 1];
+	u8 Soll[32], s[32];
+	unsigned n = DateiLesen (*pPfad, p, nMax);
+	boolean bGut = n > 128;
+	if (bGut)
+	{
+		p[n] = 0;
+		n -= 128;
+		Summe (p, n, s);
+		bGut = Echt (s, p + n);
+		p[n] = 0;
+		const char *z = p;
+		while (bGut && z && (strlen (z) < 67 || strncmp (z + 66, pName, strlen (pName)) || (z[66 + strlen (pName)] != '\n' && z[66 + strlen (pName)]))) if ((z = strchr (z, '\n'))) z++;
+		bGut = bGut && z && AusHex (z, Soll, 32);
+	}
+	FIL F;
+	*pPfad = Ordner, pPfad->Append (pName);
+	if (bGut && (bGut = f_open (&F, *pPfad, FA_READ) == FR_OK))
+	{
+		br_sha256_context c;
+		br_sha256_init (&c);
+		UINT k = 0;
+		while ((bGut = f_read (&F, p, nMax, &k) == FR_OK) && k) br_sha256_update (&c, p, k), CScheduler::Get ()->Yield ();
+		f_close (&F);
+		br_sha256_out (&c, s);
+		bGut = bGut && !memcmp (s, Soll, 32);
+	}
+	delete [] p;
+	return bGut;
+}
 // Einen Ordner hat, was hier gelaufen ist. Auf einer neuen Karte kommt das Release davor dazu (ArchivHolen). Die Vorversion ist darum die höchste Nummer unter der eigenen
 static unsigned Vorversion (const unsigned *v, unsigned n) { for (unsigned i = 0; i < n; i++) if (v[i] < Version (TAFFLYN_VERSION)) return v[i]; return 0; }
 static boolean Platz (unsigned nMB = 60)	// genug für die Firmware einer Fassung

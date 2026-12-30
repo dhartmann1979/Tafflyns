@@ -9,7 +9,7 @@ BEAR = $(addprefix mesh/o/bear/,$(notdir $(patsubst %.c,%.o,$(wildcard $(BEARSSL
 POST = $(addprefix mesh/o/post/,postwerk.o bibliothek.o postamt.o poststelle.o meshcore.o funkfreunde.o siegel.o umschlag.o util.o)
 CIRCLEHOME ?= ../build-pi/circle
 KERN = gemeinsam
-OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o brueckensuche.o besuch.o stammbaum.o lernen.o lager.o kofferlager.o chronik.o zuhoeren.o postdienst.o gespraech.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o minibasis.o fernabgleich.o fern.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o matrixfunk.o matrixdienst.o badgedienst.o updateliste.o bluetoothchip.o modemupdate.o uhrdienst.o $(MESH) $(POST)
+OBJS = main.o kernel.o aktualisieren.o netzadresse.o protokoll.o wlansuche.o netzdienste.o bruecke.o brueckensuche.o kabeldienst.o kabelleitung.o funkkabel.o besuch.o stammbaum.o lernen.o lager.o kofferlager.o chronik.o zuhoeren.o postdienst.o gespraech.o tafflynbesuch.o einzug.o tafflyneinzug.o web.o anmeldung.o meshdienst.o sprachdienst.o moduldienst.o minibasis.o fernabgleich.o fern.o musikdienst.o nasdienst.o kinodienst.o stromdienst.o modulschalter.o monitor.o takt.o datenbank.o daten/packen.o daten/o/sqlite3.o speicher.o einstellung.o draht.o crypto.o adpcm.o sprachfunk.o tafflynruf.o x25519.o funkton.o funkradio.o matrixfunk.o matrixdienst.o badgedienst.o updateliste.o bluetoothchip.o modemupdate.o uhrdienst.o $(MESH) $(POST)
 EXTRAINCLUDE += -I $(SQLITE) -I modem/quelle -I $(BEARSSL)/inc -I mesh -I ersatz -I $(KERN)/include -I $(CIRCLEHOME)/addon
 LIBS = mesh/o/libbear.a $(CIRCLEHOME)/lib/sound/libsound.a $(CIRCLEHOME)/addon/fatfs/libfatfs.a $(CIRCLEHOME)/addon/SDCard/libsdcard.a $(CIRCLEHOME)/lib/net/libnet.a $(CIRCLEHOME)/lib/sched/libsched.a \
 	$(CIRCLEHOME)/lib/usb/libusb.a $(CIRCLEHOME)/lib/input/libinput.a $(CIRCLEHOME)/lib/fs/libfs.a $(CIRCLEHOME)/lib/libcircle.a
@@ -17,6 +17,9 @@ ifeq ($(EMULATOR),1)
 DEFINE += -DTAFFLYN_EMULATOR
 ifeq ($(BTPROBE),1)
 DEFINE += -DTAFFLYN_BTPROBE
+endif
+ifeq ($(KABELPROBE),1)
+DEFINE += -DTAFFLYN_KABELPROBE
 endif
 else
 LIBS := $(CIRCLEHOME)/addon/wlan/hostap/wpa_supplicant/libwpa_supplicant.a $(CIRCLEHOME)/addon/wlan/libwlan.a $(LIBS)

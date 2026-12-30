@@ -16,6 +16,7 @@ struct TErgebnis { char Art[4]; u8 nLage; u8 ID[6]; u8 frei; };	// ID: Kennung d
 boolean Kann (void);			// FALSE: Diese Fassung hat keinen eigenen Funk
 void WlanName (char *pZiel);		// 33 Byte. Leer: Name oder Passwort stehen nicht lesbar in wlan.conf
 const char *Beauftragen (const char *pName, const char *pPasswort);	// leerer Name: das eigene WLAN. Text = Fehler, sonst neu starten
+boolean Wlan (char *pName, char *pWort);	// 33 und 64 Byte. Das eigene WLAN samt Passwort, für die Brücke am Kabel. FALSE: steht nicht lesbar in wlan.conf
 boolean Faellig (void);			// beim Start: Es gibt einen Auftrag
 void Ausfuehren (CBcm4343Device *pFunk);	// danach neu starten. pFunk 0: Funk ging nicht an
 boolean Ergebnis (TErgebnis *pZiel);	// TRUE nur einmal je Suche

@@ -18,7 +18,7 @@ extern "C" {
 #define UART 0x05000000u
 #define SDMMC 0x04020000u
 #define EMAC 0x05020000u
-enum { IrqTakt = 27, IrqUhr = 30, IrqNetz = 46, IrqFunk = 68 };	// IrqTakt: die zweite Uhr des Prozessors
+enum { IrqTakt = 27, IrqUhr = 30, IrqKabel = 37, IrqNetz = 46, IrqFunk = 68 };	// IrqTakt: die zweite Uhr des Prozessors
 #else
 #define CCU 0x01c20000u		// Takte und Rücksetzleitungen
 #define PIO 0x01c20800u		// Anschlüsse PA bis PG
@@ -30,7 +30,7 @@ enum { IrqTakt = 27, IrqUhr = 30, IrqNetz = 46, IrqFunk = 68 };	// IrqTakt: die 
 #define UART 0x01c28000u
 #define SDMMC 0x01c0f000u
 #define EMAC 0x01c30000u
-enum { IrqUhr = 30, IrqZeitgeber = 50, IrqFunk = 93, IrqNetz = 114 };
+enum { IrqUhr = 30, IrqKabel = 35, IrqZeitgeber = 50, IrqFunk = 93, IrqNetz = 114 };
 #endif
 static inline void riegel (void) { __asm volatile ("dsb" ::: "memory"); }
 static inline void setze (uint32_t a, uint32_t weg, uint32_t dazu) { R32 (a) = (R32 (a) & ~weg) | dazu; }
@@ -62,6 +62,14 @@ int netz_lesen (void *p, unsigned n);
 void h3_waerme (void);						// der Fühler im Chip, je Chip anders
 void h3_takt_beginne (void);
 void h3_aus (void);						// Strom weg, kehrt nur zurück, wenn es nicht geht
+
+// Serielle Leitung zur Funkbrücke (kabelleitung.cpp): UART3 am H3, UART5 am H616
+void h3_kabel_an (void);
+void h3_kabel_aus (void);
+void h3_kabel_tempo (unsigned baud);
+unsigned h3_kabel_lesen (uint8_t *p, unsigned max);
+unsigned h3_kabel_senden (const uint8_t *p, unsigned n);	// so viel ging in den Puffer
+int h3_kabel_sendet (void);
 
 extern volatile int h3_funk_wach;				// Funkchip hat sich gemeldet
 #ifdef __cplusplus

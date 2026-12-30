@@ -9,8 +9,9 @@ struct Bluetoothumwelt {
   uint32_t (*ms)();
   void (*schlaf)(unsigned ms);
   void (*zufall)(uint8_t* z, unsigned n);
-  // Chip an, Leitung auf 115200 Baud. false = hier gibt es keinen. andersherum = mit statt ohne Flusskontrolle oder umgekehrt
-  bool (*strom)(bool an, bool andersherum);
+  // Chip an, Leitung auf 115200 Baud. false = hier gibt es keinen. art 0 und 3 = wie für den Rechner vorgesehen, 1 = Flusskontrolle
+  // andersherum, 2 = CTS und RTS gar nicht angeschlossen
+  bool (*strom)(bool an, unsigned art);
   bool (*schreibe)(const uint8_t* d, unsigned n);           // H4 zum Chip
   unsigned (*lies)(uint8_t* z, unsigned max);               // was da ist, wartet nicht
   unsigned (*tempo)();                                      // so schnell darf die Leitung werden, 0 = bleibt
@@ -82,7 +83,7 @@ class Bluetooth {
 
   Bluetoothumwelt u_;
   Ohr& ohr_;
-  bool anders_ = false;                                     // so antwortete der Chip zuletzt
+  unsigned art_ = 0;                                        // so antwortete der Chip zuletzt
   uint16_t letzter_ = 0;                                    // jüngster Befehl, für den Befund
   int letzterStatus_ = 0;
   unsigned gehoert_ = 0;                                    // Bytes seit dem Einschalten

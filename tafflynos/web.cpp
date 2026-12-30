@@ -9,6 +9,7 @@ struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "ansichtenseite.h"
 #include "besuch.h"
 #include "bruecke.h"
+#include "kabeldienst.h"
 #include "einzug.h"
 #include "kernel.h"
 #include "funkland.h"
@@ -358,6 +359,7 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		return pPfad[1] == 'z' ? CEinzug::Get ()->Zurueck (strtoul (t, 0, 10)) : CEinzug::Get ()->BleibtDoch (strtoul (t, 0, 10));
 	}
 	if (!strcmp (pPfad, "/bruecke-neustart")) return pB->Neustart (FALSE) ? "" : "Die Brücke ist nicht verbunden.";
+	if (!strcmp (pPfad, "/bruecke-retten")) return kabeldienst::Retten ();
 	if (!strcmp (pPfad, "/bruecke-werk")) return pB->Neustart (TRUE) ? "" : "Die Brücke ist nicht verbunden.";
 	if (!strcmp (pPfad, "/trennen")) return pB->Trennen (), "";
 	if (!strcmp (pPfad, "/aufnehmen")) return Feld (pForm, "id", t, sizeof t) ? pB->Aufnehmen (strtoul (t, 0, 10)) : Nicht;

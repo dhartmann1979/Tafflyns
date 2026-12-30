@@ -1096,6 +1096,20 @@ void CBruecke::Nachsehen (void)
 	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Nachsehen, "", 0), m_IP);
 }
 
+boolean CBruecke::Licht (const u8 Wahl[3], u8 nProbe)
+{
+	if (!m_Sitzung.offen ()) return FALSE;
+	const u8 Was[4] = {Wahl[0], Wahl[1], Wahl[2], nProbe};
+	u8 z[d::kPaketMax];
+	for (unsigned i = 0; i < 2; i++)	// die Leitung quittiert nicht, ein Paket darf verlorengehen
+	{
+		const unsigned n = m_Sitzung.sende (z, m_ID, d::Inhalt::Licht, Was, sizeof Was);
+		if (!n) return FALSE;
+		Senden (z, n, m_IP);
+	}
+	return TRUE;
+}
+
 boolean CBruecke::Neustart (boolean bWerk)
 {
 	if (!m_Sitzung.offen ()) return FALSE;
@@ -1139,6 +1153,11 @@ void CBruecke::WerteJson (CString *pZiel)
 			  !strncmp (w->chip, "ESP", 3) && !strchr (w->chip, '"') && !strchr (w->chip, '\\') ? w->chip : "ESP", w->kerne, w->mhz, w->flash, w->programm, w->platz, (unsigned) w->psram, (unsigned) w->psramFrei, (unsigned) w->block,
 			  w->mac[0], w->mac[1], w->mac[2], w->mac[3], w->mac[4], w->mac[5], w->start, w->gedrosselt, w->grad != d::HardwareWerte::kOhneGrad ? "true" : "false", w->sende, (unsigned) w->fehler);
 		pZiel->Append (T);
+		if (w->leds)
+		{
+			T.Format (",\"leds\":%u,\"led\":[%u,%u,%u]", w->leds, w->led[0], w->led[1], w->led[2]);
+			pZiel->Append (T);
+		}
 	}
 	pZiel->Append (",\"hoert\":[");
 	const unsigned nUhr = CTimer::Get ()->GetUptime ();

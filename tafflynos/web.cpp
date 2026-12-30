@@ -19,6 +19,7 @@ struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "updateliste.h"
 #include "badgeseite.h"
 #include "updateseite.h"
+#include "ledspielseite.h"
 #include "neuesseite.h"
 #include "matrixdienst.h"
 #include "fernabgleich.h"
@@ -361,6 +362,19 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		return pPfad[1] == 'z' ? CEinzug::Get ()->Zurueck (strtoul (t, 0, 10)) : CEinzug::Get ()->BleibtDoch (strtoul (t, 0, 10));
 	}
 	if (!strcmp (pPfad, "/bruecke-neustart")) return pB->Neustart (FALSE) ? "" : "Die Brücke ist nicht verbunden.";
+	if (!strcmp (pPfad, "/bruecke-licht"))	// Animationen auf Ring oder Streifen, wahl = Art + 8 x Farbe (ledspiel.hpp)
+	{
+		static const char *const Namen[] = {"update", "abgleich", "umzug", "probe"};
+		u8 w[4];
+		for (unsigned i = 0; i < 4; i++)
+		{
+			if (!Feld (pForm, Namen[i], t, sizeof t)) return Nicht;
+			const unsigned long v = strtoul (t, 0, 10);
+			if (i < 3 ? v > 255 || (v & 7) > 4 || v >> 3 > 9 : v > 3) return Nicht;
+			w[i] = (u8) v;
+		}
+		return pB->Licht (w, w[3]) ? "" : "Die Brücke ist nicht verbunden.";
+	}
 	if (!strcmp (pPfad, "/espnow")) return Feld (pForm, "an", t, sizeof t) ? espnow::Schalten (*t == '1') : Nicht;
 	if (!strcmp (pPfad, "/espnow-messen")) return espnow::Messen ();
 	if (!strcmp (pPfad, "/bruecke-retten")) return kabeldienst::Retten ();
@@ -691,6 +705,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	if (!strcmp (pPfad, "/senderbild.js")) return Seite (kSenderbild, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/ansichten.js")) return Seite (kAnsichten, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/funkkarte.js")) return Seite (kFunkkarte, pZiel, pLaenge, ppArt, "");
+	if (!strcmp (pPfad, "/ledspiel.js")) return Seite (kLedspielseite, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/updates.js")) return Seite (kUpdateseite, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/neues.js")) return Seite (kNeues, pZiel, pLaenge, ppArt, "");
 	if (!strcmp (pPfad, "/aenderungen.json")) return Datei (CAktualisierung::Texte, Json, pZiel, pLaenge, ppArt);	// steht auch öffentlich auf GitHub

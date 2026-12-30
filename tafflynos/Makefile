@@ -30,7 +30,7 @@ endif
 OPTIMIZE = -O2
 EXTRACLEAN += daten/*.o daten/*.d daten/o/*.o mesh/o/*.o mesh/o/*.d mesh/o/bear/*.o mesh/o/post/*.o mesh/o/post/*.d mesh/o/libbear.a
 include $(if $(LINUX),linux,$(CIRCLEHOME))/Rules.mk
-web.o: badgeseite.h updateseite.h neuesseite.h matrixuhr.h postseite.h kinoseite.h stammbaumseite.h tafflynsseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h ansichtenseite.h
+web.o: badgeseite.h ledspielseite.h updateseite.h neuesseite.h matrixuhr.h postseite.h kinoseite.h stammbaumseite.h tafflynsseite.h funkkarte.h musikseite.h weltseite.h seite.h systemseite.h monitorseite.h funkland.h sprachseite.h modulseite.h anmelden.h senderbildseite.h ansichtenseite.h
 # Die Seiten liegen gepackt im Kernel, siehe einbetten.py
 musikseite.h: musik.html einbetten.py
 	@python3 einbetten.py kMusikseite $@ musik.html
@@ -60,6 +60,8 @@ anmelden.h: anmelden.js gamepad.js einbetten.py
 	@python3 einbetten.py kAnmelden $@ anmelden.js gamepad.js
 badgeseite.h: badge.js einbetten.py
 	@python3 einbetten.py kBadgeseite $@ badge.js
+ledspielseite.h: ledspiel.js einbetten.py
+	@python3 einbetten.py kLedspielseite $@ ledspiel.js
 updateseite.h: updates.js einbetten.py
 	@python3 einbetten.py kUpdateseite $@ updates.js
 neuesseite.h: neues.js einbetten.py

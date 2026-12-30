@@ -48,6 +48,7 @@ public:
 	void UpdateJson (CString *pZiel);	// Brücke und Tafflyns für die Update-Liste (updateliste.h)
 	void Nachsehen (void);		// die Brücke soll nach einer neuen Fassung sehen
 	boolean Neustart (boolean bWerk);	// bWerk: auf Werkseinstellungen, danach muss sie neu gekoppelt werden
+	boolean Licht (const u8 Wahl[3], u8 nProbe);	// Animationen auf ihren LEDs (Inhalt::Licht). FALSE = nicht verbunden
 	boolean Meldung (const char *pText);
 	u32 Kennung (void) const;		// unter der die Brücke funkt, 0 = keine gekoppelt
 	const char *Gruppe (void) const { return m_Gruppe; }	// Passwort der Tafflyn-Gruppe, von der Brücke

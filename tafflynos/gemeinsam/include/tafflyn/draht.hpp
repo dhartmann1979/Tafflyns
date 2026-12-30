@@ -67,6 +67,8 @@ enum class Inhalt : uint8_t {
   Wlan = 24,      // Basis -> Brücke, einmal: Länge und Name, Länge und Passwort. Gilt nur, wenn die Brücke noch kein WLAN kennt
   Probe = 25,     // Messung für ESP-NOW ohne Brücke. Basis -> Brücke: Nummer (u16), Adresse des Funkchips (6), Runden (u8)
                   // Brücke -> Basis: Nummer (u16), 1 = fertig (u8), eigene Adresse (6), Kanal, direkt gesendet, direkt gehört, als Rundruf gehört (je u8), Empfang (i8)
+  Licht = 26,     // Basis -> Brücke: Animationen auf ihren LEDs für Update, Abgleich und Umzug (je u8, LedWahl::byte()), danach zur Probe zeigen: LedAnlass (u8, 0 = keine).
+                  // Was gilt, steht in HardwareWerte
 };
 
 struct Paket {
@@ -111,6 +113,8 @@ struct HardwareWerte {
   char chip[13] = "";
   uint32_t neu = 0;                                // neuere Fassung ihrer Firmware, 0 = keine bekannt
   int8_t laedt = -1;                               // Prozent davon geladen, 100 = startet gleich neu, -1 = lädt nichts
+  uint8_t leds = 0;                                // LEDs an Ring oder Streifen, 0 = keine
+  uint8_t led[3] = {};                             // ihre Animationen für Update, Abgleich, Umzug (ledspiel.hpp)
 };
 constexpr size_t kWerteMax = 80;
 size_t baueWerte(uint8_t ziel[kWerteMax], const HardwareWerte& w);

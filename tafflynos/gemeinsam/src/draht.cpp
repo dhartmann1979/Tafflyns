@@ -290,7 +290,7 @@ bool Sitzung::empfange(const uint8_t* roh, size_t len, const Paket& p, Inhalt& i
 namespace {
 template <class T>
 void setze(T& v, uint32_t x) { v = static_cast<T>(x); }
-constexpr size_t kWerteFest = 6 * 4 + 6 * 2 + 5 + 6, kWerteAlle = kWerteFest + 5;  // die letzten fünf erst ab TafflynOS 0.5.65
+constexpr size_t kWerteFest = 6 * 4 + 6 * 2 + 5 + 6, kWerteAlle = kWerteFest + 9;  // danach fünf ab TafflynOS 0.5.65 und vier ab 0.5.78
 // Ein Weg für beide Richtungen, so passen sie immer zusammen
 template <class F>
 void werteFelder(F f, HardwareWerte& w) {
@@ -299,6 +299,8 @@ void werteFelder(F f, HardwareWerte& w) {
   f(w.rssi, 1), f(w.sende, 1), f(w.kerne, 1), f(w.start, 1), f(w.gedrosselt, 1);
   for (uint8_t& b : w.mac) f(b, 1);
   f(w.neu, 4), f(w.laedt, 1);
+  f(w.leds, 1);
+  for (uint8_t& b : w.led) f(b, 1);
 }
 }  // namespace
 

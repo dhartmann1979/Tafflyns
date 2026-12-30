@@ -2337,6 +2337,8 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 
 **Statusring (ab Firmware 4.0):** Oben in der Mitte sitzt die Uhr, ihre Ziffern rollen beim Wechsel. Rundherum stehen im Uhrzeigersinn Akku, Hygiene, Hunger, Laune und Energie. Beim Ei ist rechts der Akku und links der Weg bis zum Schlupf. Beim Laden füllt sich der ganze Ring, unten steht der Ladestand. Auf den übrigen Seiten zeigt der Ring nur den Akku.
 
+Ab Firmware 4.1 ist der Ring schmaler und liegt ganz außen an der Kante, die Zeichen sitzen in kleinen Blasen. Der Akku ist am Kabel gold, sonst ab 50 % grün, ab 20 % orange und darunter rot.
+
 **Himmel (ab Firmware 4.0):** Hinter deinem Tafflyn siehst du Tag und Nacht, Sonne, Mond, Wetter und Jahreszeit. Ort und Wetter schickt die Handy-App mit, unter **Einstellungen → Himmel und Hintergrund**. Lieber dunkel? In der App unter **Uhr & Badges → Badge verbinden** den **Hintergrund** auf **dunkel** stellen. Beim Laden und in den Spielen bleibt es immer dunkel.
 
 **Spiele (ab Firmware 4.0 sieben):**

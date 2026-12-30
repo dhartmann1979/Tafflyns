@@ -1,8 +1,7 @@
-0.5.81
-**Feinere Einstellungen für das runde Badge**
+0.5.82
+**Neuer Ladering auf der Startseite und an der runden Funkbrücke**
 
-- **TafflynOS: Neue Badge-Einstellungen.** Unter System, Badges stellst du ab Badge-Firmware 4.3 Helligkeit und Lautsprecher von 0 bis 100 % in Schritten zu 12,5 % ein und die Bildschirmzeit von 15 Sekunden bis 2 Minuten.
-- **TafflynOS: Dimmen, wenn niemand tippt.** Aus oder nach 15, 30, 45 Sekunden oder 1 Minute.
-- **Bluetooth am Badge:** Im Menü des Badges gibt es jetzt einen Schalter dafür. Ist Bluetooth aus, erreicht TafflynOS das Badge nicht. Wieder einschalten kannst du es am Badge.
+- **TafflynOS: Ladering auf der Startseite.** Hängt ein Tafflyn am Ladekabel, zeigt sein Bild denselben Ladering wie das Gerät: Der Ring läuft unten um den Ladestand herum, das Licht strömt hindurch. Ist das Kabel ab, siehst du wieder Hygiene, Hunger, Laune und Energie.
+- **Runde Funkbrücke: neuer Ring.** Er ist so schmal wie an den Tafflyns, und ein Licht läuft darin herum. Grün heißt verbunden, blau heißt, sie sucht TafflynOS.
 
-Badges mit älterer Firmware stellst du ein wie bisher. Geprüft am PC, an echter Hardware noch nicht.
+Geprüft am PC, an echter Hardware noch nicht.

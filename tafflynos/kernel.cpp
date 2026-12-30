@@ -7,6 +7,7 @@
 #include "badgedienst.h"
 #include "bruecke.h"
 #include "brueckensuche.h"
+#include "espnow.h"
 #include "kabeldienst.h"
 #include "einzug.h"
 #include "datenbank.h"
@@ -342,6 +343,13 @@ boolean CKernel::NetzStarten (void)
 	const u8 *pIP = m_Netz.fest ? m_Netz.ip : 0, *pMaske = m_Netz.fest ? m_Netz.maske : 0, *pRouter = m_Netz.fest ? m_Netz.router : 0, *pDNS = m_Netz.fest ? m_Netz.dns : 0;
 	if (m_bKabel)
 	{
+#if !defined TAFFLYN_EMULATOR && !defined TAFFLYN_H616	// der Chip des Orange Pi schaltet sich selbst ein
+		if (espnow::An ())		// der Funkchip bleibt sonst aus, wenn ein Netzwerkkabel steckt
+		{
+			WlanAufwecken ();
+			if (m_WLAN.Initialize () && m_WLAN.Control ("country %s", g_Zustand.Land)) espnow::Vorbereiten ();
+		}
+#endif
 		m_pNetz = new CNetSubSystem (pIP, pMaske, pRouter, pDNS, "tafflyns-pi", NetDeviceTypeEthernet);
 		return m_pNetz->Initialize (FALSE);
 	}
@@ -360,6 +368,7 @@ boolean CKernel::NetzStarten (void)
 		m_pNetz = new CNetSubSystem (kIP, kMaske, kIP, kIP, "tafflyns-pi", NetDeviceTypeWLAN);
 		return m_pNetz->Initialize ();
 	}
+	espnow::Vorbereiten ();
 	m_pNetz = new CNetSubSystem (pIP, pMaske, pRouter, pDNS, "tafflyns-pi", NetDeviceTypeWLAN);
 	static char t[4096];
 	const unsigned n = DateiLesen (WLAN_DATEI, t, sizeof t);
@@ -428,6 +437,7 @@ void CKernel::Heimnetz (void)
 	CmDNSDaemon::Get ();
 	CBruecke::Starten (m_pNetz);
 	kabeldienst::Starten ();
+	espnow::Starten ();
 	badgedienst::Starten ();
 	CBesuch::Starten (m_pNetz);
 	CEinzug::Starten ();

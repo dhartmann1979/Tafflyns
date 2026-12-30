@@ -9,6 +9,7 @@ struct TSeite { const u8 *p; unsigned n, nText; int nMarke; u32 nPruef; };
 #include "ansichtenseite.h"
 #include "besuch.h"
 #include "bruecke.h"
+#include "espnow.h"
 #include "kabeldienst.h"
 #include "einzug.h"
 #include "kernel.h"
@@ -359,6 +360,8 @@ static const char *Befehl (const char *pPfad, const char *pForm, char *pAntwort)
 		return pPfad[1] == 'z' ? CEinzug::Get ()->Zurueck (strtoul (t, 0, 10)) : CEinzug::Get ()->BleibtDoch (strtoul (t, 0, 10));
 	}
 	if (!strcmp (pPfad, "/bruecke-neustart")) return pB->Neustart (FALSE) ? "" : "Die Brücke ist nicht verbunden.";
+	if (!strcmp (pPfad, "/espnow")) return Feld (pForm, "an", t, sizeof t) ? espnow::Schalten (*t == '1') : Nicht;
+	if (!strcmp (pPfad, "/espnow-messen")) return espnow::Messen ();
 	if (!strcmp (pPfad, "/bruecke-retten")) return kabeldienst::Retten ();
 	if (!strcmp (pPfad, "/bruecke-werk")) return pB->Neustart (TRUE) ? "" : "Die Brücke ist nicht verbunden.";
 	if (!strcmp (pPfad, "/trennen")) return pB->Trennen (), "";
@@ -699,7 +702,7 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 	}
 	char Zugang[33] = "";
 	Feld (pParams, "s", Zugang, sizeof Zugang);
-	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/update-stand") || !strcmp (pPfad, "/lernen-stand") || !strcmp (pPfad, "/lernen-blatt") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand") || !strcmp (pPfad, "/badge-stand");
+	const boolean bDaten = !strcmp (pPfad, "/stand") || !strcmp (pPfad, "/update-stand") || !strcmp (pPfad, "/lernen-stand") || !strcmp (pPfad, "/lernen-blatt") || !strcmp (pPfad, "/mesh") || !strcmp (pPfad, "/mesh-statistik") || !strcmp (pPfad, "/mesh-schirm") || !strcmp (pPfad, "/mesh-ping-stand") || !strcmp (pPfad, "/aprs-stand") || !strcmp (pPfad, "/sprache-stand") || !strcmp (pPfad, "/module-stand") || !strcmp (pPfad, "/galaxie-stand") || !strcmp (pPfad, "/espnow-stand") || !strcmp (pPfad, "/geraete") || !strncmp (pPfad, "/monitor-", 9) || !strcmp (pPfad, "/system-stand") || !strcmp (pPfad, "/abgleich-stand") || !strcmp (pPfad, "/protokoll") || !strcmp (pPfad, "/welt-stand") || !strcmp (pPfad, "/welt-heimat") || !strcmp (pPfad, "/himmel-stand") || !strcmp (pPfad, "/flug-stand") || !strncmp (pPfad, "/musik-", 7) || !strncmp (pPfad, "/kino-", 6) || !strcmp (pPfad, "/fern-stand") || !strcmp (pPfad, "/stammbaum-stand") || !strcmp (pPfad, "/chronik-stand") || !strcmp (pPfad, "/zuhoeren-stand") || !strcmp (pPfad, "/post-stand") || !strcmp (pPfad, "/matrixuhr-stand") || !strcmp (pPfad, "/badge-stand");
 	if (bDaten && !g_Zustand.bEinrichten && !anmeldung::Gilt (Zugang)) return Antwort (anmeldung::Gesetzt () ? "{\"anmelden\":0}" : "{\"anmelden\":1}", pZiel, pLaenge, ppArt, Json);
 	if (!strcmp (pPfad, "/zuhoeren-stand"))
 	{
@@ -811,6 +814,14 @@ THTTPStatus CWeb::GetContent (const char *pPfad, const char *pParams, const char
 		}
 	}
 	if (CModulDienst::Get () && !strcmp (pPfad, "/module")) return Seite (kModulseite, pZiel, pLaenge, ppArt);
+#ifndef TAFFLYN_OHNE_ESPNOW
+	if (!g_Zustand.bEinrichten && !strcmp (pPfad, "/espnow-stand"))
+	{
+		CString A;
+		espnow::Json (&A);
+		return Antwort (A, pZiel, pLaenge, ppArt, Json);
+	}
+#endif
 	if (CModulDienst::Get () && !strcmp (pPfad, "/galaxie-stand"))
 	{
 		char t[800];

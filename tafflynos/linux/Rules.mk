@@ -16,8 +16,17 @@ endif
 CC = $(PREFIX)gcc
 CPP = $(PREFIX)g++
 AR = $(PREFIX)ar
+ifdef EIGEN
+# Eigener Unterbau: Von Circle bleibt nichts, auch keine Kopfdatei
+include unterbau/Rules.mk
+INCLUDE += $(UBINC) -I linux/ersatz $(if $(LXFUNK),-I linux/funk)
+else
 INCLUDE += -I linux/ersatz $(if $(LXFUNK),-I linux/funk) -I $(CIRCLE)/include -I $(CIRCLE)/addon
+endif
 DEFINE += -DTAFFLYN_LINUX $(if $(LXFUNK),-DTAFFLYN_LXFUNK) -D__circle__=510101 -DRASPPI=3 -DSTDLIB_SUPPORT=1 -U__unix__ -U__linux__
+ifdef EIGEN
+DEFINE += -DTAFFLYN_EIGEN -D_DEFAULT_SOURCE
+endif
 CFLAGS += $(ARCH) -MMD -Wall -fsigned-char -g -ffunction-sections -fdata-sections -fno-stack-protector -U_FORTIFY_SOURCE $(DEFINE) $(INCLUDE) $(EXTRAINCLUDE) -O2
 CPPFLAGS += $(CFLAGS) -std=c++17 -fno-exceptions -fno-rtti -nostdinc++ -fno-threadsafe-statics
 CFLAGS += -ffreestanding
@@ -29,6 +38,10 @@ VONCIRCLE += $(addprefix lib/,string.cpp logger.cpp device.cpp devicenameservice
 	netqueue.cpp netsocket.cpp netsubsystem.cpp networklayer.cpp ntpclient.cpp phytask.cpp reassemblyqueue.cpp retranstimeoutcalc.cpp routecache.cpp socket.cpp tcpconnection.cpp tcprejector.cpp transportlayer.cpp udpconnection.cpp)) \
 	addon/fatfs/diskio.cpp addon/fatfs/ffsystem.cpp addon/fatfs/ff.c addon/fatfs/ffunicode.c
 KREIS = $(addprefix linux/o/,$(addsuffix .o,$(subst /,_,$(basename $(VONCIRCLE)))) netdevlayer.o $(if $(H3),,aufgabe.o system.o) geraet.o ruhe.o wechsel.o)
+ifdef EIGEN
+VONCIRCLE =
+KREIS = $(UNTERBAU) linux/o/geraet.o
+endif
 
 ifdef H3
 tafflynos: $(OBJS) $(LIBS) $(KREIS) $(H3TEIL) h3/h3.ld

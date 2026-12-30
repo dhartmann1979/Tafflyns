@@ -6,12 +6,8 @@
 #include <string.h>
 
 #define E(o) R32 (EMAC + (o))
-enum { CTL0 = 0, CTL1 = 4, INT_STA = 8, INT_EN = 0xC, TX0 = 0x10, TX1 = 0x14, TX_LISTE = 0x20, RX0 = 0x24, RX1 = 0x28, RX_LISTE = 0x34, FILTER = 0x38, MII_CMD = 0x48, MII = 0x4C, MAC_H = 0x50, MAC_L = 0x54 };
-#ifdef H616
+enum { CTL0 = 0, CTL1 = 4, INT_STA = 8, INT_EN = 0xC, TX0 = 0x10, TX1 = 0x14, TX_LISTE = 0x20, RX0 = 0x24, RX1 = 0x28, RX_LISTE = 0x34, RX_JETZT = 0xC4, FILTER = 0x38, MII_CMD = 0x48, MII = 0x4C, MAC_H = 0x50, MAC_L = 0x54 };
 enum { ANZAHL = 128, GROESSE = 2048 };
-#else
-enum { ANZAHL = 32, GROESSE = 2048 };
-#endif
 struct stelle { volatile uint32_t stand, laenge, puffer, naechste; };
 static struct stelle *s_rein, *s_raus;
 static unsigned s_r, s_t;
@@ -139,6 +135,8 @@ int netz_lesen (void *p, unsigned n)
 {
 	if (!s_laeuft) return 0;
 	E (INT_STA) = E (INT_STA);
+	// Waren alle Plätze voll, vergisst die nachgebaute Buchse in QEMU, wo sie war, und hört nie wieder etwas. Die echte merkt es sich
+	if (!E (RX_JETZT)) E (RX_LISTE) = (uint32_t) (uintptr_t) &s_rein[s_r];
 	for (;;)
 	{
 		struct stelle *s = &s_rein[s_r];

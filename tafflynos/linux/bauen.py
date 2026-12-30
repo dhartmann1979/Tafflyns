@@ -14,6 +14,8 @@ sys.path.insert(0, str(PI))
 import bauen as pi  # noqa: E402  Quelltexte, Prüfsummen und das Abbild sind dieselben wie beim Raspberry Pi
 BAU = pi.BAU / "linux"
 MB = 1 << 20
+# TAFFLYN_UNTERBAU=eigen: ohne Circle, mit ../unterbau. Bisher nur für die nativen Fassungen und mit Netzwerkkabel oder dem Funkchip des Orange Pi
+EIGEN = ["EIGEN=1"] if os.environ.get("TAFFLYN_UNTERBAU") == "eigen" else []
 KERNE = os.environ.get("KERNE", str(os.cpu_count()))
 QUELLEN = {  # fester Stand, steht auch in Lizenzen.txt
     "linux": ("gregkh/linux", "720e8bcaa674dfa40b989207d6cdb44b3aaa8db6", "Linux 6.12.99, GPL-2.0"),
@@ -137,15 +139,17 @@ def wpa(r):
 def programm(r):
     """TafflynOS selbst, in einem eigenen Ordner: Die Teile für den Raspberry Pi heißen genauso"""
     nativ = r.get("nativ")
-    if nativ == "H3":
+    if EIGEN and nativ:
+        los(sys.executable, PI / "unterbau/holen.py", pi.BAU)
+    elif nativ == "H3":
         funkbibliothek()
-    bau = BAU / "bau" / f"tafflynos-{nativ or r['arch']}"
+    bau = BAU / "bau" / f"tafflynos-{nativ or r['arch']}{'-eigen' if EIGEN else ''}"
     (bau / "pi").mkdir(parents=True, exist_ok=True)
     los("rsync", "-a", "--delete", "--exclude=o", "--exclude=*.o", "--exclude=*.d", f"{PI}/", f"{bau}/pi/")
     for n, wo in (("build-pi", pi.BAU), ("firmware", PI.parent / "firmware")):
         if wo.exists() and not (bau / n).exists():
             (bau / n).symlink_to(wo)
-    los("make", "-s", f"-j{KERNE}", f"LINUX={r['arch']}", *(["H3=1", "CIRCLEH3=../build-pi/circle-h3"] if nativ else []), *(["H616=1"] if nativ == "H616" else []), "tafflynos", cwd=bau / "pi")
+    los("make", "-s", f"-j{KERNE}", f"LINUX={r['arch']}", *(["H3=1", "CIRCLEH3=../build-pi/circle-h3"] if nativ else []), *(["H616=1"] if nativ == "H616" else []), *EIGEN, "tafflynos", cwd=bau / "pi")
     return bau / "pi/tafflynos"
 
 

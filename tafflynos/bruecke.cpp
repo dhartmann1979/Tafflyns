@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. Copyright (c) 2026 Daniel (GitHub: dhartmann1979)
 #include "bruecke.h"
+#include "espnow.h"
 #include "besuch.h"
 #include "brueckensuche.h"
 #include "einzug.h"
@@ -368,6 +369,7 @@ void CBruecke::Daten (d::Inhalt i, const u8 *p, unsigned n)
 		if (const unsigned l = kabeldienst::Datei (p, n, w)) Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Datei, w, l), m_IP);
 	}
 	else if (i == d::Inhalt::Nachbarn) Nachbarn (p, n);
+	else if (i == d::Inhalt::Probe) espnow::Ergebnis (p, n);
 }
 
 static const unsigned kVeraltet = 300;	// Sekunden bis außer Reichweite, wie Station::kVeraltetMs auf der Brücke
@@ -793,6 +795,13 @@ void CBruecke::Koffer (u32 nKennung, u32 nStelle, u32 nFassung, const u8 *p, uns
 	n += d::Sitzung::kFernKopf;
 	m_Sitzung.schleier (a, n);
 	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Koffer, a, n), m_IP);
+}
+
+void CBruecke::Probe (u16 nNr, const u8 *pMAC, u8 nRunden)
+{
+	u8 z[d::kPaketMax], w[9] = {(u8) nNr, (u8) (nNr >> 8)};
+	memcpy (w + 2, pMAC, 6), w[8] = nRunden;
+	Senden (z, m_Sitzung.sende (z, m_ID, d::Inhalt::Probe, w, sizeof w), m_IP);
 }
 
 void CBruecke::SchluesselBitte (u32 nTafflyn)

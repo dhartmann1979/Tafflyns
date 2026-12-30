@@ -58,7 +58,9 @@ void assertion_failed (const char *pExpr, const char *pFile, unsigned nLine)
 #endif
 	lx_ende (0);
 }
+#ifndef TAFFLYN_EIGEN
 struct TStackInfo __GetCurrentStackNoWeak (void) { return {0, 0}; }
+#endif
 #ifndef TAFFLYN_NATIV
 int char2int (char c) { return (signed char) c; }
 #endif

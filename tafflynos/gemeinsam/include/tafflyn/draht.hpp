@@ -65,6 +65,8 @@ enum class Inhalt : uint8_t {
                   // Basis -> Brücke: siehe struct DateiStueck
   Uhr = 23,       // Basis -> Brücke, jede Minute: Unix-Zeit (u32), UTC
   Wlan = 24,      // Basis -> Brücke, einmal: Länge und Name, Länge und Passwort. Gilt nur, wenn die Brücke noch kein WLAN kennt
+  Probe = 25,     // Messung für ESP-NOW ohne Brücke. Basis -> Brücke: Nummer (u16), Adresse des Funkchips (6), Runden (u8)
+                  // Brücke -> Basis: Nummer (u16), 1 = fertig (u8), eigene Adresse (6), Kanal, direkt gesendet, direkt gehört, als Rundruf gehört (je u8), Empfang (i8)
 };
 
 struct Paket {

@@ -341,7 +341,15 @@ diff --git a/addon/wlan/bcm4343.cpp b/addon/wlan/bcm4343.cpp
 index 1432685..b095d18 100644
 --- a/addon/wlan/bcm4343.cpp
 +++ b/addon/wlan/bcm4343.cpp
-@@ -118,6 +118,9 @@ boolean CBcm4343Device::SendFrame (const void *pBuffer, unsigned nLength)
+@@ -21,6 +21,7 @@
+ #include <wlan/p9compat.h>
+ #include <circle/logger.h>
+ #include <circle/machineinfo.h>
++#include <circle/timer.h>
+ #include <circle/sysconfig.h>
+ #include <assert.h>
+ 
+@@ -118,6 +119,9 @@
  {
  	//hexdump (pBuffer, nLength, "wlantx");
  
@@ -351,7 +359,7 @@ index 1432685..b095d18 100644
  	Block *pBlock = allocb (nLength);
  	assert (pBlock != 0);
  
-@@ -215,6 +218,12 @@ void CBcm4343Device::RegisterConnectedProvider (TBcm4343ConnectedProvider *pHand
+@@ -215,6 +219,31 @@
  	m_pIsConnected = pHandler;
  }
  
@@ -361,10 +369,29 @@ index 1432685..b095d18 100644
 +	return s_EtherDevice.ctlr ? ether4330rssi (&s_EtherDevice) : 0;
 +}
 +
++// TafflynOS: ESP-NOW ueber den eingebauten Funkchip, siehe das Ende von ether4330.c. Gleiche Bedeutung wie uwe_aktion… am Orange Pi
++extern "C" {
++int etheraktion (struct Ether *);
++int etheraktionhorche (struct Ether *, int, uvlong);
++int etheraktionsuche (struct Ether *);
++unsigned etheraktionsende (struct Ether *, uchar *, int, uvlong);
++int etheraktionfertig (unsigned *, uvlong);
++int etheraktionlies (void *, int, int *);
++void etheraktionmac (uchar *);
++}
++static uvlong AktionMs (void) { return CTimer::GetClockTicks64 () / (CLOCKHZ / 1000); }
++int TafflynAktion (void) { return s_EtherDevice.ctlr ? etheraktion (&s_EtherDevice) : 0; }
++int TafflynAktionHorche (int nKanal) { return etheraktionhorche (&s_EtherDevice, nKanal, AktionMs ()); }
++int TafflynAktionSuche (void) { return etheraktionsuche (&s_EtherDevice); }
++unsigned TafflynAktionSende (const void *p, unsigned n) { return etheraktionsende (&s_EtherDevice, (uchar *) p, n, AktionMs ()); }
++int TafflynAktionFertig (unsigned *pNummer) { return etheraktionfertig (pNummer, AktionMs ()); }
++unsigned TafflynAktionLies (void *p, unsigned n, int *pStaerke) { return etheraktionlies (p, n, pStaerke); }
++void TafflynAktionMac (unsigned char *p) { etheraktionmac (p); }
++
  boolean CBcm4343Device::Control (const char *pFormat, ...)
  {
  	assert (pFormat != 0);
-@@ -337,8 +346,7 @@ void CBcm4343Device::OpenNetEventHandler (ether_event_type_t Type,
+@@ -337,8 +366,7 @@
  		s_pThis->m_bLinkUp = TRUE;
  		break;
  
@@ -400,7 +427,7 @@ diff --git a/addon/wlan/ether4330.c b/addon/wlan/ether4330.c
 index 7a42469..5dc2522 100644
 --- a/addon/wlan/ether4330.c
 +++ b/addon/wlan/ether4330.c
-@@ -205,6 +205,7 @@ struct Ctlr {
+@@ -205,6 +205,7 @@
  	uchar	txwindow;
  	uchar	txseq;
  	uchar	rxseq;
@@ -408,7 +435,7 @@ index 7a42469..5dc2522 100644
  	ether_event_handler_t *evhndlr;
  	void	*evcontext;
  };
-@@ -294,10 +295,9 @@ static struct {
+@@ -294,10 +295,9 @@
  	{ 0x4330, 4,	"fw_bcm40183b2.bin", config40183, 0 },
  	{ 43362, 0,	"fw_bcm40181a0.bin", config40181, 0 },
  	{ 43362, 1,	"fw_bcm40181a2.bin", config40181, 0 },
@@ -420,7 +447,7 @@ index 7a42469..5dc2522 100644
  #if RASPPI <= 4
  	{ 0x4345, 6, "brcmfmac43455-sdio.bin", "brcmfmac43455-sdio.txt", "brcmfmac43455-sdio.clm_blob" },
  #else
-@@ -567,6 +567,16 @@ sdioabort(int fn)
+@@ -567,6 +567,16 @@
  	sdiowr(Fn0, Ioabort, fn);
  }
  
@@ -437,7 +464,7 @@ index 7a42469..5dc2522 100644
  /*
   * Chip register and memory access via SDIO
   */
-@@ -1198,9 +1208,32 @@ reguload(Ctlr *ctl, char *file)
+@@ -1198,9 +1208,32 @@
  	free(buf);
  }
  
@@ -470,7 +497,7 @@ index 7a42469..5dc2522 100644
  	uchar buf[4];
  	uint i, n;
  
-@@ -1214,15 +1247,38 @@ fwload(Ctlr *ctl)
+@@ -1214,15 +1247,38 @@
  		}
  	}
  	ctl->regufile = firmware[i].regufile;
@@ -511,7 +538,7 @@ index 7a42469..5dc2522 100644
  	n /= 4;
  	n = (n & 0xFFFF) | (~n << 16);
  	put4(buf, n);
-@@ -1243,20 +1299,58 @@ fwload(Ctlr *ctl)
+@@ -1243,20 +1299,58 @@
   * Communication of data and control packets
   */
  
@@ -572,7 +599,7 @@ index 7a42469..5dc2522 100644
  			continue;
  		}
  		ints = cfgreadl(Fn1, ctlr->sdregs + Intstatus);
-@@ -1284,6 +1378,12 @@ wlreadpkt(Ctlr *ctl)
+@@ -1284,6 +1378,12 @@
  	b = allocb(2048);
  	p = (Sdpcm*)b->wp;
  	qlock(&ctl->pktlock);
@@ -585,7 +612,7 @@ index 7a42469..5dc2522 100644
  	for(;;){
  		packetrw(0, b->wp, sizeof(*p));
  		len = p->len[0] | p->len[1]<<8;
-@@ -1296,11 +1396,7 @@ wlreadpkt(Ctlr *ctl)
+@@ -1296,11 +1396,7 @@
  		if(lenck != (len ^ 0xFFFF) ||
  		   len < sizeof(*p) || len > 2048){
  			print("ether4330: wlreadpkt error len %.4x lenck %.4x\n", len, lenck);
@@ -598,7 +625,7 @@ index 7a42469..5dc2522 100644
  			continue;
  		}
  		if(len > sizeof(*p))
-@@ -1308,6 +1404,7 @@ wlreadpkt(Ctlr *ctl)
+@@ -1308,6 +1404,7 @@
  		b->wp += len;
  		break;
  	}
@@ -606,7 +633,7 @@ index 7a42469..5dc2522 100644
  	qunlock(&ctl->pktlock);
  	return b;
  }
-@@ -1317,7 +1414,7 @@ txstart(Ether *edev)
+@@ -1317,7 +1414,7 @@
  {
  	Ctlr *ctl;
  	Sdpcm *p;
@@ -615,7 +642,7 @@ index 7a42469..5dc2522 100644
  	int len, off;
  
  	ctl = edev->ctlr;
-@@ -1329,7 +1426,7 @@ txstart(Ether *edev)
+@@ -1329,7 +1426,7 @@
  	}
  	for(;;){
  		lock(&ctl->txwinlock);
@@ -624,7 +651,7 @@ index 7a42469..5dc2522 100644
  			//print("f");
  			unlock(&ctl->txwinlock);
  			break;
-@@ -1357,13 +1454,9 @@ txstart(Ether *edev)
+@@ -1357,13 +1454,9 @@
  		if(iodebug) dump("send", b->rp, len);
  		qlock(&ctl->pktlock);
  		if(waserror()){
@@ -640,7 +667,7 @@ index 7a42469..5dc2522 100644
  			nexterror();
  		}
  		packetrw(1, b->rp, len);
-@@ -1405,9 +1498,10 @@ rproc(void *a)
+@@ -1405,9 +1498,10 @@
  		if(p->window != ctl->txwindow || p->fcmask != ctl->fcmask){
  			lock(&ctl->txwinlock);
  			if(p->window != ctl->txwindow){
@@ -653,7 +680,7 @@ index 7a42469..5dc2522 100644
  			}
  			if(p->fcmask != ctl->fcmask){
  				if((p->fcmask & 1<<2) == 0)
-@@ -1424,6 +1518,8 @@ rproc(void *a)
+@@ -1424,6 +1518,8 @@
  			q = (Cmd*)(b->rp + sizeof(*p));
  			if((q->id[0] | q->id[1]<<8) != ctl->reqid)
  				break;
@@ -662,16 +689,18 @@ index 7a42469..5dc2522 100644
  			ctl->rsp = b;
  			wakeup(&ctl->cmdr);
  			continue;
-@@ -1459,6 +1555,8 @@ rproc(void *a)
+@@ -1459,6 +1555,10 @@
  	}
  }
  
++static int aktionereignis(Ctlr*, long, long, uchar*, int);	/* TafflynOS: ESP-NOW, ganz unten */
++
 +static int apmode;	/* TafflynOS: Hier geht nur ein Handy, der Zugangspunkt bleibt */
 +
  static void
  linkdown(Ctlr *ctl)
  {
-@@ -1469,7 +1567,7 @@ linkdown(Ctlr *ctl)
+@@ -1469,7 +1569,7 @@
  #endif
  
  	edev = ctl->edev;
@@ -680,7 +709,7 @@ index 7a42469..5dc2522 100644
  		return;
  	ctl->status = Disconnected;
  	memset(ctl->bssid, 0, Eaddrlen);
-@@ -1596,6 +1694,20 @@ evstring(uint event)
+@@ -1596,6 +1696,20 @@
  	return eventnames[event];
  }
  
@@ -701,16 +730,18 @@ index 7a42469..5dc2522 100644
  static void
  bcmevent(Ctlr *ctl, uchar *p, int len)
  {
-@@ -1613,7 +1725,7 @@ bcmevent(Ctlr *ctl, uchar *p, int len)
+@@ -1613,7 +1727,9 @@
  	event = nhgets(p + 6);
  	status = nhgetl(p + 8);
  	reason = nhgetl(p + 12);
 -	if(EVENTDEBUG)
++	if(aktionereignis(ctl, event, status, p, len))	/* TafflynOS */
++		return;
 +	if(event != 69 && evroom())	/* TafflynOS: fuer das Protokoll auf der SD-Karte */
  		print("ether4330: [%s] status %ld flags %#x reason %ld\n",
  			evstring(event), status, flags, reason);
  	switch(event){
-@@ -1688,11 +1800,13 @@ cmddone(void *a)
+@@ -1688,11 +1804,13 @@
  static void
  wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
  {
@@ -726,7 +757,7 @@ index 7a42469..5dc2522 100644
  	if(write)
  		tlen = dlen + rlen;
  	else
-@@ -1701,12 +1815,31 @@ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
+@@ -1701,12 +1819,31 @@
  	b = allocb(len);
  	qlock(&ctl->cmdlock);
  	if(waserror()){
@@ -760,7 +791,7 @@ index 7a42469..5dc2522 100644
  	p = (Sdpcm*)b->wp;
  	put2(p->len, len);
  	put2(p->lenck, ~len);
-@@ -1731,19 +1864,22 @@ wlcmd(Ctlr *ctl, int write, int op, void *data, int dlen, void *res, int rlen)
+@@ -1731,19 +1868,22 @@
  	if(iodebug) dump("cmd", b->rp, len);
  	packetrw(1, b->rp, len);
  	ctl->txseq++;
@@ -786,7 +817,7 @@ index 7a42469..5dc2522 100644
  		error("wlcmd error");
  	}
  	if(!write)
-@@ -1925,6 +2061,10 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
+@@ -1925,6 +2065,10 @@
  	wlcmdint(ctl, 3, 1);		/* DOWN */
  	wlcmdint(ctl, 20, 1);		/* SET_INFRA */
  	wlcmdint(ctl, 118, 1);		/* SET_AP */
@@ -797,7 +828,7 @@ index 7a42469..5dc2522 100644
  	wlcmdint(ctl, 30, channel);
  	wlcmdint(ctl, 2, 1);		/* UP */
  
-@@ -1944,6 +2084,7 @@ wlcreateAP(Ctlr *ctl, char *ssid, int channel, int hidden)	/* by @sebastienNEC *
+@@ -1944,6 +2088,7 @@
  	/* TODO? beacon settings */
  
  	ctl->status = Connected;	/* TODO: check return code as in waitjoin() */
@@ -805,11 +836,10 @@ index 7a42469..5dc2522 100644
  }
  
  static void
-@@ -2166,6 +2307,25 @@ lproc(void *a)
- 	}
+@@ -2167,6 +2312,25 @@
  }
  
-+static void
+ static void
 +eventbits(uchar *eventmask)
 +{
 +	memset(eventmask, 0xFF, 16);
@@ -828,10 +858,11 @@ index 7a42469..5dc2522 100644
 +	DISABLE(90);	/* E_ACTION_FRAME_RX_NDIS */
 +}
 +
- static void
++static void
  wlinit(Ether *edev, Ctlr *ctlr)
  {
-@@ -2198,15 +2358,7 @@ wlinit(Ether *edev, Ctlr *ctlr)
+ 	uchar ea[Eaddrlen];
+@@ -2198,15 +2362,7 @@
  		wlsetint(ctlr, "btc_mode", 1);
  		wlsetvar(ctlr, "mkeep_alive", keepalive, 11);
  	}
@@ -848,7 +879,7 @@ index 7a42469..5dc2522 100644
  	wlsetvar(ctlr, "event_msgs", eventmask, sizeof eventmask);
  	wlcmdint(ctlr, 0xb9, 0x28);	/* SET_SCAN_CHANNEL_TIME */
  	wlcmdint(ctlr, 0xbb, 0x28);	/* SET_SCAN_UNASSOC_TIME */
-@@ -2657,6 +2809,7 @@ etherbcmpnp(Ether* edev)
+@@ -2657,6 +2813,7 @@
  	ctlr = malloc(sizeof(Ctlr));
  	memset(ctlr, 0, sizeof(Ctlr));
  	ctlr->chanid = Wifichan;
@@ -856,7 +887,7 @@ index 7a42469..5dc2522 100644
  	edev->ctlr = ctlr;
  	edev->attach = etherbcmattach;
  	edev->transmit = etherbcmtransmit;
-@@ -2672,6 +2825,24 @@ etherbcmpnp(Ether* edev)
+@@ -2672,8 +2829,315 @@
  	return 0;
  }
  
@@ -881,6 +912,297 @@ index 7a42469..5dc2522 100644
  void
  ether4330link(void)
  {
+ 	addethercard("4330", etherbcmpnp);
+ }
++
++/*
++ * TafflynOS: ESP-NOW ueber den eingebauten Funkchip. Seine Firmware bleibt, wie sie ist: Gesendet und gehoert wird auf dem Weg,
++ * den auch Wi-Fi Direct nimmt (Idee: github.com/chrmlinux/RPINOW, Befehle wie in brcmfmac von Linux). Der Chip bekommt dafuer eine
++ * zweite Adresse. Rahmen sind ganze Action-Rahmen nach 802.11 samt Kopf (24 Bytes), ohne FCS. Alles wird abgefragt, nichts ruft zurueck
++ */
++enum {
++	Aktionplaetze	= 24,
++	Aktionmax	= 24 + 1512,
++	Aktionhorcht	= 4500,		/* ms, danach meldet sich der Chip und horcht auf neuen Befehl */
++	Aktionwartet	= 400,		/* ms, so lange gilt ein Paket ohne Meldung als unterwegs */
++};
++typedef struct {
++	int	an, idx, kanal;		/* kanal: worauf er horcht, 0 = nirgends */
++	int	alt;			/* der Chip schreibt Kanaele wie D11N, sonst wie D11AC */
++	int	still;			/* die Ergebnisse der eigenen Suche gehen niemanden etwas an */
++	int	wartet, lage;		/* Paket unterwegs. lage: -1 = nichts Neues, 0 = nicht bestaetigt, 1 = bestaetigt */
++	uint	nummer, fertig;
++	uvlong	seit, bis;		/* ms: wann gesendet, wie lange er noch horcht */
++	uchar	mac[Eaddrlen];
++	uint	rein, raus, verloren;
++	struct { ushort n; signed char db; uchar d[Aktionmax]; } *platz;
++} Aktion;
++static Aktion aktion;
++
++/* im Leser des Treibers. 1 = erledigt */
++static int
++aktionereignis(Ctlr *ctl, long event, long status, uchar *p, int len)
++{
++	uchar *q;
++	int n, i;
++
++	USED(ctl);
++	if(!aktion.an)
++		return 0;
++	switch(event){
++	case 55:	/* E_P2P_DISC_LISTEN_COMPLETE */
++		aktion.bis = 0;
++		return 1;
++	case 60:	/* E_ACTION_FRAME_COMPLETE */
++		if(aktion.wartet){
++			aktion.wartet = 0;
++			aktion.fertig = aktion.nummer;
++			aktion.lage = status == 0;
++		}
++		return 1;
++	case 70:	/* E_ACTION_FRAME_OFF_CHAN_COMPLETE */
++		return 1;
++	case 69:	/* E_ESCAN_RESULT */
++		if(!aktion.still)
++			return 0;
++		if(status != 8)		/* E_STATUS_PARTIAL */
++			aktion.still = 0;
++		return 1;
++	case 75:	/* E_ACTION_FRAME_RX: Fassung[2] Kanal[2] Empfang[4] Zeit[4] Tempo[4], danach der Rahmen ohne Kopf */
++		n = nhgetl(p + 20);
++		if(n > len - 48)
++			n = len - 48;
++		n -= 16;
++		if(n < 8 || 24 + n > Aktionmax)
++			return 1;
++		q = p + 48 + 16;
++		if(q[0] != 127 || q[1] != 0x18 || q[2] != 0xFE || q[3] != 0x34)
++			return 1;
++		if(aktion.rein - aktion.raus >= Aktionplaetze){
++			aktion.verloren++;
++			return 1;
++		}
++		i = aktion.rein % Aktionplaetze;
++		memset(aktion.platz[i].d, 0, 24);
++		aktion.platz[i].d[0] = 0xD0;
++		memmove(aktion.platz[i].d + 4, aktion.mac, Eaddrlen);	/* der Chip sagt nicht, ob es ein Rundruf war */
++		memmove(aktion.platz[i].d + 10, p + 24, Eaddrlen);
++		memset(aktion.platz[i].d + 16, 0xFF, Eaddrlen);
++		memmove(aktion.platz[i].d + 24, q, n);
++		aktion.platz[i].n = 24 + n;
++		n = (int)nhgetl(p + 48 + 4);
++		aktion.platz[i].db = n < 0 && n > -120? n : 0;
++		aktion.rein++;
++		return 1;
++	}
++	return 0;
++}
++
++static void
++wlsetbss(Ctlr *ctl, int idx, char *name, void *val, int len)	/* wie brcmf_fil_bsscfg_data_set */
++{
++	char kopf[40];
++	int n;
++
++	if(idx == 0){
++		wlsetvar(ctl, name, val, len);
++		return;
++	}
++	n = snprint(kopf, sizeof kopf - 4, "bsscfg:%s", name) + 1;
++	put4((uchar*)kopf + n, idx);
++	wlcmd(ctl, 1, SetVar, kopf, n + 4, val, len);
++}
++
++/*
++ * Einmal, bevor sich der Chip im Heimnetz anmeldet: Dafuer geht der Funk kurz aus. 1 = bereit
++ */
++int
++etheraktion(Ether *edev)
++{
++	Ctlr *ctl;
++	uchar m[16], b[4];
++
++	if((ctl = edev->ctlr) == nil || ctl->status == Connected)
++		return aktion.an;
++	if(aktion.an)
++		return 1;
++	if(aktion.platz == nil && (aktion.platz = malloc(Aktionplaetze * sizeof *aktion.platz)) == nil)
++		return 0;
++	memmove(aktion.mac, edev->ea, Eaddrlen);
++	aktion.mac[0] ^= 2;
++	aktion.lage = -1;
++	if(waserror()){
++		print("ether4330: ESP-NOW geht mit diesem Funkchip nicht\n");
++		aktion.an = 0;
++		if(!waserror()){
++			wlcmdint(ctl, 2, 1);	/* UP */
++			poperror();
++		}
++		return 0;
++	}
++	wlcmdint(ctl, 3, 1);		/* DOWN */
++	wlsetint(ctl, "apsta", 1);
++	wlcmdint(ctl, 2, 1);		/* UP */
++	wlsetint(ctl, "p2p_disc", 0);
++	wlsetvar(ctl, "p2p_da_override", aktion.mac, Eaddrlen);
++	eventbits(m);
++#define MELDE(n)	m[n/8] |= 1<<(n%8)
++	MELDE(75);	/* E_ACTION_FRAME_RX */
++	wlsetvar(ctl, "event_msgs", m, sizeof m);
++	wlsetint(ctl, "p2p_disc", 1);
++	memset(b, 0, sizeof b);
++	wlgetvar(ctl, "p2p_dev", b, sizeof b);
++	aktion.idx = b[0];
++	memset(m, 0, sizeof m);
++	wlcmd(ctl, 0, 1, m, 4, m, 4);	/* GET_VERSION: 1 = D11N, 2 = D11AC */
++	aktion.alt = m[0] == 1;
++	if(b[0] == 0 || b[0] > 15 || b[1] || b[2] || b[3])
++		error("p2p_dev");
++	aktion.an = 1;
++	poperror();
++	print("ether4330: ESP-NOW bereit, Adresse %02X:%02X:%02X:%02X:%02X:%02X, Platz %d, Kanaele %s\n",
++	      aktion.mac[0], aktion.mac[1], aktion.mac[2], aktion.mac[3], aktion.mac[4], aktion.mac[5], aktion.idx, aktion.alt? "alt" : "neu");
++	return 1;
++}
++
++/*
++ * Muss immer wieder gerufen werden. will: gewuenschter Kanal, 0 = der des Heimnetzes. Ergebnis: worauf er horcht, 0 = nirgends
++ */
++int
++etheraktionhorche(Ether *edev, int will, uvlong jetzt)
++{
++	Ctlr *ctl;
++	uchar b[12], d[6];
++
++	if((ctl = edev->ctlr) == nil || !aktion.an)
++		return 0;
++	if(jetzt < aktion.bis)
++		return aktion.kanal;
++	if(waserror()){
++		aktion.kanal = 0;
++		aktion.bis = jetzt + 1000;
++		return 0;
++	}
++	if(will == 0 && ctl->status == Connected){
++		memset(b, 0, sizeof b);
++		wlcmd(ctl, 0, 29, b, sizeof b, b, sizeof b);	/* GET_CHANNEL */
++		will = b[4];					/* target_channel */
++	}
++	if(will < 1 || will > 13){		/* 5 GHz oder noch nicht im Heimnetz */
++		aktion.kanal = 0;
++		aktion.bis = jetzt + 1000;
++		poperror();
++		return 0;
++	}
++	/* struct brcmf_p2p_disc_st_le: Lage, eine Luecke, Kanal, Dauer in ms */
++	d[0] = 1;	/* WL_P2P_DISC_ST_LISTEN */
++	d[1] = 0;
++	put2(d + 2, (aktion.alt? 0x2b00 : 0x1000) | will);	/* 2,4 GHz, 20 MHz */
++	put2(d + 4, Aktionhorcht);
++	wlsetbss(ctl, aktion.idx, "p2p_state", d, sizeof d);
++	aktion.kanal = will;
++	aktion.bis = jetzt + Aktionhorcht + 100;
++	poperror();
++	return aktion.kanal;
++}
++
++/*
++ * Eine volle Suche: Manche Chips (Zero 2 W) melden nach dem Einschalten sonst keine fremden Rahmen
++ */
++int
++etheraktionsuche(Ether *edev)
++{
++	Ctlr *ctl;
++
++	if((ctl = edev->ctlr) == nil || !aktion.an)
++		return 0;
++	if(waserror()){
++		aktion.still = 0;
++		return 0;
++	}
++	aktion.still = 1;
++	wlscanstart(ctl, nil);
++	poperror();
++	return 1;
++}
++
++/* Nummer des Pakets, 0 = nicht angenommen */
++uint
++etheraktionsende(Ether *edev, uchar *p, int n, uvlong jetzt)
++{
++	static uchar af[4 + 4 + 8 + 6 + 2 + 4 + 1800];	/* struct brcmf_fil_af_params_le, der Chip will sie immer ganz */
++	static int belegt;
++	Ctlr *ctl;
++
++	if((ctl = edev->ctlr) == nil || !aktion.an || aktion.kanal == 0 || n < 24 + 8 || n > Aktionmax || belegt)
++		return 0;
++	if(aktion.wartet){
++		if(jetzt - aktion.seit < Aktionwartet)
++			return 0;
++		aktion.wartet = 0;
++	}
++	belegt = 1;
++	if(++aktion.nummer == 0)
++		aktion.nummer = 1;
++	memset(af, 0, sizeof af);
++	put4(af, aktion.kanal);
++	put4(af + 4, 50);		/* P2P_AF_MIN_DWELL_TIME */
++	memmove(af + 8, p + 16, Eaddrlen);
++	memmove(af + 16, p + 4, Eaddrlen);
++	put2(af + 22, n - 24);
++	put4(af + 24, aktion.nummer);
++	memmove(af + 28, p + 24, n - 24);
++	aktion.seit = jetzt;
++	aktion.wartet = 1;
++	if(waserror()){
++		aktion.wartet = 0;
++		belegt = 0;
++		return 0;
++	}
++	wlsetbss(ctl, aktion.idx, "actframe", af, sizeof af);
++	poperror();
++	belegt = 0;
++	return aktion.nummer;
++}
++
++int
++etheraktionfertig(uint *nummer, uvlong jetzt)
++{
++	int l;
++
++	if(aktion.wartet && jetzt - aktion.seit >= Aktionwartet){
++		aktion.wartet = 0;
++		aktion.fertig = aktion.nummer;
++		aktion.lage = 0;
++	}
++	l = aktion.lage;
++	aktion.lage = -1;
++	if(nummer != nil)
++		*nummer = aktion.fertig;
++	return l;
++}
++
++int
++etheraktionlies(void *p, int max, int *db)
++{
++	int i, n;
++
++	if(aktion.rein == aktion.raus)
++		return 0;
++	i = aktion.raus % Aktionplaetze;
++	n = MIN(aktion.platz[i].n, max);
++	memmove(p, aktion.platz[i].d, n);
++	if(db != nil)
++		*db = aktion.platz[i].db;
++	aktion.raus++;
++	return n;
++}
++
++void
++etheraktionmac(uchar *mac)
++{
++	memmove(mac, aktion.mac, Eaddrlen);
++}
 diff --git a/addon/wlan/p9arch.cpp b/addon/wlan/p9arch.cpp
 index cbcf4bb..33d9336 100644
 --- a/addon/wlan/p9arch.cpp

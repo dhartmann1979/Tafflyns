@@ -185,7 +185,9 @@ const char* Badgeruf::spiele(const Fund& ziel, const uint8_t* datei, unsigned n)
     const Fund* l = nullptr;
     for (const uint32_t ab = u_.ms(); !l && u_.ms() - ab < 40000; u_.schlaf(50)) {
       takt();
-      for (unsigned i = 0; i < nf_ && !l; ++i) if (f_[i].art == Art::Lader || gemeint(f_[i].adresse, erst.adresse)) l = f_ + i;
+      for (unsigned i = 0; i < nf_ && !l; ++i) if (gemeint(f_[i].adresse, erst.adresse)) l = f_ + i;
+      // Warten mehrere Badges auf ihren Rest, zuerst das richtige. Ein Lader unter anderer Adresse zählt erst nach einer Weile
+      for (unsigned i = 0; i < nf_ && !l && u_.ms() - ab > 15000; ++i) if (f_[i].art == Art::Lader) l = f_ + i;
     }
     if (!l) { snprintf(text_, sizeof text_, "Ich finde das Badge nicht wieder."); continue; }
     const Fund lader = *l;

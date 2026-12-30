@@ -71,7 +71,15 @@ inline bool gemeint(const uint8_t a[6], const uint8_t adresse[6]) {
   return !memcmp(a, adresse, 5) && (a[5] == adresse[5] || a[5] == uint8_t(adresse[5] + 1));
 }
 
-// Was für ein Badge ruft da? d: Felder einer Bluetooth-Ankündigung. „EC-BADGE“ hieß unsere Firmware bis 29.12.2026.
+// Unsere Firmware heißt „Tafflyn-3FC6“, hinten die letzten zwei Bytes ihrer Bluetooth-Adresse. Bis 4.1 nur „Tafflyn“, bis 29.12.2026
+// „EC-BADGE“. In der Ankündigung selbst steht weiter „Tafflyn“, der ganze Name in der Antwort auf die Suche
+inline bool unserName(const uint8_t* t, size_t l) {
+  if (l == 8 && !memcmp(t, "EC-BADGE", 8)) return true;
+  if ((l != 7 && l != 12) || memcmp(t, "Tafflyn-", l < 8 ? l : 8)) return false;
+  for (size_t i = 8; i < l; ++i) if (!((t[i] >= '0' && t[i] <= '9') || (t[i] >= 'A' && t[i] <= 'F'))) return false;
+  return true;
+}
+// Was für ein Badge ruft da? d: Felder einer Bluetooth-Ankündigung.
 // Der Lader trägt „JLOTA“ rückwärts in den Herstellerdaten
 inline Badge erkenne(const uint8_t* d, size_t n) {
   Badge b = Badge::Fremd;
@@ -82,7 +90,7 @@ inline Badge erkenne(const uint8_t* d, size_t n) {
     if (typ == 0xFF) for (size_t k = 0; k + 5 <= l; ++k) if (!memcmp(t + k, "ATOLJ", 5)) return Badge::Lader;
     if (typ != 8 && typ != 9) continue;
     while (l && !t[l - 1]) --l;
-    if ((l == 7 && !memcmp(t, "Tafflyn", 7)) || (l == 8 && !memcmp(t, "EC-BADGE", 8))) b = Badge::Tafflyn;
+    if (unserName(t, l)) b = Badge::Tafflyn;
     else if ((l >= 4 && !memcmp(t, "BG02", 4)) || (l >= 5 && !memcmp(t, "LJ733", 5))) b = Badge::Original;
   }
   return b;

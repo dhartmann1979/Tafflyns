@@ -195,7 +195,7 @@ void CBadge::Merken (void)
 		B = &m_Buch.B[m_Buch.nZahl++];
 		*B = {};
 		CString N;
-		N.Format ("Badge %02X%02X", m_Adresse[4], m_Adresse[5]);
+		N.Format ("Tafflyn-%02X%02X", m_Adresse[4], m_Adresse[5]);
 		strcpy (B->Name, N);
 	}
 	memcpy (B->Adresse, m_Adresse, 6), strcpy (B->Fassung, S.fassung);

@@ -17,15 +17,15 @@ Der **Tafflyns Flasher** ist ein eigenes Programm für Windows, macOS und Linux.
 
 ## 1. Installieren
 
-Lade die Datei für dein System aus den [Releases](https://github.com/dhartmann1979/Tafflyns/releases). Das Release heißt **Tafflyns Flasher**.
+Lade die Datei für dein System direkt hier. Alle Dateien samt Prüfsummen liegen im [Release Tafflyns Flasher](https://github.com/dhartmann1979/Tafflyns/releases/tag/flasher-v1.0.0).
 
 | System | Datei | So geht es |
 |---|---|---|
-| **Windows** | `…-setup.exe` | Doppelklick. Warnt Windows, dann **Weitere Informationen** und **Trotzdem ausführen** |
-| **macOS** | `….dmg` | Öffnen und in den Ordner Programme ziehen. Beim ersten Start in den Systemeinstellungen unter **Datenschutz & Sicherheit** erlauben |
-| **Debian, Ubuntu, Mint** | `….deb` | Doppelklick oder `sudo apt install ./Datei.deb` |
-| **Fedora, openSUSE** | `….rpm` | Doppelklick oder `sudo dnf install ./Datei.rpm` |
-| **Arch, CachyOS und andere** | `….AppImage` | Rechtsklick, ausführbar machen, starten |
+| **Windows** | [setup.exe laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher_1.0.0_x64-setup.exe) | Doppelklick. Warnt Windows, dann **Weitere Informationen** und **Trotzdem ausführen** |
+| **macOS** | [dmg laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher_1.0.0_universal.dmg) | Öffnen und in den Ordner Programme ziehen. Beim ersten Start in den Systemeinstellungen unter **Datenschutz & Sicherheit** erlauben |
+| **Debian, Ubuntu, Mint** | [deb laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher_1.0.0_amd64.deb) | Doppelklick oder `sudo apt install ./Datei.deb` |
+| **Fedora, openSUSE** | [rpm laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher-1.0.0-1.x86_64.rpm) | Doppelklick oder `sudo dnf install ./Datei.rpm` |
+| **Arch, CachyOS und andere** | [AppImage laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher_1.0.0_amd64.AppImage) | Rechtsklick, ausführbar machen, starten |
 
 Die Warnungen kommen, weil das Programm nicht bei Microsoft oder Apple angemeldet ist. Neue Fassungen findet es selbst, du siehst sie unter **Info**.
 

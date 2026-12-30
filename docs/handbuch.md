@@ -1177,7 +1177,7 @@ Neben der Hauptbasis und der Mini-Basis, deren Gehäuse noch Entwürfe sind:
 
 ### Firmware aufspielen
 
-Per USB macht das der **[Tafflyns Flasher](flasher.md)**, ein eigenes Programm für Windows, macOS und Linux. Bis 1.39.0 war er ein Teil der Tafflyns-App. Lade ihn aus den [Releases](https://github.com/dhartmann1979/Tafflyns/releases).
+Per USB macht das der **[Tafflyns Flasher](flasher.md)**, ein eigenes Programm für Windows, macOS und Linux. Bis 1.39.0 war er ein Teil der Tafflyns-App. [Hier lädst du ihn herunter](flasher.md#1-installieren).
 
 1. Board per USB-C anstecken und unter **Boards** deine **Hardware** wählen. Die Liste kommt immer live von GitHub.
 2. Den **Port** wählen. **Board erkennen** liest Chip, Speicher und die laufende Version aus und ändert nichts.

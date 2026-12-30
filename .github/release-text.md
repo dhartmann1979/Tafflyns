@@ -1,3 +1,5 @@
+**Boards flashen oder eine SD-Karte schreiben?** Das macht der **Tafflyns Flasher**, ein eigenes Programm: [Hier herunterladen](https://github.com/dhartmann1979/Tafflyns/blob/main/docs/flasher.md#1-installieren)
+
 | Datei | Wofür |
 |---|---|
 | `Tafflyns_…_amd64.AppImage`, `.deb`, `.rpm` | Tafflyns-App für Linux |

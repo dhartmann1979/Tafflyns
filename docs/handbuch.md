@@ -34,7 +34,7 @@ Dein Tafflyn ist ein kleines Wesen, das in deiner Hand lebt. Es schlüpft aus ei
 
 - Gerät einschalten (PWR-Taste lang drücken).
 - **Ei aussuchen:** Das Gerät würfelt dir eine frische Auswahl Eier (meist 5). Jedes ist ein Einzelstück: Farbe und Muster der Schale sind die des späteren Wesens, darunter steht seine Neigung (z. B. „neugierig · nachtaktiv“). Wische durch die Eier (oder tippe links/rechts) und **drücke lang**, um eins zu wählen. Gefällt dir keins, blättere zum **Würfel** am Ende und tippe ihn an (so oft du willst, vor Version 1.4.0 höchstens zweimal). Ganz selten ist ein funkelndes **Schimmerei** dabei.
-- Das Ei erscheint. Der Ring zeigt, wie lange es noch bis zum Schlupf dauert: höchstens 12 Stunden, warm gehalten etwa die Hälfte (vor Version 1.6.0 doppelt so lange).
+- Das Ei erscheint. Im Ring zeigt der linke Bogen mit dem aufgebrochenen Ei, wie weit es bis zum Schlupf ist, der rechte den Akku. Es dauert höchstens 12 Stunden, warm gehalten etwa die Hälfte (vor Version 1.6.0 doppelt so lange).
 - **Halte das Ei warm:** in der Hand halten, sanft streicheln. Sprich mit ihm – die erste Stimme, die es oft hört, prägt es („Prägung“). Wird es zu kalt, meldet es sich, am Gerät mit einem Ton, sonst über die App oder die Basis. Das passiert höchstens alle drei Stunden und nie nachts.
 - **Nach dem Schlupf sucht ihr zusammen einen Namen:** Zuerst sagst du, ob du **Papa** oder **Mama** bist (oder tippst auf „später“). Dann lallt dein Tafflyn Vorschläge. Das geht am Gerät und in der Tafflyns-App:
   - **Ja!** heißt: So heißt es ab jetzt. **anders** bringt einen neuen Vorschlag.
@@ -54,20 +54,27 @@ Dein Tafflyn ist ein kleines Wesen, das in deiner Hand lebt. Es schlüpft aus ei
 
 <img src="bilder/firmware/home.png" width="260" align="right">
 
-Die vier Bögen am Rand zeigen die Bedürfnisse:
+Oben in der Mitte steht die **Uhr**, beim Wechsel der Minute rollen ihre Ziffern weiter. Rundherum zeigen fünf Bögen, wie es steht. Jeder beginnt mit seinem Zeichen, im Uhrzeigersinn:
 
-| Bogen | Farbe | Bedeutung |
+| Zeichen | Farbe | Bedeutung |
 |---|---|---|
-| links | orange | **Hunger** |
-| oben | gelb | **Laune** |
-| rechts | blau | **Energie** |
-| unten | türkis | **Pflege/Hygiene** |
+| Akku | grün, unter 20 % rot | **Ladestand**, am Kabel mit gelbem Blitz |
+| Badewanne | türkis | **Pflege/Hygiene** |
+| Napf | orange | **Hunger** |
+| Gesicht | gelb | **Laune** |
+| blauer Blitz | blau | **Energie** |
+
+Wird etwas knapp, pocht der leere Teil seines Bogens rot. Ohne Akku, zum Beispiel in der App, fehlt dessen Bogen.
 
 Unten sagt dein Tafflyn in einem Satz, wie es ihm geht, zum Beispiel „Ich habe Hunger!“. Sprechblasen zeigen, was es gerade möchte (z. B. „Ball?“). Streicheln: langsam über das Tafflyn wischen.
 
-Ein **Häuschen neben der Uhr** heißt: Deine Basis ist in der Nähe. Ein **gelber Punkt** daran heißt: Sie hat eine neue Firmware (Kapitel 11).
+Ein **Häuschen neben dem Wochentag** heißt: Deine Basis ist in der Nähe. Ein **gelber Punkt** daran heißt: Sie hat eine neue Firmware (Kapitel 11).
 
 <br clear="right">
+
+**Laden:** Steckst du das Kabel an, geht der Ladebildschirm auf. Der Ring füllt sich im Uhrzeigersinn, oben steht die Uhr, unten der Ladestand in Prozent. Ein Tipp bringt dich zurück zu deinem Tafflyn. Nach 15 Sekunden ohne Berührung wird der Bildschirm dunkler, bleibt aber an, solange das Kabel steckt. Der erste Tipp macht ihn wieder hell. In der Nachtruhe geht er nach der eingestellten Zeit ganz aus.
+
+![Statusring auf dem runden Gerät: Zuhause, am Kabel, Akku fast leer, Laden, Voll und Ei](bilder/firmware/statusring.png)
 
 ### Ausschalten und neu starten
 
@@ -2430,20 +2437,40 @@ Eine LED-Matrix-Uhr mit 32 × 8 Punkten auf dem Schreibtisch, geführt von deine
 
 ![Alle Anzeigen der Matrix-Uhr](bilder/matrix-uhr.png)
 
-- **Uhrzeit** mit Tafflyn-Kopf, im Wechsel mit Datum und Wetter. Von 22 bis 7 Uhr gedimmt.
+- **Uhrzeit** mit Tafflyn-Kopf, im Wechsel mit Datum, Wetter und der Vorhersage für morgen. Von 22 bis 7 Uhr gedimmt.
 - **Hunger, Post, Besuch und Ei** erscheinen von selbst, sobald bei den Tafflyns in Reichweite etwas los ist.
-- **Überraschungen:** Ab und zu passiert einfach etwas. Ein Tafflyn läuft durchs Bild, ein Drache kommt vorbei, oder es schneit. Wann, weiß niemand. Nachts ist Ruhe.
+- **Überraschungen:** Ab und zu passiert einfach etwas. Ein Tafflyn läuft durchs Bild, ein Drache kommt vorbei, oder es schneit. Wann, weiß niemand. Es gibt 24 davon, zum Beispiel Ufo, Rakete, Eisenbahn und Feuerwerk. Nachts ist Ruhe.
+- **Wetter:** Regnet es bei dir, fallen Tropfen zwischen den Ziffern, und der Kopf trägt einen Schirm. Bei Schnee hat er eine Mütze auf, bei Sonne eine Sonnenbrille. Dazu kommen 20 große Wetterbilder, von Gewitter und Sturm bis Regenbogen und Polarlicht.
+- **Kuckuck:** Zur vollen Stunde ruft er so oft, wie es schlägt.
+- **Unwetterwarnungen** laufen als Schrift durch, mit Warndreieck und Absperrband. Eine neue Warnung kommt sofort, danach alle 30 Minuten dreimal hintereinander, solange sie gilt. Nachts kommen nur Unwetter. Quelle ist der Deutsche Wetterdienst. **Verlass dich im Ernstfall nicht allein darauf:** Fällt Internet oder Funk aus, kommt keine Warnung an.
 - **Laufen drei Punkte,** sucht sie noch eine Basis. Das dauert bis zu einer halben Minute.
-- **Einstellen:** Sobald die Uhr deine Basis gehört hat, erscheint dort unter **System** der Punkt **Matrix-Uhr**. Dort wählst du Helligkeit, Nachtzeit, Überraschungen und was sie zeigt, und lässt sie blinken, wenn du sie suchst. Ohne Uhr gibt es den Punkt nicht. TafflynOS braucht dafür seine Funkbrücke.
+- **Einstellen:** Sobald die Uhr deine Basis gehört hat, erscheint dort unter **System** der Punkt **Matrix-Uhr**. Das Menü hat vier Reiter, siehe unten. „Uhr blinken lassen“ hilft, wenn du sie suchst. Ohne Uhr gibt es den Punkt nicht. TafflynOS braucht dafür seine Funkbrücke.
 - **Hat deine Tafflyn-Gruppe ein Passwort,** braucht die Uhr es einmal per USB: `passwort DEINPASSWORT`.
 
 ![Überraschungen der Matrix-Uhr](bilder/matrix-uhr-ueberraschungen.png)
 
-- **Übergänge:** Die Anzeigen wechseln weich, auf elf verschiedene Arten. Mal schiebt sich die nächste herein, mal wandern die Punkte an ihren neuen Platz, mal läuft ein Tafflyn durchs Bild. Zur neuen Minute rollen die Ziffern weiter.
+- **Übergänge:** Die Anzeigen wechseln weich, auf 21 verschiedene Arten. Mal schiebt sich die nächste herein, mal wandern die Punkte an ihren neuen Platz, mal läuft ein Tafflyn durchs Bild. Zur neuen Minute rollen die Ziffern weiter.
 
 ![Übergänge der Matrix-Uhr](bilder/matrix-uhr-uebergaenge.png)
 
-![Menü der Matrix-Uhr](bilder/matrix-uhr-menue.png)
+**Das Menü** (ab Uhr-Firmware 1.32.0, mit TafflynOS 0.5.74 oder TafflynOS Mini 1.32.0):
+
+| Reiter | Was du einstellst |
+|---|---|
+| **Anzeige** | was im Wechsel mit der Uhrzeit kommt und wie lange, Sekunden, Helligkeit am Tag und in der Nacht, Beginn und Ende der Nacht |
+| **Wetter und Warnungen** | Wetter rund um die Uhrzeit, große Wetterbilder, Warnungen ab welcher Stufe, Durchläufe, Abstand, Tempo, nachts ja oder nein |
+| **Übergänge** | jede Art einzeln an oder aus, Tempo |
+| **Überraschungen** | an oder aus, wie oft, Kuckuck, jede einzeln an oder aus |
+
+Tippst du auf eines der bewegten Bilder, zeigt es die Uhr sofort. „Probe zeigen“ lässt eine erfundene Warnung durchlaufen.
+
+![Menü der Matrix-Uhr, Anzeige](bilder/matrix-uhr-menue.png)
+
+![Menü der Matrix-Uhr, Wetter und Warnungen](bilder/matrix-uhr-menue-wetter.png)
+
+![Menü der Matrix-Uhr, Übergänge](bilder/matrix-uhr-menue-uebergaenge.png)
+
+![Menü der Matrix-Uhr, Überraschungen](bilder/matrix-uhr-menue-ueberraschungen.png)
 
 - **Neue Firmware** kommt von selbst per Funk, von TafflynOS oder der Mini-Basis. Das dauert etwa eine Minute, die Uhr zeigt dabei Prozent und Balken. **Zieh in dieser Zeit nicht den Stecker.** Eine Uhr mit Firmware vor 1.23.0 braucht einmal USB.
 
@@ -2589,7 +2616,7 @@ Ein Board, das du schon benutzt, bleibt nach dem Update, was es war.
 
 ![Das runde Display zeigt Himmel und Uhr, Tafflyns, Nachrichten und die Zahl zum Koppeln](bilder/bruecke/rund.png)
 
-Das ESP32-C6-LCD-1.28 zeigt auf seinem runden Display Himmel, Uhrzeit, wer da ist, und Meldungen. Einrichten und koppeln geht wie oben.
+Das ESP32-C6-LCD-1.28 zeigt auf seinem runden Display Himmel, wer da ist, und Meldungen. Die Uhr steht oben im Ring, ihre Ziffern rollen beim Wechsel. Grüner Ring: mit TafflynOS verbunden, blauer Ring: Es sucht noch. Einrichten und koppeln geht wie oben.
 
 - **Mit TafflynOS sprechen:** Taste gedrückt halten, sprechen, loslassen, höchstens acht Sekunden. Dafür braucht es Mikrofon und Lautsprecher, und in TafflynOS muss **Sprache** eingerichtet sein. Auf einen Namen hört diese Brücke nicht, dafür fehlt ihr der Speicher.
 - **Kurz drücken** bestätigt eine Zahl beim Koppeln.
@@ -2753,6 +2780,16 @@ Der Server und Freunde an derselben Brücke können die Einstellungen weder lese
 Danach liegen die Stände aller Tafflyns auf beiden Basen, und die Zeitungen sind gleich. Wohnen bleibt jedes Tafflyn, wo es ist. Der MQTT-Server sieht nur Verschlüsseltes. Den Standort schicken sich die Basen nur im Heimnetz, nie über den Server.
 
 Der Code ist der Schlüssel zu deinen Tafflyns, gib ihn nur auf deinen eigenen Basen ein. Bis zu neun Basen können denselben Code haben. Mit **Abgleich beenden** steigt eine Basis aus, was schon gesichert ist, bleibt dort liegen.
+
+**Funkland und Freunde auf der Mini** (ab TafflynOS 0.5.74 und Tafflyns 1.32.0): Ist die Mini verbunden, erscheint dort von selbst das Menü **Funkland**. Es zeigt das Funkland deiner Hauptbasis, auch wenn die Mini kein eigenes LoRa hat.
+
+![Funkland der Hauptbasis auf TafflynOS Mini, hier mit erfundenen Stationen](bilder/tafflynos/abgleich-funkland.png)
+
+- **Karte:** alle Stationen, die ihren Ort nennen, und wie gut sie sich hören. Ziehen verschiebt, **+** und **−** ändern die Größe, ein Tipp auf eine Station zeigt ihre Angaben. Straßen und Orte kommen erst mit **Landkarte laden**. Dein Browser holt sie dann von OpenFreeMap, der Dienst sieht dabei deine Internetadresse und den Kartenausschnitt. **Umkreis** zeigt dasselbe ohne Orte.
+- **Stationen:** die Liste mit Entfernung, Empfang und dem letzten Lebenszeichen, dazu Filter und Suche.
+- **Freunde:** die Freunde der Hauptbasis. Mit **Schreiben** schickst du ihnen einen Brief, auf Wunsch im Namen eines Tafflyns. Er geht über die Hauptbasis hinaus, deine Freunde müssen nichts einrichten. Neue Freunde fügst du in TafflynOS hinzu.
+
+Hat die Mini selbst LoRa, wählst du oben zwischen der Hauptbasis und **Dieses Gerät**. Ist die Hauptbasis ein paar Minuten nicht zu erreichen, verschwindet das Menü und kommt mit ihr zurück. Steht die Mini in einem anderen Heimnetz, fehlt auf der Karte der Ort der Hauptbasis: Er geht nie über den MQTT-Server.
 
 ### In der Galaxie leuchten
 

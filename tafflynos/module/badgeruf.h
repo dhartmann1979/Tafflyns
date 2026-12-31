@@ -66,7 +66,7 @@ class Badgeruf : Badgedraht {
 
   const char* verbinde(const Fund& f);                      // mit unserer Firmware
   bool verbunden() const { return l_.stand == tafflyn::badge::Stand::Verbunden && l_.lauf == w_.lauf; }
-  const char* stelle(uint32_t unix, int viertel);           // Uhr, Zeitzone in Viertelstunden
+  const char* stelle(uint32_t zeit, int viertel);           // Uhr, Zeitzone in Viertelstunden
   const char* lies(Stand& s);
   const char* stelleEin(const Stand& s);                    // fein, anzeige, hell, ton, dimm, bt
   const char* erzaehle(const Infos& i, const Stand& s);     // Wetter ab 4.0, Basis und ihre Tafflyns ab 4.5

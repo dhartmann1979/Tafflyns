@@ -6,7 +6,7 @@
 #include <circle/string.h>
 #include <circle/types.h>
 
-struct TUhrWesen { u32 nID; char Name[25], Gedanke[161]; u8 nStufe, nForm, nArt, nBild, Bild[64]; boolean bSchlaeft; };	// füllt CBruecke::FuerUhr
+struct TUhrWesen { u32 nID; char Name[25], Gedanke[161]; u8 nStufe, nForm, nArt, nBild, Bild[64]; boolean bSchlaeft, bDunkel; };	// füllt CBruecke::FuerUhr
 
 namespace uhr
 {
@@ -20,6 +20,6 @@ boolean Fragt (void);				// eine Uhr wartet auf den Menschen
 boolean Bestaetigen (const char *pZahl);
 void Ablehnen (void);
 boolean Entfernen (const char *pKennung);
-// Zeichnen kann nur der Browser (figuren.wasm ist nicht Teil dieses Programms): drei Haltungen als PNG in Base64, je eine Zeile
+// Zeichnen kann nur der Browser (figuren.wasm ist nicht Teil dieses Programms): sieben Haltungen als PNG in Base64, je eine Zeile
 const char *Bilder (const char *pID, const char *pSchluessel, const char *p, unsigned n);
 }

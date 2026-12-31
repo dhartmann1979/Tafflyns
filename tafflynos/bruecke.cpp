@@ -569,7 +569,7 @@ unsigned CBruecke::FuerUhr (TUhrWesen *pZiel, unsigned nMax) const
 			if (!N.nID || B.nID != N.nID) continue;
 			TUhrWesen &w = pZiel[n++];
 			memset (&w, 0, sizeof w);
-			w.nID = B.nID, w.nStufe = B.nStufe, w.nForm = B.nForm, w.nArt = N.nArt, w.bSchlaeft = N.nMerkmal & 1;
+			w.nID = B.nID, w.nStufe = B.nStufe, w.nForm = B.nForm, w.nArt = N.nArt, w.bSchlaeft = N.nMerkmal & 1, w.bDunkel = (N.nMerkmal & 4) != 0;
 			strcpy (w.Name, N.Name[0] ? N.Name : B.Name);
 			strcpy (w.Gedanke, N.Gedanke);
 			memcpy (w.Bild, N.nBild ? N.Bild : B.Bild, w.nBild = N.nBild ? N.nBild : B.nBild);

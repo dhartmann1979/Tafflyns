@@ -1,8 +1,7 @@
-0.5.85
-**Badge koppeln: Hinweise deiner Basis am Badge**
+0.5.86
+**Neue Uhren-App: dein Tafflyn draußen, mit echtem Wetter**
 
-- **Koppeln.** Unter **System → Badges** koppelst du ein rundes Badge ab Firmware 4.6. Badge und TafflynOS zeigen dieselbe Zahl, du sagst auf beiden Seiten Ja. Die Kopplung lässt sich dort auch wieder lösen.
-- **Hinweise.** Ein gekoppeltes Badge zeigt, was hier anliegt: neue Post, Anfragen, hungrige oder kranke Tafflyns, leerer Akku und neue Badge-Firmware. Sie kommen an, wenn der Bildschirm des Badges leuchtet oder es am Ladekabel hängt.
-- **Andere Basen** stellen ein gekoppeltes Badge nicht mehr ein, bis du es auch mit ihnen koppelst. Die Handy-App arbeitet weiter wie bisher.
+- **Smartwatch.** TafflynOS schickt der Uhren-App ab Tafflyns 1.45.0 dein Wetter, das Licht und mehr Bilder deiner Tafflyns. Auf der Redmi Watch 6 schauen sie sich um, sprechen und winken. Dahinter ziehen Regen, Schnee und Wolken vorbei.
+- **Bilder für die Uhr.** Öffne nach dem Update einmal die Seite **Basis** und lass sie kurz offen, dann zeichnet dein Browser die neuen Bilder. Für das Wetter muss es in TafflynOS eingeschaltet sein. Ältere Uhren-Apps laufen weiter wie bisher.
 
-Firmware 4.6 kommt mit Tafflyns 1.45.0. Geprüft am PC, an echter Hardware noch nicht.
+Geprüft am PC, auf einer echten Uhr noch nicht.

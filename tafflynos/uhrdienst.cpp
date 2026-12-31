@@ -2,8 +2,10 @@
 #include "uhrdienst.h"
 #include "bruecke.h"
 #include "kernel.h"
+#include "moduldienst.h"
 #include "zustand.h"
 #include "tafflyn/crypto.hpp"
+#include "tafflyn/himmel.hpp"
 #include "tafflyn/x25519.hpp"
 #include <circle/timer.h>
 #include <circle/util.h>
@@ -17,7 +19,7 @@ using namespace tafflyn;
 
 namespace uhr
 {
-enum { kUhren = 4, kWartet = 120, kWesen = 24, kBildMax = 84000, kAuftraege = 6 };
+enum { kUhren = 4, kWartet = 120, kWesen = 24, kBildMax = 84000, kAuftraege = 6, kHaltungen = 7 };	// Haltungen: Reihe wie ARTEN in uhr/src/common/leitung.js, bis 0.5.85 nur die ersten drei
 enum { kFrisch = 600, kPause = 60 };	// Sekunden: so lange gelten Werte, frühestens dann neu fragen
 
 struct TUhr { u8 K[4], Key[32]; };
@@ -103,7 +105,7 @@ static void BilderSuchen (void)
 }
 static u32 Aussehen (const TUhrWesen &w)	// neues Aussehen, neuer Schlüssel
 {
-	u32 h = 2166136261u;
+	u32 h = 2166136261u ^ kHaltungen;	// Bilder von früher haben weniger, der Browser zeichnet sie neu
 	h = (h ^ w.nForm) * 16777619u;
 	for (unsigned i = 0; i < w.nBild; i++) h = (h ^ w.Bild[i]) * 16777619u;
 	return h ? h : 1;
@@ -131,7 +133,7 @@ const char *Bilder (const char *pID, const char *pSchluessel, const char *p, uns
 		if (i - nAb < 100 || i - nAb >= kBildMax || memcmp (p + nAb, PNG, sizeof PNG - 1)) return Falsch;
 		nZeilen++, nAb = i + 1;
 	}
-	if (nZeilen != 3) return Falsch;
+	if (nZeilen != kHaltungen) return Falsch;
 	unsigned k = 0;
 	while (k < s_nBilder && s_Bild[k].nID != nID) k++;
 	if (k == sizeof s_Bild / sizeof s_Bild[0])		// das älteste weicht
@@ -333,6 +335,8 @@ static void WesenText (CString *pZiel, const TUhrWesen &w)
 	JsonText (pZiel, w.Name);
 	T.Format (",\"lage\":\"%s\",\"bild\":\"%08X\"", !w.nStufe ? "ei" : w.bSchlaeft ? "schlaf" : "wach", BildVon (w));
 	pZiel->Append (T);
+	T.Format (",\"haltungen\":%u%s", BildVon (w) == Aussehen (w) ? (unsigned) kHaltungen : 3, w.bDunkel ? ",\"licht\":false" : "");
+	pZiel->Append (T);
 }
 static const char *Satz (const TUhrWesen &w, const TStand &s)
 {
@@ -386,7 +390,15 @@ static void Beantworten (const char *d, CString *pZiel)
 		JsonText (pZiel, Satz (*w, s));
 		CString T;
 		if (s.bDa) T.Format (",\"werte\":[%u,%u,%u,%u]", (unsigned) s.w[0], (unsigned) s.w[1], (unsigned) s.w[2], (unsigned) s.w[3]), pZiel->Append (T);
-		pZiel->Append ("}}");
+		pZiel->Append ("}");
+		u8 h[Himmel::kBytes];
+		if (CModulDienst::Get () && CModulDienst::Get ()->Himmel (h) == sizeof h)
+		{
+			char x[2 * sizeof h + 1];
+			Hex (x, h, sizeof h);
+			pZiel->Append (",\"himmel\":\""), pZiel->Append (x), pZiel->Append ("\"");
+		}
+		pZiel->Append ("}");
 		return;
 	}
 	Feld (d, "was", z, sizeof z);
@@ -446,7 +458,7 @@ unsigned Anfrage (const char *pJson, CString *pZiel, boolean *pbBild)
 		Feld (d, "id", x, 9);
 		Feld (d, "haltung", z, sizeof z);
 		*pZiel = "";
-		if (atoi (z) > 2 || !Kennung (x) || !BildLesen (Kennung (x), atoi (z), pZiel)) return Fehler (pZiel, 404, "Noch nicht gezeichnet");
+		if (atoi (z) >= kHaltungen || !Kennung (x) || !BildLesen (Kennung (x), atoi (z), pZiel)) return Fehler (pZiel, 404, "Noch nicht gezeichnet");
 		*pbBild = TRUE;
 		return 200;
 	}

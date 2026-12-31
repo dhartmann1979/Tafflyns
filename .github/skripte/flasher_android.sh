@@ -9,6 +9,7 @@ bild_id="system-images;android-35;google_apis;x86_64"
 # avdmanager und emulator suchen das Gerät sonst an verschiedenen Orten (XDG_CONFIG_HOME)
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 sudo chmod 666 /dev/kvm
+command -v convert >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick; } >/dev/null 2>&1
 (yes || true) | sdkmanager --install emulator platform-tools "$bild_id" >werkzeug.txt 2>&1 || { tail -5 werkzeug.txt; exit 1; }
 echo no | avdmanager create avd -n probe -k "$bild_id" -d pixel_6 --force >werkzeug.txt 2>&1 || { tail -5 werkzeug.txt; exit 1; }
 emulator -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >emulator.txt 2>&1 &
@@ -26,7 +27,7 @@ i=0
 for name in start boards sdkarte anleitung info; do
   adb shell input tap $((b * (2 * i + 1) / 10)) $((h * 945 / 1000)); sleep 5; i=$((i + 1))
   adb exec-out screencap -p > "$name.png"
-  farben=$(convert "$name.png" -format %k info: 2>/dev/null || identify -format %k "$name.png"); echo "$name: $farben Farben"
+  farben=$(convert "$name.png" -format %k info:); echo "$name: $farben Farben"
   [ "$farben" -gt 300 ] || gut=0
   convert "$name.png" -resize 360x -colors 64 -strip "PNG8:$name-klein.png"
   echo "BILD $name $(base64 -w0 "$name-klein.png")"

@@ -1,6 +1,7 @@
 # Baut den Tafflyns Flasher für Android und startet ihn in einem Emulator.
 # Läuft als Teil von flasher.yml. Zum Ausprobieren startet es auch allein, wenn in flasher-android.txt eine Zeile
-# „<Nummer> <ganzer Commit>“ steht. Allein wird nichts veröffentlicht.
+# „<Nummer> <ganzer Commit>“ steht. Allein wird nichts veröffentlicht. Steht dahinter die
+# Nummer eines früheren Laufs, wird dessen APK nur noch einmal im Emulator gestartet.
 name: Tafflyns Flasher für Android
 
 on:
@@ -25,7 +26,7 @@ jobs:
     if: github.repository == 'dhartmann1979/Tafflyns' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    permissions: { contents: read }
+    permissions: { contents: read, actions: read }
     concurrency:
       group: flasher-android-${{ inputs.auftrag || 'allein' }}
       cancel-in-progress: true
@@ -39,10 +40,12 @@ jobs:
           AUFTRAG: ${{ inputs.auftrag || 'flasher-android.txt' }}
         run: |
           [[ "$AUFTRAG" =~ ^flasher(-android)?\.txt$ ]] || { echo "::error::Auftrag ist ungültig"; exit 1; }
-          read -r version stand _ < <(tr -d '\r' < "$AUFTRAG") || true
+          read -r version stand lauf < <(tr -d '\r' < "$AUFTRAG") || true
           [[ "$version" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ && "$stand" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Auftrag ist ungültig"; exit 1; }
           printf '%s\n' "VERSION=$version" "STAND=$stand" >> "$GITHUB_ENV"
+          if [[ "$lauf" =~ ^[0-9]{6,20}$ ]]; then echo "LAUF=$lauf" >> "$GITHUB_ENV"; fi
       - name: Werkzeuge
+        if: env.LAUF == ''
         run: |
           rustup update stable --no-self-update >/dev/null 2>&1
           rustup default stable >/dev/null 2>&1
@@ -50,15 +53,18 @@ jobs:
           echo "NDK_HOME=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}" >> "$GITHUB_ENV"
           echo "JAVA_HOME=${JAVA_HOME_21_X64:-$JAVA_HOME}" >> "$GITHUB_ENV"
       - name: Quellcode holen
+        if: env.LAUF == ''
         env:
           SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
         run: bash .github/skripte/quellcode.sh
       - name: Oberfläche bauen
+        if: env.LAUF == ''
         working-directory: quelle/companion/app
         run: |
           bash "$GITHUB_WORKSPACE/.github/skripte/leise.sh" "Pakete" npm ci
           bash "$GITHUB_WORKSPACE/.github/skripte/leise.sh" "Oberfläche" npm run flasher
       - name: Bauen
+        if: env.LAUF == ''
         working-directory: quelle/flasher/android
         run: |
           bash "$GITHUB_WORKSPACE/.github/skripte/leise.sh" "Android bauen" ../../companion/app/node_modules/.bin/tauri android build --apk --target aarch64 armv7 x86_64 --config "{\"version\":\"$VERSION\"}"
@@ -69,7 +75,11 @@ jobs:
           "$bt/apksigner" sign --ks ../../companion/app/android/test-schluessel.jks --ks-pass pass:diyalf --out "$ziel" glatt.apk
           "$bt/apksigner" verify "$ziel" && "$bt/aapt2" dump badging "$ziel" | grep -E '^(package|minSdk|targetSdk|native|application-label:)|sdkVersion'
           ls -l "$GITHUB_WORKSPACE/fertig"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: env.LAUF != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: flasher-Android, path: fertig, github-token: '${{ github.token }}', run-id: '${{ env.LAUF }}' }
+      - if: env.LAUF == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flasher-Android
           path: fertig/

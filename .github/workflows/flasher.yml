@@ -1,4 +1,4 @@
-# Baut den Tafflyns Flasher (Firmware per USB, TafflynOS auf SD-Karte) für Linux, Windows und macOS und veröffentlicht ihn.
+# Baut den Tafflyns Flasher (Firmware per USB, TafflynOS auf SD-Karte) für Linux, Windows, macOS und Android und veröffentlicht ihn.
 # Startet, wenn jemand mit Schreibrecht in flasher.txt eine Zeile „<Nummer> <ganzer Commit>“ einträgt. Steht dahinter
 # „probe“, wird nur gebaut und nichts abgelegt oder veröffentlicht. Steht dahinter die Nummer eines früheren Laufs, werden
 # dessen fertige Dateien veröffentlicht, ohne neu zu bauen.
@@ -109,10 +109,20 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  android:
+    name: Android
+    needs: auftrag
+    if: needs.auftrag.outputs.dazu == '' || needs.auftrag.outputs.dazu == 'probe'
+    permissions: { contents: read, actions: read }
+    uses: ./.github/workflows/flasher-android.yml
+    with: { auftrag: flasher.txt }
+    secrets:
+      QUELLCODE_SCHLUESSEL: ${{ secrets.QUELLCODE_SCHLUESSEL }}
+
   veroeffentlichen:
     name: Veröffentlichen
-    needs: [auftrag, bauen]
-    if: ${{ !cancelled() && needs.auftrag.result == 'success' && needs.auftrag.outputs.dazu != 'probe' && (needs.auftrag.outputs.dazu != '' || needs.bauen.result == 'success') }}
+    needs: [auftrag, bauen, android]
+    if: ${{ !cancelled() && needs.auftrag.result == 'success' && needs.auftrag.outputs.dazu != 'probe' && (needs.auftrag.outputs.dazu != '' || (needs.bauen.result == 'success' && needs.android.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: write, actions: read }
@@ -126,18 +136,18 @@ jobs:
       - run: |
           # Ohne --target zeigt der Tag auf main: Hat sich ein Ablauf seit dem Start geändert, lehnt GitHub einen älteren Commit ab
           read -r version _ < flasher.txt
-          for e in .deb .rpm .AppImage -setup.exe .dmg; do compgen -G "release/*$version*$e" >/dev/null || { echo "::error::$e fehlt"; exit 1; }; done
+          for e in .deb .rpm .AppImage -setup.exe .dmg _android.apk; do compgen -G "release/*$version*$e" >/dev/null || { echo "::error::$e fehlt"; exit 1; }; done
           (cd release && sha256sum -- * > SHA256SUMS.txt && ls -l)
           printf '%s\n' "![Tafflyns Flasher](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/bilder/marke/flasher.png)" "" \
-            "**Tafflyns Flasher $version** ist ein eigenes Programm für Windows, macOS und Linux. Es spielt Firmware per USB auf Boards mit ESP32 und schreibt TafflynOS auf SD-Karten für Raspberry Pi, Banana Pi und Orange Pi." "" \
-            "- **Neu in 1.0.2:** Die erste Wahl der Hardware bleibt stehen." \
-            "- **Neu in 1.0.1:** Das AppImage startet auch auf Linux-Systemen mit neuem Grafiktreiber. Vorher stürzte es dort mit EGL_BAD_ALLOC ab oder das Fenster blieb leer." \
+            "**Tafflyns Flasher $version** ist ein eigenes Programm für Windows, macOS, Linux und Android. Es spielt Firmware per USB auf Boards mit ESP32 und schreibt TafflynOS auf SD-Karten für Raspberry Pi, Banana Pi und Orange Pi." "" \
+            "- **Neu:** Den Flasher gibt es jetzt auch für Android. Board oder USB-Kartenleser steckst du direkt ans Handy." \
             "- **Immer aktuell:** Hardware und Images kommen als Listen live von GitHub. Du brauchst dafür Internet." \
             "- **Sicher:** Keine SD-Karte ist vorausgewählt, Festplatten erscheinen nie, und nach dem Schreiben wird alles geprüft." "" \
             "[Anleitung mit Bildern](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/flasher.md)" "" \
             "| System | Datei |" "|---|---|" \
             "| Windows | \`…-setup.exe\`. Windows fragt nach, weil die Datei nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“ |" \
             "| macOS | \`.dmg\`. Beim ersten Start in den Systemeinstellungen unter „Datenschutz & Sicherheit“ erlauben |" \
-            "| Linux | \`.deb\`, \`.rpm\` oder \`.AppImage\` |" "" \
-            "**Bisher nur unter Linux am PC geprüft**, mit nachgebauten Karten. Mit echter SD-Karte, echtem Board und unter Windows und macOS noch nicht. Nimm zuerst eine Karte ohne wichtige Daten und mach bei Boards vorher eine Sicherung." > text.md
+            "| Linux | \`.deb\`, \`.rpm\` oder \`.AppImage\` |" \
+            "| Android ab 10 | \`…_android.apk\` antippen und das Installieren erlauben. Der eingebaute Kartenschacht geht nicht, nimm einen USB-Kartenleser |" "" \
+            "**Bisher unter Linux am PC geprüft**, mit nachgebauten Karten und Boards. Unter Android startet er im Emulator. Mit echter SD-Karte, echtem Board, echtem Handy und unter Windows und macOS noch nicht. Nimm zuerst eine Karte ohne wichtige Daten und mach bei Boards vorher eine Sicherung." > text.md
           gh release create "flasher-v$version" release/* -R "$GITHUB_REPOSITORY" --latest=false --title "Tafflyns Flasher $version" --notes-file text.md

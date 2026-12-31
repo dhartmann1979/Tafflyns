@@ -69,11 +69,11 @@ jobs:
           "$bt/apksigner" sign --ks ../../companion/app/android/test-schluessel.jks --ks-pass pass:diyalf --out "$ziel" glatt.apk
           "$bt/apksigner" verify "$ziel" && "$bt/aapt2" dump badging "$ziel" | grep -E '^(package|minSdk|targetSdk|native|application-label:)|sdkVersion'
           ls -l "$GITHUB_WORKSPACE/fertig"
-      - name: Startet im Emulator
-        run: bash .github/skripte/flasher_android.sh fertig/*.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flasher-Android
           path: fertig/
           if-no-files-found: error
           retention-days: 3
+      - name: Startet im Emulator
+        run: bash .github/skripte/flasher_android.sh fertig/*.apk

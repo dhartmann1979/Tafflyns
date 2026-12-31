@@ -6,12 +6,14 @@ set -euo pipefail
 apk=$1; paket=de.tafflyns.flasher
 sdk=$ANDROID_HOME; export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
 bild_id="system-images;android-35;google_apis;x86_64"
+# avdmanager und emulator suchen das Gerät sonst an verschiedenen Orten (XDG_CONFIG_HOME)
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 sudo chmod 666 /dev/kvm
-(yes || true) | sdkmanager --install emulator platform-tools "$bild_id" >/dev/null 2>&1
-echo no | avdmanager create avd -n probe -k "$bild_id" -d pixel_6 --force >/dev/null 2>&1
+(yes || true) | sdkmanager --install emulator platform-tools "$bild_id" >werkzeug.txt 2>&1 || { tail -5 werkzeug.txt; exit 1; }
+echo no | avdmanager create avd -n probe -k "$bild_id" -d pixel_6 --force >werkzeug.txt 2>&1 || { tail -5 werkzeug.txt; exit 1; }
 emulator -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >emulator.txt 2>&1 &
 trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
-timeout 300 adb wait-for-device
+timeout 300 adb wait-for-device || { echo "::error::Der Emulator startet nicht"; tail -20 emulator.txt; exit 1; }
 timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb shell settings put global window_animation_scale 0; adb shell input keyevent 82
 adb install -r "$apk"; adb logcat -c

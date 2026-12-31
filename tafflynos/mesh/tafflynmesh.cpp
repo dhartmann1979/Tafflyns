@@ -858,7 +858,7 @@ size_t json(char* ziel, size_t max, int hoechstens) {
     t.f("%s{\"id\":\"%s\",\"her\":%lu,\"mal\":%u,\"rssi\":%d,\"snr\":%d}", komma ? "," : "", id, static_cast<unsigned long>(s_m->alter(q.wann)), q.mal, q.rssi, q.snr);
     komma = true, --noch;
   }
-#ifdef TAFFLYN_LORAFUNK  // TafflynOS Mini zeigt es nirgends, also verlässt es das Gerät auch nicht
+#if defined(TAFFLYN_LORAFUNK) || defined(ESP_PLATFORM)  // TafflynOS Mini zeigt es nirgends, also verlässt es das Gerät auch nicht
   t.f("],\"verkehr\":[");
 #else
   t.f("],\"passwort\":");

@@ -72,7 +72,7 @@ jobs:
           bt=$(ls -d "$ANDROID_HOME"/build-tools/3[5-9]* | sort -V | tail -1)
           mkdir -p "$GITHUB_WORKSPACE/fertig"; ziel="$GITHUB_WORKSPACE/fertig/Tafflyns-Flasher_${VERSION}_android.apk"
           "$bt/zipalign" -f -P 16 4 "$roh" glatt.apk
-          "$bt/apksigner" sign --ks ../../companion/app/android/test-schluessel.jks --ks-pass pass:diyalf --out "$ziel" glatt.apk
+          "$bt/apksigner" sign --v4-signing-enabled false --ks ../../companion/app/android/test-schluessel.jks --ks-pass pass:diyalf --out "$ziel" glatt.apk
           "$bt/apksigner" verify "$ziel" && "$bt/aapt2" dump badging "$ziel" | grep -E '^(package|minSdk|targetSdk|native|application-label:)|sdkVersion'
           ls -l "$GITHUB_WORKSPACE/fertig"
       - if: env.LAUF != ''

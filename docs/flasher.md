@@ -2,7 +2,7 @@
 
 ![Tafflyns Flasher: macht Boards und SD-Karten startklar](bilder/marke/flasher.png)
 
-Der **Tafflyns Flasher** ist ein eigenes Programm für Windows, macOS und Linux. Er bringt Firmware per USB auf deine Boards und schreibt TafflynOS auf SD-Karten.
+Der **Tafflyns Flasher** ist ein eigenes Programm für Windows, macOS, Linux und Android. Er bringt Firmware per USB auf deine Boards und schreibt TafflynOS auf SD-Karten.
 
 1. [Installieren](#1-installieren)
 2. [Der Start](#2-der-start)
@@ -12,20 +12,22 @@ Der **Tafflyns Flasher** ist ein eigenes Programm für Windows, macOS und Linux.
 6. [Eine SD-Karte schreiben](#6-eine-sd-karte-schreiben)
 7. [Schutz vor dem falschen Laufwerk](#7-schutz-vor-dem-falschen-laufwerk)
 8. [Ohne Internet](#8-ohne-internet)
-9. [Wenn es klemmt](#9-wenn-es-klemmt)
-10. [Was geprüft ist](#10-was-geprüft-ist)
+9. [Am Handy mit Android](#9-am-handy-mit-android)
+10. [Wenn es klemmt](#10-wenn-es-klemmt)
+11. [Was geprüft ist](#11-was-geprüft-ist)
 
 ## 1. Installieren
 
-Lade die Datei für dein System direkt hier. Alle Dateien samt Prüfsummen liegen im [Release Tafflyns Flasher](https://github.com/dhartmann1979/Tafflyns/releases/tag/flasher-v1.0.0).
+Lade die Datei für dein System direkt hier. Alle Dateien samt Prüfsummen liegen im [Release Tafflyns Flasher](https://github.com/dhartmann1979/Tafflyns/releases/tag/flasher-v1.1.0).
 
 | System | Datei | So geht es |
 |---|---|---|
-| **Windows** | [setup.exe laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher_1.0.0_x64-setup.exe) | Doppelklick. Warnt Windows, dann **Weitere Informationen** und **Trotzdem ausführen** |
-| **macOS** | [dmg laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher_1.0.0_universal.dmg) | Öffnen und in den Ordner Programme ziehen. Beim ersten Start in den Systemeinstellungen unter **Datenschutz & Sicherheit** erlauben |
-| **Debian, Ubuntu, Mint** | [deb laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher_1.0.0_amd64.deb) | Doppelklick oder `sudo apt install ./Datei.deb` |
-| **Fedora, openSUSE** | [rpm laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher-1.0.0-1.x86_64.rpm) | Doppelklick oder `sudo dnf install ./Datei.rpm` |
-| **Arch, CachyOS und andere** | [AppImage laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.0.0/Tafflyns-Flasher_1.0.0_amd64.AppImage) | Rechtsklick, ausführbar machen, starten |
+| **Windows** | [setup.exe laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.1.0/Tafflyns-Flasher_1.1.0_x64-setup.exe) | Doppelklick. Warnt Windows, dann **Weitere Informationen** und **Trotzdem ausführen** |
+| **macOS** | [dmg laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.1.0/Tafflyns-Flasher_1.1.0_universal.dmg) | Öffnen und in den Ordner Programme ziehen. Beim ersten Start in den Systemeinstellungen unter **Datenschutz & Sicherheit** erlauben |
+| **Debian, Ubuntu, Mint** | [deb laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.1.0/Tafflyns-Flasher_1.1.0_amd64.deb) | Doppelklick oder `sudo apt install ./Datei.deb` |
+| **Fedora, openSUSE** | [rpm laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.1.0/Tafflyns-Flasher-1.1.0-1.x86_64.rpm) | Doppelklick oder `sudo dnf install ./Datei.rpm` |
+| **Arch, CachyOS und andere** | [AppImage laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.1.0/Tafflyns-Flasher_1.1.0_amd64.AppImage) | Rechtsklick, ausführbar machen, starten |
+| **Android** ab 10 | [apk laden](https://github.com/dhartmann1979/Tafflyns/releases/download/flasher-v1.1.0/Tafflyns-Flasher_1.1.0_android.apk) | Antippen und das Installieren aus dem Browser erlauben. Mehr dazu [weiter unten](#9-am-handy-mit-android) |
 
 Die Warnungen kommen, weil das Programm nicht bei Microsoft oder Apple angemeldet ist. Neue Fassungen findet es selbst, du siehst sie unter **Info**.
 
@@ -144,24 +146,51 @@ Im Programm steckt keine Firmware, damit nie etwas Veraltetes auf dein Gerät ko
 
 Das geht trotzdem: eine Sicherung machen oder zurückspielen, ein Gerät löschen, eine Basis einrichten und eine SD-Karte aus einer **eigenen Datei** schreiben.
 
-## 9. Wenn es klemmt
+## 9. Am Handy mit Android
+
+Der Flasher sieht am Handy genauso aus und macht dieselben Schritte. Das Board oder der Kartenleser steckt direkt am Handy.
+
+| Start | Board erkannt | SD-Karte |
+|---|---|---|
+| ![Startseite am Handy](bilder/flasher/android_start.png) | ![Ein Board ist gewählt und erkannt](bilder/flasher/android_board.png) | ![Hardware, Image und Karte sind gewählt](bilder/flasher/android_sdkarte.png) |
+
+**Das brauchst du:**
+
+- Android 10 oder neuer und einen USB-Anschluss, an dem Geräte laufen (OTG). Manche Handys haben dafür in den Einstellungen einen Schalter **OTG**.
+- Für Boards ein Datenkabel von USB-C auf USB-C oder einen OTG-Adapter.
+- Für SD-Karten einen **USB-Kartenleser**.
+
+**So geht es:**
+
+1. Steck Board oder Kartenleser an und öffne den Flasher.
+2. Android fragt, ob der Flasher das USB-Gerät benutzen darf. Tippe auf **OK**. Hast du abgelehnt, hilft bei der Karte **Noch einmal fragen**.
+3. Alles Weitere geht wie am Computer. Lass den Flasher offen und das Kabel stecken, bis er fertig ist. Der Bildschirm bleibt so lange an.
+
+**Der eingebaute Kartenschacht im Handy geht nicht.** Android lässt kein Programm eine ganze Karte darin beschreiben. Nimm dafür den USB-Kartenleser.
+
+Ein Handy liefert nur wenig Strom. Startet das Board immer wieder neu, hilft ein USB-Hub mit eigenem Netzteil. Eine Sicherung liegt danach unter `Downloads/tafflyns-sicherungen`.
+
+Eine neue Fassung meldet der Flasher unter **Info**. **Laden** öffnet sie im Browser, dann installierst du sie einfach darüber.
+
+## 10. Wenn es klemmt
 
 | Problem | Das hilft |
 |---|---|
 | Kein Port in der Liste | Anderes Kabel und anderen Anschluss probieren. Unter Windows brauchen manche Boards den Treiber für CP210x oder CH340 |
 | Das Board antwortet nicht | Boot-Modus von Hand: BOOT gedrückt halten, kurz RST drücken, BOOT loslassen. Wie es bei deinem Board geht, steht im Programm unter **Anleitung** |
 | Abbruch beim Schreiben | Unter **Weitere Optionen** eine kleinere Baudrate wählen, Kabel direkt an den Computer statt an einen Verteiler |
+| Das Board erscheint am Handy nicht | Anderes Kabel oder OTG-Adapter nehmen, den Schalter **OTG** in den Einstellungen suchen |
 | Zugriff verweigert (Linux) | Den Befehl von der Startseite ausführen, danach ab- und wieder anmelden |
 | **Aktualisieren** geht nicht | Der Speicher ist anders aufgeteilt oder leer. Dann hilft nur **Komplett neu** |
 | Die SD-Karte erscheint nicht | Den kleinen Schieber für den Schreibschutz prüfen, Karte neu einstecken |
 | GitHub lässt nichts mehr laden | GitHub begrenzt die Abfragen je Stunde. Etwas später noch einmal versuchen |
 
-## 10. Was geprüft ist
+## 11. Was geprüft ist
 
 | | |
 |---|---|
-| **Geprüft** | Unter Linux: das Programm mit Fenster, die Listen von GitHub, das Schreiben und Prüfen auf nachgebaute Karten. Die Schritte beim Flashen mit einem nachgebauten Speicher |
-| **Noch nicht geprüft** | Eine echte SD-Karte, ein echtes Board mit diesem neuen Programm, die Passwortfrage, und unter Windows und macOS das Benutzen |
+| **Geprüft** | Unter Linux: das Programm mit Fenster, die Listen von GitHub, das Schreiben und Prüfen auf nachgebaute Karten. Dass es auf Ubuntu 26.04 startet. Die Schritte beim Flashen mit einem nachgebauten Speicher. Unter Android: das Programm im Emulator, das Flashen mit einem nachgebauten Chip und das Schreiben mit einem nachgebauten Kartenleser |
+| **Noch nicht geprüft** | Eine echte SD-Karte, ein echtes Board mit diesem neuen Programm, die Passwortfrage, unter Windows und macOS das Benutzen, und ein echtes Handy |
 
 Nimm für den ersten Versuch eine Karte, auf der nichts Wichtiges liegt, und mach bei einem Board vorher eine Sicherung.
 

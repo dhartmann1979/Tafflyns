@@ -2268,7 +2268,15 @@ Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie
 
 <br clear="right">
 
-![Zuhause, Pflegen und Zusammen auf der Uhr](bilder/uhr/uhr.png)
+![Zuhause bei Sonne, Regen, Schnee, Nacht, Sturm und am Ladekabel](bilder/uhr/zuhause.png)
+
+**Zuhause** sieht ab Tafflyns 1.45.0 aus wie auf dem Badge. Dein Tafflyn steht draußen, atmet, schaut sich um und winkt. Dahinter siehst du Tages- und Jahreszeit und das echte Wetter: Regen, Schnee, Nebel, Wind und Gewitter bewegen sich. Das Wetter kommt vom Handy oder von der Basis (TafflynOS ab 0.5.86). Ohne Wetter richtet sich das Bild nach Uhr und Kalender.
+
+Rund um den Rand läuft der **Statusring**, oben in der Mitte sitzt die Uhr. Im Uhrzeigersinn stehen dort der Akku der Uhr, Hygiene, Hunger, Laune und Energie. Wird etwas knapp, pocht der Bogen rot. Lädt die Uhr, füllt sich der ganze Ring, und unten steht der Ladestand. Ist beim Tafflyn das Licht aus, wird das Bild dunkel, nur Uhr und Ring bleiben hell.
+
+Installiere zuerst die neue Handy-App, dann die Uhren-App. So bekommt die Uhr gleich alle Bewegungen.
+
+![Pflegen und Zusammen auf der Uhr](bilder/uhr/uhr.png)
 
 **Tafflyns der Basis auf die Uhr holen:** Das Handy muss dafür im selben WLAN sein wie die Basis. Ist deine Basis ein Raspberry Pi, braucht sie **TafflynOS 0.5.25** oder neuer. Mit älteren Fassungen meldet die Uhr „Dort ist keine Basis“. Eine Basis mit 4 MB (ESP32-Entwicklerboard, MINI D1 ESP32) nimmt keine Uhr mehr an und sagt das auch.
 
@@ -2332,6 +2340,11 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 | Unterer Knopf 3 Sekunden | Bluetooth an oder aus |
 
 Die Knöpfe gelten ab Firmware 4.5. Davor öffneten sie das Menü. Doppeltippen weckt das Badge bis eine Stunde nach dem Ausgehen und über 15 % Akku, danach nehmen die Knöpfe das ab.
+
+**Mit einer Basis koppeln (ab Firmware 4.6):** Leg das Badge ans Ladekabel neben die Basis (TafflynOS ab 0.5.85 oder TafflynOS Mini ab 1.45.0). Öffne dort **System → Badges**, verbinde dich mit dem Badge und tippe auf **Koppeln**. Beide zeigen dieselbe Zahl. Stimmt sie, sag auf beiden Seiten **Ja**. Danach zeigt das Badge, was an der Basis anliegt: neue Post, Anfragen, hungrige oder kranke Tafflyns und Updates. Tippe einen Hinweis an, dann ist er weg. Andere Basen stellen dein Badge nicht mehr ein, die Handy-App schon. Hinweise kommen an, wenn der Bildschirm leuchtet oder das Badge am Kabel hängt, nicht sofort.
+
+![Zahl vergleichen und bestätigen](bilder/kapsel/badge-koppeln.png)
+![Hinweise der Basis auf dem Badge](bilder/kapsel/badge-hinweise.png)
 
 **Symbole neben der Uhr (ab Firmware 4.5):** Bluetooth ist an, eine Basis ist gefunden, ein anderes Badge ist in der Nähe. Die Notch wird mit jedem Symbol breiter.
 

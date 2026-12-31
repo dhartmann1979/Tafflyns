@@ -2380,6 +2380,11 @@ Am Ladekabel ist Bluetooth ab Firmware 4.5 immer an. Ohne Bluetooth erreichen Ap
 | Echo | Farben merken und in derselben Reihenfolge antippen. Jede Runde wird es eine mehr |
 | Schnick-Schnack-Schnuck | Schere, Stein oder Papier antippen. Wer zuerst zwei Punkte hat, gewinnt |
 | Drei in Reihe | Abwechselnd ein Feld belegen |
+| Blitz (unter „Mehr Spiele“) | Das aufleuchtende Feld so schnell wie möglich antippen |
+| Stapeln (unter „Mehr Spiele“) | Tippen lässt das Stück fallen, der Turm soll hoch werden |
+| Versteck (unter „Mehr Spiele“) | Das Tafflyn antippen, wenn es hervorlugt, die Gewitterwolke nicht |
+
+**Runde zu viert** (unter „Mehr Spiele → Runde“): Bis zu vier Badges spielen gleichzeitig Fangen, Hüpfen, Echo, Blitz, Stapeln oder Versteck. Eines wählt das Spiel, die anderen tippen auf „Mitmachen“, dann tippt das erste auf los. Am Ende zeigt jedes die Rangliste.
 | Raten | In welcher Hand steckt das Leckerli? |
 
 Jedes Spiel macht gute Laune und ein bisschen müde.

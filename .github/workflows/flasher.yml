@@ -1,6 +1,6 @@
 # Baut den Tafflyns Flasher (Firmware per USB, TafflynOS auf SD-Karte) für Linux, Windows, macOS und Android und veröffentlicht ihn.
 # Startet, wenn jemand mit Schreibrecht in flasher.txt eine Zeile „<Nummer> <ganzer Commit>“ einträgt. Steht dahinter
-# „probe“, wird nur gebaut und nichts abgelegt oder veröffentlicht. Steht dahinter die Nummer eines früheren Laufs, werden
+# „probe“, wird nur gebaut und nichts veröffentlicht. Steht dahinter die Nummer eines früheren Laufs, werden
 # dessen fertige Dateien veröffentlicht, ohne neu zu bauen.
 name: Tafflyns Flasher
 
@@ -101,8 +101,7 @@ jobs:
       - name: Startet auf neuem Linux
         if: runner.os == 'Linux'
         run: bash .github/skripte/flasher_start.sh fertig/*.AppImage
-      - if: env.PROBE == ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flasher-${{ matrix.name }}
           path: fertig/

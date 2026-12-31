@@ -2250,9 +2250,9 @@ Von unterwegs geht das nicht: Die Basis ist nur im Heimnetz erreichbar. Spielst�
 
 <img src="bilder/handy/uhr.png" width="240" align="right">
 
-Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie mit einem Tipp: die zu Hause direkt über die Basis, und das auf Reisen über die Tafflyns-App auf dem Handy. Das Handy muss in der Nähe sein, denn über Notify kommt die Uhr ins Netz.
+Auf der **Redmi Watch 6** siehst du deine Tafflyns am Handgelenk und pflegst sie mit einem Tipp: und zwar das auf deinem Handy, über die Tafflyns-App. Das Handy muss in Bluetooth-Nähe sein. Eine Basis braucht die Uhr seit 1.48.5 nicht mehr.
 
-> **Ehrlicher Stand:** Am PC und mit TafflynOS im Emulator geprüft. Auf einer echten Uhr laufen App und Verbindung zum Handy, das Anmelden an der Basis ist dort noch nicht erprobt. Andere Xiaomi-Uhren mit Vela könnten gehen, sind aber nicht erprobt.
+> **Ehrlicher Stand:** Am PC und mit TafflynOS im Emulator geprüft. Auf einer echten Uhr laufen App und Verbindung zum Handy, die neue Fassung ohne Basis noch nicht. Andere Xiaomi-Uhren mit Vela könnten gehen, sind aber nicht erprobt.
 
 **So kommt es auf die Uhr:**
 

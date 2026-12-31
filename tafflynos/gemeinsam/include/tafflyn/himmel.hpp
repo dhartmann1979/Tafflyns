@@ -29,6 +29,8 @@ struct Himmel {
   int8_t minMorgen = kOhneGrad, maxMorgen = kOhneGrad;
   uint8_t regenMorgen = kOffen;
   uint8_t regenAb = kOffen;                        // Zehn-Minuten-Schritte ab stand
+  uint8_t menge = kOffen;                          // Niederschlag gerade, Zehntel mm je Stunde, höchstens 254
+  uint8_t wolken = kOffen;                         // Bewölkung, Prozent
   uint8_t kp = kOffen;                             // Erdmagnetfeld in Zehnteln (0..90): ab etwa 70 sieht man in Deutschland Polarlicht
 
   bool ort() const { return breite != kOhneGrad; }
@@ -41,7 +43,9 @@ struct Himmel {
     z[7] = static_cast<uint8_t>(bild), z[8] = static_cast<uint8_t>(grad), z[9] = feuchte, z[10] = wind;
     z[11] = static_cast<uint8_t>(min), z[12] = static_cast<uint8_t>(max), z[13] = regen;
     z[14] = static_cast<uint8_t>(minMorgen), z[15] = static_cast<uint8_t>(maxMorgen), z[16] = regenMorgen, z[17] = regenAb, z[18] = kp;
-    z[19] = z[20] = z[21] = 0;                     // frei
+    // Eins mehr als der Wert: Ältere Absender lassen hier 0, das heißt unbekannt
+    z[19] = menge == kOffen ? 0 : static_cast<uint8_t>(menge + 1), z[20] = wolken == kOffen ? 0 : static_cast<uint8_t>(wolken + 1);
+    z[21] = 0;                                     // frei
   }
   // false = unbrauchbar, dann bleibt alles, wie es war. Der Funk ist offen: Jeder Wert wird geprüft
   bool lies(const uint8_t* p, size_t n) {
@@ -54,6 +58,7 @@ struct Himmel {
     h.min = gradVon(p[11]), h.max = gradVon(p[12]), h.regen = prozent(p[13]);
     h.minMorgen = gradVon(p[14]), h.maxMorgen = gradVon(p[15]), h.regenMorgen = prozent(p[16]), h.regenAb = p[17];
     h.kp = p[18] <= 90 ? p[18] : kOffen;
+    h.menge = p[19] ? static_cast<uint8_t>(p[19] - 1) : kOffen, h.wolken = p[20] ? prozent(static_cast<uint8_t>(p[20] - 1)) : kOffen;
     if (!h.stand || (h.ort() && (h.breite < -90 || h.breite > 90 || h.laenge < -180 || h.laenge > 180)) || (!h.ort() && !h.wetter())) return false;
     *this = h;
     return true;

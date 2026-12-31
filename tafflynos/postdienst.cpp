@@ -146,6 +146,13 @@ unsigned Ungelesen (void)
 	CSperre S;
 	return s_pWerk->ungelesen ();
 }
+void VonWem (char *pZiel, unsigned nMax)
+{
+	*pZiel = 0;
+	if (!s_pWerk) return;
+	CSperre S;
+	s_pWerk->vonWem (pZiel, nMax);
+}
 boolean Json (char *pZiel, unsigned *pLaenge)
 {
 	if (!s_pWerk)

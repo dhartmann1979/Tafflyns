@@ -164,6 +164,17 @@ const char* Werk::nochmal(const char* nr, unsigned ms) { return i_->amt.nochmal(
 const char* Werk::loesche(const char* nr) { return i_->amt.loesche(nummer(nr)) ? "" : kFehlt; }
 unsigned Werk::ungelesen() const { return static_cast<unsigned>(i_->amt.ungelesen()); }
 
+size_t Werk::vonWem(char* ziel, size_t max) const {
+  const Innen& i = *i_;
+  std::string z;
+  const auto& l = i.amt.briefe();
+  for (auto b = l.rbegin(); b != l.rend() && z.empty(); ++b)
+    if (b->lage == PostBrief::Lage::Neu)
+      if (const PostFreund* f = i.amt.freund(b->freund)) z = b->von ? i.wer(f->tafflyns, b->von) : f->name;
+  const size_t n = std::min(z.size(), max - 1);
+  std::memcpy(ziel, z.data(), n), ziel[n] = 0;
+  return n;
+}
 size_t Werk::json(char* ziel, size_t max) const {
   const Innen& i = *i_;
   std::string z = "{\"da\":";
@@ -227,7 +238,9 @@ size_t Werk::freundeKurz(char* ziel, size_t max) const {
     z += '~';
     if (z.size() + 1 > max) { z.resize(vorher); break; }
   }
-  return kopiere(z, ziel);
+  const size_t n = std::min(z.size(), max - 1);
+  std::memcpy(ziel, z.data(), n), ziel[n] = 0;
+  return n;
 }
 
 size_t Werk::briefeKurz(char* ziel, size_t max) const {
@@ -246,6 +259,8 @@ size_t Werk::briefeKurz(char* ziel, size_t max) const {
     feld(z, b->text), z += '~';
     if (z.size() + 1 > max) { z.resize(vorher); break; }
   }
-  return kopiere(z, ziel);
+  const size_t n = std::min(z.size(), max - 1);
+  std::memcpy(ziel, z.data(), n), ziel[n] = 0;
+  return n;
 }
 }  // namespace postwerk

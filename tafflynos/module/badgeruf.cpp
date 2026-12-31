@@ -4,7 +4,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "tafflyn/x25519.hpp"
+
 using namespace tafflyn::badge;
+using namespace tafflyn;
 using Lauf = tafflyn::badge::Stand;
 
 static const char kFunk[] = "Bluetooth startet auf der Basis nicht. Starte sie einmal neu.";
@@ -46,6 +49,8 @@ void Badgeruf::wunsch(Was was, const Fund* f, Dienst d) {
   raus_.neu(w_.lauf), rein_.neu(w_.lauf), halb_ = 0;
   l_ = Lage();
   l_.lauf = uint8_t(w_.lauf - 1);
+  siegel_.ende();
+  zahl_ = -1;
   lageMs_ = u_.ms();
   wunschSenden();
 }
@@ -210,7 +215,7 @@ int Badgeruf::frage(const uint8_t* p, unsigned n, uint8_t* z, unsigned max, int 
     for (const uint32_t ab = u_.ms(); u_.ms() - ab < 1500;) {
       const int k = lies(z, max, 1500 - (u_.ms() - ab));
       if (k < 0) return -1;
-      if (k > 1 && z[0] == p[0]) return k;
+      if (k > 1 && z[0] == p[0] && (p[0] != 'k' || z[1] == (p[1] | 0x80))) return k;
     }
   }
   return 0;
@@ -286,7 +291,111 @@ const char* Badgeruf::erzaehle(const Infos& i, const Stand& s) {
     }
     if (frage(p, l, a, sizeof a, 2) < 0) return kAbgerissen;
   }
+  if (!siegel_.da()) return "";
+  uint8_t z[2 + kZettel * (2 + sizeof Zettel::text)];
+  unsigned l = 2;
+  z[0] = 120, z[1] = uint8_t(i.zettelN < kZettel ? i.zettelN : kZettel);  // Kommt die Basis zwei Stunden nicht heran, gilt es nicht mehr
+  for (unsigned k = 0; k < z[1]; ++k) {
+    n = strnlen(i.zettel[k].text, sizeof i.zettel[k].text - 1);
+    z[l] = uint8_t(i.zettel[k].art), z[l + 1] = uint8_t(n);
+    memcpy(z + l + 2, i.zettel[k].text, n), l += unsigned(2 + n);
+  }
+  return versiegelt(KapselWort::Hinweise, z, l, 2) == -1 ? kAbgerissen : "";
+}
+void Badgeruf::Infos::hinweis(Hinweis art, const char* text, const char* rest) {
+  if (zettelN >= kZettel) return;
+  Zettel& z = zettel[zettelN++];
+  z.art = art;
+  const size_t r = strnlen(rest, sizeof z.text - 1);
+  size_t n = strlen(text);
+  if (n > sizeof z.text - 1 - r)
+    for (n = sizeof z.text - 1 - r; n && (uint8_t(text[n]) & 0xC0) == 0x80; --n) {}  // nicht mitten in einem Umlaut
+  memcpy(z.text, text, n), memcpy(z.text + n, rest, r), z.text[n + r] = 0;
+}
+
+// ---------------------------------------------------------------- Koppeln, siehe tafflyn/kapsel_sprache.hpp
+
+const char* Badgeruf::gruesse(const Stand& s, uint32_t ich, const uint8_t* key, Bund& b) {
+  uint8_t p[15] = {'k', uint8_t(KapselOffen::Gruss), 2}, a[kMeldung];
+  b = Bund::ZuAlt;
+  siegel_.ende();
+  if (!s.einstellbar || strcmp(s.fassung, "4.6") < 0) return "";
+  setze32(p + 3, ich);
+  u_.zufall(p + 7, 8);
+  const int k = frage(p, sizeof p, a, sizeof a, 3);
+  if (k <= 0) return k ? kAbgerissen : kStumm;
+  if (k != 16 || a[1] != (p[1] | 0x80) || a[2] != 2) return "Das Badge hat unverständlich geantwortet.";
+  b = a[15] == 1 && key ? Bund::Unser : a[15] == 2 ? Bund::Fremd : Bund::Frei;
+  if (b == Bund::Unser) siegel_.beginne(key, ich, hole32(a + 3), p + 7, a + 7, true), zaehler_ = 0;
   return "";
+}
+const char* Badgeruf::kopple(uint32_t ich, uint8_t key[32]) {
+  static const char kBeschaeftigt[] = "Das Badge ist gerade beschäftigt. Geh dort auf die Startseite und versuch es noch einmal.";
+  static const char kNein[] = "Nicht gekoppelt.";
+  static const uint8_t lass[2] = {'k', uint8_t(KapselOffen::Lass)};
+  uint8_t geheim[32], pub[32], z[16], p[56], a[kMeldung], gemeinsam[32], pubK[32], zK[16];
+  zahl_ = -1;
+  antwort_ = 0;
+  p[0] = 'k', p[1] = uint8_t(KapselOffen::Gruss), p[2] = 2;  // seine Nummer geht in den Schlüssel ein
+  setze32(p + 3, ich);
+  u_.zufall(p + 7, 8);
+  int k = frage(p, 15, a, sizeof a, 3);
+  if (k != 16) return k < 0 ? kAbgerissen : kStumm;
+  const uint32_t badge = hole32(a + 3);
+  u_.zufall(geheim, 32), u_.zufall(z, 16);
+  x25519Basis(pub, geheim);
+  p[1] = uint8_t(KapselOffen::Koppeln);
+  setze32(p + 2, ich);
+  kapselVersprechen(p + 6, ich, pub, z);
+  p[38] = 1;
+  k = frage(p, 39, a, sizeof a, 3);
+  if (k <= 0) return k ? kAbgerissen : kStumm;
+  if (k != 50 || a[1] != (p[1] | 0x80)) return kBeschaeftigt;
+  memcpy(pubK, a + 2, 32), memcpy(zK, a + 34, 16);
+  KapselPaar paar;
+  x25519(gemeinsam, geheim, pubK);
+  memset(geheim, 0, sizeof geheim);
+  if (!kapselPaar(paar, gemeinsam, ich, badge, pub, pubK, z, zK)) return kNein;
+  p[1] = uint8_t(KapselOffen::Zeigen);
+  memcpy(p + 2, pub, 32), memcpy(p + 34, z, 16);
+  k = frage(p, 50, a, sizeof a, 3);
+  if (k <= 0) return k ? kAbgerissen : kStumm;
+  if (k != 3 || a[1] != (p[1] | 0x80) || !a[2]) return kBeschaeftigt;
+  zahl_ = paar.zahl;
+  const char* f = "Es hat niemand geantwortet. Koppeln braucht ein Ja auf beiden Seiten.";
+  p[1] = uint8_t(KapselOffen::Einig);
+  memcpy(p + 2, paar.jaB, 16);
+  for (const uint32_t ab = u_.ms(); u_.ms() - ab < 65000; u_.schlaf(200)) {
+    takt();
+    if (!verbunden()) { f = kAbgerissen; break; }
+    if (antwort_ == 2) { f = kNein; break; }
+    if (!antwort_) continue;
+    k = frage(p, 18, a, sizeof a, 3);
+    if (k < 0) { f = kAbgerissen; break; }
+    if (k < 3 || a[1] != (p[1] | 0x80) || !a[2]) continue;
+    if (k == 19 && a[2] == 1 && gleichKonstant(a + 3, paar.jaK, 16)) { memcpy(key, paar.key, 32), f = ""; break; }
+    f = "Am Badge hat niemand Ja gesagt. Koppeln braucht ein Ja auf beiden Seiten.";
+    break;
+  }
+  if (*f && verbunden()) sende(lass, 2);
+  zahl_ = -1;
+  return f;
+}
+int Badgeruf::versiegelt(KapselWort w, const uint8_t* d, unsigned n, int male) {
+  uint8_t p[kKapselPaket], a[kMeldung];
+  if (!siegel_.da() || n + 1 + kKapselRand > sizeof p) return -2;
+  p[5] = uint8_t(w);
+  if (n) memcpy(p + 6, d, n);
+  const uint32_t z = ++zaehler_;
+  const unsigned l = unsigned(siegel_.zu(p, z, n + 1));
+  const int k = frage(p, l, a, sizeof a, male);
+  if (k <= 0) return k ? -1 : -2;
+  return siegel_.auf(a, size_t(k)) && size_t(k) >= kKapselRand + 2 && hole32(a + 1) == z && a[5] == uint8_t(w) ? a[6] : -2;
+}
+const char* Badgeruf::loese() {
+  const int k = versiegelt(KapselWort::Vergiss, nullptr, 0, 3);
+  siegel_.ende();
+  return k == -1 ? kAbgerissen : k ? kStumm : "";
 }
 const char* Badgeruf::tu(uint8_t art, uint8_t wert, bool* ging) {
   if (!auftrag_) u_.zufall(&auftrag_, 1);                   // sonst hielte das Badge nach unserem Neustart den ersten für den letzten

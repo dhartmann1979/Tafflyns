@@ -3,6 +3,7 @@
 #include "aktualisieren.h"
 #include "bluetoothchip.h"
 #include "bruecke.h"
+#include "hinweise.h"
 #include "module/badgefunk.h"
 #include "module/badgeruf.h"
 #include "module/wetter.h"
@@ -18,13 +19,14 @@
 #include <fatfs/ff.h>
 
 #define BADGES "SD:/module/badges"	// unsere Badges mit ihrem letzten Stand, darf in Datenbank und Sicherungen
+#define BUENDE "SD:/module/badgebund"	// Schlüssel der gekoppelten. Eigene Datei, damit die der Badges bleibt, wie sie ist
 namespace badgedienst
 {
 static const char Von[] = "badge";
 static const unsigned PLATZ = 0x130000, OFFEN = 20;	// größte Datei. So viele Sekunden nach der letzten Abfrage geht Bluetooth aus
 static const unsigned SCHAU = 60, SUCHT_FERN = 50;	// Sekunden: so oft nach den Badges sehen, mit offener Startseite (sonst SchauPause). So lange für einen Auftrag suchen
 enum TLage { Ruhe, Sucht, Verbindet, Verbunden, SpieltEsAuf };	// kennt badge.js
-enum TAuftrag { Nichts, Suchen, Verbinden, Aufspielen, Einstellen, Trennen, Neustart, Aus };
+enum TAuftrag { Nichts, Suchen, Verbinden, Aufspielen, Einstellen, Trennen, Neustart, Aus, Koppeln, Loesen };
 
 // Ein Badge, das diese Basis kennt. So liegt es auch auf der SD-Karte
 struct TBekannt
@@ -38,6 +40,9 @@ struct TBekannt
 };
 enum { KENNEN = 8, MAGISCH = 0x31474442 };
 struct TBuch { u32 nMagisch, nZahl; TBekannt B[KENNEN]; };
+struct TBund { u32 nMagisch, nIch; struct { u32 nNr; u8 Key[32]; } B[KENNEN]; };	// nIch: Nummer dieser Basis, nNr: der Kapsel, 0 = frei
+enum { BUNDMAGISCH = 0x31444E42 };
+static const char Fremdes[] = "Dieses Badge gehört zu einer anderen Basis. Kopple es zuerst mit dieser hier.";
 struct TFern { unsigned nNr, nSeit; u32 nID; u8 nArt, nLage; boolean bFertig; const char *pText; };	// Lagen wie CBruecke::FernFertig
 
 static uint32_t Ms (void) { return CTimer::GetClockTicks64 () / 1000; }
@@ -82,6 +87,8 @@ public:
 	unsigned m_nSeite = 0, m_nGeschaut = 0, m_nHalten = 0, m_nGesichert = 0, m_nFern = 0, m_nEile = 0;	// Sekunden: Startseite zuletzt offen, zuletzt nachgesehen, Verbindung halten bis
 	u32 m_nEilig = 0;			// dieses Tafflyn sieht sich gerade jemand an
 	boolean m_bBuchNeu = FALSE;
+	TBund m_Buende = {};
+	Badgeruf::Bund m_Bund = Badgeruf::Bund::ZuAlt;	// zum verbundenen Badge
 	u8 m_Pech[6] = {};			// bei diesem Badge ging das letzte Aufspielen schief, m_PechText
 	char m_PechText[256] = "";
 	unsigned m_nArchiv = 0;
@@ -99,6 +106,10 @@ private:
 	const char *Oeffnen (const Badgeruf::Fund *f);
 	void Merken (void);
 	void Erzaehlen (void);
+	u32 Nummer (void) const { const u8 *s = m_Stand.s; return m_Stand.lesbar && m_Stand.sn >= 36 ? s[25] | s[26] << 8 | s[27] << 16 | (u32) s[28] << 24 : 0; }
+	u8 *Schluessel (u32 nNr) { for (auto &x : m_Buende.B) if (nNr && x.nNr == nNr) return x.Key; return 0; }
+	void Gruessen (void);
+	const char *Binden (void);
 	unsigned SchauPause (void) const;
 	void Schauen (void);
 	void Fernauftrag (TFern &F);
@@ -161,13 +172,34 @@ const char *CBadge::Oeffnen (const Badgeruf::Fund *f)
 	if (!*pF && nUhr > 1780000000) pF = m_Ruf.stelle (nUhr, (int) (Wetter::ortszeit (nUhr) - nUhr) / 900);
 	if (!*pF) Lesen (), pF = m_bStand ? "" : m_Fehler;
 	m_Lage = m_bStand ? Verbunden : Ruhe;
-	if (m_bStand) Erzaehlen (); else m_Ruf.ruhe ();
+	if (m_bStand) Gruessen (), Erzaehlen (); else m_Ruf.ruhe ();
 	return pF;
+}
+void CBadge::Gruessen (void)
+{
+	if (*m_Ruf.gruesse (m_Stand, m_Buende.nIch, Schluessel (Nummer ()), m_Bund)) m_Bund = Badgeruf::Bund::ZuAlt;
+}
+const char *CBadge::Binden (void)
+{
+	const u32 nNr = Nummer ();
+	u8 Key[32];
+	if (m_Bund == Badgeruf::Bund::ZuAlt || !nNr) return "Koppeln geht ab Badge-Firmware 4.6. Aktualisiere das Badge zuerst.";
+	const char *pF = m_Ruf.kopple (m_Buende.nIch, Key);
+	if (*pF) return pF;
+	auto *z = &m_Buende.B[0];
+	for (auto &x : m_Buende.B) if (x.nNr == nNr) { z = &x; break; } else if (!x.nNr && z->nNr) z = &x;
+	if (z->nNr && z->nNr != nNr)	// voll: Platz macht eines, das hier niemand mehr kennt
+		for (auto &x : m_Buende.B) if (!Kennt (x.nNr)) z = &x;
+	z->nNr = nNr, memcpy (z->Key, Key, 32);
+	if (!DateiSchreiben (BUENDE, &m_Buende, sizeof m_Buende)) return "Die Kopplung ließ sich nicht speichern.";
+	Gruessen (), Erzaehlen ();
+	return "";
 }
 // Wetter und die Tafflyns, die gerade bei dieser Basis sind. Reißt es dabei ab, merkt es der nächste Blick
 void CBadge::Erzaehlen (void)
 {
 	m_nErzaehlt = CTimer::Get ()->GetUptime ();
+	if (m_Bund == Badgeruf::Bund::Fremd) return;
 	Badgeruf::Infos *I = new Badgeruf::Infos ();
 	TUhrWesen *W = new TUhrWesen[Badgeruf::kGaeste];
 	if (I && W)
@@ -182,6 +214,11 @@ void CBadge::Erzaehlen (void)
 			Badgeruf::Gast &G = I->gast[I->gaeste++];
 			strcpy (G.name, W[i].Name), G.schlaeft = W[i].bSchlaeft;
 			memcpy (G.bild, W[i].Bild, G.n = W[i].nBild);
+		}
+		if (m_Bund == Badgeruf::Bund::Unser)
+		{
+			if (*m_Fassung && strcmp (m_Stand.fassung, m_Fassung) < 0) I->hinweis (Badgeruf::Hinweis::Update, "Neue Firmware");
+			hinweise::FuerBadge (*I);
 		}
 		m_Ruf.erzaehle (*I, m_Stand);
 	}
@@ -199,7 +236,7 @@ unsigned CBadge::SchauPause (void) const
 void CBadge::Merken (void)
 {
 	const Badgeruf::Stand &S = m_Stand;
-	const u32 nNr = S.lesbar && S.sn >= 36 ? S.s[25] | S.s[26] << 8 | S.s[27] << 16 | (u32) S.s[28] << 24 : 0;
+	const u32 nNr = Nummer ();
 	TBekannt *B = Kennt (m_Adresse);
 	if (!B) B = Kennt (nNr);
 	if (!B)
@@ -238,7 +275,8 @@ void CBadge::Fernauftrag (TFern &F)
 	static const char *const Text[] = {"", "lässt es sich schmecken", "mag das Obst", "knabbert zufrieden", "ist wieder sauber", "hatte Spaß", "genießt das", "hat die Medizin genommen", "macht die Augen zu", "ist wach"};
 	const TBekannt *B = Kennt (F.nID);
 	F.nLage = 2, F.pText = "Das Badge ruht. Tippe es an oder steck es ans Ladekabel, dicht bei der Basis.";
-	if (B && m_Lage == Verbunden && !memcmp (m_Adresse, B->Adresse, 6) && m_Ruf.verbunden ())
+	if (B && m_Lage == Verbunden && m_Bund == Badgeruf::Bund::Fremd && !memcmp (m_Adresse, B->Adresse, 6)) F.pText = Fremdes;
+	else if (B && m_Lage == Verbunden && !memcmp (m_Adresse, B->Adresse, 6) && m_Ruf.verbunden ())
 	{
 		bool bGing = false;
 		const char *pF = m_Ruf.tu (F.nArt, 170, &bGing);
@@ -256,6 +294,11 @@ void CBadge::Run (void)
 	TBuch *pB = new TBuch;
 	if (DateiLesen (BADGES, pB, sizeof *pB) == sizeof *pB && pB->nMagisch == MAGISCH && pB->nZahl <= KENNEN) m_Buch = *pB;
 	delete pB;
+	if (DateiLesen (BUENDE, &m_Buende, sizeof m_Buende) != sizeof m_Buende || m_Buende.nMagisch != BUNDMAGISCH)
+	{
+		m_Buende = {}, m_Buende.nMagisch = BUNDMAGISCH;		// gespeichert wird es mit der ersten Kopplung
+		while (!m_Buende.nIch) ZufallsBytes ((u8 *) &m_Buende.nIch, 4);
+	}
 	while (1)
 	{
 		CScheduler::Get ()->MsSleep (100);
@@ -306,6 +349,7 @@ void CBadge::Run (void)
 		}
 		Sag ("");
 		const Badgeruf::Fund *f = Gemeint ();
+		if (m_Lage == Verbunden && m_Bund == Badgeruf::Bund::Fremd && (A == Einstellen || A == Neustart || A == Aus || A == Aufspielen)) { Sag (Fremdes); m_Auftrag = Nichts; continue; }
 		switch (A)
 		{
 		case Suchen:
@@ -357,6 +401,17 @@ void CBadge::Run (void)
 			if (*pF || !bGing) { Sag (*pF ? pF : "Am Ladekabel bleibt das Badge an. Zieh es ab und versuch es noch einmal."); break; }
 			Sag ("", A == Neustart ? "Das Badge startet neu." : "Das Badge schaltet sich aus. Ein geht es mit seiner Taste.");
 			m_Ruf.ruhe (), m_Lage = Ruhe, m_bStand = FALSE;
+			break; }
+		case Koppeln:
+			Sag (m_Lage == Verbunden ? Binden () : "Verbinde dich zuerst mit dem Badge.", "Gekoppelt. Das Badge zeigt jetzt, was hier anliegt.");
+			break;
+		case Loesen: {
+			if (m_Lage != Verbunden || m_Bund != Badgeruf::Bund::Unser) { Sag ("Verbinde dich zuerst mit dem Badge."); break; }
+			const char *pF = m_Ruf.loese ();
+			if (*pF) { Sag (pF); break; }
+			for (auto &x : m_Buende.B) if (x.nNr == Nummer ()) memset (&x, 0, sizeof x);
+			DateiSchreiben (BUENDE, &m_Buende, sizeof m_Buende);
+			Gruessen (), Sag ("", "Die Kopplung ist gelöst.");
 			break; }
 		case Trennen: m_Ruf.ruhe (), m_Lage = Ruhe, m_bStand = FALSE; break;
 		case Nichts: break;
@@ -423,6 +478,8 @@ void Json (CString *pZiel)
 		{
 			const Badgeruf::Stand &S = B.m_Stand;
 			const char Dimm[] = {',', (char) ('0' + S.dimm % 10), 0};
+			T.Format (",\"bund\":%u,\"zahl\":%d,\"ja\":%s", (unsigned) B.m_Bund, B.m_Ruf.zahl (), B.m_Ruf.zahlBejaht () ? "true" : "false");
+			pZiel->Append (T);
 			T.Format (",\"stand\":{\"fassung\":\"%s\",\"wahl\":[%u,%u,%u%s],\"akku\":%u,\"laedt\":%u,\"liest\":%s}", S.fassung, S.anzeige, S.hell, S.ton, S.fein ? Dimm : "", S.akku, S.laedt, S.lesbar ? "true" : "false");
 			pZiel->Append (T);
 		}
@@ -566,12 +623,20 @@ const char *Befehl (const char *pWas, const char *pForm, TFeld *pFeld)
 		B.m_bBuchNeu = TRUE, B.m_nGesichert = 0;
 		return "";
 	}
+	if (!strcmp (pWas, "zahl"))		// beim Koppeln: Steht dort dieselbe?
+	{
+		if (B.m_Ruf.zahl () < 0) return "Die Zahl gilt nicht mehr. Fang noch einmal an.";
+		B.m_Ruf.zahlStimmt (pFeld (pForm, "ja", t, sizeof t) && *t == '1');
+		return "";
+	}
 	if (B.m_Auftrag != Nichts) return "Gerade läuft schon etwas. Warte einen Augenblick.";
 	TAuftrag A;
 	if (!strcmp (pWas, "suchen")) A = Suchen;
 	else if (!strcmp (pWas, "trennen")) A = Trennen;
 	else if (!strcmp (pWas, "neustart")) A = Neustart;
 	else if (!strcmp (pWas, "aus")) A = Aus;
+	else if (!strcmp (pWas, "koppeln")) A = Koppeln;
+	else if (!strcmp (pWas, "loesen")) A = Loesen;
 	else if (!strcmp (pWas, "verbinden") || !strcmp (pWas, "aufspielen"))
 	{
 		u8 a[6];

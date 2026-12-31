@@ -1,8 +1,8 @@
-0.5.84
-**Badge verbinden: gründlicher, und bei Fehlern steht der Grund dabei**
+0.5.85
+**Badge koppeln: Hinweise deiner Basis am Badge**
 
-- **Rundes Badge verbinden.** TafflynOS baut die Bluetooth-Verbindung jetzt so auf wie ein Handy und versucht es bis zu sechsmal. Anlass: Ein Raspberry Pi 4B fand Badges, konnte sich aber nicht verbinden. Klappt es noch immer nicht, steht hinter der Meldung ein **Befund** mit der genauen Stelle. Ein Bild davon genügt uns zum Weitersuchen.
-- **Wetter fürs Badge.** Bei jedem Verbinden schickt TafflynOS sein Wetter mit, ab Badge-Firmware 4.0. Dafür muss das Wetter in TafflynOS eingeschaltet sein.
-- **Badge am Ladekabel.** TafflynOS sieht alle fünf Minuten nach ihm statt jede Viertelstunde.
+- **Koppeln.** Unter **System → Badges** koppelst du ein rundes Badge ab Firmware 4.6. Badge und TafflynOS zeigen dieselbe Zahl, du sagst auf beiden Seiten Ja. Die Kopplung lässt sich dort auch wieder lösen.
+- **Hinweise.** Ein gekoppeltes Badge zeigt, was hier anliegt: neue Post, Anfragen, hungrige oder kranke Tafflyns, leerer Akku und neue Badge-Firmware. Sie kommen an, wenn der Bildschirm des Badges leuchtet oder es am Ladekabel hängt.
+- **Andere Basen** stellen ein gekoppeltes Badge nicht mehr ein, bis du es auch mit ihnen koppelst. Die Handy-App arbeitet weiter wie bisher.
 
-Geprüft am PC, an echter Hardware noch nicht.
+Firmware 4.6 kommt mit Tafflyns 1.45.0. Geprüft am PC, an echter Hardware noch nicht.

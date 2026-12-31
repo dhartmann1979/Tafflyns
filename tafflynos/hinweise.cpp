@@ -15,6 +15,7 @@ namespace hinweise
 {
 static unsigned s_nGefragt;
 static CString *s_pZiel;
+static Badgeruf::Infos *s_pBadge;	// nur während FuerBadge ()
 
 boolean Gefragt (void) { return s_nGefragt && CTimer::Get ()->GetUptime () - s_nGefragt < 120; }
 
@@ -33,16 +34,42 @@ static void Dazu (const char *pArt, const char *pTitel, const char *pText, const
 
 void Anfrage (const char *pName, const char *pTitel, const char *pText)
 {
+	if (s_pBadge) return s_pBadge->hinweis (Badgeruf::Hinweis::Anfrage, pName, *pTitel == '%' ? " will zu dir" : " weg?");
 	CString T;
 	T.Format (pTitel, pName);
 	Dazu ("anfrage", T, pText, "/");
 }
 void AkkuLeer (const char *pName, unsigned nAkku)
 {
+	if (s_pBadge) return s_pBadge->hinweis (Badgeruf::Hinweis::Warnung, pName, ": Akku leer");
 	CString T, U;
 	T.Format ("Akku von %s ist fast leer", pName);
 	U.Format ("Nur noch %u %%. Bitte ans Ladekabel", nAkku);
 	Dazu ("achtung", T, U, "/");
+}
+
+void Beduerfnis (const char *pName, boolean bKrank)
+{
+	if (s_pBadge) s_pBadge->hinweis (Badgeruf::Hinweis::Warnung, pName, bKrank ? ": krank" : ": Hunger");
+}
+void FuerBadge (Badgeruf::Infos &rZiel)
+{
+	if (const unsigned n = postdienst::Ungelesen ())
+	{
+		char Von[64];
+		CString T;
+		postdienst::VonWem (Von, sizeof Von);
+		if (n == 1 && *Von) T.Format ("Post von %s", Von);
+		else if (n == 1) T = "Neue Post";
+		else T.Format ("%u neue Briefe", n);
+		rZiel.hinweis (Badgeruf::Hinweis::Post, T);
+	}
+	s_pBadge = &rZiel;	// ab hier darf keine andere Aufgabe drankommen, sonst landete ihr Json () hier
+	if (CBruecke::Get ()) CBruecke::Get ()->Hinweise ();
+	if (uhr::Fragt ()) rZiel.hinweis (Badgeruf::Hinweis::Anfrage, "Uhr will dazu");
+	if (CEinzug::Get ()) CEinzug::Get ()->Hinweise ();
+	if (CBesuch::Get ()) CBesuch::Get ()->Hinweise ();
+	s_pBadge = 0;
 }
 
 static void Update (const updateliste::TEintrag &E)

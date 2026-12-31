@@ -942,6 +942,7 @@ void CBruecke::Hinweise (void) const
 	{
 		const TNachbar &N = m_Nachbar[i];
 		if (Zeigbar (N, t) && *N.Name && N.nAkku <= 5 && !(N.nMerkmal & 2) && t - N.nGehoert <= 900) hinweise::AkkuLeer (N.Name, N.nAkku);
+		if (Zeigbar (N, t) && *N.Name && N.nMerkmal & 24 && t - N.nGehoert <= 900) hinweise::Beduerfnis (N.Name, (N.nMerkmal & 16) != 0);
 	}
 	for (unsigned i = 0; i < m_nAnfragen; i++) hinweise::Anfrage (m_Anfrage[i].Name, "%s möchte dich kennenlernen", "Vergleiche die Zahl auf der Startseite");
 	for (const TNeuling &x : m_Neuling)

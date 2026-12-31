@@ -34,7 +34,7 @@ enum class Inhalt : uint8_t {
                   // Basis -> Brücke: Kennung eines Tafflyns (u32), Bitte um seinen Schlüssel
                   // Brücke -> Basis: Tafflyn (u32), Brücke (u32), verhüllter Schlüssel (32), Länge und Name
   Nachsehen = 7,  // Basis -> Brücke: jetzt nach einer neuen Fassung sehen
-  Leben = 8,      // Brücke -> Basis, nach Nachbarn: dessen Platz (u8), Akku in % oder 255 (u8), 1 = schläft, 2 = lädt und 4 = Licht aus (u8), Art des Gedankens (u8, Moment::Art, 0 = keiner),
+  Leben = 8,      // Brücke -> Basis, nach Nachbarn: dessen Platz (u8), Akku in % oder 255 (u8), 1 = schläft, 2 = lädt, 4 = Licht aus, 8 = hat Hunger, 16 = krank (u8), Art des Gedankens (u8, Moment::Art, 0 = keiner),
                   // Länge und Text, was es tut, Länge und Text des Gedankens
   Anfragen = 9,   // Brücke -> Basis: Tafflyns, die sich bekannt machen möchten, je Kennung (u32), Zahl (u16), Länge und Name
                   // Basis -> Brücke: Kennung (u32), Zahl (u16), 1 = ja, 0 = nein (u8)

@@ -31,6 +31,7 @@ class Werk {
   const char* nochmal(const char* nr, unsigned ms);
   const char* loesche(const char* nr);
   unsigned ungelesen() const;
+  size_t vonWem(char* ziel, size_t max) const;       // Absender des neuesten ungelesenen Briefs, leer = keiner
   size_t json(char* ziel, size_t max) const;  // für /post-stand, 0 = passt nicht
   // Für TafflynOS Mini (docs/65-abgleich.md): Felder mit |, Zeilen mit ~, was nicht mehr passt, fehlt
   size_t freundeKurz(char* ziel, size_t max) const;  // Kennung|Name|gemeldet|Tafflyn-Kennung|Name|…

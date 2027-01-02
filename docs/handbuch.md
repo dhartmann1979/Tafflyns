@@ -2341,6 +2341,20 @@ Auf dem runden Bluetooth-Badge **BG02** (Anzeige „LJ733“, 240 × 240 Punkte)
 
 Die Knöpfe gelten ab Firmware 4.5. Davor öffneten sie das Menü. Doppeltippen weckt das Badge bis eine Stunde nach dem Ausgehen und über 15 % Akku, danach nehmen die Knöpfe das ab.
 
+**Nur mit den zwei Knöpfen (ab Firmware 5.2):** Antwortet der Touch nicht, schaltet das Badge von selbst auf die Knöpfe um. Unten heißt weiter, oben heißt OK. Ein heller Ring zeigt, was gewählt ist.
+
+| Knopf | Wirkung |
+|---|---|
+| Unten kurz | auf der Startseite Menü öffnen, sonst weiter zum nächsten Punkt oder zur nächsten Stufe |
+| Oben kurz | im Menü öffnen oder bestätigen, auf der Startseite Bildschirm aus |
+| Oben etwa 1 Sekunde, dann loslassen | zurück zur Startseite |
+| Unten etwa 1 Sekunde (Startseite) | andere Badges suchen |
+| Oben 3 Sekunden | Neustarten & Ausschalten |
+| Oben 8 Sekunden | Sichern und neu starten |
+| Unten 3 Sekunden | Bluetooth an oder aus, am Ladekabel bleibt es an |
+
+In den Spielen: Beim **Fangen** lenkt halten (unten links, oben rechts). Bei **Hüpfen** und **Stapeln** gilt jede Taste. Sonst wandert unten zum nächsten Feld, oben nimmt es. Streicheln und das Ei wärmen gehen nur mit dem Finger.
+
 **Mit einer Basis koppeln (ab Firmware 4.6):** Leg das Badge ans Ladekabel neben die Basis (TafflynOS ab 0.5.85 oder TafflynOS Mini ab 1.45.0). Öffne dort **System → Badges**, verbinde dich mit dem Badge und tippe auf **Koppeln**. Beide zeigen dieselbe Zahl. Stimmt sie, sag auf beiden Seiten **Ja**. Danach zeigt das Badge, was an der Basis anliegt: neue Post, Anfragen, hungrige oder kranke Tafflyns und Updates. Tippe einen Hinweis an, dann ist er weg. Andere Basen stellen dein Badge nicht mehr ein, die Handy-App schon. Hinweise kommen an, wenn der Bildschirm leuchtet oder das Badge am Kabel hängt, nicht sofort.
 
 ![Zahl vergleichen und bestätigen](bilder/kapsel/badge-koppeln.png)
